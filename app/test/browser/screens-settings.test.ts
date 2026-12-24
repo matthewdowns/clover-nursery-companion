@@ -232,7 +232,7 @@ describe('Settings', { concurrency: 4 }, () => {
     }
     for (const apart of [60, 120, 200]) {
       assert.deepEqual(await chosen('past', 'Sleep', 2, apart), await chosen('past', 'Sleep', 1, apart))
-      assert.deepEqual(await chosen(`entry/${wet}`, 'Both', 2, apart), ['Both'])
+      assert.deepEqual(await chosen(`entry/${wet}`, 'Wet and dirty', 2, apart), ['Wet and dirty'])
       assert.deepEqual(await chosen(`entry/${wet}`, 'Wet', 1, apart), ['Wet'])
     }
   }))

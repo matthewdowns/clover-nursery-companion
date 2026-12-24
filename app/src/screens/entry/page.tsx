@@ -5,14 +5,16 @@ import { otherSide, sideOf } from '../../day/log.ts'
 import { clover, items, local, may, now } from '../../state.ts'
 import { Icon } from '../../ui/icons.tsx'
 import { rest as everything } from '../../ui/rest.ts'
-import { open } from '../../ui/route.ts'
+import { open, shut, swap } from '../../ui/route.ts'
 import { Sheet } from '../../ui/sheet.tsx'
 import { ItsChild } from '../../ui/whose.tsx'
-import { guessWords, headline, lost, plain, rest, type Part } from '../../words/entry.ts'
-import { keys } from '../../words/today.ts'
+import { titleInside } from '../../words/entries.ts'
+import { endWords, foot, guessWords, headline, lost, plain, rest, type Part } from '../../words/entry.ts'
+import { amountAsk } from '../../words/feed.ts'
+import { clockTime } from '../../words/time.ts'
 import { refused } from '../../words/trouble.ts'
 import { Apart } from './apart.tsx'
-import { Foot } from './foot.tsx'
+import { copied, Foot } from './foot.tsx'
 import { Details } from './parts.tsx'
 import { setOf, spanOf, tidy, type Span } from './spells.ts'
 import { Late, Timeline, When } from './times.tsx'
@@ -39,19 +41,13 @@ export function useEntry(id: string) {
 const tones: Partial<Record<Kind, string>> = { solids: 'fed', pump: 'fed', milk: 'fed', sleep: 'slept', diaper: 'changed', note: 'written' }
 const typed: Record<string, string> = { ml: 'amount', value: 'custom' } // The sheet with digits for a fact in the headline
 
-// A fact that can be typed is a button, and one that nobody said has a dashed edge.
-interface Said {
-  parts: Part[]
-  assumed?: readonly string[] | undefined
-  type?: (of: string) => (() => void) | undefined
-}
-export const Headline = ({ parts, assumed = [], type }: Said) => (
+// A fact that can be typed is a button.
+export const Headline = ({ parts, type }: { parts: Part[]; type?: (of: string) => (() => void) | undefined }) => (
   <>
     {parts.map((one) => {
       if (typeof one === 'string') return one
-      const guess = assumed.includes(one.of) ? 'guess' : ''
       const onClick = type?.(one.of)
-      return onClick ? <button class={`told ${guess}`} onClick={onClick}>{one.words}</button> : <span class={guess}>{one.words}</span>
+      return onClick ? <button class="told" aria-label={amountAsk.change(one.words)} onClick={onClick}>{one.words}<Icon name="edit" /></button> : one.words
     })}
   </>
 )
@@ -72,12 +68,16 @@ function General({ id, known: { seen, entry: is, why } }: { id: string; known: R
   const [draft, setDraft] = useState<Entry>()
   const [wrong, setWrong] = useState('')
   const [last, setLast] = useState<Receipt>() // The last change made here, to take back
+  const [first] = useState(copied.value?.id === id ? copied.value : undefined) // If this one is its copy
+  useEffect(() => { copied.value = undefined }, [])
   if (!is) return <Sheet kind="entry" title={lost.title}>{why && <p class="aside">{why}</p>}</Sheet>
 
   const time = now.value
   const entry = draft ?? is // With what a finger moves at this moment
   const span = spanOf(entry, time)
-  const parts = headline(entry, time, local.value, is.kind === 'custom' ? items.value.find((one) => one.id === is.d.what) : undefined)
+  const item = is.kind === 'custom' ? items.value.find((one) => one.id === is.d.what) : undefined
+  const removed = !seen
+  const parts = headline(removed ? { ...entry, removed } : entry, time, local.value, item)
 
   const act = async (work: Promise<Outcome>) => {
     const mine = (turn.current += 1)
@@ -99,23 +99,30 @@ function General({ id, known: { seen, entry: is, why } }: { id: string; known: R
     void act(is.running && !good.running ? clover.stop(id, good.end) : clover.edit(id, setOf(good)))
   }
 
-  const removed = !seen
+  const ends = endWords(is, item?.name)
   const guess = guessWords(is, local.value)
   const flows = is.kind === 'bottle' || is.kind === 'tube' // Its line is for how much, not for how long.
   const side = is.kind === 'breast' && is.running ? sideOf(is) : undefined
   return (
     <Sheet
       kind={`entry ${isFeed(is.kind) ? 'fed' : tones[is.kind] ?? ''} ${removed ? 'gone' : ''} ${plain(parts).length > 40 ? 'long' : ''}`}
-      title={<Headline parts={parts} assumed={is.assumed} type={(of) => (typed[of] && !removed ? () => open(`${typed[of]}/${id}`) : undefined)} />}
-      foot={is.running && !removed && (
+      title={<Headline parts={parts} type={(of) => (typed[of] && !removed ? () => open(`${typed[of]}/${id}`) : undefined)} />}
+      foot={!is.running || removed ? <button class="wide chief call" onClick={shut}><span>{foot.done}{last && seen?.save === 'saved' && <small>{foot.saved}</small>}</span></button> : (
         <div class={side ? 'both' : ''}>
-          <button class="wide chief" onClick={() => void act(clover.stop(id))}>{is.kind === 'sleep' ? keys.awake : rest.stop}</button>
-          {side && <button class="wide" onClick={() => void act(clover.switchSide(id, otherSide(side)))}>{rest.switch}</button>}
+          <button class="wide chief" onClick={() => void act(clover.stop(id))}>{ends}</button>
+          {side && <button class="wide" onClick={() => void act(clover.switchSide(id, otherSide(side)))}>{rest.switch(otherSide(side))}</button>}
         </div>
       )}
     >
       {seen?.held && <Apart seen={seen} />}
       {wrong && <p class="wrong" role="alert"><Icon name="warning" size={22} />{wrong}</p>}
+      {first && !removed && (
+        <div class="sure" role="status">
+          <p>{foot.again(titleInside(is, item?.name), clockTime(is.at, local.value))}</p>
+          <button onClick={() => void act(clover.undo(first.receipt)).then((done) => done.ok && swap(`entry/${first.of}`))}>{foot.undo}</button>
+        </div>
+      )}
+      {removed && <div class="sure" role="status"><p>{foot.removed}</p><button onClick={() => void act(clover.putBack(id))}>{foot.putBack}</button></div>}
       {!removed && guess && (
         <div class="sure"><p>{guess.words}</p><button onClick={() => edit({ assumed: null })}><Icon name="check" size={20} width={2.4} />{guess.yes}</button></div>
       )}
@@ -123,7 +130,7 @@ function General({ id, known: { seen, entry: is, why } }: { id: string; known: R
         <ItsChild entry={is} />
         <When entry={entry} edit={edit} />
         {span && !flows && <Timeline base={spanOf(is, time)!} span={span} entry={is} draft={(next) => setDraft(shown(is, next))} keep={keep} />}
-        {is.running && <Late entry={is} edit={edit} stop={(end) => void act(clover.stop(id, end))} />}
+        {is.running && <Late entry={is} ends={ends} edit={edit} stop={(end) => void act(clover.stop(id, end))} />}
         <Details entry={entry} edit={edit} draft={setDraft} />
       </div>
       <Foot entry={is} seen={seen} act={act} undo={undo} />

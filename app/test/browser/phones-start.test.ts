@@ -67,7 +67,7 @@ check('from the first question to two parents in Today', async (kit) => {
   await sees(ash, /No feeds yet/)
 
   await tap(ash, 'Wet')
-  await sees(robin, /Diaper Just now/)
+  await sees(robin, /Diaper just now/)
   const people = await kept(apiOf(robin.page), 'person')
   assert.deepEqual(people.map((one) => personOf(one as Entry<'person'>).name).sort(), ['Ash', 'Robin']) // Ash was named in setup, and stays one person.
 })
@@ -82,8 +82,8 @@ check('a helper sees their page and nothing else, until a parent ends it', async
   await sees(jo, /Today Fed .*, 3 oz bottle/)
 
   // What Jo logs is there for the parents, with Jo's name on it.
-  await tap(jo, 'Wet diaper')
-  await sees(robin, /Diaper Just now/)
+  await tap(jo, 'Log wet diaper')
+  await sees(robin, /Diaper just now/)
   assert.equal((await kept(api, 'diaper'))[0]!.by, person)
 
   // Nothing of the family's opens, not even from an old link.
@@ -262,13 +262,13 @@ check('the second half of the app is slow, or never comes because the phone leav
   }
   const medicine = async () => {
     await tap(robin, /More/)
-    await tap(robin, 'Medicine')
+    await tap(robin, 'Add medicine')
   }
   const come = await opened()
   await medicine()
   await sees(robin, /Connecting to Clover/)
   come()
-  await sees(robin, /None in the last 24 hours/)
+  await sees(robin, /No medicine logged in the last 24 hours/)
 
   // Loading the page again would now leave the browser's error in place of the app.
   const lose = await opened()
@@ -280,5 +280,5 @@ check('the second half of the app is slow, or never comes because the phone leav
   await sees(robin, /Not available offline/)
   assert.equal(pages, 0, 'it asks for the page where Clover isn’t')
   robin.away(false)
-  await sees(robin, /None in the last 24 hours/, 40_000)
+  await sees(robin, /No medicine logged in the last 24 hours/, 40_000)
 })

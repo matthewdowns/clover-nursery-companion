@@ -74,7 +74,12 @@
 :is(.gist, .keepsake .spoken textarea) { font: var(--title); font-size: calc(38 * var(--px)); line-height: 1.06; letter-spacing: var(--title-space); text-wrap: balance; }
 .gist small { display: block; margin-top: 8px; font: 500 calc(16 * var(--px))/calc(21 * var(--px)) var(--font); letter-spacing: 0; color: var(--sheet-soft); }
 .sheet:is(.away, .keepsake) > header h2 { font: 600 calc(17 * var(--px))/calc(22 * var(--px)) var(--font); letter-spacing: -.2px; }
-.away .strip { margin-left: 10px; margin-right: 10px; }
+.away .passed { margin-inline: 10px; }
+.passed p { display: flex; justify-content: space-between; margin-top: 8px; font-size: calc(13 * var(--px)); line-height: calc(18 * var(--px)); color: var(--sheet-soft); }
+.passed p i { display: inline-block; height: 8px; margin-right: 5px; border-radius: 4px; }
+.passed p .fed { width: 8px; background: var(--fed); }
+.passed p .slept { width: 16px; background: var(--slept); }
+.passed p .changed { width: 5px; height: 5px; margin-bottom: 2px; background: var(--changed); }
 .away .story { margin-top: 8px; }
 .story button { width: 100%; min-height: 52px; padding: 7px 10px; display: grid; grid-template-columns: calc(74 * var(--px)) 1fr; gap: 14px; align-items: baseline; text-align: left; }
 .story li + li { border-top: 1px solid color-mix(in srgb, var(--sheet-ink) 10%, transparent); }

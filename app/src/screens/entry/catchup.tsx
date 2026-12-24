@@ -10,22 +10,23 @@ import { open, shut } from '../../ui/route.ts'
 import { Sheet } from '../../ui/sheet.tsx'
 import { InView } from '../../ui/whose.tsx'
 import { amount, kindWords } from '../../words/entries.ts'
-import { catchUp as say, diaper, headline, late, plain, sides } from '../../words/entry.ts'
+import { catchUp as say, headline, late, plain, sides } from '../../words/entry.ts'
 import { clockPiece, clockTime, monthDay } from '../../words/time.ts'
 import { refused } from '../../words/trouble.ts'
 import { numberOf } from '../days/calendar.ts'
 import { logOn } from '../days/model.ts'
+import { things } from '../things.ts'
 import { other } from '../today/acts.ts'
 import { hoursOf, hoursSince, likeLast, most, putAt, quarter, sleptIn, startedIn, type Put } from './table.ts'
 
 const tone = (one: Entry) => (one.kind === 'diaper' ? 'changed' : one.kind === 'breast' || one.kind === 'bottle' || one.kind === 'tube' || one.kind === 'solids' ? 'fed' : '')
 
-// In a word, as there's room for no more
-function short(one: Entry): string {
+// In a word, as there's room for no more. Other names are too long even for that, so they have their sign from More.
+function short(one: Entry) {
   if (one.kind === 'breast') return bothSides(one) ? say.sides : sides.short[sideOf(one) ?? 'left']
   if (one.kind === 'bottle' || one.kind === 'tube') return one.d.ml === undefined ? late.short[one.kind] : amount(one.d.ml, local.value)
-  if (one.kind === 'diaper') return diaper.kinds.find(([what]) => what === one.d.what)?.[1] ?? kindWords('diaper')
-  return kindWords(one.kind)
+  if (one.kind === 'diaper') return one.d.what && one.d.what !== 'unknown' ? say.put[one.d.what] : kindWords('diaper')
+  return <Icon name={things.find(({ kind }) => kind === one.kind)?.icon ?? 'star'} size={20} />
 }
 
 export function CatchUp({ id }: { id: string }) {
@@ -47,7 +48,7 @@ export function CatchUp({ id }: { id: string }) {
   useEffect(() => { if (!day) end.current?.scrollIntoView({ block: 'end' }) }, [])
 
   const its = day ? logOn(numberOf(id)).log : log.value
-  const things = [...its.feeds, ...its.diapers, ...its.others]
+  const logged = [...its.feeds, ...its.diapers, ...its.others]
   const { feeds } = family.value
   const kinds: Put[] = [
     ...(feeds === 'bottle' || feeds === 'tube' ? [] : ['left', 'right'] as const), ...(feeds === 'tube' ? ['tube'] as const : []), 'bottle', ...(off.value.has('sleep') ? [] : ['sleep'] as const), 'wet', 'dirty', 'both',
@@ -79,7 +80,7 @@ export function CatchUp({ id }: { id: string }) {
     turn(at)
   }
 
-  const inside = on === undefined ? [] : [...its.sleeps.filter((one) => sleptIn([one], on, time)), ...startedIn(things, on)]
+  const inside = on === undefined ? [] : [...startedIn(logged, on), ...its.sleeps.filter((one) => sleptIn([one], on, time))]
   return (
     <Sheet
       kind="table" title={day ? say.to(monthDay(day.from, local.value)) : say.title}
@@ -87,7 +88,7 @@ export function CatchUp({ id }: { id: string }) {
         <>
           {wrong && <p class="wrong" role="alert">{wrong}</p>}
           <div class="there">
-            {from !== undefined ? <p>{say.until}</p> : on === undefined ? <p>{say.when}</p> : <b>{clockTime(on, local.value)}</b>}
+            {from !== undefined ? <p>{say.until(clockTime(from, local.value))}</p> : on === undefined ? <p>{say.when}</p> : <b>{say.at(clockTime(on, local.value))}</b>}
             {from === undefined && inside.map((one) => <button key={one.id} class={tone(one)} onClick={() => open(`entry/${one.id}`)}>{plain(headline(one, time, local.value))}<Icon name="later" size={16} width={2.4} /></button>)}
           </div>
           <div class="palettes">
@@ -118,7 +119,7 @@ export function CatchUp({ id }: { id: string }) {
               <span>{n.replace(':00', '')}{unit && <small> {unit}</small>}</span>
               {[0, 1, 2, 3].map((i) => {
                 const at = hour + i * quarter
-                const here = startedIn(things, at)
+                const here = startedIn(logged, at)
                 const slept = sleptIn(its.sleeps, at, time) || (from !== undefined && at === from)
                 return (
                   <button

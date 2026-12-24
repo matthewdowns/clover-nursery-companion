@@ -3,12 +3,14 @@
 import { computed, signal } from '@preact/signals'
 import type { ComponentChildren } from 'preact'
 import { useLayoutEffect, useRef } from 'preact/hooks'
-import { nameInView, numberInView, several, shelved, shelves, whose } from '../../children.ts'
+import { nameInView, numberInView, several, shelved, shelves, twoRows, whose } from '../../children.ts'
 import { isFeed, maybeForgotten, type Entry, type Kind, type Side } from '../../core/index.ts'
 import { otherSide, sideOf } from '../../day/log.ts'
 import { canChange, clover, feeding, items, local, may, nameOf, now } from '../../state.ts'
 import { Icon, type IconName } from '../../ui/icons.tsx'
 import { go, open, place } from '../../ui/route.ts'
+import { forOne } from '../../words/children.ts'
+import { lower } from '../../words/entries.ts'
 import { asks, atTheDoor, goingOn, onSide, sameQuestion, sideQuestion, stillQuestion, switchTo } from '../../words/slot.ts'
 import type { FixAct } from '../../words/receipt.ts'
 import { comingBack, notSaved, wrong, type Remedy, type Trouble } from '../../words/trouble.ts'
@@ -24,8 +26,7 @@ type Shown =
   | { is: 'door'; name: string }
   | { is: 'same'; theirs: Entry }
   | { is: 'still'; one: Entry }
-  | { is: 'going'; one: Entry }
-  | { is: 'feeding'; one: Entry; side: Side }
+  | { is: 'going'; all: readonly Entry[]; fed?: { one: Entry; side: Side } | undefined }
   | { is: 'note'; one: Note }
 
 const icons: Partial<Record<Kind, IconName>> = { pump: 'pump', bath: 'bath', tummy: 'tummy' }
@@ -59,13 +60,11 @@ export const shown = computed((): Shown | undefined => {
   if (long) return { is: 'still', one: long }
 
   // Feeds and sleeps have places of their own on Today. A pump or a walk has its Stop here.
-  const going = clover.running.value.map((one) => one.entry).find((one) => one.kind !== 'sleep' && !isFeed(one.kind))
-  const settled = !(mine && younger(mine.made, 20))
-  if (going && settled) return { is: 'going', one: going }
-  // The key on a shelf only stops the feed, so changing sides comes here.
-  const fed = shelves.value.length > 1 ? feeding.value : undefined
-  const side = fed && sideOf(fed)
-  if (fed && side && settled && canChange(fed)) return { is: 'feeding', one: fed, side }
+  const going = clover.running.value.map((one) => one.entry).filter((one) => one.kind !== 'sleep' && !isFeed(one.kind))
+  // Where the key on a shelf only stops the feed, changing sides comes here.
+  const fed = shelves.value.length > 1 && !twoRows.value ? feeding.value : undefined
+  const side = fed && canChange(fed) ? sideOf(fed) : undefined
+  if ((going.length || side) && !(mine && younger(mine.made, 20))) return { is: 'going', all: going, fed: side && { one: fed!, side } }
 
   if (mine && (isNew.value || !(trouble || note.value))) return { is: 'receipt' }
   if (trouble) return { is: 'trouble', one: trouble }
@@ -167,6 +166,9 @@ export function Slot({ children, apart = false }: { children?: ComponentChildren
   )
 }
 
+// Behind words that open something
+const More = () => <Icon name="later" size={14} width={2.4} />
+
 const isAway = () => clover.state.value.link === 'away'
 const waits = (one: Entry) => isAway() && clover.entries.value.get(one.id)?.save === 'waiting'
 
@@ -175,15 +177,21 @@ const waits = (one: Entry) => isAway() && clover.entries.value.get(one.id)?.save
 const Going = ({ one, sign, name, long, children }: { one: Entry; sign: IconName; name: string; long: string; children: ComponentChildren }) => (
   <div class="receipt going">
     <Icon name={isAway() ? 'apart' : sign} size={26} />
-    <button class="about" aria-haspopup="dialog" onClick={() => open(`entry/${one.id}`)}><b>{name}</b> <small>{long}</small></button>
+    <button class="about" aria-haspopup="dialog" onClick={() => open(`entry/${one.id}`)}><b>{name}<More /></b> <small>{long}</small></button>
     {children}
   </div>
 )
 
+// The first of two sentences stands above the other, as in a receipt.
+function Told({ words }: { words: string }) {
+  const [, first, end, rest = ''] = /^(.+?)([.?]) (.+)$/.exec(words) ?? []
+  return first ? <p><b>{first}{end === '?' && end}</b> <small>{/\. /.test(rest) ? rest : rest.replace(/\.$/, '')}</small></p> : <p>{words}</p>
+}
+
 function Row({ what }: { what: Shown }) {
   switch (what.is) {
     case 'receipt': return <Receipt />
-    case 'refusal': return <div class="receipt"><Icon name="warning" size={24} /><p>{what.words}</p></div>
+    case 'refusal': return <div class="receipt"><Icon name="warning" size={24} /><Told words={what.words} /></div>
     case 'side': return (
       <div class={shelved.value ? 'receipt fixable asks' : 'receipt asks'} role="group" aria-label={sideQuestion(itsName())}>
         <p><b>{sideQuestion(itsName())}</b></p>
@@ -208,26 +216,34 @@ function Row({ what }: { what: Shown }) {
     )
     case 'still': return (
       <div class="receipt asks">
-        <p>{stillQuestion(what.one, now.value, whose(what.one))}</p>
+        <Told words={stillQuestion(what.one, now.value, whose(what.one))} />
         <button onClick={() => answer(what.one.id, now.value + 7200)}>{asks.still}</button>
         <button onClick={() => open(`entry/${what.one.id}`)}>{asks.ended}</button>
       </div>
     )
-    case 'going': {
-      const words = goingOn(what.one, now.value, items.value.find(({ id }) => what.one.kind === 'custom' && id === what.one.d.what)?.name, whose(what.one), waits(what.one))
-      return <Going one={what.one} sign={icons[what.one.kind] ?? 'own'} {...words}><button onClick={() => stop(what.one)}>{asks.stop}</button></Going>
-    }
-    case 'feeding': {
-      const words = onSide(what.one, what.side, now.value, itsName(), waits(what.one))
-      return <Going one={what.one} sign="switch" {...words}><button onClick={() => switchSide()}>{switchTo(otherSide(what.side))}</button></Going>
-    }
-    case 'trouble': return (
-      <div class={`receipt ${what.one.grave ? 'trouble' : 'apart'}`}>
-        <Icon name={what.one.grave ? 'warning' : isAway() ? 'apart' : 'waits'} size={24} />
-        <p>{what.one.words}</p>
-        {what.one.remedies.filter(({ act }) => !may.value || !parents.includes(act)).map((one) => <button key={one.act} onClick={() => remedy(one.act, what.one.n)}>{one.name}</button>)}
+    case 'going': return (
+      <div class="timers">
+        {what.fed && (
+          <Going one={what.fed.one} sign="switch" {...onSide(what.fed.one, what.fed.side, now.value, itsName(), waits(what.fed.one))}>
+            <button onClick={() => switchSide()}>{switchTo(otherSide(what.fed.side))}</button>
+          </Going>
+        )}
+        {what.all.map((one) => {
+          const words = goingOn(one, now.value, items.value.find(({ id }) => one.kind === 'custom' && id === one.d.what)?.name, whose(one), waits(one))
+          return <Going key={one.id} one={one} sign={icons[one.kind] ?? 'own'} {...words}><button aria-label={forOne(`${asks.stop} ${lower(words.name)}`, whose(one))} onClick={() => stop(one)}>{asks.stop}</button></Going>
+        })}
       </div>
     )
+    case 'trouble': {
+      const remedies = what.one.remedies.filter(({ act }) => !may.value || !parents.includes(act))
+      return (
+        <div class={`receipt ${what.one.grave ? 'trouble' : 'apart'} ${remedies.length > 1 ? 'fixable' : ''}`}>
+          <Icon name={what.one.grave ? 'warning' : isAway() ? 'apart' : 'waits'} size={24} />
+          <Told words={what.one.words} />
+          {remedies.map((one) => <button key={one.act} onClick={() => remedy(one.act, what.one.n)}>{one.name}</button>)}
+        </div>
+      )
+    }
     case 'note': {
       const { words, open: sheet, book } = what.one
       const line = words.length > 52 ? 'line long' : 'line'
@@ -256,11 +272,12 @@ function Receipt() {
   const [first = '', ...rest] = small.split(' · ')
   // Where it's tight, when it ended is enough.
   const [, from, at = first] = /^(.+ to )(.+)$/.exec(first) ?? []
-  const text = <><b>{title}</b> <small><span>{from && <span class="began-at">{from}</span>}{at}</span>{rest.map((one) => <span key={one}><i> · </i>{one}</span>)}</small></>
+  const opens = !receipt.value?.removed && canChange(entry)
+  const text = <><b>{title}{opens && <More />}</b> <small><span>{from && <span class="began-at">{from}</span>}{at}</span>{rest.map((one) => <span key={one}><i> · </i>{one}</span>)}</small></>
   return (
     <div class={shelved.value && fixes.length > 1 ? 'receipt fixable' : 'receipt'}>
       <Icon name={!receipt.value?.removed && is ? signs[is] : 'none'} size={26} width={2.4} />
-      {receipt.value?.removed || !canChange(entry) ? <p>{text}</p> : <button class="about" aria-haspopup="dialog" onClick={() => open(`${its}/${entry.id}`)}>{text}</button>}
+      {opens ? <button class="about" aria-haspopup="dialog" onClick={() => open(`${its}/${entry.id}`)}>{text}</button> : <p>{text}</p>}
       {fixes.map((one) => (
         <button key={one.act} data-act={one.act} class={/^(Started|Ended|Set)/.test(one.name) ? 'two' : undefined} aria-label={one.label ?? (one.tiny && one.name)} onClick={() => press(one.act)}>
           {one.tiny ? <><span class="full">{one.name}</span><span class="tiny">{one.tiny}</span></> : one.name}

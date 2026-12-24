@@ -99,7 +99,7 @@ export function inList(one: Entry, now: number, local: Local, item: { name?: str
       const time = one.running || one.end !== undefined ? long(minutesOf(one, now)) : ''
       return [one.running ? `Asleep, ${time} so far` : `Slept ${time}`.trim(), one.d.place ?? '']
     }
-    case 'diaper': return [one.d.what ? diaperWords(one) : 'Diaper, wet or dirty?', more]
+    case 'diaper': return [diaperWords(one), more]
     case 'note': return ['', one.d.question ? title(one) : '']
     case 'first': return [title(one), '']
     default: return [title(one, item.name), more]

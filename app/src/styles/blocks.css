@@ -49,11 +49,12 @@
 .fed .baby > * { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .fed [data-mark=bar] { opacity: .4; }
 .fed .key { position: static; grid-area: name; justify-self: end; font-size: clamp(13px, 4cqw, calc(16 * var(--px))); color: var(--faint, var(--front)); }
-.fed .buttons { grid-area: buttons; grid-template-columns: 1.7fr 1fr 1fr; }
-.fed .buttons:not(:has(:nth-child(3))) { grid-template-columns: 1.3fr 1fr; }
-.fed .buttons:not(:has(:nth-child(2))) { grid-template-columns: 1fr; }
-.block.fed .buttons button { min-height: calc(var(--keys) + 4px); border-radius: 31px; font-size: min(calc(19 * var(--px)), 5.05cqw); }
-[data-size=larger] .today > .fed .buttons button { padding-inline: 10px; font-size: min(calc(19 * var(--px)), 6.2cqw); line-height: 1.12; white-space: normal; text-wrap: balance; }
+.fed .buttons { grid-area: buttons; grid-template-columns: 1.8fr 1fr 1fr; }
+.fed .buttons:not(:has(> :nth-child(3))) { grid-template-columns: 1.3fr 1fr; }
+.fed .buttons:not(:has(> :nth-child(2))) { grid-template-columns: 1fr; }
+.block.fed .buttons button { min-height: calc(var(--keys) + 4px); padding-inline: 8px; border-radius: 31px; font-size: min(calc(19 * var(--px)), 5.05cqw); line-height: 1.08; white-space: normal; text-wrap: balance; }
+.block.fed .buttons .main { padding-inline: 4px; }
+[data-size=larger] .today > .fed .buttons button { font-size: min(calc(19 * var(--px)), 6.2cqw); }
 [data-look=blocks] .lookback { position: static; grid-area: look; display: flex; flex-direction: column; min-width: 0; min-height: 0; padding: 0 4px; }
 .block.nap { --back: var(--naps); --front: var(--naps-ink); --main: var(--naps-main); --main-ink: var(--naps-main-ink); }
 .block.diaper { --back: var(--diapers); --front: var(--diapers-ink); }
@@ -104,5 +105,5 @@
 .line + .room:has(.lighted) b { font-size: calc(17 * var(--px)); line-height: calc(24 * var(--px)); letter-spacing: 0; }
 .line + .room .lighted { position: static; order: 1; grid-column: 1 / -1; font-size: calc(13.5 * var(--px)); }
 .line + .room:has(.lighted) b + span { grid-column: 1 / -1; }
-@container pane (max-width: 345px) { [data-look=blocks] .slot .line + .room { display: none; } }
+@container pane (max-width: 345px) { [data-look=blocks] .slot .line + .room, .fed .baby span { display: none; } }
 

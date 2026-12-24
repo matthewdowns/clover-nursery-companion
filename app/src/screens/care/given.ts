@@ -22,7 +22,7 @@ export function givenLately(mine: Iterable<Entry>, heard: readonly Entry[], gone
 
 const plain = (words: string) => words.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim()
 // "Tylenol" and "Infant Tylenol" may be the same bottle. Asking once too often does no harm.
-function sameName(a: string, b: string) {
+export function sameName(a: string, b: string) {
   const [one, two] = [plain(a), plain(b)]
   return !!one && !!two && (` ${one} `.includes(` ${two} `) || ` ${two} `.includes(` ${one} `))
 }
@@ -35,8 +35,8 @@ export interface Giving {
 
 // A dose on the log that this one may be: the same name within 6 hours, or what somebody else logged in the past
 // 15 minutes, whatever it was. It's a question about the log, and never about timing.
-export const maybeSame = (doses: readonly Dose[], { id, name, at }: Giving, now: number, me: number | undefined, answered: ReadonlySet<string>): Dose | undefined =>
-  doses.find((one) => one.id !== id && !answered.has(one.id) && (
+export const maybeSame = (doses: readonly Dose[], { id, name, at }: Giving, now: number, me: number | undefined): Dose | undefined =>
+  doses.find((one) => one.id !== id && (
     (sameName(one.d.name ?? '', name) && Math.abs(one.at - at) < 6 * HOUR)
     || (one.by !== me && now - Math.max(one.at, loggedAt(one)) < HOUR / 4)
   ))

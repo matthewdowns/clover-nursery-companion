@@ -91,11 +91,11 @@ function Passing({ id: known }: { id: string }) {
   }
   const more = one && !takenAt && text.trim() !== (one.d.text ?? '') // Words that haven't left yet
   const save = () => { if (more) void clover.edit(id, { d: { text: text.trim() || null } }) }
-  const small = wrong || (one && seen?.save !== 'saved' ? sentSmall({ late: true }, seen?.save, '')
-    : others.value.some((each) => isHere(each.number)) ? say.open(to) : say.later(to))
+  const here = others.value.some((each) => isHere(each.number))
+  const small = wrong || (!one ? say.gets(to, here) : seen?.save !== 'saved' ? sentSmall({ late: true }, seen?.save, '') : say.waits(to, here))
   const by = nameOf(takenBy) || to
   return (
-    <Sheet title={us.turn} kind="us heart">
+    <Sheet title={one ? say.told(to) : us.turn} kind="us heart">
       <Scene
         cells={others.value.map((who) => ({ who, to: true }))} lit={glows || lit}
         words={sent ? <OnItsWay sent={sent} to={to} />
@@ -103,7 +103,7 @@ function Passing({ id: known }: { id: string }) {
           : <Write name={say.words} hint={say.hint} value={text} most={most} small={small} onType={type} onDone={save} />}
         acts={!one ? [{ name: say.tell(to), icon: 'switch', go: () => once(pass) }]
           : takenAt ? [{ name: heartFor(others.value.map((each) => each.name)), icon: 'heart', go: (button) => void send(button) }]
-          : [{ name: more ? us.send : say.passed, icon: 'check', go: shut }, { name: say.back, icon: 'close', go: () => { void clover.remove(id); shut() } }]}
+          : [{ name: more ? say.more : say.passed, icon: 'check', go: shut }, { name: say.back, icon: 'close', go: () => { void clover.remove(id); shut() } }]}
       />
     </Sheet>
   )
@@ -112,26 +112,29 @@ function Passing({ id: known }: { id: string }) {
 function Taking({ turn, gone }: { turn: Entry<'turn'>; gone: boolean }) {
   const who = personAt(turn.by)
   const { text, takenAt, takenBy } = turn.d
+  const [took, take] = useState(false)
+  const at = when(turn.at, now.value, local.value)
   const gotIt = () => {
     void clover.edit(turn.id, { d: { takenAt: clover.now(), takenBy: me.value } })
     const you = personAt(me.value)
     if (you) void glow([you])
-    shut()
+    take(true)
   }
   // What's true now is only worth reading while the watch is being passed on.
-  const live = !takenAt && !gone && now.value - turn.at < 86_400
+  const live = (took || !takenAt) && !gone && now.value - turn.at < 86_400
+  const taken = !!takenAt && (takenBy === me.value ? say.took(nameOf(turn.by), when(takenAt, now.value, local.value)) : `${say.taken(nameOf(takenBy))}, ${when(takenAt, now.value, local.value)}`)
   return (
-    <Sheet title={us.turn} kind="turn" foot={live && <button class="wide chief" onClick={gotIt}>{say.gotIt}</button>}>
+    <Sheet title={say.from(nameOf(turn.by))} kind="turn" foot={live && (taken ? <button class="wide chief call" onClick={shut}><span>{say.passed}<small>{taken}</small></span></button> : <button class="wide chief" onClick={gotIt}>{say.gotIt}</button>)}>
       {live && <Facts />}
       <figure class="theirs" data-flower={who?.colour}>
         {who && <Blossom of={who} />}
         <blockquote>
-          {text ? quoted(text) : say.from(nameOf(turn.by))}
-          <small>{text && `${nameOf(turn.by)}, `}{when(turn.at, now.value, local.value)}</small>
+          {text ? quoted(text) : say.at(at)}
+          {text && <small>{at}</small>}
         </blockquote>
       </figure>
       {gone && <p class="aside" role="status">{say.over(nameOf(turn.by))}</p>}
-      {takenAt && <p class="aside">{say.taken(nameOf(takenBy))}, {when(takenAt, now.value, local.value)}</p>}
+      {taken && !live && <p class="aside">{taken}</p>}
     </Sheet>
   )
 }

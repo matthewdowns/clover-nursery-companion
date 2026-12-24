@@ -169,8 +169,10 @@ export interface FeedButton {
   small?: string // Which side, or how much
   why?: string // Why that, where there's room for it
   line?: string // Name and side or amount in one, for Blocks
-  around?: readonly [before: string, after: string] // What a small key leaves out, for a screen reader
+  full?: string // All of it, where a small key shows less
 }
+// What a screen reader says for it
+export const inFull = ({ name, small, why, full }: FeedButton) => full ?? [name, small, why].filter(Boolean).join(', ')
 export interface FeedSay {
   main: FeedButton
   beside: FeedButton[]
@@ -178,8 +180,8 @@ export interface FeedSay {
 }
 
 const start = 'Start feed'
-const right: FeedButton = { act: 'right', name: 'Right', around: [`${start}, `, ' side'] }
-const left: FeedButton = { act: 'left', name: 'Left', around: [`${start}, `, ' side'] }
+const right: FeedButton = { act: 'right', name: 'Right', full: `${start}, right side` }
+const left: FeedButton = { act: 'left', name: 'Left', full: `${start}, left side` }
 
 // `next` where it depends on more than their own log
 export function feedSay({ log, now, local }: Here, { feeds }: Pick<Family, 'feeds'>, next = nextSide(log, now)): FeedSay {
@@ -187,7 +189,7 @@ export function feedSay({ log, now, local }: Here, { feeds }: Pick<Family, 'feed
   const much = (kind: 'bottle' | 'tube') => amount(lastMilk(log, kind, now).ml, local)
   // It's saved with the amount of the last one, so that's on the button.
   const usual = much('bottle')
-  const bottle: FeedButton = { act: 'bottle', name: 'Bottle', ...(usual && { small: usual }), around: [`Log ${usual ? `${usual} ` : ''}`, ''] }
+  const bottle: FeedButton = { act: 'bottle', name: 'Bottle', ...(usual && { small: usual }), full: `Log ${usual ? `${usual} ` : ''}bottle` }
   if (one) {
     const side = sideOf(one)
     const what = side ? sideWords[side] : one.kind === 'breast' ? 'Feeding' : one.kind === 'tube' ? 'Tube' : 'Bottle'

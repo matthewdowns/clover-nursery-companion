@@ -125,6 +125,103 @@ describe('what was just logged', { concurrency: 6 }, () => {
     await receipt(page).waitFor({ state: 'detached' })
   }))
 
+  for (const look of tested) {
+    test(`with twins, every way to feed stands in the row of each, in ${look}`, { timeout: 60_000 * patience }, () => visit({ look, width: 390, height: 664 }, async (page) => {
+      await open(page, 'twins')
+      const press = async (name: string) => {
+        await page.getByRole('button', { name }).first().click()
+        await page.waitForTimeout(400)
+      }
+      const offers = async () => (await receipt(page).getByRole('button').allInnerTexts()).map((one) => one.replaceAll('\u00a0', ' '))
+      await press('Lark: Log 3½ oz bottle')
+      await says(page, 'Lark, 3½ oz bottle')
+      assert.deepEqual((await offers()).slice(-4), ['−½', '+½', 'Also Wren', 'Undo'])
+      await press('Wren: Start feed, left side')
+      await says(page, 'Wren, feed started')
+      assert.deepEqual((await offers()).slice(-2), ['Started 5 min ago', 'Undo'], 'Lark was fed just now, so there is no “Also Lark”.')
+      await press('Wren: Switch side')
+      await press('Wren: End feed')
+      assert.deepEqual((await has(page)).sort(), ['bottle 104', 'breast'])
+    }))
+    test(`on a low phone the receipt has the other ways to feed a twin, in ${look}`, { timeout: 60_000 * patience }, () => visit({ look, width: 320, height: 568 }, async (page) => {
+      await open(page, 'twins')
+      assert.equal(await page.getByRole('button', { name: 'Wren: Log 3¼ oz bottle' }).count(), 0)
+      await page.getByRole('button', { name: /^Wren: Start/ }).first().click()
+      await says(page, 'Wren, feed started')
+      await page.waitForTimeout(400)
+      await receipt(page).getByRole('button', { name: 'Bottle' }).click()
+      await says(page, 'Wren, 3¼ oz bottle')
+      assert.deepEqual(await has(page), ['bottle 96'])
+    }))
+  }
+
+  for (const look of tested) {
+    test(`a helper with two babies sees beside each name what was logged, and can change the amount, in ${look}`, { timeout: 60_000 * patience }, () => visit({ look, ...phone }, async (page) => {
+      page.setDefaultTimeout(6000 * patience)
+      await page.goto(`${demo}?state=twinshelper&at=2026-12-22T14:20`)
+      const box = (name: string) => page.getByRole('region', { name, exact: true })
+      const notice = (name: string) => box(name).locator('.took')
+      const reads = async (name: string) => (await notice(name).innerText()).replaceAll('\u00a0', ' ').split('\n').map((one) => one.trim()).filter(Boolean)
+      const places = () => page.locator('.kid .buttons button').evaluateAll((all) => all.map((one) => one.getBoundingClientRect()).map(({ x, y }) => [Math.round(x), Math.round(y)]))
+      await box('Lark').waitFor()
+      const before = await places()
+      await box('Lark').getByRole('button', { name: 'Lark: Log bottle, 3¼ oz' }).click()
+      await notice('Lark').getByText('Bottle, 3¼ oz').waitFor()
+      await page.waitForFunction(() => !document.querySelector('[data-pressed]')) // A pressed button is a little smaller.
+      await page.waitForTimeout(200)
+      assert.deepEqual(await places(), before, 'Nothing moves.')
+      assert.equal(await notice('Wren').count(), 0)
+      await notice('Lark').getByText('Change amount').click()
+      await page.getByRole('dialog').getByRole('button', { name: '3', exact: true }).click()
+      await page.getByRole('dialog').getByRole('button', { name: /^Save/ }).first().click()
+      await notice('Lark').getByText('Bottle, 3 oz').waitFor()
+      assert.deepEqual((await has(page)).sort(), ['bottle 89'])
+
+      // Once it's for both of them, it stands in both boxes, and Undo is about both.
+      await page.evaluate(() => {
+        const { clover } = window.demo as unknown as Demo
+        const last = [...clover.entries.value.values()].map((one) => one.entry).filter((one) => one.kind === 'bottle').sort((a, b) => b.at - a.at)[0]!
+        return clover.edit(last.id, () => ({ child: [1, 2] }))
+      })
+      await notice('Wren').waitFor()
+      assert.deepEqual(await reads('Wren'), await reads('Lark'))
+      assert.match((await reads('Wren')).join(' '), /^Bottle, 3 oz .*For both · Change Undo$/)
+      const undo = async () => {
+        await page.waitForTimeout(400)
+        await notice('Wren').getByRole('button', { name: 'Undo' }).click()
+      }
+      await undo()
+      await notice('Lark').getByText('Bottle, 3¼ oz').waitFor()
+      await undo()
+      await notice('Lark').getByText('3¼ oz bottle deleted').waitFor()
+      assert.deepEqual(await has(page), [])
+    }))
+  }
+
+  for (const look of tested) {
+    test(`everything that runs says for how long, and has its own End, in ${look}`, { timeout: 60_000 * patience }, () => visit({ look, ...phone }, async (page) => {
+      await page.goto(`${demo}?state=usual&at=2026-12-22T14:20`)
+      await page.locator('.page.today').waitFor()
+      await page.evaluate(async () => {
+        const { clover } = window.demo as unknown as Demo
+        await clover.log({ kind: 'bath', at: clover.now() - 660, running: true, d: {} })
+        await clover.log({ kind: 'tummy', at: clover.now() - 300, running: true, d: {} })
+      })
+      const rows = page.locator('.timers .receipt')
+      await rows.nth(1).waitFor()
+      // As it's painted: a line that's cut at its beginning would lose its number.
+      const read = () => rows.evaluateAll((all) => all.map((row) => [...row.querySelectorAll('b, small')].map((line) => {
+        const cut = parseFloat(/inset\(.* ([\d.]+)px\)/.exec(getComputedStyle(line).clipPath)?.[1] ?? '0')
+        const words = document.createRange()
+        words.selectNodeContents(line)
+        return words.getBoundingClientRect().left < line.getBoundingClientRect().left + cut - 1 ? '(cut off)' : line.textContent!.trim()
+      })))
+      assert.deepEqual((await read()).sort(), [['Bath', '11 min'], ['Tummy time', '5 min']])
+      await page.getByRole('button', { name: 'End bath' }).click()
+      assert.deepEqual(await page.evaluate(() => (window.demo as unknown as Demo).clover.running.value.map((one) => one.entry.kind)), ['tummy'])
+    }))
+  }
+
   test('an older receipt is gone once somebody turns to the other child', { timeout: 60_000 * patience }, () => visit({ look: 'hills', ...phone }, async (page) => {
     await open(page, 'twins')
     const turn = (name: string) => page.locator('.shelf').filter({ hasText: name }).locator('.turn').click()

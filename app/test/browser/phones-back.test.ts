@@ -106,7 +106,7 @@ check('started over by mistake: the file brings everything back, and the other p
   const file = await download(robin, 'Download backup first')
   const photos = await download(robin, /photo/)
   await tap(ash, 'Wet') // After the file was made
-  await sees(robin, /Diaper Just now/)
+  await sees(robin, /Diaper just now/)
   const later = (await book(api)).filter((one) => !before.includes(one))
   assert.equal(later.length, 1)
   await tap(robin, 'Continue')
@@ -144,7 +144,7 @@ check('started over by mistake: the file brings everything back, and the other p
   await tap(ash, 'Restore')
   await sees(ash, /(?<! of )1 entry restored/)
   await tap(ash, 'Done')
-  await sees(ash, /Wren.*Fed 2 h 1\d min ago.*Diaper \d+ min ago|Diaper Just now/)
+  await sees(ash, /Wren.*Fed 2 h 1\d min ago.*Diaper \d+ min ago|Diaper just now/)
   assert.deepEqual(await book(ashApi), [...before, ...later].sort())
   const [first, second] = (await everything(ashApi)).filter((one) => one.kind === 'photo').sort((a, b) => a.by! - b.by!)
   for (const [one, photo, under] of [[robin, first, 'First bath'], [ash, second, 'Asleep on Ash']] as const) {

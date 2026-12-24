@@ -143,7 +143,7 @@ test('every kind of entry is a line of its own', () => {
     if (kind !== 'note') assert.match(line, /^[A-Z\d]/, kind)
   }
   assert.deepEqual(inList(entry('note', now, { question: true }), now, us), ['', 'Question for the doctor'])
-  assert.equal(inList(entry('diaper', now), now, us)[0], 'Diaper, wet or dirty?')
+  assert.deepEqual(inList(entry('diaper', now), now, us), ['Diaper', 'wet or dirty not noted'])
   assert.equal(inList(entry('sleep', now - 80 * minute, {}, { running: true }), now, us)[0], 'Asleep, 1 h 20 min so far')
   assert.deepEqual(inList(entry('bottle', now, { ml: 74, contents: 'formula' }), now, us).map((one) => one.replaceAll('\u00a0', ' ')), ['2½ oz bottle', 'formula'])
   assert.deepEqual((['bottle', 'breast', 'tube'] as const).map((kind) => countedWith(entry(kind, now - 73 * minute), us).replaceAll('\u00a0', ' ')),

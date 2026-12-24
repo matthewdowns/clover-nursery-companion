@@ -8,11 +8,11 @@ import { atHours, drawing, expecting, furthest, hours as today, noFeeds, say, to
 import { Strip } from '../../ui/strip.tsx'
 import { behind } from '../../visit.ts'
 import type { Piece } from '../../words/time.ts'
-import { keys, type Tile } from '../../words/today.ts'
+import { inFull, keys, type Tile } from '../../words/today.ts'
 import { places } from '../../words/frame.ts'
 import { Bands } from './bands.tsx'
 import { Baby, Began, Over, Room } from './corners.tsx'
-import { Around, below, feeds, press } from './dock.tsx'
+import { below, feeds, press } from './dock.tsx'
 import { Key, LookBack } from './picture.tsx'
 import { Lines, ours } from './shelves.tsx'
 import { Slot } from './slot.tsx'
@@ -24,8 +24,15 @@ function useFit(shape: string) {
   useLayoutEffect(() => {
     const el = box.current!
     const model = el.lastElementChild as HTMLElement
+    const wide = (size: number) => {
+      model.style.fontSize = `${size}px`
+      return model.offsetWidth
+    }
     const fit = () => {
-      const size = Math.min(el.clientWidth / model.offsetWidth, el.clientHeight / model.offsetHeight) * 100
+      // Below a certain size only the digits get smaller, and the units stay as they are.
+      const units = wide(0)
+      const besideThem = (el.clientWidth - units) / (wide(50) - units) / 2
+      const size = Math.min(besideThem, el.clientWidth / wide(100), el.clientHeight / model.offsetHeight) * 100
       if (size > 0 && size < Infinity) el.style.setProperty('--size', `${Math.floor(size * 2) / 2}px`)
     }
     fit()
@@ -108,7 +115,7 @@ export function BlocksToday() {
 function Today() {
   const s = say.value
   const { main, beside } = feeds.value
-  const pair = below.value.map(({ tile }) => short(tile.pieces))
+  const pair = below.value.map(({ tile }) => short(tile.pieces)).filter(([one]) => /\d/.test(one?.n ?? '')) // "Just now" makes no number smaller.
   const strip = useRef<HTMLDivElement>(null)
   const shown = today.value - behind.value
   const wide = () => strip.current!.offsetWidth
@@ -129,7 +136,7 @@ function Today() {
         {!noFeeds.value && (
           <div class="buttons">
             <button class="main" onClick={() => press(main.act, true)}>{main.line ?? main.name}</button>
-            {beside.map((one) => <button key={one.act} onClick={() => press(one.act)}><Around of={one} />{one.small && <small aria-hidden="true">{one.small}</small>}</button>)}
+            {beside.map((one) => <button key={one.act} aria-label={inFull(one)} onClick={() => press(one.act)}><span>{one.name}</span>{one.small && <small>{one.small}</small>}</button>)}
           </div>
         )}
       </section>

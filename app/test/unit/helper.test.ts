@@ -8,7 +8,7 @@ import type { Details, Entry, Kind } from '../../src/core/types.ts'
 import { american, metric } from '../../src/core/units.ts'
 import { logOf } from '../../src/day/log.ts'
 import { random } from '../../src/look/day.ts'
-import { about, callWords, cardsFor, closing, doseWords, factsOf, helper, openUntil, saveWords, type Fact } from '../../src/words/helper.ts'
+import { about, callWords, cardsFor, closing, doseWords, factsOf, helper, inOwn, notesFrom, openUntil, saveWords, tellsSleep, type Fact } from '../../src/words/helper.ts'
 import type { Local } from '../../src/words/time.ts'
 import type { Here } from '../../src/words/today.ts'
 
@@ -101,16 +101,21 @@ test('no day makes a fact that reads oddly', () => {
   }
 })
 
-test('the card about sleep comes first, and there always is one', () => {
+test('the note about sleep comes first, and without one the page has its own', () => {
   const [bottles, nap, bath] = [{ title: 'Bottles', text: 'Warm water.' }, { title: 'Naps and bedtime', text: 'Song, then the fan.' }, { title: 'Bath', text: 'Not today.' }]
-  assert.deepEqual(cardsFor([bottles, nap, bath], 'US'), [nap, bottles, bath])
-  const [first, ...rest] = cardsFor([bottles, bath], 'US')
-  assert.equal(first!.title, 'Sleep')
-  assert.match(first!.text, /^On the back, .*firm.*\.$/)
-  assert.deepEqual(rest, [bottles, bath])
-  for (const title of ['Sleeping', 'Bedtime', 'Going to bed', 'How they fall asleep']) assert.equal(cardsFor([bottles, { title, text: '' }], 'US')[0]!.title, title)
-  for (const title of ['Nappies', 'Bedding', 'Snaps and buttons']) assert.equal(cardsFor([{ title, text: '' }], 'US').length, 2) // None of these is about sleep.
-  assert.equal(cardsFor([], 'US').length, 1)
+  assert.deepEqual(cardsFor([bottles, nap, bath]), [nap, bottles, bath])
+  for (const title of ['Sleeping', 'Bedtime', 'Going to bed', 'How they fall asleep']) assert.ok(tellsSleep([bottles, { title, text: '' }]), title)
+  for (const title of ['Nappies', 'Bedding', 'Snaps and buttons']) assert.ok(!tellsSleep([{ title, text: '' }]), title)
+  assert.deepEqual([notesFrom(['Robin', 'Ash']), notesFrom([])], ['Notes from Robin and Ash', 'Care notes'])
+})
+
+test('what they logged says whose it is first, and since when it goes on', () => {
+  const said = (one: Entry, whose = '', item?: { name: string }) => inOwn(one, now, us, item, whose).filter(Boolean).join(', ')
+  assert.equal(said(entry('sleep', now - 48 * minute, {}, { running: true })), 'Asleep since 2:12 pm')
+  assert.equal(said(entry('diaper', now, { what: 'both', size: 'large', colour: 'yellow' }), 'Lark'), 'Lark: wet and dirty diaper, a lot, yellow')
+  assert.equal(said(entry('tummy', now - hour, {}, { end: now - 50 * minute })), 'Tummy time, 10 min')
+  assert.equal(said(entry('custom', now, { what: 'x' }, { running: true }), 'Wren', { name: 'Walk' }), 'Wren: Walk since 3:00 pm')
+  assert.equal(said(entry('note', now, {}, { note: 'Wren feels hot' })), 'Note')
 })
 
 test('who the baby is, in one sentence for a doctor', () => {
@@ -134,8 +139,8 @@ test('a dose says what, how long ago and when, or that nobody is sure', () => {
 test('the page says when access ends in its last half hour', () => {
   assert.deepEqual(closing(null, now, us), [])
   assert.deepEqual(closing(now + 31 * minute, now, us), [])
-  assert.deepEqual(closing(now + 25 * minute, now, us), ['Access ends at 3:25 pm'])
-  assert.equal(openUntil(now + 3 * hour, now, us), 'Access until 6:00 pm')
+  assert.deepEqual(closing(now + 25 * minute, now, us), ['You can use this app until 3:25 pm'])
+  assert.equal(openUntil(now + 3 * hour, now, us), 'You can use this app until 6:00 pm today')
   assert.match(openUntil(now + 4 * day, now, us), /until Sat\w* 3:00 pm$/)
 })
 

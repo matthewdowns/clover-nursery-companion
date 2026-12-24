@@ -31,22 +31,36 @@ function Foods({ on, all, change }: { on: readonly string[]; all: readonly strin
   return (
     <>
       {shown.length > 0 && (
-        <div class="chips foods" role="group" aria-label={solids.lately}>
-          {shown.map((food) => <button key={food} aria-pressed={has(food)} onClick={() => change(has(food) ? on.filter((one) => one.toLowerCase() !== food.toLowerCase()) : [...on, food])}>{upper(food)}</button>)}
-        </div>
+        <fieldset class="choice">
+          <legend>{solids.foods}</legend>
+          <div class="chips foods">
+            {shown.map((food) => <button key={food} aria-pressed={has(food)} onClick={() => change(has(food) ? on.filter((one) => one.toLowerCase() !== food.toLowerCase()) : [...on, food])}>{upper(food)}</button>)}
+          </div>
+        </fieldset>
       )}
-      <Field key={on.join()} name={solids.add} value="" most={80} first={!shown.length} onSave={add} />
+      <Field key={on.join()} name={shown.length ? solids.other : solids.food} value="" most={80} first={!shown.length} onSave={add} />
     </>
   )
 }
 
 export function SolidsSheet() {
   const { meals } = useMeals(numberInView.value)
+  const [typed, type] = useState('')
+  const lately = known(meals, 12)
+  const foods = foodsOf(typed)
   const log = async (foods: string[]) => {
     const done = await other({ kind: 'solids', d: { foods: joined(foods) } })
     if (done.ok) swap(`entry/${done.id}`)
   }
-  return <Sheet kind="entry fed" title={solids.title(nameInView.value)}><InView /><Foods on={[]} all={known(meals, 12)} change={(foods) => void log(foods)} /></Sheet>
+  return (
+    <Sheet kind="entry fed" title={solids.title(nameInView.value)} foot={<button class="wide chief" disabled={!foods.length} onClick={() => void log(foods)}>{solids.save}</button>}>
+      <InView />
+      {lately.length > 0 && (
+        <fieldset class="choice"><legend>{solids.lately}</legend><div class="chips foods">{lately.map((food) => <button key={food} onClick={() => void log([food])}>{upper(food)}</button>)}</div></fieldset>
+      )}
+      <Field name={lately.length ? solids.other : solids.food} value="" most={80} first={!lately.length} onType={type} onSave={() => {}} />
+    </Sheet>
+  )
 }
 
 export function Meal({ entry, edit, more }: { entry: Entry<'solids'>; edit: (set: EntrySet) => void; more: boolean }) {

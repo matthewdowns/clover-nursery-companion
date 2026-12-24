@@ -1,15 +1,15 @@
 // The buttons. Hills and Bloom share all of them, and Blocks has its own.
 import { computed } from '@preact/signals'
-import { nextSideFor, numberInView, several } from '../../children.ts'
+import { forThem, nextSideFor, numberInView, several } from '../../children.ts'
 import type { Entry, Kind } from '../../core/index.ts'
 import { during } from '../../day/log.ts'
 import { canChange, clover, family, here, may, noFeeds, off, tiles } from '../../state.ts'
 import { Icon, type IconName } from '../../ui/icons.tsx'
-import { Unseen } from '../../ui/kit.tsx'
 import { open } from '../../ui/route.ts'
 import { lower } from '../../words/entries.ts'
+import { feedThem } from '../../words/shelf.ts'
 import {
-  type BelowAct, diaperTile, diaperToTell, type FeedAct, type FeedButton, feedSay, type Here, keys, otherTile, otherToTell, sleepTile, sleepToTell, type Tile,
+  type BelowAct, diaperTile, diaperToTell, type FeedAct, type FeedButton, type FeedSay, feedSay, type Here, inFull, keys, otherTile, otherToTell, sleepTile, sleepToTell, type Tile,
 } from '../../words/today.ts'
 import { things } from '../things.ts'
 import { asking, diaper, fallAsleep, feed, other, stop, stopFeed, switchSide, wakeUp } from './acts.ts'
@@ -54,22 +54,20 @@ export function Sign({ act }: { act: FeedAct }) {
 }
 const inRing: FeedAct[] = ['left', 'right']
 
-// What a small key says, and the rest of it for a screen reader
-export const Around = ({ of: { name, around } }: { of: FeedButton }) => (
-  <span>{around?.[0] && <Unseen>{around[0]}</Unseen>}{name}{around?.[1] && <Unseen>{around[1]}</Unseen>}</span>
-)
-export function FeedButtons() {
-  const { main, beside, running } = feeds.value
+// On a shelf, whatever somebody taps is about the child whose name is on it.
+export function FeedButtons({ of: { main, beside, running } = feeds.value, whose }: { of?: FeedSay; whose?: { number: number; name: string } }) {
+  const on = (act: () => void) => (whose ? forThem(whose.number, act) : act)
+  const label = (one: FeedButton) => (whose ? feedThem(whose.name) : '') + inFull(one)
   return (
     <div class={`feed ${running ? 'running' : ''}`}>
-      <button class="main" onClick={() => press(main.act, true)}>
+      <button class="main" aria-label={label(main)} onClick={on(() => press(main.act, true))}>
         <span class="disc" aria-hidden="true"><Sign act={main.act} /></span>
         <span class="text"><b>{main.name}</b> {main.small && <small>{main.small}{main.why && <span class="full">, <span>{main.why}</span></span>}</small>}</span>
       </button>
       {beside.map((one) => (
-        <button class="side" key={one.act} onClick={() => press(one.act)}>
-          {one.small ? <span class="much" aria-hidden="true">{one.small}</span> : inRing.includes(one.act) ? <span class="letter" aria-hidden="true"><Sign act={one.act} /></span> : one.act !== 'amount' && <Sign act={one.act} />}
-          <Around of={one} />
+        <button class="side" key={one.act} aria-label={label(one)} onClick={on(() => press(one.act))}>
+          {one.small ? <span class="much">{one.small}</span> : inRing.includes(one.act) ? <span class="letter"><Sign act={one.act} /></span> : one.act !== 'amount' && <Sign act={one.act} />}
+          <span>{one.name}</span>
         </button>
       ))}
     </div>

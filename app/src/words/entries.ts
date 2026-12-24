@@ -22,8 +22,9 @@ export function amount(ml: number | undefined, { units }: Local): string {
   return `${unit === 'oz' ? text.replace(/^(\d+)\.(25|5|75)$/, (_, whole: string, part: string) => (whole === '0' ? '' : whole) + parts[part]) : text} ${unit}`
 }
 
-export const contentsWords: Record<string, string> = { milk: 'Breast milk', formula: 'Formula', mixed: 'Milk and formula', donor: 'Donor milk' }
+export const contentsWords: Record<string, string> = { milk: 'Breast milk', formula: 'Formula', mixed: 'Breast milk and formula', donor: 'Donor milk' }
 
+export const muchWords: Record<string, string> = { small: 'a little', medium: 'medium amount', large: 'a lot' }
 export const diaperWords = ({ d }: Diaper) =>
   ({ wet: 'Wet diaper', dirty: 'Dirty diaper', both: 'Wet and dirty diaper', unknown: 'Diaper' })[d.what ?? 'unknown']
 
@@ -112,8 +113,10 @@ export function details(one: Entry, now: number, local: Local, unit = ''): strin
     }
     case 'solids':
       return some(one.d.foods)
-    case 'diaper':
-      return some(one.d.size !== 'unknown' && one.d.size, one.d.colour !== 'unknown' && one.d.colour, one.d.rash && 'rash')
+    case 'diaper': {
+      const { what = 'unknown', size = '', colour, rash } = one.d
+      return some(what === 'unknown' && 'wet or dirty not noted', muchWords[size], colour === 'grey' ? 'gray' : colour !== 'unknown' && colour, rash && 'rash')
+    }
     case 'medicine': {
       const reason = one.d.reason?.trim()
       return some(amountOf(one), reason && `for ${lower(reason)}`)

@@ -2,15 +2,19 @@
 import type { Entry } from '../core/index.ts'
 import type { Measure, Point } from '../screens/care/points.ts'
 import type { Notes } from '../screens/care/sums.ts'
+import { of } from './children.ts'
 import { lengthWords, weight } from './entries.ts'
+import { more, openNames } from './more.ts'
 import { ageAt, clockTime, fullAge, fullDate, long, longDate, many, shortDate, spanWords, when, type Local } from './time.ts'
 
 // ---- Calling somebody ----
 
-export const callDoctor = 'Call your doctor'
-export const signs = 'When to call the doctor'
-export const callOutOfHours = 'Call the after-\u2060hours line' // It never breaks at the hyphen.
-export const addDoctor = 'Add your doctor’s number'
+// `child` when there's one. The family may have named the line for the night, "Nurse line".
+export const doctorOf = (child: string) => (child ? `${of(child)} doctor` : 'Doctor')
+export const callDoctor = (child: string) => `Call ${child ? doctorOf(child) : 'the doctor'}`
+export const callOutOfHours = (name: string) => `Call ${name || 'the after-\u2060hours line'}` // It never breaks at the hyphen.
+export const addDoctor = 'Add the doctor’s number', numbers = 'Phone numbers'
+export const { signs } = more
 export const whereAreYou = 'Choose your country to see phone numbers'
 export const inUs = 'United States'
 export const inUk = 'United Kingdom'
@@ -37,22 +41,24 @@ export const notSure = 'Time unknown'
 // ---- Medicine ----
 
 export const medicine = 'Medicine'
+export const givenDay = 'Given in the last 24 hours'
 export const pastDay = 'Last 24 hours'
-export const nothingGiven = 'None in the last 24 hours'
-export const nothingHere = 'None on this phone in the last 24 hours'
-export const asking = 'Loading…'
+export const nothingGiven = 'No medicine logged in the last 24 hours'
+export const nothingHere = 'No medicine logged on this phone in the last 24 hours'
+export const asking = 'Loading the last 24 hours…'
 export const unnamed = 'Medicine'
-export const givenBefore = 'Recent'
+export const logDose = 'Log a dose'
 export const another = 'Other medicine'
-export const whatItWas = 'Name'
+export const whatItWas = 'Medicine name'
 export const howMuch = 'Dose'
 export const reason = 'Reason'
 export const whoGave = 'Given by'
-export const moreAboutIt = 'Add details'
+export const moreAboutIt = (several: boolean) => (several ? 'Add reason and who gave it' : 'Add reason')
+export const saveDose = 'Save dose'
 export const changeDose = 'Edit medicine'
 export const changeReading = 'Edit temperature'
-export const nothingFor = (name: string) => (name ? `None for ${name} in the last 24 hours` : nothingGiven)
-export const nothingHereFor = (name: string) => (name ? `None for ${name} on this phone in the last 24 hours` : nothingHere)
+export const nothingFor = (name: string) => (name ? `No medicine logged for ${name} in the last 24 hours` : nothingGiven)
+export const nothingHereFor = (name: string) => (name ? `No medicine logged for ${name} on this phone in the last 24 hours` : nothingHere)
 // Twins may well share a bottle, so what the other one just had is said in full.
 export const hadToo = (what: string, minutes: number | undefined) =>
   ` had ${what}, ${minutes === undefined ? 'time unknown' : minutes < 1 ? 'just now' : `${long(minutes)} ago`}`
@@ -60,12 +66,14 @@ export const typeTheTime = 'Enter time'
 
 const by = (name: string) => (name === 'you' ? 'You' : name || 'Someone')
 
-// Never says what to do. It asks whether two people wrote down one dose.
-export function sameDose({ name, at, sure }: { name?: string | undefined; at: number; sure: boolean }, who: string, local: Local): string {
-  return `${by(who)} logged ${name ?? 'this'}${sure ? ` at ${clockTime(at, local).replace(' ', '\u00a0')}` : ''}. Is this the same dose?`
+// Never says what to do. It asks whether two people wrote down one dose. `also` is what the form says, if it has another name.
+export function sameDose({ name, at, sure }: { name: string; at: number; sure: boolean }, who: string, local: Local, also?: string): string {
+  const asks = also === undefined ? 'Did you give it a second time?' : `Did you give ${also || 'another medicine'} as well?`
+  return `${by(who)} logged ${name}${sure ? ` at ${clockTime(at, local).replace(' ', '\u00a0')}` : ''}. ${asks}`
 }
-export const same = 'Same dose'
-export const different = 'New dose'
+export const same = 'No, it’s already logged'
+export const different = (old = false) => `Yes, ${old ? 'save' : 'log'} it`
+export const nextDose = 'Clover doesn’t know when the next dose is allowed. Read the label or ask the doctor.'
 
 export const mayMiss = (heardAt: number | null, now: number, local: Local) =>
   `Clover is offline. Some entries${heardAt === null ? '' : ` after ${when(heardAt, now, local)}`} may be missing.`
@@ -73,12 +81,12 @@ export const mayMiss = (heardAt: number | null, now: number, local: Local) =>
 // ---- Temperature ----
 
 export const temperature = 'Temperature'
-export const howTaken = 'Measured'
+export const howTaken = 'How it was measured'
 export const ways = [['underarm', 'Underarm'], ['ear', 'Ear'], ['forehead', 'Forehead'], ['rectal', 'Rectal'], ['mouth', 'Oral']] as const
 export const otherScale = (unit: 'C' | 'F') => `°${unit}. Change to °${unit === 'C' ? 'F' : 'C'}`
 export const range = (low: number, high: number, unit: 'C' | 'F') => `From ${low} to ${high} °${unit}`
 export const changeDigits = 'Edit temperature'
-export const earlier = 'Earlier'
+export const earlier = 'Logged in the last 7 days'
 
 // ---- Growth ----
 
@@ -89,7 +97,7 @@ export const atVisit = 'At the doctor'
 export const atHome = 'At home'
 export const bornMark = 'Born'
 export const noneYet: Record<Measure, string> = { weight: 'No weight logged', length: 'No length logged', head: 'No head size logged' }
-export const newSizes = 'Add weight and length'
+export const newSizes = openNames.growth
 export const sizesOn = (at: number, local: Local) => `Weight and length on ${shortDate(at, local)}`
 export const showList = 'Show list'
 export const hideList = 'Hide list'
@@ -200,7 +208,7 @@ export const whenBorn = 'At birth'
 export const anotherDay = 'Another day'
 export const pickDay = 'Pick a date'
 export const whichDay = 'Date'
-export const whereWas = 'Where'
+export const whereWas = 'Measured'
 
 // ---- Saving ----
 

@@ -1,6 +1,6 @@
 // Everything to read, on one sheet of paper: the family's own words, the numbers, and what someone wrote down here
 import { useEffect, useState } from 'preact/hooks'
-import { whose } from '../../children.ts'
+import { onlyName, whose } from '../../children.ts'
 import { howToOf, type Entry } from '../../core/index.ts'
 import { children, clover, entries, family, flowers, items, local, look, may, me, nameOf, night, now, off } from '../../state.ts'
 import { choices, choose, looks, type Choices } from '../../ui/choices.ts'
@@ -8,35 +8,50 @@ import { Icon } from '../../ui/icons.tsx'
 import { Choice, dial, Toggle } from '../../ui/kit.tsx'
 import { pickLook, turnNight } from '../../ui/looks.ts'
 import { open } from '../../ui/route.ts'
-import { details, title } from '../../words/entries.ts'
-import { about, callWords, cardsFor, doctorName, doseWords, helper, nightName, openUntil, otherName, parentName, phoneWords, saveWords } from '../../words/helper.ts'
+import { callDoctor, callOutOfHours, signs } from '../../words/care.ts'
+import { tied } from '../../words/days.ts'
+import { sleepCard } from '../../words/health.ts'
+import { about, callWords, cardsFor, doseWords, helper, inOwn, notesFrom, openUntil, otherName, parentName, phoneWords, saveWords, tellsSleep } from '../../words/helper.ts'
 import { lookWords } from '../../words/looks.ts'
 import { when } from '../../words/time.ts'
+import { From } from '../care/told.tsx'
+import { sentencesOf } from '../days/find.ts'
 import { callable, contacts } from './calls.tsx'
 import { mine } from './mine.ts'
 
 function HowTo() {
-  const cards = cardsFor(howToOf(clover.single('howTo')), family.value.country)
+  const cards = howToOf(clover.single('howTo'))
+  const sleep = tellsSleep(cards) ? undefined : sleepCard(family.value.country)
+  const parents = contacts.value.parents.flatMap((one) => one.name || []) // Clover tells a helper of nobody else.
   return (
-    <section>
-      <h2>{helper.howTo}</h2>
-      {cards.map(({ title: name, text }, i) => <div key={i} class={text.length < 150 && !i ? 'howto short' : 'howto'}>{name && <h3>{name}</h3>}{text && <p>{text}</p>}</div>)}
-    </section>
+    <>
+      {sleep && <section><h2>{helper.sleep}</h2><div class="howto short"><p>{sleep.lead}</p></div>{sleep.lines.map((one) => <p key={one}>{one}</p>)}<From from={sleep.from} /></section>}
+      {cards.length > 0 && (
+        <section>
+          <h2>{notesFrom(parents)}</h2>
+          {cardsFor(cards).map(({ title: name, text }, i) => <div key={i} class={text.length < 150 && !i ? 'howto short' : 'howto'}>{name && <h3>{name}</h3>}{text && <p>{text}</p>}</div>)}
+        </section>
+      )}
+    </>
   )
 }
 
 function Numbers() {
   const { parents, doctor, outOfHours, others } = contacts.value
-  const first = callable(parents, parentName)
-  const rest = [...callable([doctor], doctorName), ...callable([outOfHours], nightName), ...callable(others.filter((one) => one.name !== nameOf(me.value)), otherName)]
+  const first = callable(parents, parentName).map(({ name, phone }) => ({ words: callWords(name), who: '', phone }))
+  const rest = [
+    ...(doctor?.phone ? [{ words: callDoctor(onlyName.value), who: doctor.name, phone: doctor.phone }] : []),
+    ...(outOfHours?.phone ? [{ words: callOutOfHours(outOfHours.name), who: '', phone: outOfHours.phone }] : []),
+    ...callable(others.filter((one) => one.name !== nameOf(me.value)), otherName).map(({ name, phone }) => ({ words: callWords(name), who: '', phone })),
+  ]
   return (
     <section class="numbers">
       <h2>{helper.numbers}</h2>
       {children.value.map((one) => <p key={one.id}>{about(one, now.value, local.value)}</p>)}
-      <button class="wide" onClick={() => open('signs')}>{helper.signs}</button>
-      {[...first, ...rest].map(({ name, phone }, i) => (
-        <a key={phone + name} class={i < first.length ? 'chief' : undefined} href={dial(phone)} aria-label={`${callWords(name)}, ${phone}`}>
-          <span><b>{name}</b><small>{phoneWords(phone)}</small></span><Icon name="call" size={30} />
+      <button class="wide" onClick={() => open('signs')}>{signs}</button>
+      {[...first, ...rest].map(({ words, who, phone }, i) => (
+        <a key={phone + words} class={i < first.length ? 'chief' : undefined} href={dial(phone)}>
+          <span><b>{words}</b> <small>{[who, phoneWords(phone)].filter(Boolean).join(', ')}</small></span><Icon name="call" size={30} />
         </a>
       ))}
     </section>
@@ -74,18 +89,18 @@ function Own() {
   const [all, setAll] = useState(false)
   const own = mine.value
   if (!own.length) return null
-  const nameFor = (one: Entry) => (one.kind === 'custom' ? items.value.find((two) => two.id === one.d.what)?.name ?? '' : '')
   return (
     <section class="wrote">
       <h2>{helper.own}</h2>
       <ul>
         {own.slice(0, all ? undefined : 6).map((one) => {
-          const more = details(one, now.value, local.value)
+          const [words, more] = inOwn(one, now.value, local.value, one.kind === 'custom' ? items.value.find((two) => two.id === one.d.what) : undefined, whose(one))
           return (
             <li key={one.id}>
               <button onClick={() => open(`entry/${one.id}`)}>
                 <time>{when(one.at, now.value, local.value)}</time>
-                <span><b>{title(one, nameFor(one))}</b>{more && ` ${more}`}{whose(one) && `, ${whose(one)}`}{saveWords[clover.entries.value.get(one.id)?.save ?? 'saved']}</span>
+                <span><b>{tied(words)}</b>{more && `, ${tied(more)}`}{saveWords[clover.entries.value.get(one.id)?.save ?? 'saved']}{sentencesOf(one).map((text) => <q key={text}>{text}</q>)}</span>
+                <Icon name="later" size={18} width={2.4} />
               </button>
             </li>
           )
@@ -104,25 +119,25 @@ const sizes: { value: Choices['text']; name: string }[] = [
   { value: 'phone', name: helper.usual }, { value: 'larger', name: helper.larger }, { value: 'largest', name: helper.largest },
 ]
 
-function Foot() {
+const Foot = () => (
+  <section class="options">
+    <Choice title={helper.looks} options={looks.map((one) => ({ value: one, name: lookWords[one].name }))} value={look.value} onChange={(one) => pickLook(one)} />
+    <Choice title={helper.text} options={sizes} value={choices.value.text} onChange={(text) => choose({ text })} />
+    <Toggle name={helper.dark} on={night.value} onChange={(on) => turnNight(on)} />
+  </section>
+)
+
+export const Letter = () => {
   const { ends } = clover.state.value.you ?? {}
   return (
-    <section class="options">
-      <Choice title={helper.looks} options={looks.map((one) => ({ value: one, name: lookWords[one].name }))} value={look.value} onChange={(one) => pickLook(one)} />
-      <Choice title={helper.text} options={sizes} value={choices.value.text} onChange={(text) => choose({ text })} />
-      <Toggle name={helper.dark} on={night.value} onChange={(on) => turnNight(on)} />
-      {ends && <p>{openUntil(ends, now.value, local.value)}</p>}
-    </section>
+    <div class="leaflet">
+      {ends && <p class="until">{openUntil(ends, now.value, local.value)}</p>}
+      <HowTo />
+      <Numbers />
+      {!off.value.has('medicine') && <Medicine />}
+      <Own />
+      <Lamps />
+      <Foot />
+    </div>
   )
 }
-
-export const Letter = () => (
-  <div class="leaflet">
-    <HowTo />
-    <Numbers />
-    {!off.value.has('medicine') && <Medicine />}
-    <Own />
-    <Lamps />
-    <Foot />
-  </div>
-)
