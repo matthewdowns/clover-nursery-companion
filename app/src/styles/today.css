@@ -41,7 +41,7 @@
 .receipt b { font-weight: 650; font-size: calc(17 * var(--px)); line-height: calc(21 * var(--px)); letter-spacing: -.2px; }
 .receipt small { font-weight: 500; font-size: calc(14 * var(--px)); line-height: calc(16 * var(--px)); letter-spacing: 0; color: var(--receipt-soft); }
 /* The dot between two of these is only there if they stand on one line: at the beginning of a line it's cut off. */
-.receipt small { margin-left: -.8em; clip-path: inset(0 0 0 .8em); }
+.receipt small:has(> span) { margin-left: -.8em; clip-path: inset(0 0 0 .8em); }
 .receipt small > span { position: relative; display: inline-block; padding-left: .8em; }
 .receipt small i { position: absolute; left: 0; font-style: normal; white-space: pre; }
 @container slot (max-width: 345px) { .receipt .began-at { display: none; } }
