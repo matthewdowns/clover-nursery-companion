@@ -490,7 +490,9 @@ Clover remembers only the last erase. A phone that missed two sees an ID it does
 
 **`last` in `now`** leaves out entries more than an hour in the future, once Clover knows the time. A phone with a wrong clock made them. They still come with `entries`.
 
-**`room` in `now`:** each reading is `{value, quality, age}`, with `age` in seconds. `quality` is `missing`, `warming`, `good` or `reduced`. A `missing` one has no `value`. Its `age` says when the sensor was last read, and is null if that hasn't happened since Clover started.
+**`room` in `now`:** each reading is `{value, quality, age}`, with `age` in seconds. `quality` is `missing`, `warming`, `good` or `reduced`. The `value` of a `missing` one is null. Its `age` says when the sensor was last read, and is null if that hasn't happened since Clover started. `stuffy` is Clover's own judgment of the CO₂, and `airedAt` is the one in [`settings`](#settings), or null.
+
+**`night` in `now`** is `{"on": true, "why": "dark_room"}` or `"quiet_hours"`. By day there's no `why`.
 
 ### `GET say`
 
