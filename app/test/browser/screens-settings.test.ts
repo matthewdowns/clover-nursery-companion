@@ -63,6 +63,20 @@ describe('Settings', { concurrency: 4 }, () => {
   }
 
   for (const look of looks) {
+    test(`a doctor’s number is seen whole in setup, in ${look}`, () => visit({ width: 320, height: 568, look }, async (page) => {
+      page.setDefaultTimeout(5000)
+      await setUpTo(page)
+      for (const answer of [/^Use /, 'Not born yet', 'Not sure', 'Skip', 'Breast and bottle', 'Continue']) {
+        await page.waitForTimeout(450)
+        await page.getByRole('button', { name: answer }).first().tap()
+      }
+      const field = page.getByLabel('Doctor or midwife')
+      await field.fill('+44 20 7946 0958')
+      assert.ok(await field.evaluate((it) => it.scrollWidth <= it.clientWidth))
+    }))
+  }
+
+  for (const look of looks) {
     test(`Today has the two buttons that were chosen, in that order, in ${look}`, () => visit({ ...phone, look }, async (page) => {
       await open(page, 'settings/track')
       await sheet(page).getByRole('combobox', { name: 'First button' }).selectOption('medicine')

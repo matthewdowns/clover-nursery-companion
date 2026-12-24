@@ -62,7 +62,10 @@ export function Doctors({ done }: Step) {
     done()
   }
   const field = (name: string, value: string, set: (words: string) => void) => (
-    <label class="phone"><span>{name}</span><input type="tel" value={value} placeholder={number} maxLength={30} enterKeyHint="done" autoComplete="off" onInput={(e) => set(e.currentTarget.value)} /></label>
+    <label class="phone">
+      <span>{name}</span>
+      <input type="tel" value={value} placeholder={number} maxLength={30} enterKeyHint="done" autoComplete="off" style={{ '--letters': String((value || number).length) }} onInput={(e) => set(e.currentTarget.value)} />
+    </label>
   )
   return (
     <Ask

@@ -53,7 +53,7 @@
 .asking .bed button { min-height: 52px; display: grid; place-items: center; border-radius: 26px; }
 .asking .bed [aria-checked=true] { background: var(--petal); }
 .asking .bed [aria-checked=true] .flower { color: var(--main); }
-[data-look=hills][data-time=evening] .asking .bed button { --petal: var(--light); }
+[data-look=hills][data-time=evening] .asking :is(.bed, .people) button { --petal: var(--light); }
 .asking .mine { align-items: center; text-align: center; }
 .asking .mine .lamp { flex: 1 1 0; min-height: 0; width: 100%; max-height: calc(250 * var(--px)); margin: auto 0; padding: 8px 0; }
 .asking .mine [role=status] { display: block; min-height: 1.35em; }
@@ -72,6 +72,7 @@
 .phrase > span { display: block; }
 .asking .people { grid-template-columns: repeat(auto-fit, minmax(max(50% - var(--gap), 120 * var(--px)), 1fr)); }
 .asking .people .main { justify-content: flex-start; gap: 12px; text-align: left; overflow-wrap: anywhere; }
+[data-time=night] .asking .people .flower { color: inherit; } /* They pick a name here, so at night it's amber as everywhere. */
 
 /* What to tap on an iPhone, drawn as the iPhone draws it */
 .apple { --glass: rgb(255 255 255 / .94); --glass-ink: #111; --hit: #0a84ff; display: grid; justify-items: center; gap: min(12px, 1.6cqh); margin-top: 14px; font: 400 17px/22px -apple-system, system-ui, sans-serif; letter-spacing: -.02em; text-align: left; }
@@ -231,8 +232,7 @@
 [data-look=blocks] .asking .people .flower { color: currentColor; }
 [data-look=blocks]:is([data-time=evening], [data-time=night]) .asking .people { --on-petal: #1a110b; }
 [data-look=blocks][data-time=night] .asking .people .main:nth-child(n) { background: var(--body); color: var(--body-ink); }
-[data-look=blocks][data-time=night] .asking .people .flower { color: var(--petal); }
-[data-look=blocks] .asking .phone input { font-size: min(calc(56 * var(--px)), var(--wide) * .15); }
+[data-look=blocks] .asking .phone input { font-size: min(calc(56 * var(--px)), var(--wide) * .15, var(--wide) * 2.1 / var(--letters)); }
 [data-look=blocks] .asking .bed { background: var(--body); }
 [data-look=blocks]:not([data-time=night]) .asking[data-step=glow] { --body: #1a110b; --body-ink: #fdeadb; }
 [data-look=blocks] .asking[data-step=glow] [data-flower] { --petal: var(--dark); }
@@ -282,7 +282,7 @@
   [data-look=blocks] .asking .naming input { font-size: min(calc(60 * var(--px)), var(--wide) * 1.96 / var(--letters, 11)); }
   [data-look=blocks] .asking .body { padding-top: 10px; }
   [data-look=blocks] .asking .phone { margin: 0 0 6px; }
-  [data-look=blocks] .asking .phone input { font-size: min(calc(42 * var(--px)), var(--wide) * .12); }
+  [data-look=blocks] .asking .phone input { font-size: min(calc(42 * var(--px)), var(--wide) * .12, var(--wide) * 2.1 / var(--letters)); }
   [data-look=blocks] .asking .pick .main { min-height: 56px; padding: 12px 18px; }
 }
 
