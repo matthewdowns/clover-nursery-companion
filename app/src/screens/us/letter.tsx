@@ -39,6 +39,11 @@ function draftOf(one?: Entry<'letter'>): Draft {
     date: dateOf(opens || now.value + 365 * 86_400), ...recall<Partial<Draft>>(place(one?.id ?? '')),
   }
 }
+// One that was closed before it was saved
+export function begun(): { to?: string | undefined } | undefined {
+  const { text, to } = recall<Partial<Draft>>(place('')) ?? {}
+  return text?.trim() ? { to } : undefined
+}
 // Whoever has no name of their own yet, or changed it, is one of the children too.
 const childNamed = (name: string) => (others.value.some((one) => one.name === name) ? undefined : children.value.find((one) => one.name === name) ?? children.value[0])
 

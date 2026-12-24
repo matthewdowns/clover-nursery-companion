@@ -5,13 +5,14 @@ import { arrived, isFor, lettersOf } from '../../day/letters.ts'
 import { between } from '../../day/us.ts'
 import { children, clover, entries, expecting, family, local, look, me, nameOf, now, personAt } from '../../state.ts'
 import { Icon } from '../../ui/icons.tsx'
-import { open } from '../../ui/route.ts'
+import { open, place } from '../../ui/route.ts'
 import { Sheet } from '../../ui/sheet.tsx'
 import { pages } from '../../words/settings.ts'
 import { arrivedWords, betweenWords, heartFor, letter, livedWith, together, turn, us, whoIsIn } from '../../words/us.ts'
 import { Helplines } from '../care/hard.tsx'
 import { isGone, leave } from '../today/notes.ts'
 import { useHeart, type Sent } from './acts.ts'
+import { begun } from './letter.tsx'
 import { Letters } from './letters.tsx'
 import { OnItsWay, Said } from './said.tsx'
 import { longest, Scene, type Act, type Cell } from './scene.tsx'
@@ -58,7 +59,7 @@ function Home() {
 
   // A letter comes first for whoever waits for the baby, and for a parent alone.
   const writes = expecting.value || !to
-  const [name, small] = us.letter
+  const [name, small] = place.value && begun() ? letter.goOn : us.letter // Looks again once the letter closes
   const letterFirst: Act = { name, small, icon: 'letter', go: () => open('letter') }
   const heart: Act = { name: heartFor(others.value.map((one) => one.name)), small: us.seen(to), icon: 'heart', go: (button) => void send(button) }
   const acts = !to ? [letterFirst] : expecting.value ? [letterFirst, heart] : [heart, { name: turn.tell(to), small: us.sums(to), icon: 'switch', go: () => open('turn') } as const]
@@ -67,7 +68,7 @@ function Home() {
   const unread = folded.find((one) => arrived(one, now.value) && isFor(one, others.value.map(({ name }) => name)))
   const letters = folded.length + read.length > 0 && <button class="mail" onClick={() => open('us/letters')}><Icon name="letter" size={20} />{letter.all}</button>
   const without = [writes && 'letter', (expecting.value || paused) && 'first']
-  const doors = <div class="doors">{things.map((sheet) => !without.includes(sheet) && <button key={sheet} onClick={() => open(sheet)}><b>{us[sheet][0]}</b><small>{us[sheet][1]}</small></button>)}</div>
+  const doors = <div class="doors">{things.map((sheet) => !without.includes(sheet) && <button key={sheet} onClick={() => open(sheet)}><b>{sheet === 'letter' ? name : us[sheet][0]}</b><small>{sheet === 'letter' ? small : us[sheet][1]}</small></button>)}</div>
   const calls = <button onClick={() => open('us/helplines')}>{us.help}</button>
   const isIn = whoIsIn(helpers.value.map((one) => ({ name: nameOf(one.person ?? undefined) || one.name, ends: one.ends })), now.value, local.value)
   const helping = isIn && <button onClick={() => open('settings/people')}><span><b>{pages.people}</b><small>{isIn}</small></span></button>

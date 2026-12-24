@@ -183,7 +183,13 @@ textarea.hand { resize: none; caret-color: var(--fed); }
 .sheet.post.open > header .shut { background: var(--line); color: var(--sheet-ink); }
 .post > header:has(.whom) h2 { flex: none; }
 .whom { flex: 1; min-width: 48px; height: 48px; margin-left: -2px; appearance: none; background: none; border: 0; color: inherit; text-overflow: ellipsis; }
-.next { min-height: 48px; padding: 0 20px; border-radius: 24px; background: var(--chief); color: var(--chief-ink); font-weight: 600; font-size: calc(17 * var(--px)); }
+.next { flex: 0 1 auto; min-height: 48px; padding: 0 16px; border-radius: 24px; background: var(--chief); color: var(--chief-ink); font-weight: 600; font-size: calc(15 * var(--px)); line-height: 1.2; text-wrap: balance; }
+.sheet.post > header:has(.next) .whom { flex: 1 0 auto; max-width: 45%; }
+/* With very large text the button has a line of its own, and the paper begins under it. */
+[data-size=large] .sheet.post > header:has(.next) { flex-wrap: wrap; }
+[data-size=large] .sheet.post > header:has(.next) .whom { margin-right: auto; }
+[data-size=large] .next { order: 1; flex: 1 0 100%; }
+[data-size=large] .sheet.post:has(.next) .folio { padding-top: 130px; }
 
 .folio footer { display: flex; align-items: center; justify-content: flex-end; gap: 14px; margin: 30px 0; font: var(--title); font-size: calc(28 * var(--px)); line-height: 1.1; letter-spacing: var(--title-space); }
 .folio footer .blossom { flex: none; width: 60px; }

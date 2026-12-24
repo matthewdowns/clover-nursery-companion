@@ -58,6 +58,22 @@ describe('Days and Family', { concurrency: 4 }, () => {
     assert.ok(hours.length > 0 && hours.every((one) => / am$/.test(one.replace('\u00a0', ' '))), hours.join())
   }))
 
+  test('a letter that was closed before it was saved can be found again', () => visit(phone, async (page) => {
+    await open(page, 'us')
+    await tap(page, /^Write a letter/)
+    await sheet(page).getByRole('textbox', { name: 'Letter' }).fill('Dear Wren, today you laughed.')
+    await tap(page, 'Close')
+    await sheet(page).getByRole('button', { name: /^Continue letter\s*Draft saved on this phone$/ }).waitFor()
+    await tap(page, 'All letters')
+    await tap(page, /^Letter for Wren\s*Draft saved on this phone$/)
+    assert.equal(await sheet(page).getByRole('textbox', { name: 'Letter' }).inputValue(), 'Dear Wren, today you laughed.')
+    await tap(page, 'Choose when it opens')
+    await tap(page, 'Save letter')
+    await sheet(page).getByText('Letter saved').waitFor()
+    await tap(page, 'Done')
+    await sheet(page).getByRole('button', { name: /^Write a letter/ }).waitFor()
+  }))
+
   test('with twins, the name stays beside the date, and an entry that was moved says where it went', () => visit(phone, async (page) => {
     await open(page, 'days', 'twins')
     const about = page.locator('.picked > header')
