@@ -347,7 +347,8 @@ check('the second half of the app is slow, or never comes because the phone leav
   const { robin } = await family(kit)
   await robin.page.route(/\/a\//, (route) => route.continue()) // From now on, its browser keeps no files.
   const opened = async () => {
-    const come = robin.hold(/^\/a\/(everyone|rest)-/)
+    // While a style is on its way, Firefox asks for nothing else.
+    const come = robin.hold(kit.engine === 'firefox' ? /^\/a\/(everyone|rest)-.*\.js$/ : /^\/a\/(everyone|rest)-/)
     robin.asked()
     await robin.page.goto('about:blank')
     await robin.page.goto(home)
