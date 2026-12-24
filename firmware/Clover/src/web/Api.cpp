@@ -653,11 +653,14 @@ void Api::digest(uint32_t now) {
   });
 }
 
-bool Api::addRunning(uint64_t id) {
+// Half of the places are the parents', so nobody else can keep a feed from starting.
+uint8_t Api::mostRunning(const Who& who) { return who.parent() ? maxRunning : maxRunning / 2; }
+
+bool Api::addRunning(uint64_t id, uint8_t most) {
   for (uint8_t i = 0; i < runningCount_; ++i) {
     if (scratch_->running[i] == id) return true;
   }
-  if (runningCount_ == maxRunning) return false;
+  if (runningCount_ >= most) return false;
   scratch_->running[runningCount_++] = id;
   return true;
 }
@@ -1094,7 +1097,7 @@ void Api::create(const Json& entry, const ApiRequest& request, Result& result) {
     }
     now.set(kinds::fieldNumber, *number);
   }
-  if ((now.flags & flagRunning) && runningCount_ == maxRunning) {
+  if ((now.flags & flagRunning) && runningCount_ >= mostRunning(request.who)) {
     result.word = Result::Full;
     return;
   }
@@ -1229,7 +1232,7 @@ void Api::apply(const Json& change, const ApiRequest& request, Result& result) {
       result.shown = other;
       return;
     }
-    if ((now.flags & flagRunning) && runningCount_ == maxRunning && !addRunning(result.id)) {
+    if ((now.flags & flagRunning) && runningCount_ >= mostRunning(who) && !addRunning(result.id, mostRunning(who))) {
       result.word = Result::Full;
       return;
     }
@@ -1244,14 +1247,19 @@ void Api::apply(const Json& change, const ApiRequest& request, Result& result) {
   if (result.seq && (now.flags & flagRunning)) addRunning(result.id);
 }
 
-int Api::allowWriting(JsonOut& out) const {
-  if (log_.readOnly() == CareLog::ReadOnly::No) return 200;
-  return apiError(out, 503, "damaged", "Clover can show its log but can't add to it. See its health page.");
+int Api::allowWriting(const ApiRequest& request, JsonOut& out) const {
+  if (log_.readOnly() != CareLog::ReadOnly::No) {
+    return apiError(out, 503, "damaged", "Clover can show its log but can't add to it. See its health page.");
+  }
+  if (!request.who.parent() && access_.wrote(request.who.phone, request.now) >= Access::wroteMost) {
+    return apiError(out, 429, "wait", "Not saved. Too much was logged this way today. Use the app for now.");
+  }
+  return 200;
 }
 
-int Api::allowBatch(const Json& list, JsonOut& out) const {
+int Api::allowBatch(const ApiRequest& request, const Json& list, JsonOut& out) const {
   if (!list.isArray()) return badRequest(out, "That wasn't a list of changes.");
-  const int allowed = allowWriting(out);
+  const int allowed = allowWriting(request, out);
   if (allowed != 200) return allowed;
   uint8_t count = 0;
   for (Json change = list.first(); change.present(); change = change.next()) {
@@ -1260,8 +1268,9 @@ int Api::allowBatch(const Json& list, JsonOut& out) const {
   return 200;
 }
 
-int Api::commit(JsonOut& out) {
+int Api::commit(const ApiRequest& request, JsonOut& out) {
   digested_ = false;  // The running list may now hold entries that aren't saved.
+  const uint32_t bytes = log_.stagedBytes();
   switch (log_.commit()) {
     case CareLog::Saved::Yes: break;
     case CareLog::Saved::Full: return apiError(out, 409, "full", out.plain ? fullSay : "Clover is full. It's still on this phone.");
@@ -1269,19 +1278,20 @@ int Api::commit(JsonOut& out) {
       return apiError(out, 507, "not_saved", out.plain ? "Not saved. Try again in a moment."
                                                        : "Clover couldn't save that. It's still on this phone.");
   }
+  access_.wrote(request.who.phone, request.now, bytes);
   return 200;
 }
 
 int Api::save(const ApiRequest& request, JsonOut& out) {
   const Json list = request.body["changes"];
-  const int allowed = allowBatch(list, out);
+  const int allowed = allowBatch(request, list, out);
   if (allowed != 200) return allowed;
   digest(request.now);
   numbers_[0] = numbers_[1] = 0;
   Result* results = scratch_->results;
   uint8_t count = 0;
   for (Json change = list.first(); change.present(); change = change.next()) apply(change, request, results[count++]);
-  const int saved = commit(out);
+  const int saved = commit(request, out);
   if (saved != 200) return saved;
   const size_t from = out.size();
   const uint32_t utc = this->utc(request.now);
@@ -1409,7 +1419,7 @@ void Api::keep(const Json& entry, const ApiRequest& request, Result& result) {
 
 int Api::restore(const ApiRequest& request, JsonOut& out) {
   const Json list = request.body["entries"];
-  const int allowed = allowBatch(list, out);
+  const int allowed = allowBatch(request, list, out);
   if (allowed != 200) return allowed;
   digest(request.now);
   Result* results = scratch_->results;
@@ -1427,7 +1437,7 @@ int Api::restore(const ApiRequest& request, JsonOut& out) {
       full = result.word == Result::Full;
     }
   }
-  const int saved = commit(out);
+  const int saved = commit(request, out);
   if (saved != 200) return saved;
   const size_t from = out.size();
   out.open('{');

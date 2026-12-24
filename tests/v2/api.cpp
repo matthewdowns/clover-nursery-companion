@@ -961,6 +961,43 @@ void fullTests() {
   }
 }
 
+// A lost sticker, or an automation gone wrong, writes as much as it can.
+void floodTests() {
+  board::blank();
+  Home clover;
+  auto key = [&](const char* may) {
+    assert(clover.post("access/key", string(R"({"name":"Sticker","may":)") + may + "}") == 200);
+    return clover.known(clover.member("key").c_str());
+  };
+  const Who lost = key(R"(["note","bath"])"), other = key(R"(["diaper"])");
+  const string note = "\"kind\":\"note\",\"note\":\"" + string(900, 'x') + "\"";
+  const auto floods = [&](uint32_t from) {
+    uint32_t count = 0;
+    string word;
+    while ((word = clover.save(create(idOf(from + count).c_str(), note.c_str()), lost)) == "saved") ++count;
+    assert(word == "429" && clover.retryAfter == 60 && clover.says("Too much was logged this way"));
+    return count;
+  };
+  const uint32_t first = floods(0);
+  assert(first > 60 && first < 75);
+  assert(clover.post("log", R"({"what":"note","text":"More"})", lost) == 429 && clover.says("Use the app"));
+  // Everybody else goes on.
+  assert(clover.save(create(a, R"("kind":"diaper")"), other) == "saved" && clover.save(create(b, note.c_str())) == "saved");
+  clover.now += 86400000;
+  const uint32_t next = floods(first);
+  assert(next > 14 && next < 20);
+
+  // Nor can it keep a feed from starting.
+  clover.now += 2 * 86400000;
+  string word;
+  uint32_t baths = 0;
+  while ((word = clover.save(create(idOf(1000 + baths).c_str(), R"("kind":"bath","running":true)"), lost)) == "saved") ++baths;
+  assert(word == "full" && baths == 32);
+  const string bath = idOf(2000), run = edit(bath.c_str(), 1, R"({"running":true})");
+  assert(clover.save(create(bath.c_str(), R"("kind":"bath","end":1798000060)"), lost) == "saved" && clover.save(run, lost) == "full");
+  assert(clover.save(create(c, R"("kind":"breast","running":true,"d":{"sides":[{"side":"left","at":1798000000}]})")) == "saved");
+}
+
 void damagedTests() {
   // Storage that can't be read must not look like a new Clover, to a phone or to a stranger.
   board::blank();
@@ -2692,6 +2729,7 @@ int main() {
   pagingTests();
   aheadTests();
   fullTests();
+  floodTests();
   damagedTests();
   restoreTests();
   droppedTests();

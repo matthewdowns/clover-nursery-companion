@@ -177,6 +177,8 @@ In `changes` and `log`, a helper can:
 
 For anyone else's entry it gets `unknown`, so it never learns what else is in the log.
 
+**Neither a helper nor a key can fill the log.** Each may write 64 KB at once, which is about 1,800 diapers, and 17 KB a day after that. Then `changes` and `log` answer 429 `wait`. Nor can they have more than 32 entries running, so there's always a place for a parent's.
+
 **A key** gets `now` with `room` or `care`, showing only that part and no `zone`; `doses` with `care`; `room/history` with `room`; `lights` and `lights/cue` with `lights`, which `now` then has too; `changes` and `log` if it may log any kind; and `say` about what it may see.
 
 ## Wi-Fi

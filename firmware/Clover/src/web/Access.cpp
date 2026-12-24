@@ -547,6 +547,16 @@ Access::Outcome Access::remove(uint32_t phone) {
   return Outcome::Done;
 }
 
+uint32_t Access::wrote(uint32_t phone, uint32_t now, uint32_t bytes) {
+  std::lock_guard<std::mutex> hold(lock_);
+  const int i = placeOf(phone);
+  if (i < 0) return 0;
+  Place& place = places_[i];
+  const uint32_t past = (now - place.wroteAt) / wroteMs;
+  place.wroteAt += past * wroteMs;
+  return place.wrote = (place.wrote > past ? place.wrote - past : 0) + bytes;
+}
+
 Access::Phone Access::phoneOf(const Place& place, uint32_t utc) {
   Phone out;
   out.grant = place.grant;

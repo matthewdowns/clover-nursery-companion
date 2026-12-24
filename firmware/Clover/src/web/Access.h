@@ -137,6 +137,11 @@ class Access {
   Outcome invite(const Grant& grant, uint32_t utc, Code& code, Who& who);
   Outcome change(uint32_t phone, const Grant& grant);  // All but its role
   Outcome remove(uint32_t phone);
+  // What a helper's phone or a key wrote lately, in bytes, with these. One is forgotten every five seconds. Nobody
+  // comes near the most by hand, but a lost sticker or an automation gone wrong would fill the log.
+  static constexpr uint32_t wroteMost = 65536;
+  static constexpr uint32_t wroteMs = 5000;
+  uint32_t wrote(uint32_t phone, uint32_t now, uint32_t bytes = 0);
   // The phone in this place, from 0 to maxPlaces - 1. False if there's none.
   bool at(uint8_t place, uint32_t utc, Phone& out) const;
   bool find(uint32_t phone, uint32_t utc, Phone& out) const;
@@ -162,6 +167,8 @@ class Access {
     Grant grant;
     bool seen = false;
     uint32_t seenAt = 0;
+    uint32_t wrote = 0;
+    uint32_t wroteAt = 0;
   };
   struct Handover {
     Code code = "";

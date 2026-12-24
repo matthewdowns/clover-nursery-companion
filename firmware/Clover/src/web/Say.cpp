@@ -215,7 +215,7 @@ struct Api::Talk {
 };
 
 int Api::tap(const ApiRequest& request, JsonOut& out) {
-  const int allowed = allowWriting(out);
+  const int allowed = allowWriting(request, out);
   return allowed == 200 ? Talk(*this, request, out).tap() : allowed;
 }
 
@@ -452,7 +452,7 @@ int Api::Talk::send(int open) {
   if (result.word != Result::Saved && result.word != Result::Same) {
     return tell("Not saved. Open Clover to see what's written there.", 409);
   }
-  const int saved = api.commit(out);
+  const int saved = api.commit(request, out);
   if (saved == 200) done = api.log_.latest(result.id);
   return saved;
 }
