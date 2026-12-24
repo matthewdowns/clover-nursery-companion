@@ -1,4 +1,5 @@
 // Digits, without the phone's own keyboard, which is bright at night and slow to come. A real keyboard works too.
+import type { ComponentChildren } from 'preact'
 import { useEffect, useRef, useState } from 'preact/hooks'
 import { controls } from '../words/controls.ts'
 import { Icon } from './icons.tsx'
@@ -15,6 +16,9 @@ export function useTyped(fits: RegExp, first = '') {
   })
   return [typed, press, setTyped] as const
 }
+
+// Amounts that need no digits
+export const Quick = ({ name, children }: { name: string; children: ComponentChildren }) => <fieldset class="quick"><legend>{name}</legend><div class="chips">{children}</div></fieldset>
 
 export function Pad({ press, point = false }: { press: (key: string) => void; point?: boolean }) {
   useEffect(() => {

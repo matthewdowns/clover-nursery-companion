@@ -9,7 +9,7 @@ import { rest } from '../../ui/press.ts'
 import { shut, swap } from '../../ui/route.ts'
 import { Sheet } from '../../ui/sheet.tsx'
 import { InView } from '../../ui/whose.tsx'
-import { catchUp, headline, late, times } from '../../words/entry.ts'
+import { catchUp, diaper, headline, late, times } from '../../words/entry.ts'
 import { clockTime, long, spanWords } from '../../words/time.ts'
 import { other } from '../today/acts.ts'
 import { Hold } from './hold.tsx'
@@ -86,13 +86,21 @@ export function Past() {
   return (
     <Sheet
       kind={`entry ${tone}`} title={<Headline parts={headline(one, now.value, local.value)} assumed={one.assumed} />}
-      foot={<button class="wide chief" onClick={() => void save()}>{times.save(end === undefined ? clockTime(at, local.value) : spanWords(at, end, local.value))}</button>}
+      foot={<button class="wide chief" onClick={() => void save()}>{late.save(one, end === undefined ? clockTime(at, local.value) : spanWords(at, end, local.value))}</button>}
     >
       <div class="its">
         <InView />
-        {same.length > 1 && <div class="chips tight" role="group">{same.map((what) => <button key={what} aria-pressed={whatIs(one) === what} onClick={() => (draft.value = make(what))}>{late.short[what]}</button>)}</div>}
+        {same.length > 1 && (
+          <fieldset class="choice">
+            <legend>{diaper.what}</legend>
+            <div class="chips tight">{same.map((what) => <button key={what} aria-pressed={whatIs(one) === what} onClick={() => (draft.value = make(what))}>{late.short[what]}</button>)}</div>
+          </fieldset>
+        )}
         <When entry={one} edit={edit} />
-        <Hours one={one} move={(to) => (draft.value = timed(one, to, end && end + to - at))} />
+        <div>
+          <h3>{late.drag}</h3>
+          <Hours one={one} move={(to) => (draft.value = timed(one, to, end && end + to - at))} />
+        </div>
         {end !== undefined && (
           <Sentence lead={times.took} tail={one.kind === 'sleep' ? '' : times.min}>
             {late.lengths[one.kind === 'sleep' ? 'sleep' : 'feed'].map(([many, words]) => <button key={many} aria-label={long(many)} aria-pressed={Math.round((end - at) / minute) === many} onClick={() => (draft.value = timed(one, end - many * minute, end))}>{words}</button>)}
@@ -102,6 +110,12 @@ export function Past() {
       </div>
     </Sheet>
   )
+}
+
+// "9 am", then "10" and "11", and "12 pm"
+function hourWords(utc: number, first: boolean): string {
+  const words = clockTime(utc, local.value).replace(':00', '')
+  return first || words.startsWith('12 ') ? words : words.replace(/ .m$/, '')
 }
 
 // The last hours with what's already there, and the new one to put in its place
@@ -125,9 +139,9 @@ function Hours({ one, move }: { one: Entry; move: (at: number) => void }) {
     >
       {(place) => (
         <>
-          {hours.map((utc) => <i key={utc} class="hour" style={place(utc)}><span>{clockTime(utc, local.value).replace(':00', '').replace(/ .m$/, '')}</span></i>)}
+          {hours.map((utc, i) => <i key={utc} class="hour" style={place(utc)}><span>{hourWords(utc, !i)}</span></i>)}
           {near.map((each) => <i key={each.id} class={`was ${each.kind === 'sleep' ? 'slept' : each.kind === 'diaper' ? 'changed' : 'fed'}`} style={place(each.at, each.end ?? each.at)} />)}
-          <i class="spell put" style={place(one.at, last)} />
+          <i class={`spell put ${one.end ? '' : 'dot'}`} style={place(one.at, last)} />
         </>
       )}
     </Hold>

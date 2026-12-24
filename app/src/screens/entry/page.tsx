@@ -8,11 +8,10 @@ import { rest as everything } from '../../ui/rest.ts'
 import { open } from '../../ui/route.ts'
 import { Sheet } from '../../ui/sheet.tsx'
 import { ItsChild } from '../../ui/whose.tsx'
-import { guessWords, headline, lost, plain, rest, type Part } from '../../words/entry.ts'
-import { keys } from '../../words/today.ts'
+import { endWords, foot, guessWords, headline, lost, plain, rest, type Part } from '../../words/entry.ts'
 import { refused } from '../../words/trouble.ts'
 import { Apart } from './apart.tsx'
-import { Foot } from './foot.tsx'
+import { Foot, repeated } from './foot.tsx'
 import { Details } from './parts.tsx'
 import { setOf, spanOf, tidy, type Span } from './spells.ts'
 import { Late, Timeline, When } from './times.tsx'
@@ -72,12 +71,14 @@ function General({ id, known: { seen, entry: is, why } }: { id: string; known: R
   const [draft, setDraft] = useState<Entry>()
   const [wrong, setWrong] = useState('')
   const [last, setLast] = useState<Receipt>() // The last change made here, to take back
+  useEffect(() => () => { if (repeated.value === id) repeated.value = '' }, [])
   if (!is) return <Sheet kind="entry" title={lost.title}>{why && <p class="aside">{why}</p>}</Sheet>
 
   const time = now.value
   const entry = draft ?? is // With what a finger moves at this moment
   const span = spanOf(entry, time)
-  const parts = headline(entry, time, local.value, is.kind === 'custom' ? items.value.find((one) => one.id === is.d.what) : undefined)
+  const item = is.kind === 'custom' ? items.value.find((one) => one.id === is.d.what) : undefined
+  const parts = headline(entry, time, local.value, item)
 
   const act = async (work: Promise<Outcome>) => {
     const mine = (turn.current += 1)
@@ -109,13 +110,15 @@ function General({ id, known: { seen, entry: is, why } }: { id: string; known: R
       title={<Headline parts={parts} assumed={is.assumed} type={(of) => (typed[of] && !removed ? () => open(`${typed[of]}/${id}`) : undefined)} />}
       foot={is.running && !removed && (
         <div class={side ? 'both' : ''}>
-          <button class="wide chief" onClick={() => void act(clover.stop(id))}>{is.kind === 'sleep' ? keys.awake : rest.stop}</button>
-          {side && <button class="wide" onClick={() => void act(clover.switchSide(id, otherSide(side)))}>{rest.switch}</button>}
+          <button class="wide chief" onClick={() => void act(clover.stop(id))}>{endWords(is, item?.name)}</button>
+          {side && <button class="wide" onClick={() => void act(clover.switchSide(id, otherSide(side)))}>{rest.switch(otherSide(side))}</button>}
         </div>
       )}
     >
       {seen?.held && <Apart seen={seen} />}
       {wrong && <p class="wrong" role="alert"><Icon name="warning" size={22} />{wrong}</p>}
+      {repeated.value === id && !removed && <p class="sure" role="status"><Icon name="check" size={20} width={2.4} />{foot.again}</p>}
+      {removed && <p class="sure" role="status"><Icon name="close" size={20} width={2.4} />{foot.removed}</p>}
       {!removed && guess && (
         <div class="sure"><p>{guess.words}</p><button onClick={() => edit({ assumed: null })}><Icon name="check" size={20} width={2.4} />{guess.yes}</button></div>
       )}

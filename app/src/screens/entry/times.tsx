@@ -44,7 +44,7 @@ export function When({ entry, edit }: Omit<Props, 'stop'>) {
           : end === undefined ? <>{from} {agoWords(at, time, local.value)}</>
           : <>{dayWords(at, time, local.value)}, <span>{from} {times.to} {at0(end, 'end', times.whenEnd)}</span></>}
       </p>
-      {!running && end === undefined && offer && <Sentence name={times.was} tail={times.ago} last={quick([60, 120, 180])}>{quick([10, 30])}</Sentence>}
+      {!running && end === undefined && offer && <Sentence lead={times.was} tail={times.ago} last={quick([60, 120, 180])}>{quick([10, 30])}</Sentence>}
       {!running && end === undefined && lasts(entry) && (
         <Sentence lead={times.took} tail={times.min}>
           {[5, 10, 20, 30].map((one) => <button key={one} onClick={() => edit(lasting(entry, one * 60, time))}>{one}</button>)}
@@ -142,7 +142,7 @@ function Sides({ span, which, choose, keep }: { span: Span; which: number | unde
   const last = span.sides.at(-1)
   if (!last) return <Sentence lead={words.which}>{(['left', 'right'] as const).map((side) => <button key={side} onClick={() => keep(onSide(span, side))}>{words.short[side]}</button>)}</Sentence>
   const single = span.sides.length === 1
-  const more = sideToo(span)
+  const more = !span.running && sideToo(span)
   if (which === undefined) return (
     <div class="sides">
       <button onClick={() => keep(flipped(span))}><Icon name="switch" size={20} />{single ? words.was(otherSide(last.side)) : words.swap}</button>

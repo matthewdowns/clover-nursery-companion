@@ -421,23 +421,24 @@ All health texts sit in one file, `src/words/health.ts`, with their source, coun
 
 ### Time
 
-- For 15 minutes after a tap, its entry has a row for an earlier time: "*10 min*, *30 min*, *1 h*, *2 h*, *3 h* ago". One that can last also has "For *5*, *10*, *20*, *30* min". One that still runs has "Started *5*, *10*, *15* min earlier" and "Ended *5*, *10*, *15* min ago".
+- For 15 minutes after a tap, its entry has a row for an earlier time: "Change to *10 min*, *30 min*, *1 h*, *2 h*, *3 h* ago". One that can last also has "Lasted *5*, *10*, *20*, *30* min". One that still runs has "Started *5*, *10*, *15* min earlier" and "Ended *5*, *10*, *15* min ago".
 - Every time is a button. It opens large digits to type over it: "215" becomes 2:15, am or pm, whichever is nearest to the time that was there and isn't still to come. A button flips it, and the day has a step to either side.
 - **With two ends,** the same sheet shows the start, the end and how long that makes it, and any of the three can be typed. The end is the first such time after the start. A length works as on a kitchen timer: "130" is an hour and a half. The button says the whole result: **Save 12:30 to 1:15 pm**.
 - Never a spinning dial. A future time is refused where it's typed: "This time is in the future".
 
-**A feed, a sleep or a diaper that already happened** first asks for its type, with large buttons. Then it lies among the last hours, beside what's already there, and a finger puts it in its place. How long it took is one tap, and its times can be typed. Both sides share the minutes evenly, the next side first. The button says them before anything is saved.
+**A feed, a sleep or a diaper that already happened** first asks for its type, with large buttons: *Feed, left side*, *Wet diaper*. Then it lies among the last hours, beside what's already there, and "Drag to set the time" says what a finger does there. How long it took is one tap, and its times can be typed. Both sides share the minutes evenly, the next side first. The button says what it saves, and when: **Save feed, 1:50 to 2:10 pm**.
 
 ### Entry
 
 It leads with what happened, as a sentence in the look's large letters: "Fed 18 min, both sides", "4 oz bottle". Everything below can be touched to change. Each touch saves by itself, and *Undo* reverses the last one. Only medicine and temperature keep a Save button, in their own forms.
 
 - **What lasted is a line to take hold of.** Its ends have knobs, and a finger between them moves all of it. The sentence and the times follow the finger, so nobody adds up minutes. Over 90 minutes, a knob moves by 5 at a time. What came before and after shows on the line too.
-- **A breast feed** is a row of spells on that line, each with its minutes, and a knob where they changed sides. A spell pulled to nothing is gone. Beside it are *Swap sides* and *Add left side again*. A tap on a spell offers the same with buttons: a minute less, a minute more, and *Change to right*. Where one has no room for its minutes, nor for a finger, all of them stand below the line as buttons too. For keys and screen readers, every knob is a slider.
+- **A breast feed** is a row of spells on that line, each with its minutes, and a knob where they changed sides. A spell pulled to nothing is gone. Beside it are *Swap left and right* and, once the feed has ended, *Add left side again*. A tap on a spell offers the same with buttons: a minute less, a minute more, and *Change left to right*. Where one has no room for its minutes, nor for a finger, all of them stand below the line as buttons too. For keys and screen readers, every knob is a slider.
 - **A bottle** is a vessel lying on its side, filled to where the finger is.
 - **What was assumed** has a dashed edge. "Amount from the last bottle" stands beside *Confirm 4 oz*, and changing it confirms it as well.
-- What nobody noted takes no room. It's in one row of buttons, each with a plus: *Rash*, *Latch*, *Note*.
-- **At the foot:** who logged it and when, its edit history, *Duplicate* and *Delete*. Once it's deleted, *Restore* is there. A duplicate ends now and lasts as long as the first.
+- **Each choice has its name above it:** "Type" for *Wet*, *Dirty* and *Both*, then "Color", "Amount", "Contents" and "Place".
+- What nobody noted takes no room. It's in one row of buttons, each with a plus: *Rash*, *Color*, *Amount*, *Note*. *Rash* and *Stored for later* are noted by that tap, and the others open what there is to choose.
+- **At the foot:** who logged it and when, its edit history, *Log again now* and *Delete*. The new one ends now and lasts as long as the first, and its page says "Logged again as a new entry". A deleted one says "Deleted", with *Restore* for 30 days.
 - In Blocks, the sheet has the colour of the block it belongs to.
 
 ### Two parents at once
@@ -445,7 +446,7 @@ It leads with what happened, as a sentence in the look's large letters: "Fed 18 
 - A change shows on the other open phone within 2 seconds. Nothing pops over what the person is doing.
 - The receipt belongs to this phone. The other parent's entries appear in the picture, the tiles and the list only.
 - **The same kind within 15 minutes from two phones:** keep both, and ask the second person once, in place of the receipt: "Ash also logged a wet diaper at 3:42 pm". *Merge* keeps the first and adds the details of the second. *Keep both*, or no answer, keeps both.
-- **`conflict`:** in the slot "Ash also edited the wet diaper", and in Entry "Ash also edited this" shows both versions of what differs, with *Keep Ash's* and *Keep mine*.
+- **`conflict`:** in the slot "Ash also edited the wet diaper", and in Entry "Ash also edited this" shows both versions of what differs, with *Keep Ash's version* and *Keep my version*.
 - Any parent can edit any entry. It then shows "Edited by Ash, 3:50 pm".
 
 ## Timers and handoff
@@ -965,7 +966,7 @@ Clover is the record, and each phone holds a copy.
 | Clover comes back | The receipt changes to "Saved" quietly |
 | Clover restarting | "Clover is starting up" |
 | The app doesn't load | After 10 s: "Clover isn't loading", and which browsers it needs if this one is too old |
-| **Catch up** | On the first open after 3 h or more, if nobody logged anything for 3 h of the day: "Add past entries". The hours since the last entry are a table of quarters, with what's already there. Tap a time, then what happened: two taps an entry, three for a sleep. The same tap again removes it, and the sheet stays open. With more than one child, whose day it is stays in sight above the hours. *Add entry* in Days opens the same table for any earlier day |
+| **Catch up** | On the first open after 3 h or more, if nobody logged anything for 3 h of the day: "Add past entries". The hours since the last entry are a table of quarters, with what's already there. Tap a time, then what happened: two taps an entry, three for a sleep. "Add at 1:30 pm" stands above the kinds, and after *Sleep* it's "Asleep from 1:30 pm. Choose the end time.". The same tap again removes it, and the sheet stays open. With more than one child, whose day it is stays in sight above the hours. *Add entry* in Days opens the same table for any earlier day |
 | App closed, away from home | It opens from what the phone keeps, with everything logged so far, and logging works. If the phone has cleared its browser's cache meanwhile, it can't open until it's home. `[UNTESTED]` |
 
 **Plain HTTP is the complete product.** It allows no service worker, so opening away from Clover rests on the browser's ordinary cache. Don't use `crypto.subtle`, `crypto.randomUUID`, wake lock, share, the async clipboard, Web Locks or push. Copy with `document.execCommand('copy')`, and let people select the text if that fails.

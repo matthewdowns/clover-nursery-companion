@@ -1,4 +1,5 @@
 // Who logged it and what was changed since, and what to do with the whole of it
+import { signal } from '@preact/signals'
 import { useEffect, useState } from 'preact/hooks'
 import { sameChild, whose } from '../../children.ts'
 import { childrenOf, type Entry, type Outcome, type Seen } from '../../core/index.ts'
@@ -9,6 +10,8 @@ import { changeWords, factWords, foot, versions as says } from '../../words/entr
 import { when } from '../../words/time.ts'
 import { other } from '../today/acts.ts'
 import { again, repeats } from './spells.ts'
+
+export const repeated = signal('') // The entry that Log again now has just made. Its page looks like the first one's.
 
 interface Props {
   entry: Entry
@@ -31,7 +34,9 @@ export function Foot({ entry, seen, act, undo }: Props) {
   const { id, by, loggedAt, editedBy, editedAt, rev } = entry
   const more = async () => {
     const done = await other({ ...again(entry, clover.now()), ...sameChild(entry) })
-    if (done.ok) swap(`entry/${done.id}`)
+    if (!done.ok) return
+    repeated.value = done.id
+    swap(`entry/${done.id}`)
   }
   return (
     <footer class="who">

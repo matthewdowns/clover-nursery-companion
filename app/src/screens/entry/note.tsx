@@ -4,12 +4,13 @@ import { nameWith, several } from '../../children.ts'
 import { clover, items, may } from '../../state.ts'
 import { Icon } from '../../ui/icons.tsx'
 import { Field } from '../../ui/kit.tsx'
-import { Pad, useTyped } from '../../ui/pad.tsx'
+import { Pad, Quick, useTyped } from '../../ui/pad.tsx'
 import { shut } from '../../ui/route.ts'
 import { Sheet } from '../../ui/sheet.tsx'
 import { InView } from '../../ui/whose.tsx'
 import { forOne } from '../../words/children.ts'
 import { lost, note, times } from '../../words/entry.ts'
+import { amountAsk } from '../../words/feed.ts'
 import { other } from '../today/acts.ts'
 
 interface Marked {
@@ -74,8 +75,8 @@ export function CustomSheet({ id }: { id: string }) {
   const before = lately(what)
   return (
     <Sheet kind="clock" title={forOne(item.name, several.value ? nameWith(is) : '')} foot={<button class="wide chief" disabled={value === undefined} onClick={() => void save(value!)}>{value === undefined ? note.save : times.save(`${value} ${item.unit ?? ''}`.trim())}</button>}>
-      <p class="typed" aria-live="polite">{typed || <span class="none">{is?.d.value ?? before[0] ?? 0}</span>} <small>{item.unit}</small></p>
-      {!typed && before.length > 0 && <div class="chips">{before.map((one) => <button key={one} onClick={() => void save(one)}>{one} {item.unit}</button>)}</div>}
+      <p class="typed" aria-live="polite">{typed || <span class="none">{is?.d.value ?? 0}</span>} <small>{item.unit}</small></p>
+      {!typed && before.length > 0 && <Quick name={amountAsk.lately(!!is)}>{before.map((one) => <button key={one} onClick={() => void save(one)}>{one} {item.unit}</button>)}</Quick>}
       <Pad press={press} point />
     </Sheet>
   )

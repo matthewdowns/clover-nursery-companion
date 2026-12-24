@@ -52,7 +52,7 @@
 @media (max-width: 340px) { .also.kinds button { font-size: calc(13 * var(--px)); letter-spacing: -.2px; } }
 @media (max-width: 539px) { .also.kinds button:last-child:nth-child(odd) { grid-column: 1 / -1; } }
 @media (min-height: 750px) { [data-time=night] .also button { min-height: 70px; } }
-.ways .wide { min-height: 84px; border-radius: var(--corner); font-size: calc(19 * var(--px)); line-height: calc(24 * var(--px)); }
+.ways .wide { min-height: 84px; padding-inline: 10px; border-radius: var(--corner); font-size: calc(19 * var(--px)); line-height: calc(24 * var(--px)); }
 .sheet .body > .aside { margin-top: 14px; text-align: center; text-wrap: balance; font-size: calc(15 * var(--px)); line-height: calc(20 * var(--px)); color: var(--sheet-soft); }
 .quiet { display: block; margin: 0 auto; min-height: 44px; padding: 6px 18px; border-radius: 22px; font-weight: 600; font-size: calc(15 * var(--px)); line-height: calc(20 * var(--px)); color: var(--sheet-soft); text-wrap: balance; }
 .sheet > *, .foot .quiet { animation: rest .4s !important; } /* The second of two quick taps doesn't take what has just come under the finger. */
@@ -67,8 +67,10 @@
 .typed .none { color: var(--sheet-soft); }
 .sheet .body > .chips { margin-top: 12px; }
 .chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
-.body > .typed + .chips { gap: 6px; }
-.body > .typed + .chips button { padding-inline: min(16px, 3.1vw); } /* Four amounts stand in one row. */
+.sheet .body > .quick { margin-top: 10px; text-align: center; }
+.quick legend { margin: 0 auto; }
+.quick .chips { gap: 6px; }
+.quick button { padding-inline: min(16px, 3.1vw); } /* Four amounts stand in one row. */
 .chips button, .chips label { min-height: 44px; min-width: 56px; padding: 0 16px; display: inline-flex; align-items: center; justify-content: center; border-radius: 22px; background: var(--line); font-weight: 600; font-size: calc(16 * var(--px)); line-height: calc(20 * var(--px)); }
 .sheet .body > .digits-pad { margin-top: 14px; }
 .digits-pad { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--between, 7px); }
