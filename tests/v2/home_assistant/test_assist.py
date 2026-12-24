@@ -11,7 +11,7 @@ NO_IDEA = "Sorry, I"  # And then one of several reasons
 
 
 async def test_questions(family, connect, assist: Say) -> None:
-    """The answer is what somebody in the next room would say."""
+    """The answer is a sentence to read aloud."""
     family.name("Wren")
     family.write(
         {"kind": "bottle", "ago": 3600, "d": {"ml": 90}},
@@ -22,13 +22,13 @@ async def test_questions(family, connect, assist: Say) -> None:
     family.happen("!wait 30")
     await connect("room", "care")
 
-    fed = "Wren ate an hour ago, at T. A bottle, 90 milliliters."
-    changed = "Wren had a wet diaper 30 minutes ago, at T."
-    slept = "Wren has been asleep since T, so 10 minutes."
-    dosed = "Wren had Vitamin D 20 minutes ago, at T."
+    fed = "Last feed T, bottle, 90 milliliters, 1 hour ago."
+    changed = "Last diaper T, wet, 30 minutes ago."
+    slept = "Asleep for 10 minutes, since T."
+    dosed = "Last medicine: Vitamin D, T, 20 minutes ago."
     day = (
-        "Today Wren ate once, 90 milliliters in all, and had one diaper."
-        " The longest sleep was 10 minutes."
+        "Today: 1 feed, 90 milliliters by bottle, 1 diaper."
+        " Longest sleep 10 minutes."
     )
     for sentence, answer in {
         "When did Wren last eat?": fed,
@@ -48,40 +48,41 @@ async def test_questions(family, connect, assist: Say) -> None:
         "When was the last dose?": dosed,
         "How was the day?": day,
         "How was Wren's day?": day,
-        "How's the nursery?": "21 degrees, and the air is fresh.",
-        "How is the air in the nursery?": "21 degrees, and the air is fresh.",
+        "How's the nursery?": "21 degrees, fresh air.",
+        "How is the air in the nursery?": "21 degrees, fresh air.",
     }.items():
-        said = re.sub(r"\d+:\d\d", "T", await assist(sentence))
+        said = re.sub(r"\d+:\d\d [ap]m", "T", await assist(sentence))
         assert said == answer, sentence
     # Small talk isn't about the baby.
     assert (await assist("How was your day?")).startswith(NO_IDEA)
 
 
 async def test_who(family, connect, assist: Say) -> None:
-    """A name picks a child. One that Clover doesn't know, or "she", means all."""
+    """A name picks a child. An unknown one, or "she", means all."""
     family.name("Wren")
     family.write({"kind": "diaper"})
     await connect("care", "diaper", "breast", "sleep")
-    assert (await assist("When was Ren last changed?")).startswith("Wren had")
+    assert (await assist("When was Ren last changed?")).startswith("Last diaper")
     family.name("Robin")
     for sentence in ("When was she last changed?", "When was the last diaper?"):
         said = await assist(sentence)
-        assert said.startswith("Wren had")
-        assert said.endswith("No diaper is written down for Robin yet.")
+        assert said.startswith("Wren's last diaper")
+        assert said.endswith("No diapers for Robin yet.")
     said = await assist("When was robin last changed?")
-    assert said == "No diaper is written down for Robin yet."
+    assert said == "No diapers for Robin yet."
 
-    # What's written down has to be the right one's.
+    # An entry has to be for the right one.
     said = await assist("Wet diaper for Rubin")
-    assert said == "Clover doesn't know a child called Rubin. It knows Wren and Robin."
-    assert (await assist("Wet diaper for Robin")).startswith("Got it. A wet diaper for")
+    assert said == "No child named Rubin. Use Wren or Robin."
+    said = await assist("Wet diaper for Robin")
+    assert said.startswith("Saved. Wet diaper for Robin, ")
     assert family.log()[0]["child"] == [2]
     for sentence, answer in {
-        "Feed left for Robin": "Robin's eating on the left side, since",
-        "Stop the feed for Robin": "Robin ate for a minute, on the left side.",
-        "Robin fell asleep": "Robin's asleep, since",
-        "Robin woke up": "Robin's awake, after a minute of sleep.",
-        "The baby fell asleep": "Wren's asleep, since",
+        "Feed left for Robin": "Feed started for Robin, left side, ",
+        "Stop the feed for Robin": "Feed ended for Robin: 1 minute on the left.",
+        "Robin fell asleep": "Sleep started for Robin, ",
+        "Robin woke up": "Sleep ended for Robin after 1 minute.",
+        "The baby fell asleep": "Sleep started for Wren, ",
     }.items():
         assert (await assist(sentence)).startswith(answer), sentence
 
@@ -91,19 +92,19 @@ async def test_taps(family, connect, assist: Say) -> None:
     family.write({"kind": "bottle", "ago": 7200, "d": {"ml": 90}})
     await connect()
     for sentence, answer in {
-        "Wet diaper": "Got it. A wet diaper for the baby, at T.",
-        "Log a dirty nappy": "Got it. A wet and dirty diaper for the baby, at T.",
-        "a wet and dirty diaper": "Already written down. A wet and dirty diaper",
-        "Log a bottle": "Got it. A bottle for the baby, 90 milliliters like last time",
-        "Feed left": "The baby's eating on the left side, since T.",
-        "Feeding on the right side.": "The baby's eating on the right side, since T.",
-        "Stop the feed": "The baby ate for a minute, on the right side.",
-        "The baby fell asleep": "The baby's asleep, since T.",
-        "The baby is awake": "The baby's awake, after a minute of sleep.",
-        "Clover note: smiled at Robin's cat": "Written down: smiled at Robin's cat",
+        "Wet diaper": "Saved. Wet diaper, T.",
+        "Log a dirty nappy": "Saved. Wet and dirty diaper, T.",
+        "a wet and dirty diaper": "Already saved. Wet and dirty diaper, T.",
+        "Log a bottle": "Saved. Bottle, 90 milliliters, T. Same amount as last time.",
+        "Feed left": "Feed started, left side, T.",
+        "Feeding on the right side.": "Feed started, right side, T.",
+        "Stop the feed": "Feed ended: 1 minute on the right.",
+        "The baby fell asleep": "Sleep started, T.",
+        "The baby is awake": "Sleep ended after 1 minute.",
+        "Clover note: smiled at Robin's cat": "Saved: smiled at Robin's cat",
     }.items():
-        said = re.sub(r"\d+:\d\d", "T", await assist(sentence))
-        assert said.startswith(answer), sentence
+        said = re.sub(r"\d+:\d\d [ap]m", "T", await assist(sentence))
+        assert said == answer, sentence
     assert {entry["kind"] for entry in family.log()} == {
         *("diaper", "bottle", "breast", "sleep", "note")
     }
@@ -116,7 +117,7 @@ async def test_only_what_is_ticked(
     entry = await connect("diaper")
     for sentence in ("When did Wren last eat?", "How's the nursery?", "Feed left"):
         assert (await assist(sentence)).startswith(NO_IDEA)
-    assert (await assist("Wet diaper")).startswith("Got it.")
+    assert (await assist("Wet diaper")).startswith("Saved.")
     assert await hass.config_entries.async_unload(entry.entry_id)
     assert (await assist("Wet diaper")).startswith(NO_IDEA)
 
@@ -126,4 +127,4 @@ async def test_out_of_reach(family, connect, assist: Say) -> None:
     await connect("care")
     family.unplug()
     said = await assist("When did Wren last eat?")
-    assert said == "Can't reach Clover. Try again in a moment"
+    assert said == "Can't connect to Clover. Try again"

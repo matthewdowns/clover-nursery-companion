@@ -74,7 +74,7 @@ async def _ask(clover: CloverCoordinator, about: str, child: str | None = None) 
     try:
         return await clover.async_ask(about, child)
     except ServiceValidationError:
-        # They said "she", or the name was misheard. Every answer says whom it's about.
+        # They said "she", or the name was misheard. So it's about every child.
         return await clover.async_ask(about)
 
 

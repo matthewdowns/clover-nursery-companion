@@ -25,7 +25,7 @@ AUTOMATIONS = {
 
 async def test_what_you_get(hass: HomeAssistant, family, connect) -> None:
     """Each tick brings the buttons that the page names."""
-    for ticks, what in PAGE.table("Ticked for the key"):
+    for ticks, what in PAGE.table("Selected for the key"):
         if not (buttons := re.fullmatch("Buttons?: (.+)", what)):
             continue
         entry = await connect(*ticked(ticks))
@@ -42,14 +42,18 @@ async def test_say_it_to_assist(family, connect, assist) -> None:
     for say, answer in PAGE.table("Say"):
         assert await assist(say.strip('"')) == answer
     (more,) = PAGE.find(r"^(.+) work too\.")
-    for say in more.split('"')[1::2]:
-        assert "Wren" in await assist(say), say
+    for say, answer in zip(
+        more.split('"')[1::2],
+        ("Saved.", "Feed ended", "Sleep started"),
+        strict=True,
+    ):
+        assert (await assist(say)).startswith(answer), say
     family.name("Robin")
     (named,) = PAGE.find(r"add the name: \"(.+)\"\.$")
     said = [await assist(say) for say in named.split('" or "')]
     assert said == [
-        "Got it. A wet diaper for Robin, at 2:10.",
-        "Robin's asleep, since 2:10.",
+        "Saved. Wet diaper for Robin, 2:10 pm.",
+        "Sleep started for Robin, 2:10 pm.",
     ]
 
 

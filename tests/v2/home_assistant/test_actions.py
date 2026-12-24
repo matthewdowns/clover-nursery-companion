@@ -55,11 +55,11 @@ async def test_second_child(hass: HomeAssistant, family, connect) -> None:
 async def test_refused(hass: HomeAssistant, family, connect) -> None:
     """What Clover won't take, and why."""
     await connect("bottle")
-    with pytest.raises(ServiceValidationError, match="key can't log this"):
+    with pytest.raises(ServiceValidationError, match="key can't log entries of this type"):
         await log(hass, kind="medicine", details={"name": "Vitamin D"})
-    with pytest.raises(ServiceValidationError, match="this value for ml"):
+    with pytest.raises(ServiceValidationError, match="Invalid value for ml"):
         await log(hass, kind="bottle", details={"ml": -90})
-    with pytest.raises(ServiceValidationError, match="this value for flavor"):
+    with pytest.raises(ServiceValidationError, match="Invalid value for flavor"):
         await log(hass, kind="bottle", details={"flavor": "sweet"})
     with pytest.raises(cv.probatio.Invalid):
         await log(hass, kind="nap")
@@ -79,14 +79,15 @@ async def test_ask(hass: HomeAssistant, family, connect) -> None:
         return answer["answer"]
 
     both = await ask(about="diaper")
-    assert both.startswith("Wren had a wet diaper just now, at ")
-    assert both.endswith("No diaper is written down for Robin yet.")
-    alone = "No diaper is written down for Robin yet."
+    assert both.startswith("Wren's last diaper ")
+    assert ", wet, just now. " in both
+    assert both.endswith("No diapers for Robin yet.")
+    alone = "No diapers for Robin yet."
     assert await ask(about="diaper", child="Robin") == alone
     assert await ask(about="diaper", child="2") == alone
-    with pytest.raises(ServiceValidationError, match="This key can't see the room"):
+    with pytest.raises(ServiceValidationError, match="This key has no access to the room"):
         await ask(about="room")
-    with pytest.raises(ServiceValidationError, match="a child called Ash"):
+    with pytest.raises(ServiceValidationError, match="No child named Ash"):
         await ask(about="diaper", child="Ash")
 
 

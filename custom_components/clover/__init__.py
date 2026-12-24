@@ -32,5 +32,5 @@ async def async_setup_entry(hass: HomeAssistant, entry: CloverConfigEntry) -> bo
 
 
 async def async_unload_entry(hass: HomeAssistant, entry: CloverConfigEntry) -> bool:
-    """Let go of a family's Clover."""
+    """Unload a family's Clover."""
     return await hass.config_entries.async_unload_platforms(entry, PLATFORMS)

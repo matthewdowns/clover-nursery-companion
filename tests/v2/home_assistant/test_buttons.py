@@ -67,24 +67,24 @@ async def test_feed(hass: HomeAssistant, family, connect, press) -> None:
 
 
 async def test_sleep(hass: HomeAssistant, family, connect, press) -> None:
-    """Asleep starts a sleep, and awake ends it, whoever started it."""
+    """One starts a sleep, and one ends it, whoever started it."""
     await connect("sleep", "care")
-    await press("asleep")
+    await press("start_sleep")
     assert hass.states.get("binary_sensor.clover_sleep").state == STATE_ON
     family.happen("!wait 60")
-    await press("asleep")
-    await press("awake")
+    await press("start_sleep")
+    await press("end_sleep")
     assert hass.states.get("binary_sensor.clover_sleep").state == STATE_OFF
     (sleep,) = family.log()
     assert sleep["end"] >= sleep["at"] + 60
 
     family.write({"kind": "sleep", "running": True})
-    await press("awake")
+    await press("end_sleep")
     assert "running" not in family.log()[0]
 
 
 @pytest.mark.parametrize(
-    ("kind", "button"), [("breast", "start_or_stop_feed"), ("sleep", "asleep_or_awake")]
+    ("kind", "button"), [("breast", "start_or_stop_feed"), ("sleep", "start_or_end_sleep")]
 )
 async def test_one_button_for_both(family, connect, press, kind, button) -> None:
     """A press starts it, and another ends it. The key needs nothing but the kind."""
@@ -110,14 +110,14 @@ async def test_bottle(family, connect, press) -> None:
     ("forgotten", "button", "stop"),
     [
         ({"kind": "breast", "ago": 3 * HOUR}, "feed_left", "stop_feed"),
-        ({"kind": "sleep", "ago": 15 * HOUR}, "asleep", "awake"),
+        ({"kind": "sleep", "ago": 15 * HOUR}, "start_sleep", "end_sleep"),
     ],
 )
 async def test_forgotten(family, connect, press, forgotten, button, stop) -> None:
     """What nobody ended has to be ended first. Clover never makes up when that was."""
     family.write({**forgotten, "running": True})
     await connect("breast", "sleep", "care")
-    with pytest.raises(ServiceValidationError, match="and has no end yet. Say in"):
+    with pytest.raises(ServiceValidationError, match="and has no end time. Add"):
         await press(button)
     assert len(family.log()) == 1
     await press(stop)
@@ -129,13 +129,13 @@ async def test_twins(hass: HomeAssistant, family, connect, press) -> None:
     """The buttons are about the first child. One who sleeps is enough for "asleep"."""
     family.write({"kind": "sleep", "ago": 600, "running": True, "child": [2]})
     await connect("sleep", "care")
-    await press("awake")
+    await press("end_sleep")
     assert family.log()[0]["running"]
-    await press("asleep")
+    await press("start_sleep")
     assert "child" not in family.log()[0]
     assert len(family.log()) == 2
 
-    await press("awake")
+    await press("end_sleep")
     assert "running" not in family.log()[0]
     assert hass.states.get("binary_sensor.clover_sleep").state == STATE_ON
 
@@ -154,8 +154,8 @@ async def test_lost_reply(family, connect, press) -> None:
         return said
 
     with patch.object(ClientResponse, "text", lose_the_first), patch("asyncio.sleep"):
-        await press("asleep_or_awake")
-    assert "asleep, since" in lost[0]
+        await press("start_or_end_sleep")
+    assert "Sleep started" in lost[0]
     (entry,) = family.log()
     assert entry["running"]
 
@@ -179,7 +179,7 @@ async def test_press_without_clover(family, connect, press) -> None:
     family.unplug()
     with (
         patch.object(api, "PATIENCE", 0),
-        pytest.raises(HomeAssistantError, match="Can't reach Clover"),
+        pytest.raises(HomeAssistantError, match="Can't connect to Clover"),
     ):
         await press("wet_diaper")
     family.plug_in()
