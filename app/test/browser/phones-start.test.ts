@@ -115,7 +115,7 @@ check('when a helper\u2019s time is over, their phone still says who to call, an
   await sees(robin, /Diaper just now/)
 
   const phone = (await api.access()).phones.find((one) => one.role === 'helper')!.phone
-  await api.changePhone(phone, { ends: (await now()) + 1 })
+  await api.changePhone(phone, { ends: (await now()) + 3 })
   await sees(jo, /Your access to Clover ended at \d/)
   await sees(jo, /Robin or Ash can add time on their phone/)
   const calls = await jo.page.locator('.tocall a').evaluateAll((all) => all.map((one) => `${one.textContent} ${one.getAttribute('href')}`))
