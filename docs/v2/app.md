@@ -995,7 +995,7 @@ python3 tools/v2.py sim --web 8080 --lan    phones on your network too
 
 | | Page | CSS | JavaScript for Today, night and logging | Other JavaScript | Fonts | Icons | First load | Everything |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| Now | 1 KB | 53 KB | 99 KB | 149 KB | 17 to 41 KB, of the phone's own look | 13 KB | 154 KB | 406 KB |
+| Now | 1 KB | 53 KB | 96 KB | 153 KB | 17 to 41 KB, of the phone's own look | 13 KB | 150 KB | 406 KB |
 | Goal | | | | | | | **160 KB** | **400 KB** |
 
 - CI fails above 250 KB for the first load, or 450 KB in all.
