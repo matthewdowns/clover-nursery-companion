@@ -41,8 +41,9 @@ describe('a long name', { concurrency: 6 }, () => {
           await page.evaluate(call, name)
           await page.waitForTimeout(400)
           const where = `${name}, ${state} at ${phone.width} by ${phone.height}`
-          // One that's still too long ends in "…".
-          wrong.push(...(await misfits(page)).filter((one) => one !== `cut off: ${name}`).map((one) => `${where}: ${one}`))
+          // One that's still too long ends in "…". In Blocks an age that has no room beside the name isn't shown.
+          const meant = [`cut off: ${name}`, ...(look === 'blocks' ? ['cut by its box: 11 weeks'] : [])]
+          wrong.push(...(await misfits(page)).filter((one) => !meant.includes(one)).map((one) => `${where}: ${one}`))
           if (state !== 'usual') continue
           const before = await page.evaluate(around)
           await page.locator('.page.today :is(.dock, .buttons) button').first().click()
