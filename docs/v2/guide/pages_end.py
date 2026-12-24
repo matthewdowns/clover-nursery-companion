@@ -14,7 +14,7 @@ Page(shots(('wifi-4', '<b>15.6</b> Clover is on your Wi-Fi. Write down the 8 dig
      + info('The pictures are from the real app, connected to a simulated Clover. The network, the names and the digits are examples. The app is still changing, so a page may look a little different.'), stage=15)
 Page(shots(('app-2', '<b>15.9</b> Choose your flower. Clover shows its color for 10 seconds.'), ('app-3', '<b>15.10</b> Choose a look for this phone. You can change it later.'), ('app-4', '<b>15.11</b> Type your baby’s name, or leave it empty. Tap whether your baby is born yet.'))
      + shots(('app-5', '<b>15.12</b> Add the others who look after your baby, or tap <b>Skip.</b>'), ('app-6', '<b>15.13</b> Choose how your baby is fed. This sets the buttons.'), ('app-7', '<b>15.14</b> Answer the rest. Read this page, and tap <b>Get started.</b>')), stage=15, kind='tight smaller')
-Page('<h2>Log the first feed</h2>' + shots(('today-2', '<b>15.15</b> Tap <b>Breastfeed,</b> and then <b>Left</b> or <b>Right.</b> For a bottle, tap <b>Log bottle.</b>'), ('today-3', '<b>15.16</b> The feed runs. The flower on that side glows. Tap <b>End feed</b> when it’s over.'), ('today-4', '<b>15.17</b> It’s saved. <b>Resume feed</b> takes a mistake back.'))
+Page('<h2>Log the first feed</h2>' + shots(('today-2', '<b>15.15</b> Tap <b>Breastfeed,</b> and then <b>Left</b> or <b>Right.</b> For a bottle, tap <b>Log bottle.</b>'), ('today-3', '<b>15.16</b> The feed runs. The flower on that side glows. Tap <b>End feed</b> when it’s over.'), ('today-4', '<b>15.17</b> It’s saved. Ended too early? Tap <b>Resume feed.</b>'))
      + check('The feed is on the page Today.', 'With flowers: the one on that side was lit during the feed.', title='Done', wrong='see “The app doesn’t open” on page <!--help-->.')
      + info('<b>Keep the page as an app.</b> iPhone: tap Share, then <b>Add to Home Screen.</b> Android: open the browser’s menu, then <b>Add to Home screen.</b>',
             '<b>Another phone:</b> add the person in the app under Settings, <b>People and phones.</b>'), stage=15)
@@ -76,7 +76,7 @@ Page(f'''<h1>Where this guide comes from</h1>
 <ul><li><code>docs/v2/wiring.md</code>: the circuit, the pins, the bench checks, and the sources</li><li><code>hardware/v2/README.md</code>: the housing, your own name and flowers on it, other colors</li><li><code>docs/v2/connect.md</code>: Siri, NFC stickers and Home Assistant</li></ul>
 <p class="small">The typefaces are Nunito and JetBrains Mono, under the SIL Open Font License. Product names belong to their owners. Crib and cord safety: CPSC, <a href="https://www.cpsc.gov/s3fs-public/5066.pdf">cpsc.gov/s3fs-public/5066.pdf</a></p>''', title='About this guide')
 
-part = lambda head, *lines: f'<h3>{head}</h3>{ticks(*lines)}'
+part = lambda head, *lines: f'<div class="part"><h3>{head}</h3>{ticks(*lines)}</div>'
 Page('<h1>Checklist</h1><div class="final">'
      + part('Before the iron', 'All parts are here', 'Fit test fits, housing is printed', 'XIAO answers <code>status</code>', 'Setup card is printed', 'Board is marked A, T, 1, 14 on the back')
      + part('On the board', '14 header pins', '4 resistors, 1 chip, 3 capacitors, 1 fuse', 'Chip’s notch is left, stripe is over O9', '12 links, a to l', '16 wires, 1 to 16', 'All legs are 2 mm or shorter')

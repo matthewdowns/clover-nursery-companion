@@ -29,13 +29,13 @@ Page(f'''<h1>Read this first</h1>
 <p>So a step here may be wrong, or harder than it looks. A box with a <b>dashed edge, like this one,</b> marks what only a real build can show. Please report what you find: <a href="https://github.com/matthewdowns/clover-nursery-companion/issues">github.com/matthewdowns/clover-nursery-companion/issues</a></p></div>
 {warn('Clover is not a medical device, a baby monitor or an alarm', 'It keeps a log, shows the air in the room, and glows. It doesn’t watch your baby. It doesn’t detect smoke, gas or carbon monoxide. Keep your normal alarms.')}
 {warn('Don’t leave it running alone in a nursery until every bench check has passed', 'They are in stages 11, 13 and 15. One of them needs an oscilloscope, a tool that shows very short dips in a voltage. A makerspace may have one.')}
-{info('<b>Know when to ask.</b> If you have never soldered, read the skills pages first, and practice on a spare board. If a check fails and you can’t find out why, stop there. Don’t plug it in to see what happens.')}''', title='Before you start')
+{info('<b>Never soldered before?</b> Read the skills pages first, and practice on a spare board. <b>If a check fails</b> and you can’t find out why, stop there. Don’t plug it in to see what happens.')}''', title='Before you start')
 
 Page(f'''<h1>Where Clover goes</h1>
 <p>Choose its place on the wall before you buy a cable or a cord cover.</p>
 <div class="middle">{K.cot_room().svg()}</div>
 <div class="row three">{''.join(f'<div class="grow">{d.svg()}<p class="small">{words}</p></div>' for d, words in K.bad_places())}</div>
-{info('<b>Good places:</b> an inside wall, about as high as a light switch, with a socket below. Clover needs your home Wi-Fi there.', '<b>Dry and at room temperature.</b> The cable goes straight down from Clover.')}''', title='Before you start')
+{info('<b>Good places:</b> an inside wall with a socket below, out of a child’s reach. Clover needs your home Wi-Fi there.', '<b>Dry and at room temperature.</b> The cable goes straight down from Clover.')}''', title='Before you start')
 
 # ------------------------------------------------------------------ how to read it
 legend = [

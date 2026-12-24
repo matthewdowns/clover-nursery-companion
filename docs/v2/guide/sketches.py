@@ -146,7 +146,7 @@ def tin_wire():
     d = sheet(84, 34)
     insulated(d, 4, 56, 12, 3)
     curve(d, 'M56 9.8H65C67.4 10 67.4 14 65 14.2H56Z', SOLDER)
-    tip(d, 62, 14.6, 180 - 18)
+    tip(d, 62, 14.6, 180 - 18, .72)
     d.note((60, 10.4), (62, 4.4), 'the bare end, coated with solder', 3.6, 'middle')
     return d
 
@@ -166,7 +166,7 @@ def lap_steps():
             d.arrow((44, 8), (31, 13.4), width=1.3)
         if k == 1:
             tip(d, 23.4, 16.8, 20)
-        out.append(d)
+        out.append(d.grow(0, 5, 0, 0))
     return out
 
 
@@ -190,8 +190,8 @@ def filled_hole():
     b.arrow((31, 41), (31, 30), width=1.3)
     b.text(35.5, 38, 'the wire comes\nfrom the front'.split('\n')[0], 3.5, anchor='start')
     b.text(35.5, 42.2, 'from the front', 3.5, anchor='start')
-    b.text(3.5, 13, 'heat from the back', 3.5, anchor='start')
-    return a, b
+    b.text(31, 6, 'heat from the back', 3.5, anchor='start')
+    return a.grow(0, 8, 0, 0), b.grow(0, 8, 0, 0)
 
 
 def count_front(hole='E1'):

@@ -131,3 +131,4 @@ pre span { color: #ffcda0 }
 .step .n { line-height: 1 } .step .top { min-height: 12mm }
 .body > svg { display: block; margin-left: auto; margin-right: auto }
 .pairs { align-items: start }
+.final .part { break-inside: avoid }

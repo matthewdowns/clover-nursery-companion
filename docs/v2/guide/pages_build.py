@@ -165,7 +165,7 @@ Page(step('6.3', 'Solder the last four wires, <b>13 to 16.</b>', more=f'Two of t
      + check('You ticked all 12 links and all 16 wires.', 'No bare wire is longer than 2 mm, except in the links.', 'No joint on the back is higher than 2 mm.', wrong='fix it now. The next stage looks for the faults that you can’t see.'), stage=6, kind='tight')
 
 # ------------------------------------------------------------------ 7
-probe = B.Map(84, back=True)
+probe = B.Map(150, back=True)
 for run, _ in wiring.BRIDGES:
     for one in run.split():
         for h in one.split('-'):
@@ -173,33 +173,35 @@ for run, _ in wiring.BRIDGES:
 silent = [(tick(), ', '.join(f'<b>{p.replace("-", " and ")}</b>' for p in run.split()), md(harm)) for run, harm in wiring.BRIDGES]
 Page(start(7, 'A fault that you find now costs nothing. With power on, some of them destroy the XIAO.', ('meter',))
      + step('7.1', 'Nothing is plugged in, and the XIAO is still off. Set the meter to <b>beep.</b> Touch these pairs on the <b>back.</b> A short chirp is fine.', '<div class="middle">' + probe.svg() + '</div>')
-     + f'<h2>None of these may beep</h2>' + rows(('', 'Pairs', 'If they’re joined'), silent), stage=7, kind='tight')
+     + '<p>The next page lists the pairs. Hold one tip on each joint of a pair.</p>', stage=7)
 BEEP = [re.findall(r'\| (.*?) \| (.*?) \|', line)[0] for line in f.wiring.tables(f.USED, f.ROUTES)['beeps'][2:]]
 OHM = [tuple(md(c) for c in r) for r in f.rows_after('| Between')]
-Page(step('7.2', 'Now the pairs that belong together. Hold one tip on the first hole, and touch each of the others.') + '<h2>All of these should beep</h2>'
-     + '<div class="pairs">' + ''.join(rows(('', 'From', 'To each of'), [(tick(), f'<b>{a}</b>', b) for a, b in part]) for part in (BEEP[:7], BEEP[7:])) + '</div>'
-     + step('7.3', 'Set the meter to <b>ohms, Ω.</b> Compare the readings.') + rows(('', 'Between', 'Reading'), [(tick(), *r) for r in OHM])
+Page('<h2>None of these may beep</h2>' + rows(('', 'Pairs', 'If they’re joined'), silent)
+     + step('7.2', 'Now the pairs that belong together. Hold one tip on the first hole, and touch each of the others.') + '<h2>All of these should beep</h2>'
+     + '<div class="pairs">' + ''.join(rows(('', 'From', 'To each of'), [(tick(), f'<b>{a}</b>', b) for a, b in part]) for part in (BEEP[:7], BEEP[7:])) + '</div>', stage=7, kind='tight')
+Page(step('7.3', 'Set the meter to <b>ohms, Ω.</b> Compare the readings.') + rows(('', 'Between', 'Reading'), [(tick(), *r) for r in OHM])
      + check('Nothing beeps that shouldn’t, and everything beeps that should.', 'All five ohm readings match.', f'Chip: notch to the left. 100 µF: stripe over {minus}.',
              wrong='find the fault, fix it, and do this whole stage again. Don’t plug it in.'), stage=7, kind='tight')
 
 # ------------------------------------------------------------------ 8
 Page(start(8, 'Now the XIAO goes on for good. Taking 14 pins off again is hard, so look twice.', ('iron', 'solder', 'meter'))
-     + step('8.1', 'Put the <b>XIAO</b> on its pins. Its parts face you, and its <b>USB-C jack points down,</b> off the bottom edge.', S.board(ALL, ['XIAO'], width=98, up=16),
+     + step('8.1', 'Put the <b>XIAO</b> on its pins. Its parts face you, and its <b>USB-C jack points down,</b> off the bottom edge.', S.board(ALL, ['XIAO'], width=124, up=16),
             more='The button marked <b>B</b> is at the top left, and <b>R</b> at the top right.', again=[(f.XIAO, 'the XIAO')])
-     + f'<div class="row three">{S.xiao_ways()}</div>'
-     + step('8.2', 'Solder the 14 short pins from the <b>front.</b>', more='Keep solder off the two buttons and the antenna’s socket. Then set the meter to beep.')
-     + ticks('No two neighboring pins of the XIAO beep.', f'<b>{at("XIAO", "5V")} and {at("XIAO", "3V3")}</b> don’t beep.'), stage=8, kind='tight')
+     + f'<div class="row three">{S.xiao_ways()}</div>', stage=8)
+EIGHT = (step('8.3', 'Rest the board on something dry that isn’t metal, with the XIAO on top. Plug the <b>charger</b> into the wall and into the XIAO.', parts=[f.CHARGER], more='No sensor and no light is connected yet.')
+     + warn('A smell, smoke, or a part that gets hot?', 'Pull the charger out of the wall at once. Go back to stage 7.'))
+Page(step('8.2', 'Solder the 14 short pins from the <b>front.</b>', more='Keep solder off the two buttons and the antenna’s socket. Then set the meter to beep.')
+     + ticks('No two neighboring pins of the XIAO beep.', f'<b>{at("XIAO", "5V")} and {at("XIAO", "3V3")}</b> don’t beep.')
+     + EIGHT, stage=8)
 volt = f.rows_after('| Red probe on')
-where_to = B.Map(90)
+where_to = B.Map(136)
 for one in ALL:
     where_to.part('XIAO' if one == 'headers' else one)
 gnd = at('XIAO', 'GND')
 spots = [re.match(f.HOLES, f.plain(r[0]))[0] for r in volt]
 where_to.pads([h for h in f.USED if h not in spots and h != gnd], 'done')
 where_to.pads([gnd, *spots])
-Page(step('8.3', 'Rest the board on something dry that isn’t metal, with the XIAO on top. Plug the <b>charger</b> into the wall and into the XIAO.', parts=[f.CHARGER], more='No sensor and no light is connected yet.')
-     + warn('A smell, smoke, or a part that gets hot?', 'Pull the charger out of the wall at once. Go back to stage 7.')
-     + step('8.4', f'Set the meter to <b>DC volts.</b> Hold the black tip on <b>{gnd}.</b> Touch these holes with the red tip, one after the other.', '<div class="middle">' + where_to.svg() + '</div>',
+Page(step('8.4', f'Set the meter to <b>DC volts.</b> Hold the black tip on <b>{gnd}.</b> Touch these holes with the red tip, one after the other.', '<div class="middle">' + where_to.svg() + '</div>',
             more=f'Don’t let the red tip slip onto {gnd}: that shorts the charger.')
      + rows(('', 'Red tip on', 'Reading'), [(tick(), *(md(c) for c in r)) for r in volt])
      + check('Every reading matches.', 'The charger is out of the wall again.', wrong='unplug it. Page <!--help--> says where to look for each wrong reading.'), stage=8, kind='tight')
@@ -225,7 +227,7 @@ Page(start(9, 'One sensor at a time, with a test after each. You can leave out a
 def sensor_step(number, part, column, name, words, address, reading, order, colours, length, count, more=(), parts=()):
     return (step(number, words, parts=[part, *parts], more=more)
             + f'<div class="row mid"><div>{K.sensor_wires(column, order, colours).svg(width=122)}</div><div class="grow">'
-            + rows(('', 'Wire', 'From', 'To'), [(tick(), colours[pin], word.replace(' wire', ''), f'<b>{at(name, pin)}</b>') for word, pin in order], 'small') + '</div></div>'
+            + rows(('', 'Wire', 'From', 'To'), [(tick(), colours[pin], word.replace('sensor ', ''), f'<b>{at(name, pin)}</b>') for word, pin in order], 'small') + '</div></div>'
             + f'<div class="info"><p><b>Test:</b> about <b>{reading}</b> from Q4 to Q5 and from Q4 to Q6. <code>i2c scan</code> lists <b><code>{address}</code></b>. {length}</p></div>')
 
 
@@ -325,7 +327,7 @@ Page(step('12.13', '<b>Test everything now,</b> while you can reach it. Plug the
      + unproven('Whether everything fits and stays put. The models have room for every part, and nobody has pushed real wires into the real plastic. The fuse has 2.6 mm of air around it. Whether that is enough when it gets hot isn’t measured.'), stage=12)
 
 # ------------------------------------------------------------------ 13
-Page(start(13, 'You close the housing on the table, and see how warm it gets. Then it comes apart again for the wall.', ('driver', 'laptop', 'cable', 'probe'))
+Page(start(13, 'You close the housing on the table, and see how warm it gets. Then it comes apart again for the wall. <b>No flowers?</b> Skip 13.3 and 13.6.', ('driver', 'laptop', 'cable', 'probe'))
      + step('13.1', 'Turn the <b>arch</b> over. Drop a petal <b>mask</b> into each ring, with its small nick pointing down.', S.arch_inside('masks'), parts=[f.P_ARCH, (f.P_MASK, 2)]), stage=13, skip='No housing? Skip it.')
 Page(step('13.2', 'Squeeze a <b>liner ring</b> and push it in behind each mask, with its slit pointing down. It springs open and holds the mask.', S.arch_inside('liners'), parts=[(f.P_LINER, 2)])
      + step('13.3', 'Load the bench test again, while you can still reach the jack.', more=typed('python3 tools/v2.py bench') + 'Then pull out the computer’s cable. Push in the charger’s, from below, and lay it in its groove. The charger isn’t in the wall yet.'), stage=13)
