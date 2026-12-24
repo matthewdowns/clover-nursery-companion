@@ -293,9 +293,9 @@ POST /api/update   the raw image, with X-Update-Size, X-Update-SHA256 and X-Upda
 - The same partition holds the list of phones (only the SHA-256 of each token), the VOC state, the log's ID and last version number, whether removed text may still be on the chip, and the mark that [starting over](#starting-over) leaves.
 
 **Phones:**
-- The first phone needs the setup code from the console's `join` or the start-up message. It's new at each start. Until that phone has used its token, joining again with the code replaces it, in case the reply was lost. After that, every join is refused until joining by approval arrives.
+- The first phone needs a code: the setup page's, or the one from the console's `join` or the start-up message, which is new at each start. Until that phone has used its token, joining again with the code replaces it, in case the reply was lost. After that a parent lets each phone in: by answering its request, or with a code for one helper.
 - An empty or unreadable list never lets anybody in. A Clover with entries counts as claimed, and the last parent can't be removed.
-- If a Clover that nobody has used yet has lost its phone, `upload --erase` starts it afresh. That erases the records too.
+- If a Clover without records has lost its phone, `join reset` on the console forgets every phone, and a code works again.
 
 **Room history:**
 - One point each minute, kept for today and the two days before, by UTC, and one for each quarter of an hour, kept for 13 months, or 3 months once records need the space. A point is 8 bytes: CO₂, temperature, humidity, VOC, NOx and lux.
