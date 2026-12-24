@@ -165,23 +165,24 @@ In Hills and Bloom, from top to bottom:
 3. **The sentence,** over the sky in Hills and in the middle of the dial in Bloom.
 4. **The dock,** pinned to the bottom: the slot, the feed button, Diaper and Sleep, the tabs.
 
-Blocks has the same things in its own places: the sentence, the strip and the feed buttons share the orange block, sleep and diapers have a block each, and the slot shares its row with the room.
+Blocks has the same things in its own places: the sentence, the strip and the feed buttons share the orange block, sleep and diapers have a block each, and the slot shares its row with the room. On a narrow phone, or with large text, the room gives way to what the slot says.
 
-Today doesn't scroll. The day's list is one tap away in Days, which opens on today.
+Today doesn't scroll, unless the text is very large. The day's list is one tap away in Days, which opens on today.
 
 **The sentence** is a few words, a time as large as it'll go, and one detail. The first match wins:
 
 | When | Words | Time | Detail |
 | --- | --- | --- | --- |
 | A feed is running | Feeding | **12 min** | Left side |
-| There has been a feed | Fed | **49 min ago** | Right side, for 14 min |
+| There has been a feed | Fed | **49 min ago** | 2:10 to 2:24 pm, right side |
+| The last one is a day old | Fed | **Mon 12:10 pm** | Left side, 15 min |
 | Nothing yet | | **Whenever you're ready** | |
 
-- A feed counts from its start. Entry shows both ends.
+- A feed counts from its start. The detail has both ends in Hills, and in Blocks how long it took. Bloom's dial has no room for it.
 - With feeds switched off, the sentence is about sleep: "Asleep", **38 min**, "Since 1:05 am".
 - It never mentions a gap, an average or what comes next.
 
-**Heights of the dock:**
+**Heights of the dock** in Hills and Bloom:
 
 | Row | By day | At night | On phones under 700 px high |
 | --- | --- | --- | --- |
@@ -191,22 +192,25 @@ Today doesn't scroll. The day's list is one tap away in Days, which opens on tod
 | The tabs, plus the safe area | 60 px | 60 px | 50 px |
 
 - The diaper and sleep tiles also say how long it has been: "Diaper 28 min ago", "Awake 1 h 2 min".
-- The area that reacts fills the whole row, so no log button is under 56 px even where it looks smaller.
-- At 200 % text, the picture gives up its height before any button leaves the screen.
-- "Mirror for left hand" swaps the sides of each row.
+- The area that reacts fills the whole row, so no log button is under 56 px even where it looks smaller. In Blocks each is at least 56 px high too, and 70 px at night on phones from 700 px.
+- With larger text, the picture gives up its height before any button leaves the screen. At 200 % the page scrolls to the last ones, and those for a feed are still in sight on 390×664.
+- "The hand that holds it", in Settings, swaps the sides of each row.
 
 ### The slot
 
 One place between the picture and the buttons, for one thing at a time. The first match wins:
 
-1. **Something is wrong:** "Can't reach Clover. This is from 2:14.", "Clover doesn't know the time.", or an entry that wasn't saved.
-2. **A question:** the same diaper twice, or a feed that still runs.
-3. **[The receipt](#the-receipt),** until the next entry, or until the app has been out of sight for 10 minutes.
-4. **What else is running:** "Pumping, 12 min" with *Stop*. The same goes for a bath, tummy time or a walk. It waits for 20 seconds after anything is saved. If Clover doesn't have that entry yet, the line says "not sent yet".
-5. **A note,** opened with a tap. At most three in a day, in this order: your turn or while you were away, while you slept, "Been out? Add the day in one go.", a pinned note, a letter that has just opened, a heart, the month's page, First days (until day 14), On this day, a kind word. Your turn, and "Ash has got it.", come on top of the three.
-6. **Nothing.** Hills writes the times of the feeds there, and Blocks gives the room the whole row.
+1. **What the last tap led to:** why nothing was logged ("That's still to come."), "Which side?", "Ash logged a wet diaper at 3:42 pm. Same one?", and then [the receipt](#the-receipt) for its first 10 seconds.
+2. **Something is wrong:** an entry that isn't saved, with *Try again* and *Drop it*, "Clover doesn't know the time.", or a phone that no longer belongs to this Clover.
+3. **Someone at the door:** "Jo would like to join." with *Look*.
+4. **Something still runs,** a feed or a pump after an hour, a sleep after 14: "Still feeding? Started 1 h 5 min ago." with *Yes* and *It ended*.
+5. **What else is running:** "Pumping, 12 min" with *Stop*. The same goes for a bath, tummy time or a walk. It waits for 20 seconds after anything is saved. If Clover doesn't have that entry yet, the line says "not sent yet".
+6. **The receipt,** until the next entry, or until the app has been out of sight for 10 minutes.
+7. **Clover is out of reach:** "Can't reach Clover. This is from 2:14 pm."
+8. **A note,** opened with a tap. At most three in a day, in this order: your turn, a note the other parent has just pinned, while you slept or were away, a pinned note, "Been out? Add the day in one go.", a letter that has just opened, a heart, the month's page, First days (until day 14), "Is feeding settled?" in the week after that, On this day, a kind word. Your turn, and "Ash has got it.", come on top of the three.
+9. **Nothing.** Hills writes the times of the feeds there, and Blocks gives the room the whole row.
 
-A note never comes within 10 seconds of a save. At night only 1 to 3 appear, your turn or who has it, a letter for the night feed, and one line about what the other parent logged since this phone was last open: "Ash changed Wren at 12:40."
+A note never comes within 10 seconds of a save. At night there are fewer: your turn or who has it, "Feeling sleepy? Not on the couch or armchair." while you breastfeed, a letter for the night feed, and one line about what the other parent logged since this phone was last open: "Ash changed Wren at 12:40 am."
 
 ### States
 
