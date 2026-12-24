@@ -132,6 +132,7 @@ export function roomRanges({ temperatureC, co2Ppm }: RoomHistory, { units }: Loc
 export const findHint = 'Notes, milestones, foods'
 export const findEmpty = 'No notes, milestones or visits yet'
 export const findNothing = 'No results'
+export const found = (count: number) => (!count ? findNothing : count > 50 ? 'More than 50 results' : many(count, 'result')) // Only for screen readers. More may come as someone scrolls.
 export const findElsewhere = 'The search covers notes, milestones, foods, medicine and visits. Feeds, diapers and sleep are in Days.'
 export const findOffline = 'The Clover box is offline. Some entries may be missing.'
 export const kindChips: Partial<Record<Kind, string>> = {

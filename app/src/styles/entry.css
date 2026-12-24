@@ -3,6 +3,7 @@
 .entry.fed { --tone: var(--fed); }
 .entry.slept { --tone: var(--slept); --on: var(--sheet); }
 .entry.changed { --tone: var(--changed); }
+[data-look=bloom][data-time=day] .entry.changed { --tone: #76966e; }
 :is([data-time=evening], [data-time=night]) .entry:is(.fed, .changed) { --on: var(--sheet); --on-other: var(--sheet-ink); }
 [data-time=night] .entry.slept { --on: var(--sheet-ink); }
 

@@ -39,6 +39,15 @@ const stays = (one: { made: number }) => younger(one.made, 10) || isAt()
 // Whose it is, as long as that isn't clear by itself
 const itsName = () => (several.value ? nameInView.value : '')
 const unanswered = (id: string) => (answered.value.get(id) ?? 0) < now.value
+const twice = (theirs: Entry) => sameQuestion(theirs, nameOf(theirs.by), local.value, items.value.find(({ id }) => theirs.kind === 'custom' && id === theirs.d.what)?.name, whose(theirs))
+
+function troubleWith(waiting: number): Trouble | undefined {
+  const held = clover.held.value[0]
+  const job = clover.restorer.state.value
+  const seen = held && clover.entries.value.get(held.id)
+  if (held) return notSaved(held, seen, nameOf(held.held?.entry?.editedBy ?? held.held?.entry?.by), seen && whose(seen.entry), seen && when(seen.entry.at, now.value, local.value))
+  return wrong(clover.state.value, clover.storage.value, now.value, local.value, waiting) ?? (job && job.state !== 'over' ? comingBack(job.state) : undefined)
+}
 
 export const shown = computed((): Shown | undefined => {
   void now.value
@@ -50,10 +59,7 @@ export const shown = computed((): Shown | undefined => {
   if (theirs) return { is: 'same', theirs }
   if (mine && (isNew.value ? stays(mine) : isAt())) return { is: 'receipt' }
 
-  const held = clover.held.value[0]
-  const job = clover.restorer.state.value
-  const seen = held && clover.entries.value.get(held.id)
-  const trouble = held ? notSaved(held, seen, nameOf(held.held?.entry?.editedBy ?? held.held?.entry?.by), seen && whose(seen.entry), seen && when(seen.entry.at, now.value, local.value)) : wrong(clover.state.value, clover.storage.value, now.value, local.value, clover.waiting.value) ?? (job && job.state !== 'over' ? comingBack(job.state) : undefined)
+  const trouble = troubleWith(clover.waiting.value)
   if (trouble?.grave) return { is: 'trouble', one: trouble }
 
   // Someone stands there with a phone in their hand, and their request lasts ten minutes.
@@ -74,6 +80,14 @@ export const shown = computed((): Shown | undefined => {
   if (trouble) return { is: 'trouble', one: trouble }
   return note.value && { is: 'note', one: note.value }
 })
+// What comes up without a tap, or in place of what was tapped, is said once by a screen reader. How many entries wait isn't
+// part of it, or it would be said again with each of them.
+export const asked = computed(() => {
+  const what = shown.value
+  return what?.is === 'side' ? sideQuestion(itsName()) : what?.is === 'door' ? atTheDoor(what.name) : what?.is === 'same' ? twice(what.theirs) : ''
+})
+export const troubled = computed(() => troubleWith(clover.storage.value === 'kept' ? 0 : clover.waiting.value)?.words)
+
 // As the app opens, it takes a moment until it's known what there is to say. The picture doesn't fill that place before.
 const opening = signal(true)
 setTimeout(() => { opening.value = false }, 900)
@@ -213,7 +227,7 @@ function Row({ what }: { what: Shown }) {
     )
     case 'same': return (
       <div class="receipt asks">
-        <p>{sameQuestion(what.theirs, nameOf(what.theirs.by), local.value, items.value.find(({ id }) => what.theirs.kind === 'custom' && id === what.theirs.d.what)?.name, whose(what.theirs))}</p>
+        <p>{twice(what.theirs)}</p>
         <button onClick={() => sameOne(what.theirs)}>{asks.same}</button>
         <button onClick={() => answer(receipt.value!.id)}>{asks.both}</button>
       </div>

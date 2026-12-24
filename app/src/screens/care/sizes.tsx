@@ -78,7 +78,7 @@ export function Sizes({ typed, onType, folded = false }: { typed: Typed; onType:
   // A point that was left out makes 225 inches, and Save waits.
   const across = (which: 'length' | 'head') => {
     const read = readLength(typed[which], units.value, most[which])
-    return <div><span>{words.sizeWords[which]}{'why' in read && read.why === 'too big' && <small role="status">{words.upTo(most[which], local.value)}</small>}</span>{part(which, length, words.sizeWords[which])}</div>
+    return <div><span>{words.sizeWords[which]}<small role="status">{'why' in read && read.why === 'too big' && words.upTo(most[which], local.value)}</small></span>{part(which, length, words.sizeWords[which])}</div>
   }
   return (
     <>
@@ -87,6 +87,7 @@ export function Sizes({ typed, onType, folded = false }: { typed: Typed; onType:
         {across('length')}
         {across('head')}
       </div>
+      <p class="unseen" role="status">{on && typed[on] && `${typed[on]} ${on === 'ounces' ? 'oz' : on === 'first' ? weight : length}`}</p>
       {on && <Pad press={press} point={on !== 'first' || !pounds} />}
     </>
   )

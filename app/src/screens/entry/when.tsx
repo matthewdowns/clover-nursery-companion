@@ -83,6 +83,7 @@ function Digits({ entry, first, fresh }: { entry: Entry; first: Which; fresh: bo
   const shown = on === 'at' ? at : end
   const piece = shown === undefined || on === 'long' ? undefined : clockPiece(shown, local.value)
   const digits = typed.length > 2 ? `${typed.slice(0, -2)}:${typed.slice(-2)}` : typed
+  const ticks = on === 'long' && end === undefined && !typed // Nobody has each minute that passes read out.
   const lengths = isFeed(entry.kind) || entry.kind === 'pump' ? [10, 15, 20, 30] : [30, 60, 90, 120]
   return (
     <Sheet
@@ -98,7 +99,7 @@ function Digits({ entry, first, fresh }: { entry: Entry; first: Which; fresh: bo
           ]}
         />
       )}
-      <p class="typed" aria-live="polite">
+      <p class="typed" aria-live={ticks ? 'off' : 'polite'}>
         {!read || part ? digits : piece
           ? <>{piece.n}{piece.unit && <button class="half" aria-label={`${piece.unit}. ${piece.unit === 'am' ? controls.toPm : controls.toAm}`} onClick={flip}>{piece.unit}<Icon name="switch" size={16} width={2.2} /></button>}</>
           : on === 'end' ? times.now : lengthPieces(minutes).map((one) => <span key={one.unit}>{one.n}<small> {one.unit}</small></span>)}
@@ -107,7 +108,7 @@ function Digits({ entry, first, fresh }: { entry: Entry; first: Which; fresh: bo
       {on === 'at' && (
         <div class="turns">
           <button aria-label={controls.dayBefore} onClick={() => day(-1)}><Icon name="earlier" /></button>
-          <span>{longDate(at, local.value)}</span>
+          <span role="status">{longDate(at, local.value)}</span>
           <button aria-label={controls.dayAfter} disabled={later > time} onClick={() => day(1)}><Icon name="later" /></button>
         </div>
       )}

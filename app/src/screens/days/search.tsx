@@ -8,7 +8,7 @@ import { clover, items, local, now } from '../../state.ts'
 import { Icon } from '../../ui/icons.tsx'
 import { goBeyond, open } from '../../ui/route.ts'
 import { Sheet } from '../../ui/sheet.tsx'
-import { diaryDate, findElsewhere, findEmpty, findHint, findNothing, findOffline, inList, kindChips, monthName, moreLike, search, tied } from '../../words/days.ts'
+import { diaryDate, findElsewhere, findEmpty, findHint, findNothing, findOffline, found as foundWords, inList, kindChips, monthName, moreLike, search, tied } from '../../words/days.ts'
 import { upper } from '../../words/entries.ts'
 import { gone } from '../../words/entry.ts'
 import { clockTime } from '../../words/time.ts'
@@ -191,6 +191,7 @@ export function Search() {
         <i ref={end} />
       </div>
       {all.length <= shown.value && <button class="quiet" onClick={() => open('removed')}>{gone.show}</button>}
+      <p class="unseen" role="status">{(words.value.length > 0 || chip.value) && foundWords(results.value.length)}</p>
     </Sheet>
   )
 }

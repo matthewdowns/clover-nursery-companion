@@ -16,6 +16,7 @@ const spots = new WeakMap<Element, Spot>() // One for the page, and one for each
 const page = () => document.querySelector('.app')!
 const onTop = () => [...document.querySelectorAll('dialog[open]')].at(-1) ?? page()
 const titleOf = (layer: Element) => layer.querySelector<HTMLElement>('h2[tabindex]')
+const wordsOf = (one: Element | null) => one?.textContent.replace(/\d+/g, '') // Minutes pass in some titles.
 const nameOf = (one: HTMLElement) => one.ariaLabel || one.textContent
 const canStop = (one: HTMLElement) => one.matches(stops) && one.getClientRects().length > 0 && !one.closest('[inert], .leaving')
 const stopsIn = (box: Element) => [...box.querySelectorAll<HTMLElement>(stops)].filter(canStop)
@@ -24,7 +25,7 @@ function now({ at, name, boxes, before, title }: Spot, layer: Element) {
   if (at.isConnected && canStop(at)) return at
   // With another title it's the next step.
   const heading = layer === page() ? undefined : titleOf(layer)
-  if (heading && heading.textContent !== title) return heading
+  if (heading && wordsOf(heading) !== title) return heading
   const [same, ...others] = stopsIn(layer).filter((one) => name && nameOf(one) === name)
   if (same && !others.length) return same
   for (const box of boxes) {
@@ -41,7 +42,7 @@ export function keepFocus() {
     const layer = at.closest('dialog') ?? page()
     const [boxes, all] = [[] as Element[], stopsIn(layer)]
     for (let box = at.parentElement; box && layer.contains(box); box = box.parentElement) boxes.push(box)
-    spots.set(layer, { at, name: nameOf(at), boxes, before: all.slice(0, all.indexOf(at)), title: titleOf(layer)?.textContent, seen: at.matches(':focus-visible') })
+    spots.set(layer, { at, name: nameOf(at), boxes, before: all.slice(0, all.indexOf(at)), title: wordsOf(titleOf(layer)), seen: at.matches(':focus-visible') })
   })
   const isLost = () => document.activeElement === document.body || document.activeElement?.matches(':disabled')
   // Someone who goes away from it by themselves doesn't want it back.

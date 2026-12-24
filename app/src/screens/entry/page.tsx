@@ -68,6 +68,7 @@ function General({ id, known: { seen, entry: is, why } }: { id: string; known: R
   const [draft, setDraft] = useState<Entry>()
   const [wrong, setWrong] = useState('')
   const [last, setLast] = useState<Receipt>() // The last change made here, to take back
+  const [told, tell] = useState('') // What the last change made of it, for a screen reader
   const [first] = useState(copied.value?.id === id ? copied.value : undefined) // If this one is its copy
   useEffect(() => { copied.value = undefined }, [])
   if (!is) return <Sheet kind="entry" title={lost.title}>{why && <p class="aside">{why}</p>}</Sheet>
@@ -84,7 +85,10 @@ function General({ id, known: { seen, entry: is, why } }: { id: string; known: R
     const done = await work
     if (mine === turn.current) setDraft(undefined) // Or the next tap is on its way, and what it shows stays.
     setWrong(done.ok ? '' : refused(done))
-    if (done.ok) setLast(done.receipt)
+    if (done.ok) {
+      setLast(done.receipt)
+      tell(done.receipt.after.removed ? foot.removed : plain(headline(done.receipt.after, time, local.value, item)))
+    }
     return done
   }
   const undo = !seen?.held && last?.before && !last.before.removed && !last.after.removed
@@ -122,7 +126,7 @@ function General({ id, known: { seen, entry: is, why } }: { id: string; known: R
           <button onClick={() => void act(clover.undo(first.receipt)).then((done) => done.ok && swap(`entry/${first.of}`))}>{foot.undo}</button>
         </div>
       )}
-      {removed && <div class="sure" role="status"><p>{foot.removed}</p><button onClick={() => void act(clover.putBack(id))}>{foot.putBack}</button></div>}
+      {removed && <div class="sure"><p>{foot.removed}</p><button onClick={() => void act(clover.putBack(id))}>{foot.putBack}</button></div>}
       {!removed && guess && (
         <div class="sure"><p>{guess.words}</p><button onClick={() => edit({ assumed: null })}><Icon name="check" size={20} width={2.4} />{guess.yes}</button></div>
       )}
@@ -134,6 +138,7 @@ function General({ id, known: { seen, entry: is, why } }: { id: string; known: R
         <Details entry={entry} edit={edit} draft={setDraft} />
       </div>
       <Foot entry={is} seen={seen} act={act} undo={undo} />
+      <p class="unseen" role="status">{told}</p>
     </Sheet>
   )
 }

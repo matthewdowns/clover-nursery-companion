@@ -78,6 +78,7 @@ function Passing({ id: known }: { id: string }) {
   const one = seen?.entry.kind === 'turn' ? seen.entry : undefined
   const [words, type] = useState<string>()
   const [wrong, setWrong] = useState('')
+  const [late, setLate] = useState(!!known) // Clover had time enough to answer.
   const { once } = useOnce()
   const text = words ?? one?.d.text ?? ''
   const to = together(others.value.map((each) => each.name))
@@ -86,12 +87,13 @@ function Passing({ id: known }: { id: string }) {
   const { sent, lit, send } = useHeart(others.value)
   const pass = async () => {
     const done = await passOn(text.trim())
-    if (done.ok) setId(done.id)
-    else setWrong(refused(done))
+    if (!done.ok) return setWrong(refused(done))
+    setId(done.id)
+    setTimeout(() => setLate(true), 1200)
   }
   const more = one && !takenAt && text.trim() !== (one.d.text ?? '') // Words that haven't left yet
   const here = others.value.some((each) => isHere(each.number))
-  const small = wrong || (!one ? say.gets(to, here) : more ? say.unsent : seen?.save !== 'saved' ? sentSmall({ late: true }, seen?.save, '') : say.waits(to, here))
+  const small = wrong || (!one ? say.gets(to, here) : more ? say.unsent : seen?.save !== 'saved' ? sentSmall({ late }, seen?.save, '') : say.waits(to, here))
   const by = nameOf(takenBy) || to
   return (
     <Sheet title={one ? say.told(to) : us.turn} kind="us heart">
@@ -132,7 +134,7 @@ function Taking({ turn, gone }: { turn: Entry<'turn'>; gone: boolean }) {
           {text && <small>{at}</small>}
         </blockquote>
       </figure>
-      {gone && <p class="aside" role="status">{say.over(nameOf(turn.by))}</p>}
+      <p class="aside" role="status">{gone && say.over(nameOf(turn.by))}</p>
       {taken && !live && <p class="aside">{taken}</p>}
     </Sheet>
   )

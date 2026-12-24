@@ -107,7 +107,7 @@ function Another({ onPut }: { onPut: () => void }) {
       }
     >
       {copy && <Days here={all} />}
-      {aside && <p class="tells" role="status">{aside}</p>}
+      <p class="tells" role="status">{aside}</p>
     </OnPage>
   )
 }
