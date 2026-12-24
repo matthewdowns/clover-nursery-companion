@@ -47,10 +47,27 @@ describe('Days and Family', { concurrency: 4 }, () => {
     assert.equal(await words().inputValue(), '', 'and then no longer')
   }))
 
+  test('there is one handoff at a time, and canceling it says so', () => visit(phone, async (page) => {
+    await open(page, 'turn')
+    await tap(page, 'Ask Ash to take over')
+    await tap(page, 'Done')
+    const { id } = (await kept(page, 'turn'))!
+    await go(page, 'more')
+    await tap(page, 'Ask Ash to take over')
+    await sheet(page).getByText(/^You asked Ash to take\sover$/).waitFor()
+    await sheet(page).getByText('Ash hasn’t answered yet').waitFor()
+    await tap(page, 'Cancel handoff')
+    await page.locator('.receipt').getByText('Handoff canceled').waitFor()
+    assert.ok((await kept(page, 'turn'))?.id !== id || (await kept(page, 'turn'))?.removed)
+    await go(page, 'more')
+    await tap(page, 'Ask Ash to take over')
+    await sheet(page).getByRole('button', { name: 'Ask Ash to take over' }).waitFor()
+  }))
+
   test('a note that follows a handoff waits for its button too', () => visit(phone, async (page) => {
     await open(page, 'turn')
     const note = () => sheet(page).getByRole('textbox', { name: 'Note' })
-    await tap(page, 'Hand off to Ash')
+    await tap(page, 'Ask Ash to take over')
     await tap(page, 'Done')
     const { id } = (await kept(page, 'turn'))!
     await go(page, `turn/${id}`)

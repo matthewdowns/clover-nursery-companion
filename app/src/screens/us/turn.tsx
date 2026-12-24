@@ -12,6 +12,7 @@ import { nameFor } from '../../words/children.ts'
 import { inWords, when } from '../../words/time.ts'
 import { refused } from '../../words/trouble.ts'
 import { factsOf, factsReady, heartFor, quoted, sentSmall, together, turn as say, us, type Fact } from '../../words/us.ts'
+import { takeAway } from '../care/acts.ts'
 import { glow, passOn, useGlow, useHeart, useOnce } from './acts.ts'
 import { Blossom } from './flowers.tsx'
 import { Missing, useEntry } from './kept.tsx'
@@ -48,7 +49,8 @@ const List = ({ all, more = false }: { all: readonly Fact[]; more?: boolean }) =
 function Facts() {
   const { babies, ready } = facts.value
   return (
-    <div class="known" role="group" aria-label={say.known} tabIndex={0}>
+    <div class="known" role="group" aria-labelledby="known" tabIndex={0}>
+      <h3 id="known">{say.known}</h3>
       <div class={babies.length === 2 ? 'twins' : ''}>
         {babies.map((one, i) => <section key={i}>{babies.length > 1 && <h3>{one.name}</h3>}<List all={one.facts} /></section>)}
       </div>
@@ -69,8 +71,11 @@ export function Turn({ id }: { id: string }) {
   if (looking) return null
   if (id && !one) return <Missing title={us.turn} />
   if (!one && !others.value.length) return <Us id="" /> // Nobody to pass it on to
-  return one && isTheirs(one, me.value) ? <Taking turn={one} gone={gone} /> : <Passing id={id} />
+  return one && isTheirs(one, me.value) ? <Taking turn={one} gone={gone} /> : <Passing id={id || waiting()} />
 }
+
+// One that they sent and nobody has answered. A second one beside it would leave open which of them counts.
+const waiting = () => entries.value.find((one) => one.kind === 'turn' && !isTheirs(one, me.value) && !one.d.takenAt && now.value - one.at < 86_400)?.id ?? ''
 
 function Passing({ id: known }: { id: string }) {
   const [id, setId] = useState(known)
@@ -102,7 +107,7 @@ function Passing({ id: known }: { id: string }) {
           : <Write name={say.words} hint={say.hint} value={text} most={most} small={small} onType={type} />}
         acts={!one ? [{ name: say.tell(to), icon: 'switch', go: () => once(pass) }]
           : takenAt ? [{ name: heartFor(others.value.map((each) => each.name)), icon: 'heart', go: (button) => void send(button) }]
-          : [more ? { name: say.more, icon: 'letter', go: () => void clover.edit(id, { d: { text: text.trim() || null } }) } : { name: say.passed, icon: 'check', go: shut }, { name: say.back, icon: 'close', go: () => { void clover.remove(id); shut() } }]}
+          : [more ? { name: say.more, icon: 'letter', go: () => void clover.edit(id, { d: { text: text.trim() || null } }) } : { name: say.passed, icon: 'check', go: shut }, { name: say.back, icon: 'close', go: () => { void takeAway(one); shut() } }]}
       />
     </Sheet>
   )
@@ -123,13 +128,13 @@ function Taking({ turn, gone }: { turn: Entry<'turn'>; gone: boolean }) {
   const live = (took || !takenAt) && !gone && now.value - turn.at < 86_400
   const taken = !!takenAt && (takenBy === me.value ? say.took(nameOf(turn.by), when(takenAt, now.value, local.value)) : `${say.taken(nameOf(takenBy))}, ${when(takenAt, now.value, local.value)}`)
   return (
-    <Sheet title={say.from(nameOf(turn.by))} kind="turn" foot={live && (taken ? <button class="wide chief call" onClick={shut}><span>{say.passed}<small>{taken}</small></span></button> : <button class="wide chief" onClick={gotIt}>{say.gotIt}</button>)}>
+    <Sheet title={live && !taken ? say.asks(nameOf(turn.by)) : say.from(nameOf(turn.by))} kind="turn" foot={live && (taken ? <button class="wide chief call" onClick={shut}><span>{say.passed}<small>{taken}</small></span></button> : <button class="wide chief" onClick={gotIt}>{say.gotIt}</button>)}>
       {live && <Facts />}
       <figure class="theirs" data-flower={who?.colour}>
         {who && <Blossom of={who} />}
         <blockquote>
-          {text ? quoted(text) : say.at(at)}
-          {text && <small>{at}</small>}
+          <small>{text ? say.wrote(nameOf(turn.by), at) : say.at(at)}</small>
+          {text && quoted(text)}
         </blockquote>
       </figure>
       {gone && <p class="aside" role="status">{say.over(nameOf(turn.by))}</p>}

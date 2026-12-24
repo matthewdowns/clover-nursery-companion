@@ -47,14 +47,14 @@ test('the last thing one of you said stands first, and a turn that waits for you
 })
 
 test('a handoff says who gets what and when, and then what has become of it', () => {
-  assert.equal(turn.tell('Ash'), 'Hand off to Ash')
-  assert.equal(turn.gets('Ash', true), 'Ash will see it right away, with the last feed, diaper and sleep')
-  assert.equal(turn.gets('Ash', false), 'Ash will see it when they open the app, with the last feed, diaper and sleep')
-  assert.equal(turn.told('Ash'), 'Handed off to Ash')
-  assert.equal(turn.waits('Ash', true), 'Not accepted yet')
-  assert.equal(turn.waits('Ash', false), 'Not accepted yet. Ash will see it when they open the app.')
+  assert.equal(turn.tell('Ash'), 'Ask Ash to take\u00a0over')
+  assert.equal(turn.gets('Ash', true), 'Ash will see your request right away, with the last feed, diaper and sleep')
+  assert.equal(turn.gets('Ash', false), 'Ash will see your request on opening the app, with the last feed, diaper and sleep. No notification is sent.')
+  assert.equal(turn.told('Ash'), 'You asked Ash to take\u00a0over')
+  assert.equal(turn.waits('Ash', true), 'Ash hasn’t answered yet')
+  assert.equal(turn.waits('Ash', false), 'Ash hasn’t answered yet. Ash will see it on opening the app.')
   assert.equal(turn.from('Ash'), 'Handoff from Ash')
-  assert.deepEqual([turn.at('2:09 pm'), turn.at('Mon 2:09 pm')], ['Handed off at 2:09 pm', 'Handed off Mon 2:09 pm'])
+  assert.deepEqual([turn.at('2:09 pm'), turn.at('Mon 2:09 pm')], ['Asked at 2:09 pm', 'Asked Mon 2:09 pm'])
   assert.deepEqual([turn.took('Ash', '2:40 am'), turn.took('', 'Mon 2:40 am')], ['You took over from Ash at 2:40 am', 'You took over Mon 2:40 am'])
 })
 
@@ -162,7 +162,7 @@ test('and what’s ready: today’s medicines, milk that’s still good, and pin
   )
   const ready = readyOf(all, now)
   assert.deepEqual([ready.medicines.length, ready.milk, ready.pinned.length], [1, { fridge: 180, freezer: 90 }, 1])
-  assert.deepEqual(spoken(factsReady(ready, now, uk, false)), ['Medicine | Vitamin D | 13:00', 'Milk | 180 ml in the fridge | and 90 ml in the freezer', 'Note | Spare clothes are in the second drawer.'])
+  assert.deepEqual(spoken(factsReady(ready, now, uk, false)), ['Medicine | Vitamin D | given at 13:00', 'Milk | 180 ml in the fridge | and 90 ml in the freezer', 'Note | Spare clothes are in the second drawer.'])
   assert.deepEqual(factsReady({ medicines: [], milk: { fridge: 0, freezer: 0 }, pinned: [] }, now, us, false), [])
   assert.deepEqual(spoken(factsReady({ medicines: [], milk: { fridge: 0, freezer: 90 }, pinned: [] }, now, uk, true)), ['Milk | 90 ml in the freezer'])
 })
@@ -174,7 +174,7 @@ test('with more than one child it says whose medicine that was, in the order the
     entry('medicine', now - hour, vitamin, { child: [2] }), entry('medicine', now - 2 * hour, vitamin, { child: [1] }), entry('note', now, { pinned: true }, { note: 'The left ear', child: [2] }),
   )
   assert.deepEqual(spoken(factsReady(readyOf(all, now), now, us, false, whose)).map((one) => one.replaceAll('\u00a0', ' ')), [
-    'Medicine | Vitamin D for Wren | 12:00 pm, 400 IU', 'Medicine | Vitamin D for Lark | 1:00 pm, 400 IU', 'Note | The left ear | for Lark',
+    'Medicine | Vitamin D for Wren | given at 12:00 pm, 400 IU', 'Medicine | Vitamin D for Lark | given at 1:00 pm, 400 IU', 'Note | The left ear | for Lark',
   ])
 })
 

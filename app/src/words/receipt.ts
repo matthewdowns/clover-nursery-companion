@@ -108,7 +108,8 @@ function said({ did, entry, asleep, itemName, steps = [], to = '', last, earlies
     return { title: `${name ? `${name}, born` : 'Born'}${born ? ` ${monthAndDay(born, local)}` : ''}`, small: 'Birth date', fixes: [undo] }
   }
   // These are for the other parent, so it says that they went there.
-  if (entry.kind === 'heart' || entry.kind === 'turn') return { title: `${entry.kind === 'heart' ? 'Heart' : 'Handoff'} sent${to && ` to ${to}`}`, small, fixes: [undo] }
+  if (entry.kind === 'heart') return { title: `Heart sent${to && ` to ${to}`}`, small, fixes: [undo] }
+  if (entry.kind === 'turn') return { title: to ? `You asked ${to} to take over` : 'Handoff sent', small, fixes: [undo] }
   if (entry.kind === 'letter') return { title: `Letter${entry.d.to?.trim() ? ` to ${entry.d.to.trim()}` : ''}`, small, fixes: [undo] }
   if (isOfDay(entry)) return { title: what, small: 'Baby book', fixes: [undo] }
   // Whatever the number is, a tick beside it doesn't say that it's a good one.

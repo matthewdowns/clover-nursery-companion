@@ -72,14 +72,14 @@ describe('An evening with two phones', { concurrency: true }, () => {
   check('somebody sleepy can pass the watch on without a ring, while the other one has Clover open', async (kit) => {
     const { robin, ash } = await family(kit)
     await robin.page.evaluate(() => { location.hash = '#/sleepy'; dispatchEvent(new PopStateEvent('popstate')) })
-    await tap(robin, /Hand off to Ash/)
-    await sees(ash, /Robin handed off to you/)
-    await tap(ash, /handed off to you/)
-    await tap(ash, 'Accept handoff')
+    await tap(robin, /Ask Ash to take.over/)
+    await sees(ash, /Robin asked you to take over/)
+    await tap(ash, /asked you to take over/)
+    await tap(ash, 'Take over')
     await sees(ash, /You took over from Robin at \d/)
-    await sees(robin, /Ash accepted/)
+    await sees(robin, /Ash took over/)
     await tap(robin, 'Close')
-    await sees(robin, /Ash accepted/) // In Today, where the receipt was
+    await sees(robin, /Ash took over/) // In Today, where the receipt was
   })
 
   check('out of reach, a phone keeps what is logged and brings it back', async (kit) => {

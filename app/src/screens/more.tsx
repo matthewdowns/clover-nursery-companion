@@ -1,15 +1,16 @@
 // Everything else there is to log, and the doors to the other places
 import { useEffect } from 'preact/hooks'
-import { names, several, unshelved } from '../children.ts'
+import { nameInView, names, several, unshelved } from '../children.ts'
 import type { Kind } from '../core/index.ts'
-import { baby, bare, cries, expecting, items, night, off, roomNow } from '../state.ts'
+import { baby, bare, child, cries, expecting, items, local, night, now, off, roomNow } from '../state.ts'
 import { Icon, type IconName } from '../ui/icons.tsx'
 import { turnNight } from '../ui/looks.ts'
 import { shut, swap } from '../ui/route.ts'
 import { Sheet } from '../ui/sheet.tsx'
 import { InView } from '../ui/whose.tsx'
 import { together } from '../words/children.ts'
-import { crying, doorWords, handOff, heartFor, more, openNames, ownTap } from '../words/more.ts'
+import { crying, doorWords, handOff, heartFor, more, openNames, ownTap, savesFor } from '../words/more.ts'
+import { ageAt } from '../words/time.ts'
 import { ofBabies, ownTapOf, tapOf, things, type Tap, type Thing } from './things.ts'
 import { cry, diaper, fallAsleep } from './today/acts.ts'
 import { askWho, known, others } from './us/who.ts'
@@ -23,15 +24,22 @@ const daily: readonly { kind: Kind; icon: IconName; tone: Thing['tone']; name: s
 
 const words = (corner: { bold?: string; rest: string } | undefined) => corner && [corner.bold, corner.rest].filter(Boolean).join(' ')
 
-const Tile = ({ icon, tone, tap: { name, sheet, act } }: Pick<Thing, 'icon' | 'tone'> & { tap: Tap }) => (
-  <button class={tone} onClick={() => (sheet ? swap(sheet) : (act!(), shut()))}><Icon name={icon} size={26} />{name}</button>
+// What saves at once says for whom.
+const Name = ({ name, whose }: { name: string; whose?: string | undefined }) => <span>{name}{whose && <small> {savesFor(whose)}</small>}</span>
+const Tile = ({ icon, tone, tap: { name, sheet, act }, whose }: Pick<Thing, 'icon' | 'tone'> & { tap: Tap; whose?: string | undefined }) => (
+  <button class={tone} onClick={() => (sheet ? swap(sheet) : (act!(), shut()))}><Icon name={icon} size={26} /><Name name={name} whose={sheet ? '' : whose} /></button>
 )
 
 export function More() {
+  const born = child.value?.born
+  const isNew = !!born && ageAt(born, now.value, local.value).days < 14 // As long as Today says it, too
+  const whose = several.value ? nameInView.value : ''
   const doors = [
     ...(bare.value ? [] : [{ sheet: 'room', ...doorWords.room, small: words(roomNow.value) }]),
     { sheet: 'us', ...doorWords.us, small: several.value ? names.value : words(baby.value) },
     { sheet: 'doctor', ...doorWords.doctor },
+    { sheet: 'hard', ...doorWords.hard },
+    ...(isNew ? [{ sheet: 'expect', ...doorWords.expect }] : []),
     { sheet: 'settings', ...doorWords.settings },
   ]
   useEffect(() => void askWho(), [])
@@ -52,15 +60,14 @@ export function More() {
     >
       <InView />
       <div class="also kinds">
-        {shown.map((one) => <Tile key={one.kind} {...one} tap={tapOf(one)} />)}
+        {shown.map((one) => <Tile key={one.kind} {...one} tap={tapOf(one)} whose={one.kind === 'pump' ? '' : whose} />)}
         {!expecting.value && !off.value.has('growth') && <Tile icon="growth" tone="changed" tap={{ name: openNames.growth, sheet: 'growth/new' }} />}
-        {older && daily.map(({ kind, icon, tone, name, act }) => !off.value.has(kind) && <button key={name} class={tone} onClick={act}><Icon name={icon} size={26} />{name}</button>)}
-        {!expecting.value && !older && cries.value && <Tile icon="cry" tone="slept" tap={cried ? ownTapOf(cried) : { name: ownTap(crying, true, false), act: () => void cry() }} />}
-        {own.map((one) => <Tile key={one.id} icon="own" tone="slept" tap={ownTapOf(one)} />)}
+        {older && daily.map(({ kind, icon, tone, name, act }) => !off.value.has(kind) && <button key={name} class={tone} onClick={act}><Icon name={icon} size={26} /><Name name={name} whose={kind === 'bottle' ? '' : whose} /></button>)}
+        {!expecting.value && !older && cries.value && <Tile icon="cry" tone="slept" tap={cried ? ownTapOf(cried) : { name: ownTap(crying, true, false), act: () => void cry() }} whose={whose} />}
+        {own.map((one) => <Tile key={one.id} icon="own" tone="slept" tap={ownTapOf(one)} whose={whose} />)}
       </div>
       <div class="also">
         {!expecting.value && <button onClick={() => swap('past')}><Icon name="past" size={24} />{more.earlier}</button>}
-        <button onClick={() => swap('hard')}><Icon name="help" size={24} />{more.hard}</button>
         {!!others.value.length && !expecting.value && <button onClick={() => swap('turn')}><Icon name="switch" size={24} />{handOff(together(to))}</button>}
         {!off.value.has('heart') && <button onClick={() => swap('heart')}><Icon name="heart" size={24} />{heartFor(to)}</button>}
         {!expecting.value && <button onClick={() => swap('signs')}><Icon name="call" size={24} />{more.signs}</button>}

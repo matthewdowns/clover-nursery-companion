@@ -17,7 +17,7 @@ export function Tabs() {
       {names.map((name) => (alone || name !== 'today') && (
         <button key={name} aria-current={chosen === name ? 'page' : undefined} onClick={() => go(name)}><Icon name={name} />{name === 'book' ? <><span class="fully">{places.book}</span><span class="shortly">{bookInShort}</span></> : places[name]}</button>
       ))}
-      <button aria-haspopup="dialog" onClick={() => open('more')}><Icon name="plus" />{places.more}</button>
+      <button aria-haspopup="dialog" onClick={() => open('more')}><Icon name="more" />{places.more}</button>
     </nav>
   )
 }

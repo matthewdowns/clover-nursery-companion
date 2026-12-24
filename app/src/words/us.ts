@@ -102,19 +102,21 @@ export function whoIsIn(helpers: readonly { name: string; ends?: number | null |
 
 const atTime = (time: string) => (/^\d/.test(time) ? `at ${time}` : time) // Not before a day: "Mon 2:40 am"
 export const turn = {
-  known: 'Summary', words: 'Note', hint: 'Add a note', gotIt: 'Accept handoff', passed: 'Done', more: 'Send note', back: 'Cancel handoff',
+  known: 'Now', words: 'Note', hint: 'Add a note', gotIt: 'Take over', passed: 'Done', more: 'Send note', back: 'Cancel handoff',
   tell: handOff,
-  told: (to: string) => (to ? `Handed off to ${to}` : 'Handed off'),
+  told: (to: string) => (to ? `You asked ${to} to take\u00a0over` : 'Handoff'),
   unsent: 'Your note isn’t sent yet', // Only its button sends it.
   // Before that tap, and after it. `here`: somebody has the app open.
-  gets: (to: string, here: boolean) => `${to} will see it ${here ? 'right away' : 'when they open the app'}, with the last feed, diaper and sleep`,
-  waits: (to: string, here: boolean) => `Not accepted yet${here ? '' : `. ${to} will see it when they open the app.`}`,
+  gets: (to: string, here: boolean) => sentences(`${to} will see your request ${here ? 'right away' : 'on opening the app'}, with the last feed, diaper and sleep.`, !here && 'No notification is sent.'),
+  waits: (to: string, here: boolean) => sentences(`${to.includes(' ') ? 'Nobody has' : `${to} hasn’t`} answered yet.`, !here && `${to} will see it on opening the app.`),
   open: (to: string) => `${to} is online`,
   later: (to: string) => `${to} will see this in the app`,
-  taken: (by: string) => `${by} accepted`,
+  taken: (by: string) => `${by} took over`,
   over: (by: string) => `${by || 'Someone'} canceled the handoff`,
-  from: (name: string) => (name ? `Handoff from ${name}` : 'Handoff'),
-  at: (time: string) => `Handed off ${atTime(time)}`, // Where there's no note
+  asks: (name: string) => `${name || 'Someone'} asked you to take\u00a0over`,
+  from: (name: string) => (name ? `Handoff from ${name}` : 'Handoff'), // Once it's over
+  wrote: (name: string, time: string) => `${name || 'Someone'} wrote ${atTime(time)}`,
+  at: (time: string) => `Asked ${atTime(time)}`, // Where there's no note
   took: (from: string, time: string) => `You took over${from && ` from ${from}`} ${atTime(time)}`,
 } as const
 
@@ -152,7 +154,7 @@ export function factsReady({ medicines, milk: { fridge, freezer }, pinned }: Rea
   const more = (name: string, words: string, small?: string): Fact => ({ about: 'more', name, big: [{ n: words, unit: '' }], ...(small ? { small } : {}) })
   const [inFridge, inFreezer] = [fridge && `${amount(fridge, local)} in the fridge`, freezer && `${amount(freezer, local)} in the freezer`]
   return [
-    ...medicines.map((one) => more('Medicine', forOne(title(one), whose(one)), whole([when(one.at, now, local), !night && lower(details(one, now, local))].filter(Boolean).join(', ')))),
+    ...medicines.map((one) => more('Medicine', forOne(title(one), whose(one)), whole([`given ${atTime(when(one.at, now, local))}`, !night && lower(details(one, now, local))].filter(Boolean).join(', ')))),
     ...(inFridge || inFreezer ? [more('Milk', inFridge || String(inFreezer), inFridge && inFreezer ? `and ${inFreezer}` : '')] : []),
     ...pinned.map((one) => more('Note', one.note ?? '', whose(one) && `for ${whose(one)}`)),
   ]

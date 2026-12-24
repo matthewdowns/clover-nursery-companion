@@ -49,6 +49,7 @@
 .also { display: grid; grid-template-columns: repeat(auto-fit, minmax(max(calc(136 * var(--px)), 40%), 1fr)); gap: 8px; } /* Two in a row at most */
 .also button { min-height: 64px; padding: 8px 14px; border-radius: var(--corner); display: flex; align-items: center; gap: 10px; background: var(--line); text-align: left; text-wrap: balance; font-weight: 600; font-size: calc(16 * var(--px)); line-height: calc(20 * var(--px)); letter-spacing: -.1px; }
 .also .icon { flex: none; }
+.also small { display: block; font-weight: 500; font-size: calc(14 * var(--px)); line-height: calc(17 * var(--px)); opacity: .8; }
 .also.kinds button { gap: 8px; padding-inline: 12px 8px; font-size: min(calc(15 * var(--px)), 27px); letter-spacing: -.1px; }
 @media (max-width: 340px) { .also.kinds button { font-size: calc(13 * var(--px)); letter-spacing: -.2px; } }
 .also button:last-child:nth-child(odd) { grid-column: 1 / -1; }

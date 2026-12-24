@@ -200,7 +200,7 @@ const thisDay: Rule = ({ entries, people, now, zone }) => {
   return undefined
 }
 
-const byNight: readonly Rule[] = [turn, sleepy, written, letter, latest, pinned]
+const byNight: readonly Rule[] = [turn, sleepy, written, letter, latest, pinned, picture]
 const byDay: readonly Rule[] = [turn, newPhone, picture, written, (facts) => slept(facts) ?? away(facts), letter, heart, out, filling, month, firstDay, thisDay, pinned]
 const cheerful = new Set<Rule>([letter, month, thisDay])
 

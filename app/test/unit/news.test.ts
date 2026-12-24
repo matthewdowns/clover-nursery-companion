@@ -144,7 +144,7 @@ test('they come in order: your turn, the night, a letter, a heart, a month, a me
   const child = { ...wren, born: '2026-09-22' }
   assert.deepEqual(kinds({ entries, visit, child }), ['turn', 'slept', 'letter', 'heart', 'month', 'pinned'])
   const said = words({ entries, visit, child }).map((one) => one.words)
-  assert.equal(said[0], 'Ash handed off to you at 6:50 am')
+  assert.equal(said[0], 'Ash asked you to take over at 6:50 am')
   assert.equal(said[3], 'Ash sent you a heart: “For last night.”')
   assert.equal(said[4], 'Wren is 3 months old today')
   assert.equal(said[5], 'Note from Ash, Dec 20: “Bottle in the door”') // An older one has its day.
@@ -162,7 +162,7 @@ test('what the picture shows is said once for each look, as soon as there is som
   const [feed, note] = [entry('breast', at('22T12:00')), entry('note', at('22T13:30'), { pinned: true }, { note: 'Size 2' })]
   assert.deepEqual(kinds({ entries: [feed, note], look: 'hills' }), ['picture', 'written', 'pinned'])
   assert.deepEqual(kinds({ entries: [note], look: 'hills' }), ['written', 'pinned'])
-  assert.deepEqual(kinds({ entries: [feed, note], look: 'hills', night: true }), ['written', 'pinned'])
+  assert.deepEqual(kinds({ entries: [feed, note], look: 'hills', night: true }), ['written', 'pinned', 'picture'], 'also on the first evening')
   const [hills, bloom] = ['hills', 'bloom'].map((look) => newsOf(facts({ entries: [feed], look }))[0]!)
   assert.notEqual(hills!.id, bloom!.id)
   assert.equal(noteOf([hills!], [hills!.id], [], false), undefined)
@@ -191,7 +191,7 @@ test('a turn that was taken, or a day old, is over', () => {
 test('whoever passed a turn on hears for two hours that somebody has it, also at night', () => {
   const entries = [entry('turn', at('22T03:00'), { takenAt: at('22T03:05'), takenBy: ash }, { by: robin })]
   const visit = { from: at('22T03:01'), at: at('22T03:06') }
-  assert.equal(words({ visit, entries, night: true })[0]!.words, 'Ash accepted your handoff')
+  assert.equal(words({ visit, entries, night: true })[0]!.words, 'Ash took over at 3:05 am')
   assert.deepEqual(kinds({ visit, entries, night: true, me: ash }), [])
   assert.deepEqual(kinds({ visit, entries, night: true, now: at('22T05:06') }), [])
 })

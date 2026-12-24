@@ -40,7 +40,7 @@ There are three places. Everything else is a sheet over one of them.
 
 | Sheet | Opened from | Holds |
 | --- | --- | --- |
-| **More** | The last tab | The other things to log. What saves at once says so, such as *Log bath* and *Start tummy time*, and what opens a page says *Add medicine*, *Add weight and length*. Then *Add past entry*, *Parent support*, *Hand off to Ash* and *Send Ash a heart*, and Room, Family, *For the doctor* and Settings. *Turn on dark screen* is beside its Close button |
+| **More** | The last tab | The other things to log. What saves at once says so, such as *Log bath* and *Start tummy time*, and what opens a page says *Add medicine*, *Add weight and length*. With more than one child, what saves at once has a second line, "for Lark". Then *Add past entry*, *Ask Ash to take over*, *Send Ash a heart* and *When to call the doctor*, and Room, Family, *For the doctor*, *Parent support*, *What to expect* in a baby's first two weeks, and Settings, each with a line that says what's there. *Turn on night mode* is beside its Close button |
 | **Room** | The temperature in Today, or More | The air, its history, the lights |
 | **Family** | The child's name in Today, or More | Heart, handoff, letters, milestones, photos, a note, who has access, Helplines |
 | **For the doctor** | More | [The facts for a visit](#for-the-doctor) |
@@ -220,8 +220,8 @@ There are at most three notes in a day. Those about a handoff or a new phone and
 
 | Note | When |
 | --- | --- |
-| "Ash handed off to you" | Until someone accepts, for up to a day |
-| "Ash accepted the handoff" | For 2 hours |
+| "Ash asked you to take over at 2:40 am" | Until someone takes over, for up to a day |
+| "Ash took over at 2:45 am" | For 2 hours |
 | "New phone added for Ash" | When a parent's phone has joined and this phone didn't approve it, until it's opened. It opens *People and phones* |
 | The words of a note that was just pinned | From the other parent, since this phone was last open. Whoever pinned it sees it for 10 minutes |
 | "Last night: 2 feeds and 1 diaper" | [After quiet hours](#signature-moments) |
@@ -235,7 +235,7 @@ There are at most three notes in a day. Those about a handoff or a new phone and
 | "6 months ago: first laugh" | On this day: a milestone, the picture of a day or a letter to a child from 1, 2, 3 or 6 months ago, or from any number of years |
 | The words of a pinned note, or "2 pinned notes" and the words of both | Always, until it's unpinned on its own page. Several open a list |
 
-With a pinned note, the others have their turn once: until the phone is put away, or for 10 minutes on one that never is. A note never comes within 10 seconds of a save. At night there are fewer: a handoff or who accepted it, "Avoid feeding on a couch or armchair when tired" while you breastfeed, a letter for the night feed, one line about what the other parent logged since this phone was last open ("Ash logged a wet diaper at 12:40 am"), and pinned notes.
+With a pinned note, the others have their turn once: until the phone is put away, or for 10 minutes on one that never is. A note never comes within 10 seconds of a save. At night there are fewer: a handoff or who took over, "Avoid feeding on a couch or armchair when tired" while you breastfeed, a letter for the night feed, one line about what the other parent logged since this phone was last open ("Ash logged a wet diaper at 12:40 am"), and pinned notes.
 
 ### States
 
@@ -278,14 +278,14 @@ Night is the same screen with the lights off: black, amber and dim. Every button
 
 ![Hills, Bloom and Blocks at 3:10 in the morning](images/app-night.webp)
 
-**It starts** when it's quiet hours **and** the room is dark. Without a fresh light reading, or when the sensor's last one is 5 minutes old, quiet hours are enough. The app works this out from the quiet hours in `settings` and from `night` and `lux` in `now`; `night.on` alone is also true for a daytime nap in a dark room. A choice made by hand, with *Turn on dark screen* or *Turn off dark screen* in More, holds on this phone until quiet hours next start or end. The colours never change while a finger is down or a sheet is open, and night waits until nobody has touched the phone for 10 seconds.
+**It starts** when it's quiet hours **and** the room is dark. Without a fresh light reading, or when the sensor's last one is 5 minutes old, quiet hours are enough. The app works this out from the quiet hours in `settings` and from `night` and `lux` in `now`; `night.on` alone is also true for a daytime nap in a dark room. A choice made by hand, with *Turn on night mode* or *Turn off night mode* in More, holds on this phone until quiet hours next start or end. The colours never change while a finger is down or a sheet is open, and night waits until nobody has touched the phone for 10 seconds.
 
 - **The page is pure black** and everything on it is amber, or deep red if this phone prefers that.
 - **The picture is a faint outline of itself:** one thin warm line in Hills, petals like embers in Bloom, almost black blocks in Blocks.
 - **The name and the room** dim or leave. The sentence and the buttons stay.
 - **Nothing moves by itself,** and there's no sound. A running feed doesn't breathe.
 - **About 25 words at most** outside the buttons, unless something is wrong.
-- During one's own breastfeed, in one feed a night, in the slot: "Avoid feeding on a couch or armchair when tired" `[REVIEW]` It opens *Safe sleep*, a sheet that says why, with a button to call the other parent. While they have Clover open, *Hand off to Ash* is below it. That doesn't ring, and a call wakes somebody, so it isn't there otherwise.
+- During one's own breastfeed, in one feed a night, in the slot: "Avoid feeding on a couch or armchair when tired" `[REVIEW]` It opens *Safe sleep*, a sheet that says why, with a button to call the other parent. While they have Clover open, *Ask Ash to take over* is below it. That doesn't ring, and a call wakes somebody, so it isn't there otherwise.
 
 The phone's own sleep turns the screen off.
 
@@ -468,23 +468,23 @@ It leads with what happened, as a sentence in the look's large letters: "Fed 18 
 
 **Handoff,** in More and in Family, tells the other parent what they need to take over. There's no rota and no total.
 
-1. Robin opens *Handoff*, can add a note, "There's a bottle in the fridge.", and taps *Hand off to Ash*.
-2. If Ash's app is open, a note appears. If not, it waits. The sheet says which, and what Ash gets: "Ash will see it when they open the app, with the last feed, diaper and sleep", or "right away". After the tap it says "Handed off to Ash" and "Not accepted yet". Words can still follow: only *Send note* sends them, and until then it says "Your note isn't sent yet". The note, "Robin: “There's a bottle in the fridge.”" or "Robin handed off to you", stays in Today until someone accepts, for a day at most. Until then Robin has *Cancel handoff*.
-3. Opened, it reads, in order: last feed and side, last diaper, asleep or awake and since when, medicines in the past 24 hours, milk ready, pinned notes, Robin's note. The feed is the largest thing, and twins stand side by side. At night it leaves out the times of day, except of a medicine. It ends with *Accept handoff*.
-4. *Accept handoff* leaves the page open and says "You took over from Robin at 2:40 am" on *Done*.
-5. The flowers on the wall take Ash's colour for 4 seconds, and Robin's screen says "Ash accepted". If Robin closed the sheet, Today says "Ash accepted the handoff" for two hours, at night too.
+1. Robin opens it, can add a note, "There's a bottle in the fridge.", and taps *Ask Ash to take over*.
+2. If Ash's app is open, a note appears. If not, it waits. The sheet says which, and what Ash gets: "Ash will see your request on opening the app, with the last feed, diaper and sleep. No notification is sent", or "right away". After the tap it says "You asked Ash to take over" and "Ash hasn't answered yet". It stays a question until someone answers, because nobody should go to bed on a handoff that nobody has seen. Until then, *Ask Ash to take over* opens the same one again, and *Cancel handoff* says "Handoff canceled" with *Restore*. Words can still follow: only *Send note* sends them, and until then it says "Your note isn't sent yet". On Ash's phone Today says "Robin asked you to take over at 2:40 am: “There's a bottle in the fridge.”" until someone takes over, for a day at most.
+3. Opened, it says "Robin asked you to take over". Under "Now" it reads, in order: last feed and side, last diaper, asleep or awake and since when, medicines in the past 24 hours, milk ready, pinned notes. Then Robin's note, under "Robin wrote at 2:40 am". The feed is the largest thing, and twins stand side by side. At night it leaves out the times of day, except of a medicine. It ends with *Take over*.
+4. *Take over* leaves the page open and says "You took over from Robin at 2:40 am" on *Done*.
+5. The flowers on the wall take Ash's colour for 4 seconds, and Robin's screen says "Ash took over". If Robin closed the sheet, Today says "Ash took over at 2:45 am" for two hours, at night too.
 
 **While you were away** is a note without a tap from anyone: on the first open after 3 hours, when someone else has logged. A single thing is told as it is, "Ash logged a wet diaper at 12:51 pm", and opens its entry. Otherwise the page says in large letters how much was done, by whom and since when. Under that are the hours as a strip, with both ends and what its colours mean, then the newest 6 entries, then *Show all 10 entries*, then *Add several entries*. The note about the night opens the same page, called "Last night".
 
 ## Family
 
-It begins with the last thing one parent said to the other, in the look's large letters, with what it is and whom it's from: "“Thanks for the 3 am feed” Heart from Ash, 12:36 pm", or "Ash handed off to you". After your own handoff it says "You handed off to Ash", with your note and "Ash hasn't accepted yet", and for six hours after an accepted one who took over: "You took over from Ash, 2:40 am". A letter that nobody has opened stands before all of it, "Letter from Ash, not opened yet", and a heart is a "New heart" until this phone has shown it. Each of these ends with the arrow of a row, because a tap opens it. When there's nothing from the past two days, it says "Wren, 11 weeks".
+It begins with the last thing one parent said to the other, in the look's large letters, with what it is and whom it's from: "“Thanks for the 3 am feed” Heart from Ash, 12:36 pm", or "Ash asked you to take over". After your own request it says "You asked Ash to take over", with your note and "Ash hasn't answered yet", and for six hours after an accepted one who took over: "You took over from Ash, 2:40 am". A letter that nobody has opened stands before all of it, "Letter from Ash, not opened yet", and a heart is a "New heart" until this phone has shown it. Each of these ends with the arrow of a row, because a tap opens it. When there's nothing from the past two days, it says "Wren, 11 weeks".
 
 - **The parents' flowers** stand under the words, the same ones as on the wall, with a light for Wren between them. "online" is under Ash's while Ash has Clover open.
-- **Each button says what comes of it,** in a line under its name, so nobody has to try it to find out: "Send Ash a heart. Ash will see it in the app", "Hand off to Ash. Asks Ash to take over, with the last feed, diaper and sleep", "Write a letter. To open later", "Add milestone. For the baby book", "Add photo. This phone only", "Add note. In today's entries".
+- **Each button says what comes of it,** in a line under its name, so nobody has to try it to find out: "Send Ash a heart. Ash will see it in the app", "Ask Ash to take over. Ash also sees when the last feed, diaper and sleep were", "Write a letter. To open later", "Add milestone. For the baby book", "Add photo. This phone only", "Add note. In today's entries".
 - **The largest button,** *Send Ash a heart*, sends one in one tap. A small heart flies to Ash's flower, and it glows for 4 seconds. So do both flowers on the wall, in Ash's colour, and "Sent to Ash. The nursery lights glow in Ash's color for a moment." is only said if they do. A message can come after, and so can *Unsend*. Only *Send message* sends one: until then the page says "Heart sent. Your message is a draft until you send it", and a page that's closed keeps the words on this phone for the next time. With two other parents, each of the two real flowers takes the colour of one.
 - **What needs a second person isn't there without one.** A parent alone finds *Write a letter* in its place, and so does every family that is expecting.
-- Under *Hand off to Ash* are the letter, the milestone, the photo and the note, with *All letters* beside the child's name once there is one. Last come *Helplines* and, as long as a helper can use the app, *People and phones* with "Jo has access until 6:00 pm". On a phone, also on its side, all of it is on one screen. Only on the smallest one does the page scroll.
+- Under *Ask Ash to take over* are the letter, the milestone, the photo and the note, with *All letters* beside the child's name once there is one. Last come *Helplines* and, as long as a helper can use the app, *People and phones* with "Jo has access until 6:00 pm". On a phone, also on its side, all of it is on one screen. Only on the smallest one does the page scroll.
 - A tap on a flower or a name opens that person's page, and a tap on the child the family details. In Blocks the headings of the blocks do, "Wren" and "Robin", each with a small arrow.
 - While Clover is paused, the ages and *Add milestone* stay away here too.
 - **The page of a milestone or a photo** says who added it, beside *Edit* and *Delete*, and "Not synced" until Clover has it.
@@ -930,7 +930,7 @@ The app reads like any other app on the phone: plain, factual and complete. Clea
 | Both parents edited one entry | "Ash also edited this", with both versions |
 | The air is stuffy | "Stuffy", with "CO₂ is high. Open a window or a door." |
 | A wrong Wi-Fi password | "Wrong password", with "Passwords are case-sensitive" |
-| A handoff | "Ash handed off to you", and *Accept handoff* on its page |
+| A handoff | "Ash asked you to take over", and *Take over* on its page |
 | A helper | "Jo has access until 6:00 pm", and later "Access ended" |
 
 **One thing has one name.** *Family* is the people and the babies, and the *Clover box* is what hangs on the wall. A sleep has *Start sleep* and *End sleep*, and a diaper is *Wet*, *Dirty* or both. A *Milestone* is a first, a *Handoff* gives the watch to the other parent, and *Care notes* tell helpers how the family does things. The other names are *Contacts*, *For the doctor*, *Parent support*, *Helplines*, *Connect other apps and devices*, *Recently deleted*, *Edit history*, *Quiet hours*, *Night light*, *Hide ages and milestones*, *Backup*, *Restore* and *Reset the Clover box*.

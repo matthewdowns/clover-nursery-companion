@@ -69,7 +69,7 @@ export function newsWords(news: News, { nameOf, me, itemOf = () => '', baby, who
   const by = (one: Entry) => nameOf(one.by) || 'Someone'
   const since = (then: number) => `since ${when(then, now, local)}`
   switch (news.is) {
-    case 'turn': return { words: `${by(news.turn)} handed off to you at ${clockTime(news.turn.at, local)}${news.turn.d.text ? `: “${news.turn.d.text}”` : ''}`, open: `turn/${news.turn.id}` }
+    case 'turn': return { words: `${by(news.turn)} asked you to take over at ${clockTime(news.turn.at, local)}${news.turn.d.text ? `: “${news.turn.d.text}”` : ''}`, open: `turn/${news.turn.id}` }
     case 'newPhone': return { words: `New phone added${nameOf(news.person) && ` for ${nameOf(news.person)}`}`, open: 'settings/people' }
     // The sheet behind it says the rest, and who says so: `sleepyFeed` in words/health.ts.
     case 'sleepy': return { words: `Avoid feeding on a ${country === 'GB' ? 'sofa' : 'couch'} or armchair when tired`, open: 'sleepy' }
@@ -95,7 +95,7 @@ export function newsWords(news: News, { nameOf, me, itemOf = () => '', baby, who
     case 'picture': return { words: pictureWords[news.look as LookName].note }
     case 'letter': return { words: news.toYou ? `New letter from ${by(news.letter)}` : `Letter to ${news.letter.d.to || baby} is ready to open`, open: `letter/${news.letter.id}` }
     case 'heart': return { words: `${by(news.heart)} sent you a heart${news.heart.d.text ? `: “${news.heart.d.text}”` : ''}`, open: `heart/${news.heart.id}` }
-    case 'taken': return { words: `${nameOf(news.turn.d.takenBy) || 'Someone'} accepted your handoff`, open: `turn/${news.turn.id}` }
+    case 'taken': return { words: `${nameOf(news.turn.d.takenBy) || 'Someone'} took over at ${clockTime(news.turn.d.takenAt!, local)}`, open: `turn/${news.turn.id}` }
     case 'month': return { words: `${both ? `${both} are` : `${baby} is`} ${many(news.months, 'month')} old today`, book: true }
     case 'firstDay': return { words: news.day ? `Day ${news.day}: what to expect` : 'First day: what to expect', open: 'expect' }
     case 'thisDay': {
