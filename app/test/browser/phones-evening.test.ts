@@ -62,7 +62,7 @@ describe('An evening with two phones', { concurrency: true }, () => {
     await sees(ash, /1\d min/)
     await tap(ash, /^End feed/)
     await sees(ash, saved)
-    await sees(robin, /Fed 1[45] min ago \d+:\d\d (am )?to \d+:\d\d (am|pm), right side/)
+    await sees(robin, /Last feed started 1[45] min ago \d+:\d\d (am )?to \d+:\d\d (am|pm), right side/)
     assert.doesNotMatch(await words(robin), /Undo|earlier/) // Nothing is left to undo there.
     const [feed] = await kept(api, 'breast')
     assert.ok(feed && !feed.running && Math.abs(feed.end! - feed.at - 890) < 30, JSON.stringify(feed))
