@@ -105,5 +105,5 @@
 .line + .room:has(.lighted) b { font-size: calc(17 * var(--px)); line-height: calc(24 * var(--px)); letter-spacing: 0; }
 .line + .room .lighted { position: static; order: 1; grid-column: 1 / -1; font-size: calc(13.5 * var(--px)); }
 .line + .room:has(.lighted) b + span { grid-column: 1 / -1; }
-@container pane (max-width: 345px) { [data-look=blocks] .slot .line + .room { display: none; } }
+@container pane (max-width: 345px) { [data-look=blocks] .slot .line + .room, .fed .baby span { display: none; } }
 
