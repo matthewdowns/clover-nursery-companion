@@ -10,6 +10,7 @@ const phones = [{ width: 320, height: 568 }, { width: 390, height: 844 }, { widt
 const texts = [{ text: 'phone' }, { text: 'larger' }, { text: 'largest' }, { text: 'phone', twice: true }] as const // The last is the phone's own setting.
 
 type Kept = { button: HTMLElement; box: DOMRect; places: (readonly [number, number])[] }[]
+type Page = Window & { kept: Kept; flower: () => number[]; stood: number[] }
 
 // Where each button is, and nine places where a finger can come down on one that logs. What opens a fact lies over its words, and
 // they change.
@@ -20,15 +21,26 @@ function keep() {
     const places = [.15, .5, .85].flatMap((x) => [.15, .5, .85].map((y) => [box.left + box.width * x, box.top + box.height * y] as const))
     return { button, box, places: places.filter(([x, y]) => button.matches('.dock *, .buttons *, .tabs *') && document.elementFromPoint(x, y)?.closest('button') === button) }
   })
-  Object.assign(window, { kept })
+  // Bloom's flower is drawn, so what the page knows about its size and its middle has to do. Without one, the size is 0.
+  const flower = () => {
+    const { style } = document.querySelector<HTMLElement>('.page.today .words') ?? {}
+    const size = Number(style?.getPropertyValue('--dial'))
+    return size ? [size * 100, parseFloat(style!.top)] : [0, 0]
+  }
+  Object.assign(window, { kept, flower, stood: flower() })
 }
-const moved = () => (window as unknown as { kept: Kept }).kept.flatMap(({ button, box, places }) => {
-  const now = button.isConnected ? button.getBoundingClientRect() : box
-  const by = Math.max(Math.abs(now.top - box.top), Math.abs(now.left - box.left))
-  const name = button.ariaLabel || button.textContent
-  const under = places.some(([x, y]) => document.elementFromPoint(x, y)?.closest('.slot'))
-  return [by > 2 && `moves ${name} by ${Math.round(by)} px`, under && `lies over ${name}`].filter((one) => one !== false)
-})
+function moved() {
+  const { kept, flower, stood } = window as unknown as Page
+  const buttons = kept.flatMap(({ button, box, places }) => {
+    const now = button.isConnected ? button.getBoundingClientRect() : box
+    const by = Math.max(Math.abs(now.top - box.top), Math.abs(now.left - box.left))
+    const name = button.ariaLabel || button.textContent
+    const under = places.some(([x, y]) => document.elementFromPoint(x, y)?.closest('.slot'))
+    return [by > 2 && `moves ${name} by ${Math.round(by)} px`, under && `lies over ${name}`]
+  })
+  const drawn = flower().some((one, i) => Math.abs(one - stood[i]!) > 2) && `changes the flower from ${stood.map(Math.round).join(', ')} to ${flower().map(Math.round).join(', ')}`
+  return [drawn, ...buttons].filter((one) => one !== false)
+}
 
 // Before the first feed, Blocks has words where the time will be. They're as large as their room allows, so they need some.
 function buried() {

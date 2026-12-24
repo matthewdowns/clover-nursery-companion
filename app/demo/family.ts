@@ -273,9 +273,9 @@ function whoIsIn(state: State, at: number): Pick<Family, 'places' | 'you'> {
 }
 
 const howTo = (metric: boolean) => [
-  { title: 'Sleep', text: 'On the back, on their own firm, flat surface, with nothing else in it.' },
-  { title: 'Bottles', text: 'Use the oldest one first. Warm it in a bowl of warm water, not in the microwave. Burp halfway.' },
-  { title: 'When they fuss', text: 'Try the sling or a walk down the hall. White noise helps too.' },
+  { title: 'Sleep', text: 'On their back in their own crib, with nothing else in it. No blanket, no pillow, no toys.' },
+  { title: 'Bottles', text: 'About 4 oz every 3 hours. Use the oldest milk first. Warm it in a bowl of warm water, not in the microwave. Burp halfway.' },
+  { title: 'Fussing', text: 'Try the sling or a walk down the hall. The white noise machine is on the shelf by the crib.' },
   {
     title: 'Where things are',
     text: `${metric ? 'Nappies' : 'Diapers'} under the changing table. Spare clothes in the second drawer. The ${metric ? 'pram' : 'stroller'} is by the back door.`,
@@ -286,7 +286,7 @@ const howTo = (metric: boolean) => [
 const contacts = (metric: boolean) => {
   const call = (last: string) => (metric ? `020 7946 0${last}` : `(312) 555-0${last}`)
   return {
-    doctor: { name: 'Our doctor', phone: call('142') },
+    doctor: { name: '', phone: call('142') },
     outOfHours: { name: 'Nurse line', phone: call('163') },
     parents: [{ name: 'Robin', phone: call('118') }, { name: 'Ash', phone: call('127') }],
     others: [{ name: 'Jo', phone: call('135') }],

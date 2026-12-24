@@ -6,7 +6,7 @@ import { Pad, useTyped } from '../../ui/pad.tsx'
 import { shut } from '../../ui/route.ts'
 import { Sheet } from '../../ui/sheet.tsx'
 import { amount } from '../../words/entries.ts'
-import { lost, pump, sides } from '../../words/entry.ts'
+import { lost, pump, sideName } from '../../words/entry.ts'
 import { refused } from '../../words/trouble.ts'
 import { useEntry } from './page.tsx'
 import { Tabs } from './when.tsx'
@@ -37,11 +37,11 @@ export function PumpSheet({ id }: { id: string }) {
     else setWrong(refused(done))
   }
   return (
-    <Sheet kind="clock" title={pump.title} foot={<button class="wide chief" disabled={all === undefined} onClick={() => void save()}>{pump.save(amount(all, local.value))}</button>}>
-      <Tabs on={on} turn={turn} all={[{ key: 'left', name: sides.short.left, value: amount(leftMl, local.value) || '–' }, { key: 'right', name: sides.short.right, value: amount(rightMl, local.value) || '–' }]} />
+    <Sheet kind="clock" title={pump.title} foot={<button class="wide chief" disabled={all === undefined} onClick={() => void save()}>{pump.save(amount(all, local.value), !!leftMl && !!rightMl)}</button>}>
+      <Tabs on={on} turn={turn} all={[{ key: 'left', name: sideName.left, value: amount(leftMl, local.value) || '–' }, { key: 'right', name: sideName.right, value: amount(rightMl, local.value) || '–' }]} />
       <p class="typed" aria-live="polite">{typed || <span class="none">{was === undefined ? '0' : showVolume(was, units).text}</span>} <small>{units.volume}</small></p>
-      <p class="aside" role="status">{wrong}</p>
       <Pad press={press} point={units.volume === 'oz'} />
+      <p class="aside" role="status">{wrong || pump.oneBottle}</p>
     </Sheet>
   )
 }

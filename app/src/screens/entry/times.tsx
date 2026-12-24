@@ -12,10 +12,8 @@ import { clockTime, long } from '../../words/time.ts'
 import { Hold, type Knob } from './hold.tsx'
 import { around, flipped, knobsOf, minutesOn, moved, onSide, shifted, sideToo, stepOf, type Span } from './spells.ts'
 
-// "It was [10 min] [30 min] ago": chips that finish a sentence. The `last` ones stay on one line with its tail.
-export const Sentence = ({ name, lead, tail, last, children }: { name?: string; lead?: string; tail?: string; last?: ComponentChildren; children: ComponentChildren }) => (
-  <div class="sentence" role="group" aria-label={name ?? [lead, tail].filter(Boolean).join(' … ')}>{lead} {children} {last ? <span>{last} {tail}</span> : tail}</div>
-)
+// Quick ways to set something, under a heading that says what they set
+export const Ways = ({ name, children }: { name: string; children: ComponentChildren }) => <fieldset class="choice"><legend>{name}</legend><div class="chips">{children}</div></fieldset>
 
 // Whether it may have gone on for a while. For a bottle, only what was in it matters.
 const lasts = (one: Entry) => canRun(one.kind) && one.kind !== 'bottle' && one.kind !== 'tube' && !(one.kind === 'custom' && one.d.value !== undefined)
@@ -32,39 +30,35 @@ export function When({ entry, edit }: Omit<Props, 'stop'>) {
   const { id, at, end, running, loggedAt = at } = entry
   // Logged a moment ago, and as if it had just happened
   const [offer] = useState(time - loggedAt < fresh && Math.abs(loggedAt - at) < 120)
-  const quick = (minutes: number[]) =>
-    minutes.map((one) => <button key={one} aria-pressed={Math.abs(time - one * 60 - at) < 45} onClick={() => edit({ at: time - one * 60 })}>{long(one)}</button>)
   const at0 = (utc: number, which: 'at' | 'end', name: string) =>
     <button class="fact" aria-label={`${name} ${clockTime(utc, local.value)}`} onClick={() => open(`when/${id}/${which}`)}>{clockTime(utc, local.value)}</button>
   const from = at0(at, 'at', end === undefined && !running ? times.when : times.whenStart)
   return (
-    <div class="time">
-      <p>
+    <>
+      <p class="time">
         {running ? <>{from} {times.to} <button class="fact" aria-label={`${times.now}. ${times.whenEnd}`} onClick={() => open(`when/${id}/end`)}>{times.now}</button></>
           : end === undefined ? <>{from} {agoWords(at, time, local.value)}</>
           : <>{dayWords(at, time, local.value)}, <span>{from} {times.to} {at0(end, 'end', times.whenEnd)}</span></>}
       </p>
-      {!running && end === undefined && offer && <Sentence name={times.was} tail={times.ago} last={quick([60, 120, 180])}>{quick([10, 30])}</Sentence>}
-      {!running && end === undefined && lasts(entry) && (
-        <Sentence lead={times.took} tail={times.min}>
-          {[5, 10, 20, 30].map((one) => <button key={one} onClick={() => edit(lasting(entry, one * 60, time))}>{one}</button>)}
-        </Sentence>
+      {!running && end === undefined && offer && (
+        <Ways name={times.was}>
+          {[10, 30, 60].map((one) => <button key={one} aria-pressed={Math.abs(time - one * 60 - at) < 45} onClick={() => edit({ at: time - one * 60 })}>{times.ago(one)}</button>)}
+        </Ways>
       )}
-    </div>
+      {!running && end === undefined && lasts(entry) && (
+        <Ways name={times.took}>{[5, 10, 20, 30].map((one) => <button key={one} onClick={() => edit(lasting(entry, one * 60, time))}>{long(one)}</button>)}</Ways>
+      )}
+    </>
   )
 }
 
 const soon = [5, 10, 15]
 // The timer was started too late, or left running.
-export const Late = ({ entry: { at }, edit, stop }: Props) => (
-  <div class="time">
-    <Sentence lead={times.started} tail={times.earlier}>
-      {soon.map((one) => <button key={one} onClick={() => edit({ at: at - one * 60 })}>{one}</button>)}
-    </Sentence>
-    <Sentence lead={times.ended} tail={times.minAgo}>
-      {soon.map((one) => <button key={one} disabled={now.value - one * 60 < at + 60} onClick={() => stop(now.value - one * 60)}>{one}</button>)}
-    </Sentence>
-  </div>
+export const Late = ({ entry: { at }, ends, edit, stop }: Props & { ends: string }) => (
+  <>
+    <Ways name={times.sooner}>{soon.map((one) => <button key={one} onClick={() => edit({ at: at - one * 60 })}>{long(one)}</button>)}</Ways>
+    <Ways name={ends}>{soon.map((one) => <button key={one} disabled={now.value - one * 60 < at + 60} onClick={() => stop(now.value - one * 60)}>{times.ago(one)}</button>)}</Ways>
+  </>
 )
 
 // So long, from when it was noted. If that would end later than now, it began earlier.
@@ -140,9 +134,9 @@ export function Timeline({ entry, base, span, draft, keep }: Line) {
 // The same without a finger on the line, and what no finger can do
 function Sides({ span, which, choose, keep }: { span: Span; which: number | undefined; choose: (i?: number) => void; keep: (span: Span) => void }) {
   const last = span.sides.at(-1)
-  if (!last) return <Sentence lead={words.which}>{(['left', 'right'] as const).map((side) => <button key={side} onClick={() => keep(onSide(span, side))}>{words.short[side]}</button>)}</Sentence>
+  if (!last) return <Ways name={words.which}>{(['left', 'right'] as const).map((side) => <button key={side} onClick={() => keep(onSide(span, side))}>{words.short[side]}</button>)}</Ways>
   const single = span.sides.length === 1
-  const more = sideToo(span)
+  const more = !span.running && sideToo(span)
   if (which === undefined) return (
     <div class="sides">
       <button onClick={() => keep(flipped(span))}><Icon name="switch" size={20} />{single ? words.was(otherSide(last.side)) : words.swap}</button>

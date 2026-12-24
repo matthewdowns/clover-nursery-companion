@@ -20,7 +20,7 @@ import {
   age, ago, clock, clockTime, correctedAge, fullAge, fullDate, inWords, longDate, since, when, whenPiece, type Local,
 } from '../../src/words/time.ts'
 import {
-  diaperTile, otherTile, feedSay, feedSentence, lookingBack, noSleep, ready, room, sleepSentence, sleepTile, who, type Here, type Say,
+  diaperTile, otherTile, feedSay, feedSentence, inFull, lookingBack, noSleep, ready, room, sleepSentence, sleepTile, who, type Here, type Say,
 } from '../../src/words/today.ts'
 import { comingBack, notSaved, refused, wrong } from '../../src/words/trouble.ts'
 import { whole } from '../../src/ui/whole.ts'
@@ -139,10 +139,10 @@ test('an amount is in ml, or in ounces with quarters', () => {
     ['', '0 oz', '½ oz', '¾ oz', '1¼ oz', '4 oz', '4½ oz', '3.4 oz'])
 })
 
-test('every kind has a name, and says nothing about what nobody noted', () => {
+test('every kind has a name, and says nothing about what nobody noted, except whether a diaper was wet', () => {
   const bare: Record<Kind, [string, string]> = {
     breast: ['Breast feed', 'breast'], bottle: ['Bottle', ''], tube: ['Tube feed', ''], solids: ['Solids', ''], pump: ['Pump', ''],
-    diaper: ['Diaper', ''], sleep: ['Sleep', ''], medicine: ['Medicine', ''], temperature: ['Temperature', ''], bath: ['Bath', ''],
+    diaper: ['Diaper', 'wet or dirty not noted'], sleep: ['Sleep', ''], medicine: ['Medicine', ''], temperature: ['Temperature', ''], bath: ['Bath', ''],
     tummy: ['Tummy time', ''], note: ['Note', ''], custom: ['Other', ''], growth: ['Growth', ''], letter: ['Letter', ''],
     first: ['Milestone', ''], heart: ['Heart', ''], pressed: ['Saved day', ''], month: ['Month note', ''], turn: ['Handoff', ''],
     visit: ['Visit', ''], photo: ['Photo', ''], milk: ['Milk', ''], item: ['Entry', ''], person: ['Entry', ''], child: ['Entry', ''],
@@ -174,7 +174,7 @@ test('with everything noted, each kind says it in one line', () => {
     [entry('tube', now, { ml: 60, contents: 'formula', from: id }), 'Tube feed', '2 oz, formula', '60 ml, formula'],
     [entry('solids', now, { foods: 'Banana, oats', liked: 'liked', reaction: 'none' }), 'Solids', 'Banana, oats'],
     [entry('pump', now, { leftMl: 60, rightMl: 45, kept: true }, lasted(15)), 'Pump', '3.6 oz, 15 min', '105 ml, 15 min'],
-    [entry('diaper', now, { what: 'both', colour: 'yellow', size: 'small', rash: true }), 'Wet and dirty diaper', 'small, yellow, rash'],
+    [entry('diaper', now, { what: 'both', colour: 'yellow', size: 'small', rash: true }), 'Wet and dirty diaper', 'a little, yellow, rash'],
     [entry('sleep', now, { place: 'Crib' }, lasted(80)), 'Sleep', '1 h 20 min, Crib'],
     [entry('medicine', now, { name: 'Vitamin D', amount: '1', unit: 'drop', reason: 'Bones', givenBy: 1, unsent: true }), 'Vitamin D', '1 drop, for bones'],
     [entry('temperature', now, { value: 98.6, unit: 'F', how: 'underarm' }), 'Temperature', '98.6 °F, underarm', '98.6 °F (about 37.0 °C), underarm'],
@@ -419,10 +419,10 @@ test('why it’s that side is left out where another child settled it', () => {
 })
 
 test('a small button says all of it to somebody who can’t see what’s around it', () => {
-  const heard = (feeds: WayToFeed, ...entries: Entry[]) => feedSay(here(entries), { feeds }).beside.map(({ name, around }) => [around?.[0], name, around?.[1]].join(''))
+  const heard = (feeds: WayToFeed, ...entries: Entry[]) => feedSay(here(entries), { feeds }).beside.map(inFull)
   const right = breast(now - 3 * hour, ['left', 10])
-  assert.deepEqual(heard('both', right), ['Start feed, Left side', 'Log Bottle'])
-  assert.deepEqual(heard('both', entry('bottle', now - 5 * hour, { ml: 118.3 }), right), ['Start feed, Left side', 'Log 4 oz Bottle'])
+  assert.deepEqual(heard('both', right), ['Start feed, left side', 'Log bottle'])
+  assert.deepEqual(heard('both', entry('bottle', now - 5 * hour, { ml: 118.3 }), right), ['Start feed, left side', 'Log 4 oz bottle'])
   assert.deepEqual(heard('bottle', entry('bottle', now - 5 * hour, { ml: 118.3 })), ['Other amount'])
 })
 
@@ -805,7 +805,7 @@ test('whatever was logged, no sentence has a hole in it or a length below zero',
     const words = [
       ...sentences.flatMap((say) => [say.lead, say.big, say.more, inWords(say.pieces)]),
       ...tiles.flatMap((tile) => [tile.name, tile.words, inWords(tile.pieces)]),
-      ...buttons.flatMap(({ main, beside }) => [main, ...beside]).flatMap((button) => [button.name, button.small ?? '', button.why ?? '', button.line ?? '', button.around?.join(button.name) ?? '']),
+      ...buttons.flatMap(({ main, beside }) => [main, ...beside]).flatMap((button) => [button.name, button.small ?? '', button.why ?? '', button.line ?? '', button.full ?? '']),
       ...all.flatMap((entry) => [title(entry), details(entry, then, local)]),
       ...receipts.flatMap((say) => [say.title, say.small, ...say.fixes.flatMap((fix) => [fix.name, fix.label ?? ''])]),
     ]

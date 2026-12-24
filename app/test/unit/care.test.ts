@@ -30,7 +30,7 @@ const dose = (name: string, ago: number, more: Partial<Entry> = {}, amount = '2.
 
 const countries = ['US', 'GB', 'FR', null]
 const ways = ['breast', 'bottle', 'both', 'tube', 'see', undefined] as const
-const lines = (told: health.Told) => [told.lead, ...told.lines]
+const lines = (told: health.Told) => [told.lead, ...told.signs ?? [], ...told.lines]
 const cards = (country: string | null): health.Told[] => [
   ...[0, 3, 6, 7].flatMap((months) => (['C', 'F'] as const).map((unit) => health.temperatureCard(country, months, 'Wren', unit))),
   health.medicineFoot(country, 'Wren'), health.diaperCard(country), health.coloursWorthACall(country), health.reaction(country),
@@ -75,6 +75,14 @@ test('no health text has a hole in it, shouts, or promises that a baby is well',
   for (const country of countries) for (const one of [health.temperatureCard(country, 0, '', 'F'), health.medicineFoot(country, '')]) for (const words of lines(one)) assert.doesNotMatch(words, /\s\s|^\s|(^|\. )[a-z]/)
 })
 
+test('the lines beside a diaper name each sign, say that one is enough, and open for each colour they name', () => {
+  assert.equal(plain(health.diaperCard('US').lead), 'When to call the doctor now: one of these signs of dehydration is enough')
+  assert.deepEqual(health.diaperCard('US').signs, ['No pee for more than 8 hours', 'Dark pee', 'A very dry mouth', 'No tears when crying'])
+  for (const country of ['US', 'GB']) assert.match(health.coloursWorthACall(country).signs!.join(' '), country === 'US' ? /White or light gray.*Red poop, or black/ : /Pale or creamy.*red or black/)
+  assert.deepEqual(['white', 'grey', 'red', 'black', 'yellow', 'brown', 'green', 'orange'].map((one) => health.worthACall.has(one)), [true, true, true, true, false, false, false, false])
+  assert.deepEqual([care.callDoctor('Wren'), care.callDoctor(''), care.callOutOfHours('Nurse line')], ['Call Wren’s doctor', 'Call the doctor', 'Call Nurse line'])
+})
+
 test('the temperature card goes by country and age, and there is no way to give it a reading', () => {
   assert.equal(health.temperatureCard.length, 4)
   const lead = (country: string | null, months: number, unit: 'C' | 'F' = 'F') => plain(health.temperatureCard(country, months, 'Wren', unit).lead)
@@ -82,8 +90,8 @@ test('the temperature card goes by country and age, and there is no way to give 
   assert.equal(lead('US', 2, 'C'), '38 °C (100.4 °F) or higher: call the doctor right away, day or night.')
   assert.match(lead('GB', 2, 'C'), /^38 °C or higher: call 999 or go to A&E\.$/)
   assert.match(lead('GB', 4, 'C'), /^39 °C or higher/)
-  assert.match(lead('FR', 0), /Call your doctor for any temperature that worries you/)
-  assert.equal(lead(null, 0), 'Call your doctor for any temperature that worries you.') // Nobody has said yet, which isn't the same
+  assert.match(lead('FR', 0), /Call the doctor for any temperature that worries you/)
+  assert.equal(lead(null, 0), 'Call the doctor for any temperature that worries you.') // Nobody has said yet, which isn't the same
   // The youngest get the strictest one, whichever way their age is counted.
   const early = { born: '2026-09-15', due: '2026-11-10' }
   assert.equal(health.cardMonths(early, now, us), 1)
@@ -144,8 +152,7 @@ test('what was given in the past 24 hours, from this phone and from Clover, once
 })
 
 test('it asks about a dose that may be the same one, and only then', () => {
-  const none = new Set<string>()
-  const ask = (doses: Dose[], name: string, ago = 0, me = 1, answered: ReadonlySet<string> = none, id?: string) => maybeSame(doses, { name, at: now - ago, ...(id ? { id } : {}) }, now, me, answered)
+  const ask = (doses: Dose[], name: string, ago = 0, me = 1, id?: string) => maybeSame(doses, { name, at: now - ago, ...(id ? { id } : {}) }, now, me)
   const mine = dose('Infant Tylenol', 5 * hour)
   assert.equal(ask([mine], 'infant tylenol '), mine)
   assert.equal(ask([mine], 'Tylenol'), mine)
@@ -160,9 +167,8 @@ test('it asks about a dose that may be the same one, and only then', () => {
   assert.equal(ask([dose('Paracetamol', 20 * minute, { by: 2 })], 'Tylenol'), undefined)
   assert.equal(ask([dose('Paracetamol', 3 * hour, { by: 2, loggedAt: now - 60 })], 'Tylenol')?.d.name, 'Paracetamol')
   assert.equal(ask([dose('Paracetamol', 10 * minute)], 'Tylenol'), undefined)
-  // Never about itself, and never twice
-  assert.equal(ask([mine], 'Infant Tylenol', 5 * hour, 1, none, mine.id), undefined)
-  assert.equal(ask([mine], 'Infant Tylenol', 0, 1, new Set([mine.id])), undefined)
+  // Never about itself
+  assert.equal(ask([mine], 'Infant Tylenol', 5 * hour, 1, mine.id), undefined)
 })
 
 test('what was given before fills in the form as it was, the latest first', () => {
@@ -175,16 +181,28 @@ test('what was given before fills in the form as it was, the latest first', () =
 test('nothing about medicine gives advice', () => {
   const never = /next dose|\bsafe|\bdue\b|too soon|\btotal|overdue|\bmax|allowed|\bwait\b/i
   const said = [
-    ...(Object.entries(care).flatMap(([name, one]) => (typeof one === 'string' && name !== 'sleepy' ? one : [])) as string[]),
-    care.sameDose({ name: 'Tylenol', at: now, sure: true }, 'Ash', us), care.sameDose({ at: now, sure: false }, '', us), care.mayMiss(now - hour, now, us), care.mayMiss(null, now, us),
+    ...(Object.entries(care).flatMap(([name, one]) => (typeof one === 'string' && name !== 'sleepy' && name !== 'nextDose' ? one : [])) as string[]),
+    care.sameDose({ name: 'Tylenol', at: now, sure: true }, 'Ash', us), care.mayMiss(now - hour, now, us), care.mayMiss(null, now, us),
   ]
   for (const words of said) assert.doesNotMatch(words, never)
-  assert.equal(plain(care.sameDose({ at: now - 50 * minute, sure: true }, 'Ash', us)), 'Ash logged this at 2:10 pm. Is this the same dose?')
-  assert.equal(care.sameDose({ at: now, sure: false }, 'you', us), 'You logged this. Is this the same dose?')
+  assert.equal(care.nextDose, 'Clover doesn’t know when the next dose is allowed. Read the label or ask the doctor.')
+  assert.equal(plain(care.sameDose({ name: 'Tylenol', at: now - 50 * minute, sure: true }, 'Ash', us)), 'Ash logged Tylenol at 2:10 pm. Did you give it a second time?')
+  assert.equal(care.sameDose({ name: 'Tylenol', at: now, sure: false }, 'you', us, 'Vitamin D'), 'You logged Tylenol. Did you give Vitamin D as well?')
   assert.equal(plain(care.mayMiss(now - 105 * minute, now, us)), 'Clover is offline. Some entries after 1:15 pm may be missing.')
 })
 
 // ---- Temperature ----
+
+test('nothing given is never claimed, just what was logged, and where', () => {
+  assert.equal(care.nothingFor(''), 'No medicine logged in the last 24 hours')
+  assert.equal(care.nothingFor('Lark'), 'No medicine logged for Lark in the last 24 hours')
+  assert.equal(care.nothingHereFor('Lark'), 'No medicine logged for Lark on this phone in the last 24 hours')
+})
+
+test('both answers about a second dose say what happens then', () => {
+  assert.deepEqual([care.same, care.different(), care.different(true)], ['No, it’s already logged', 'Yes, log it', 'Yes, save it'])
+  assert.deepEqual([care.moreAboutIt(true), care.moreAboutIt(false)], ['Add reason and who gave it', 'Add reason'])
+})
 
 test('digits become a reading, as a thermometer shows it', () => {
   const type = (keys: string, unit: 'C' | 'F') => pointed([...keys].reduce((was, key) => (fits[unit].test(was + key) ? was + key : was), ''), unit)

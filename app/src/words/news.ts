@@ -59,7 +59,7 @@ export function newsWords(news: News, { nameOf, me, itemOf = () => '', baby, who
   const by = (one: Entry) => nameOf(one.by) || 'Someone'
   const since = (then: number) => `since ${when(then, now, local)}`
   switch (news.is) {
-    case 'turn': return { words: `${by(news.turn)} handed off to you${news.turn.d.text ? `: “${news.turn.d.text}”` : ''}`, open: `turn/${news.turn.id}` }
+    case 'turn': return { words: `${by(news.turn)} handed off to you at ${clockTime(news.turn.at, local)}${news.turn.d.text ? `: “${news.turn.d.text}”` : ''}`, open: `turn/${news.turn.id}` }
     case 'newPhone': return { words: `New phone added${nameOf(news.person) && ` for ${nameOf(news.person)}`}`, open: 'settings/people' }
     // The sheet behind it says the rest, and who says so: `sleepyFeed` in words/health.ts.
     case 'sleepy': return { words: `Avoid feeding on a ${country === 'GB' ? 'sofa' : 'couch'} or armchair when tired`, open: 'sleepy' }

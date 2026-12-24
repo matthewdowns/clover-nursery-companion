@@ -128,7 +128,7 @@ test('they come in order: your turn, the night, a letter, a heart, pinned, a mon
   const child = { ...wren, born: '2026-09-22' }
   assert.deepEqual(kinds({ entries, visit, child }), ['turn', 'slept', 'letter', 'heart', 'pinned', 'month'])
   const said = words({ entries, visit, child }).map((one) => one.words)
-  assert.equal(said[0], 'Ash handed off to you')
+  assert.equal(said[0], 'Ash handed off to you at 6:50 am')
   assert.equal(said[3], 'Ash sent you a heart: “For last night.”')
   assert.equal(said[4], 'Note from Ash, Dec 20: “Bottle in the door”') // An older one has its day.
   assert.equal(said[5], 'Wren is 3 months old today')

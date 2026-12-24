@@ -29,6 +29,7 @@ export interface Line {
 
 export interface Told {
   lead: string // Read first, and largest
+  signs?: readonly string[] // Right below it, a line for each
   lines: readonly string[]
   calls: readonly Line[] // Beside the family's own doctor
   from: readonly Source[]
@@ -50,8 +51,9 @@ const us = {
   poop: aap('The Many Colors of Baby Poop', 'ages-stages/baby/Pages/The-Many-Colors-of-Poop.aspx', '2026-12-23'),
   poopColour: checker('Stools - Unusual Color', 'Stools+-+Unusual+Color', '2026-12-23'),
   poopBlood: checker('Stools - Blood In', 'Stools+-+Blood+In', '2026-12-23'),
+  dehydration: aap('Signs of Dehydration in Infants & Children', 'health-issues/injuries-emergencies/Pages/dehydration.aspx', '2026-12-24'),
   allergy: aap('Anaphylaxis in Infants & Children', 'health-issues/injuries-emergencies/Pages/Anaphylaxis.aspx', '2026-12-23'),
-  safeSleep: aap('How to Keep Your Sleeping Baby Safe', 'ages-stages/baby/sleep/Pages/a-parents-guide-to-safe-sleep.aspx', '2026-12-23'),
+  safeSleep: aap('How to Keep Your Sleeping Baby Safe', 'ages-stages/baby/sleep/Pages/a-parents-guide-to-safe-sleep.aspx', '2026-12-24'),
   sleepPolicy: site('US', 'the American Academy of Pediatrics', 'https://doi.org/')('Sleep-Related Infant Deaths: Updated 2022 Recommendations', '10.1542/peds.2022-057990', '2026-12-23'),
   calming: aap('How to Calm a Fussy Baby', 'ages-stages/baby/crying-colic/Pages/Calming-A-Fussy-Baby.aspx', '2026-12-23'),
   mood: aap('Depression During & After Pregnancy', 'ages-stages/prenatal/delivery-beyond/Pages/understanding-motherhood-and-mood-baby-blues-and-beyond.aspx', '2026-12-23'),
@@ -148,19 +150,19 @@ export function temperatureCard(country: Country, months: number, name: string, 
   const reading = (f: string, c: string) => (scale === 'F' ? `${f} °F (${c} °C)` : country === 'GB' ? `${c} °C` : `${c} °C (${f} °F)`)
   const baby = who(name)
   if (country === 'US') {
-    const under = `Under the arm, ${reading('99', '37.2')} counts too.`
-    const verySick = `Over ${reading('104', '40')}, or if ${baby} looks or acts very sick: call right away.`
+    const under = (when: string) => `Also call the doctor ${when} at ${reading('99', '37.2')} or higher under the arm.`
+    const verySick = `Call the doctor right away over ${reading('104', '40')}, or if ${baby} looks or acts very sick.`
     if (months < 3) {
       return told(`${reading('100.4', '38')} or higher: call the doctor right away, day or night.`, [us.feverBaby, us.fever, us.newborn], [
-        under,
-        `So does a reading under ${reading('96.8', '36')} that doesn’t go up with warming.`,
-        `Don’t give fever medicine before ${baby} has been seen.`,
+        under('right away'),
+        `Also call the doctor right away for a reading under ${reading('96.8', '36')} that doesn’t go up with warming.`,
+        `Don’t give fever medicine before a doctor has seen ${baby}.`,
         `If how ${baby} looks or acts isn’t normal, call now, whatever the reading.`,
       ])
     }
-    if (months < 6) return told(`${reading('100.4', '38')} or higher: call the doctor within 24 hours.`, [us.fever], [under, verySick])
+    if (months < 6) return told(`${reading('100.4', '38')} or higher: call the doctor within 24 hours.`, [us.fever], [under('within 24 hours'), verySick])
     return told(`${reading('103', '39.4')} or higher: call the doctor.`, [us.feverBaby, us.feverCall, us.fever], [
-      `The same for a fever that lasts more than ${months < 24 ? '24 hours' : '3 days'}. A fever is ${reading('100.4', '38')} or higher, or ${reading('99', '37.2')} under the arm.`,
+      `Also call the doctor for a fever that lasts more than ${months < 24 ? '24 hours' : '3 days'}. A fever is ${reading('100.4', '38')} or higher, or ${reading('99', '37.2')} under the arm.`,
       verySick,
     ])
   }
@@ -171,7 +173,7 @@ export function temperatureCard(country: Country, months: number, name: string, 
     const instinct = 'Trust your instincts. If you think something’s seriously wrong, get help now, whatever the reading.'
     if (months < 3) {
       return told(`${reading('100.4', '38')} or higher: call 999 or go to A&E.`, [uk.urgent, uk.menB, uk.fever], [
-        `The same for under ${reading('96.8', '36')}, ${low}. ${again}`,
+        `Also call 999 or go to A&E under ${reading('96.8', '36')}, ${low}. ${again}`,
         `In the 2 days after the MenB vaccine, a high temperature is common. For ${reading('100.4', '38')} or higher then, ask for an urgent GP appointment or call 111.`,
         'No paracetamol under 2 months, and no ibuprofen under 3 months, unless a doctor or nurse has told you to.',
         instinct,
@@ -179,7 +181,7 @@ export function temperatureCard(country: Country, months: number, name: string, 
     }
     if (months < 6) {
       return told(`${reading('102.2', '39')} or higher: call 999 or go to A&E.`, [uk.urgent, uk.menB, uk.fever], [
-        `The same for under ${reading('96.8', '36')}, ${low}. ${again}`,
+        `Also call 999 or go to A&E under ${reading('96.8', '36')}, ${low}. ${again}`,
         'In the 2 days after a vaccine, ask for an urgent GP appointment or call 111 instead.',
         `${reading('100.4', '38')} or higher for 5 days or more: call 111.`,
         instinct,
@@ -190,7 +192,7 @@ export function temperatureCard(country: Country, months: number, name: string, 
       instinct,
     ], calls)
   }
-  const anyone = 'Call your doctor for any temperature that worries you.'
+  const anyone = 'Call the doctor for any temperature that worries you.'
   return told(anyone, [], country ? ['Health information isn’t available for your country.'] : [])
 }
 
@@ -243,7 +245,7 @@ export const newbornSigns = (country: Country, months: number): readonly Told[] 
 
 // ---- Medicine ----
 
-export const medicineTrouble = 'Overdose or wrong medicine'
+export const medicineTrouble = 'Gave too much, or the wrong medicine?'
 
 export function medicineFoot(country: Country, name: string): Told {
   const baby = who(name)
@@ -256,7 +258,7 @@ export function medicineFoot(country: Country, name: string): Told {
       'Don’t try to make them sick.',
     ], [emergencyUk, nhs111])
   }
-  return told('Call your doctor, your poison center or your emergency number right away.', [])
+  return told('Call the doctor, your poison center or your emergency number right away.', [])
 }
 
 // ---- Diapers and food ----
@@ -264,23 +266,31 @@ export function medicineFoot(country: Country, name: string): Told {
 // Beside every diaper, whatever was logged
 export const diaperCard = (country: Country): Told =>
   country === 'GB'
-    ? told('No pee in the past 12 hours: call 999 or go to A&E.', [uk.urgent], [], [emergencyUk])
-    : told('More than 8 hours without pee, with dark pee, a very dry mouth and no tears: call the doctor now.', [us.fever])
+    ? told('When to call 999 or go to A&E: no pee in the past 12 hours', [uk.urgent], [], [emergencyUk])
+    : {
+        ...told('When to call the doctor now: one of these signs of dehydration is enough', [us.dehydration, us.fever]),
+        signs: ['No pee for more than 8 hours', 'Dark pee', 'A very dry mouth', 'No tears when crying'],
+      }
 
-// Beside the colours, whichever one was picked
+// Beside the colours, whichever one was picked. `worthACall` opens the rest of it.
+export const worthACall: ReadonlySet<string> = new Set(['white', 'grey', 'red', 'black'])
 export const coloursWorthACall = (country: Country): Told =>
   country === 'GB'
-    ? told('Pale, red or black poo: get medical advice.', [uk.jaundice, uk.blood, uk.nappies], [
-      'Pale or creamy: ask for an urgent GP or midwife appointment, or call 111. Keep a sample.',
-      'Dark red or black: ask for an urgent GP appointment, or call 111. Any other blood: see a GP.',
-      'A lot of blood: call 999 or go to A&E.',
-      'The first poos after birth are sticky and greenish-black. Those are expected.',
-    ], [nhs111, emergencyUk])
-    : told('White, red or black poop: call the doctor.', [us.poop, us.poopColour, us.poopBlood], [
-      'White or light gray: as soon as you can.',
-      `Red, or black like tar: now. With a lot of blood, ${country === 'US' ? 'go to the ER' : emergency(country)}.`,
-      'The first poops after birth are black and sticky. Those are expected.',
-    ])
+    ? {
+        ...told('When to get medical advice', [uk.jaundice, uk.blood, uk.nappies], ['The first poos after birth are sticky and greenish-black. Those are expected.'], [nhs111, emergencyUk]),
+        signs: [
+          'Pale or creamy poo: ask for an urgent GP or midwife appointment, or call 111. Keep a sample.',
+          'Dark red or black poo: ask for an urgent GP appointment, or call 111. Any other blood: see a GP.',
+          'A lot of blood: call 999 or go to A&E.',
+        ],
+      }
+    : {
+        ...told('When to call the doctor', [us.poop, us.poopColour, us.poopBlood], ['The first poops after birth are black and sticky. Those are expected.']),
+        signs: [
+          'White or light gray poop: as soon as you can',
+          `Red poop, or black like tar: now. With a lot of blood, ${country === 'US' ? 'go to the ER' : emergency(country)}.`,
+        ],
+      }
 
 // Beside a reaction to food, whatever is typed
 export const reaction = (country: Country): Told =>
@@ -293,8 +303,8 @@ export const reaction = (country: Country): Told =>
 // What the family's own "How we do sleep" starts from
 export const sleepCard = (country: Country): Told =>
   country === 'GB'
-    ? told('On the back, in their own cot or Moses basket, on a firm, flat mattress, with nothing that could cover their face.', [uk.safeSleep])
-    : told('On the back, on their own firm, flat surface, with nothing else in it.', [us.safeSleep])
+    ? told('On their back, in their own cot or Moses basket, on a firm, flat mattress, with nothing that could cover their face.', [uk.safeSleep])
+    : told('On their back, in their own crib or bassinet, on a firm, flat mattress.', [us.safeSleep], ['Nothing else in it besides a fitted sheet: no blankets, pillows, toys or bumper pads.'])
 
 // Once a night, during a breast feed. The NHS doesn't rank the bed, so its line doesn't either.
 export const sleepyFeed = (country: Country, name: string): Told =>

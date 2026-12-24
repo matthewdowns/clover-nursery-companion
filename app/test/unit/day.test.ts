@@ -234,8 +234,8 @@ test('the days before stand at the same hours as today', () => {
 // ---- Night ----
 
 const usual = { quietStartMinute: 19 * 60, quietEndMinute: 7 * 60 }
-const heard = (why?: 'dark_room' | 'quiet_hours', lux = 'good') =>
-  ({ seq: 1, utc: null, night: why ? { on: true, why } : { on: false }, room: { lux: { value: 1, quality: lux, age: 5 } } }) as unknown as Now
+const heard = (why?: 'dark_room' | 'quiet_hours', lux = 'good', age = 5) =>
+  ({ seq: 1, utc: null, night: why ? { on: true, why } : { on: false }, room: { lux: { value: 1, quality: lux, age } } }) as unknown as Now
 
 test('quiet hours go past midnight, and the same time twice means there are none', () => {
   const quiet = (time: string, start = 19 * 60, end = 7 * 60) =>
@@ -257,7 +257,8 @@ test('it is night in quiet hours when the room is dark, and never for a nap in t
 test('without a fresh light reading, quiet hours are enough for night', () => {
   const [three, noon] = [at('2026-12-22T03:00-05:00'), at('2026-12-22T12:00-05:00')]
   const night = (utc: number, has: Now | null, old: number) => isNight(utc, newYork, usual, has, old)
-  assert.deepEqual([299, 300, 86400].map((old) => night(three, heard('quiet_hours'), old)), [false, true, true])
+  assert.deepEqual([294, 295, 86400].map((old) => night(three, heard('quiet_hours'), old)), [false, true, true])
+  assert.equal(night(three, heard('quiet_hours', 'good', 3600), 0), true) // The sensor stopped an hour ago.
   for (const has of [null, heard('quiet_hours', 'missing'), heard('quiet_hours', 'warming'), { seq: 1, utc: null, night: { on: true } } as Now]) {
     assert.equal(night(three, has, 10), true)
     assert.equal(night(noon, has, 10), false)

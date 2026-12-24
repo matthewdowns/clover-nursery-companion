@@ -59,7 +59,7 @@ test('names stand together as somebody would say them', () => {
   assert.equal(together(['Wren', 'Lark']), 'Wren and Lark')
   assert.equal(together(['Wren', 'Lark', 'Jay']), 'Wren, Lark and Jay')
   assert.deepEqual([nameFor(child(2, null)), nameFor(child(2, null, { name: 'Lark' })), of('Wren')], ['Baby 2', 'Lark', 'Wren’s'])
-  assert.deepEqual([forAll(2), forAll(3)], ['Both', 'All'])
+  assert.deepEqual([forAll(['Wren', 'Lark']), forAll(['Wren', 'Lark', 'Jo'])], ['Wren and Lark', 'All 3'])
 })
 
 test('while a family waits, a phone is about the one they wait for, unless there is a baby', () => {
@@ -192,7 +192,7 @@ test('every question says whom it means', () => {
   assert.match(stillQuestion(asleep, now, 'Wren and Lark'), /^Are Wren and Lark still asleep\?/)
   assert.match(stillQuestion(asleep, now), /^Still asleep\?/)
   assert.match(sameQuestion(entry('diaper', { at: minutes(5) }), 'Ash', us, '', 'Lark'), /^Logged twice\? Ash also logged a diaper for Lark at 2:05 pm\.$/)
-  assert.equal(goingOn(entry('tummy', { at: minutes(5), running: true }), now, '', 'Lark').name, 'Lark, tummy time')
+  assert.deepEqual(goingOn(entry('tummy', { at: minutes(5), running: true }), now, '', 'Lark'), { name: 'Tummy time', long: 'Lark, 5 min' })
 })
 
 test('what happened meanwhile says whom it happened to', () => {

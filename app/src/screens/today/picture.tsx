@@ -101,16 +101,26 @@ interface Ways {
 export function LookBack({ hours, near, number, children }: Ways) {
   const held = useRef<{ id: number; x: number; y: number; far: number; moved: number; words?: HTMLElement } | undefined>(undefined)
 
+  // The words open what they're about at the click that follows. A sheet that's there before gets that click on its backdrop,
+  // and shuts again.
+  const words = useRef<HTMLElement | undefined>(undefined)
+  const click = () => {
+    const one = words.current
+    words.current = undefined
+    one?.click()
+  }
+
   const down = (e: PointerEvent) => {
     if (held.current || e.button) return
+    words.current = undefined
     if (number) turnTo(number)
     lookAtIt(true)
     cancelAnimationFrame(moving)
     // A tap on the words is about what they say.
-    const words = (e.currentTarget as Element).parentElement!.querySelector<HTMLElement>('.opens')
-    const on = words && holds(words, e)
-    if (on) press(words)
-    held.current = { id: e.pointerId, x: e.clientX, y: e.clientY, far: back.value, moved: 0, ...(on ? { words } : {}) }
+    const says = (e.currentTarget as Element).parentElement!.querySelector<HTMLElement>('.opens')
+    const on = says && holds(says, e)
+    if (on) press(says)
+    held.current = { id: e.pointerId, x: e.clientX, y: e.clientY, far: back.value, moved: 0, ...(on ? { words: says } : {}) }
     ;(e.currentTarget as Element).setPointerCapture(e.pointerId)
   }
   const move = (e: PointerEvent) => {
@@ -135,7 +145,7 @@ export function LookBack({ hours, near, number, children }: Ways) {
     const tapped = one.moved <= 6 && e.type === 'pointerup'
     if (one.words) release(one.words, tapped)
     if (tapped && one.words) {
-      one.words.click()
+      words.current = one.words
       return home()
     }
     const box = (e.currentTarget as Element).getBoundingClientRect()
@@ -160,7 +170,7 @@ export function LookBack({ hours, near, number, children }: Ways) {
     <div
       class="lookback" role="slider" tabIndex={0} aria-label={number ? lookBackOf(nameOfChild(number)) : controls.lookBack} aria-valuemin={-furthest * 60} aria-valuemax={0}
       aria-valuenow={(!elsewhere && -Math.round(back.value * 60)) || 0} aria-valuetext={[[lead, big].filter(Boolean).join(' '), more].filter(Boolean).join('. ')}
-      onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} onKeyDown={key} onBlur={() => back.value && home()}
+      onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} onClick={click} onKeyDown={key} onBlur={() => back.value && home()}
     >
       {children}
     </div>

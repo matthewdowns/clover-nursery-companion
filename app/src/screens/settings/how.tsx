@@ -4,7 +4,8 @@ import { howToOf, type Card } from '../../core/index.ts'
 import { clover, family } from '../../state.ts'
 import { Field } from '../../ui/kit.tsx'
 import { Sheet } from '../../ui/sheet.tsx'
-import { cardsFor } from '../../words/helper.ts'
+import { sleepCard } from '../../words/health.ts'
+import { tellsSleep } from '../../words/helper.ts'
 import { how as words, pages } from '../../words/settings.ts'
 import { share } from './keep.ts'
 import { Fitted } from './line.tsx'
@@ -19,7 +20,7 @@ export function How() {
   const [blank, setBlank] = useState<Card>()
   const cards = blank ? [...has, blank] : has
   const left = Math.max(0, room - size(cards))
-  const usual = cardsFor(has, family.value.country)[0]!
+  const sleep = sleepCard(family.value.country)
   const topics = words.topics.filter((one) => !cards.some((is) => is.title === one))
   return (
     <Sheet title={pages.how} kind="settings">
@@ -35,7 +36,7 @@ export function How() {
           </>
         )}
       </List>
-      {!has.includes(usual) && <p class="till-then"><small>{words.first}</small> {usual.text}</p>}
+      {!tellsSleep(has) && <p class="till-then"><small>{words.first}</small> {[sleep.lead, ...sleep.lines].join(' ')}</p>}
       <section>
         <h3>{words.add}</h3>
         <div class="chips">

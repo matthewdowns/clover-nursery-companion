@@ -93,7 +93,7 @@ Each baby has their own buttons, so you don't have to switch between them. If yo
 
 - **Medicine** shows what was given and when, and who to call if it was too much.
 - **Growth** shows your baby's own curve. There are no percentiles and no comparisons.
-- **Doctor report** puts your questions and the last days on one page that you can print.
+- **For the doctor** puts your questions and the last days on one page that you can print.
 
 The advice in the app comes from public sources such as the American Academy of Pediatrics and the NHS, and each card names its source. **No pediatrician has read it yet.** That has to happen before v2 ships.
 

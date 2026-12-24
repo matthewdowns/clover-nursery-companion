@@ -24,11 +24,9 @@ export const atTheDoor = (name: string) => `${name || 'Someone'} wants to join C
 
 const soFar = (entry: Entry, now: number, waits: boolean) => long(minutesOf(entry, now)) + (waits ? ', not synced' : '')
 
-// Something that runs beside feeds and sleep: "Pumping", "12 min". `waits` if Clover doesn't have it yet.
-export const goingOn = (entry: Entry, now: number, itemName = '', whose = '', waits = false) => {
-  const name = entry.kind === 'pump' ? 'Pumping' : title(entry, itemName)
-  return { name: whose ? `${whose}, ${lower(name)}` : name, long: soFar(entry, now, waits) }
-}
+// Something that runs beside feeds and sleep: "Tummy time" and below it "Lark, 12 min". `waits` if Clover doesn't have it yet.
+export const goingOn = (entry: Entry, now: number, itemName = '', whose = '', waits = false) =>
+  ({ name: entry.kind === 'pump' ? 'Pumping' : title(entry, itemName), long: (whose && `${whose}, `) + soFar(entry, now, waits) })
 
 // A feed on a shelf, whose key there has only room to stop it
 export const onSide = (entry: Entry, side: Side, now: number, whose: string, waits = false) => ({ name: `${whose}, ${lower(sideWords[side])}`, long: soFar(entry, now, waits) })

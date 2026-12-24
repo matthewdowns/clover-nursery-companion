@@ -41,7 +41,7 @@ export function After({ old }: { old?: Entry<'visit'> }) {
   return (
     <Sheet title={words.afterVisit} kind="care after" foot={<button class="wide chief" disabled={!some} onClick={() => void save()}>{words.save}</button>}>
       {!old && <InView />}
-      {old ? theirs && <Group title={words.measurements}><Row name={words.sizesLine(theirs.d as Entry<'growth'>['d'], local.value)} onClick={() => open(`growth/${theirs.id}`)} /></Group> : (
+      {old ? theirs && <Group title={words.sizes}><Row name={words.sizesLine(theirs.d as Entry<'growth'>['d'], local.value)} onClick={() => open(`growth/${theirs.id}`)} /></Group> : (
         <>
           <Sizes typed={typed} onType={setTyped} folded />
           {measured && <Field name={words.percentile} value={percentile} most={80} onType={setPercentile} onSave={setPercentile} />}

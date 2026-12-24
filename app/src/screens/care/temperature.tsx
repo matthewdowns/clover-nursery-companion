@@ -4,6 +4,7 @@ import { useEffect, useState } from 'preact/hooks'
 import { childOf, logWith, nameWith, several } from '../../children.ts'
 import { readTemperature } from '../../core/index.ts'
 import { clover, family, local, now } from '../../state.ts'
+import { Icon } from '../../ui/icons.tsx'
 import { Choice, Group, Row } from '../../ui/kit.tsx'
 import { Pad, useTyped } from '../../ui/pad.tsx'
 import { open, shut } from '../../ui/route.ts'
@@ -17,7 +18,7 @@ import { when } from '../../words/time.ts'
 import { other } from '../today/acts.ts'
 import { change, takeAway } from './acts.ts'
 import { fits, inRange, isWhole, pointed, range, type Scale } from './reading.ts'
-import { Country, HealthCard } from './told.tsx'
+import { Calls, Country, HealthCard } from './told.tsx'
 import { At } from './when.tsx'
 
 type Way = (typeof words.ways)[number][0]
@@ -66,17 +67,18 @@ export function Temperature({ id }: { id: string }) {
       {old ? <ItsChild entry={old} /> : <InView />}
       <div class="reading">
         {folded ? <button class="typed" aria-label={`${shown}. ${words.changeDigits}`} onClick={() => setFolded(false)}>{number}</button> : <p class="typed" aria-live="polite">{number}</p>}
-        <button class="half" aria-label={words.otherScale(unit)} onClick={() => setUnit(unit === 'C' ? 'F' : 'C')}>°{unit}</button>
+        <button class="half" aria-label={words.otherScale(unit)} onClick={() => setUnit(unit === 'C' ? 'F' : 'C')}>°{unit}<Icon name="switch" size={16} width={2.2} /></button>
         {slipped && <p class="aside" role="status">{words.range(...range[unit], unit)}</p>}
         <p class="fever">{told.lead}</p>
       </div>
       <div class={`padfold ${folded ? 'folded' : ''}`} inert={folded}><div><Pad press={press} point /></div></div>
+      {folded && <Calls lines={told.calls} />}
       <Choice<Way>
         title={words.howTaken} value={how} options={words.ways.map(([value, name]) => ({ value, name }))}
         onChange={(way) => { setHow(way); if (value !== undefined) setFolded(true) }} none={() => setHow(undefined)}
       />
       <At at={at} onChange={setAt} />
-      <HealthCard told={{ ...told, lead: '' }} doctor><Country /></HealthCard>
+      <HealthCard told={{ ...told, lead: '', calls: folded ? [] : told.calls }} doctor={!folded}><Country /></HealthCard>
       {old && <button class="quiet" onClick={() => { void takeAway(old); shut() }}>{words.remove}</button>}
       {!old && before.length > 0 && (
         <Group title={words.earlier}>

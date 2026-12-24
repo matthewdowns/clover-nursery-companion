@@ -2,18 +2,17 @@
 // child, whoever is in the picture, and the shelves never trade places. An older one stands on a line.
 import { batch, computed } from '@preact/signals'
 import type { Child } from '../../core/index.ts'
-import { forThem, numberInView, onLines, shelved, shelves, turnTo } from '../../children.ts'
+import { forThem, numberInView, onLines, shelved, shelves, turnTo, twoRows } from '../../children.ts'
 import { ofUsAll } from '../../day/log.ts'
 import { family, hereOf, local, logFor, lookAt, noFeeds, now } from '../../state.ts'
 import { choices } from '../../ui/choices.ts'
 import { Icon } from '../../ui/icons.tsx'
-import { Unseen } from '../../ui/kit.tsx'
 import { open } from '../../ui/route.ts'
 import { nameFor } from '../../words/children.ts'
 import { fedLine, feedKey, isAgo, keyInFull, keyName, lately, latelyInFull, onLine } from '../../words/shelf.ts'
 import { feedToTell, keys, type Here } from '../../words/today.ts'
 import { Over } from './corners.tsx'
-import { type Below, below, belowOf, feedsOf, press, Sign } from './dock.tsx'
+import { type Below, below, belowOf, FeedButtons, feedsOf, press, Sign } from './dock.tsx'
 
 // The whole of it turns the picture to them. For whoever is there already, each fact opens its entry instead.
 function Head({ one, inView, here, rows }: { one: Child; inView: boolean; here: Here; rows: readonly Below[] }) {
@@ -45,11 +44,12 @@ function Shelf({ one }: { one: Child }) {
   return (
     <section class={`shelf ${running ? 'lit' : ''}`} aria-label={name}>
       <Head one={one} inView={number === numberInView.value} here={here} rows={rows} />
+      {twoRows.value && !noFeeds.value && <FeedButtons of={{ ...feeds, main: { ...main, ...(key.small && { small: key.small }) } }} whose={{ number, name }} />}
       <div class="pair">
-        {!noFeeds.value && (
-          <button class="eat" onClick={forThem(number, () => press(main.act, true))}>
+        {!twoRows.value && !noFeeds.value && (
+          <button class="eat" aria-label={key.before + key.name + key.after + (key.small && `, ${key.small}`)} onClick={forThem(number, () => press(main.act, true))}>
             <span class="disc" aria-hidden="true"><Sign act={main.act} /></span>
-            <span class="does"><b><Unseen>{key.before}</Unseen>{key.name}<Unseen>{key.after}{key.small && ','}</Unseen></b> <small>{key.small}</small></span>
+            <span class="does"><b>{key.name}</b> <small>{key.small}</small></span>
           </button>
         )}
         {rows.flatMap(({ kind, tile, buttons }) => buttons.map(({ act, icon, press }) => (
@@ -90,7 +90,7 @@ export const Lines = () => <>{onLines.value.map((one) => <Line key={one.id} one=
 // With a longer name, how long ago the feed was goes below it. In larger text, that's more than a small phone has room for.
 const high = () => choices.value.text === 'larger' && shelves.value.some((one) => nameFor(one).length > 9)
 export const Shelves = () => (
-  <div class={`dock shelves ${high() ? 'high' : ''}`}>
+  <div class={`dock shelves ${twoRows.value ? 'full' : high() ? 'high' : ''}`}>
     <Lines />
     {shelves.value.map((one) => <Shelf key={one.id} one={one} />)}
   </div>

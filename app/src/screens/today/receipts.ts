@@ -1,7 +1,7 @@
 // What was just written down for each child, until the next entry. The slot shows it with its quick fixes.
 import { computed, effect, signal, untracked } from '@preact/signals'
 import { childrenOf, partsBetween, type Entry, type Outcome, type Receipt as Undoing, type WayToFeed } from '../../core/index.ts'
-import { nameOfChild, numberInView, several, shelves } from '../../children.ts'
+import { nameOfChild, numberInView, several, shelves, twoRows } from '../../children.ts'
 import { canJoin } from '../../day/children.ts'
 import { isFamilys } from '../../day/log.ts'
 import { clover, local, logFor, me, now, people } from '../../state.ts'
@@ -92,7 +92,7 @@ export function wordsFor(number: number, beside = false) {
     did: one.did, entry, removed: one.removed, asleep: one.asleep, undoes: one.steps?.length ? 'step' : !one.removed && partsBetween(one.undo.after, entry).length ? 'all' : undefined,
     ...(hasTwin(entry) ? { another: true } : {}), ...(entry.kind === 'heart' || entry.kind === 'turn' ? { to: together(people.value.flatMap(({ number, name }) => (number === me.value ? [] : name))) } : {}),
     save: save === 'waiting' && (fixing.value || settled.value < one.made) ? undefined : save, itemName: item?.kind === 'item' ? item.d.name ?? '' : '',
-    ...(several.value && !beside && !isFamilys(entry) ? { name: together(childrenOf(entry).map(nameOfChild)), onShelf: shelves.value.length > 1 } : {}),
+    ...(several.value && !beside && !isFamilys(entry) ? { name: together(childrenOf(entry).map(nameOfChild)), onShelf: shelves.value.length > 1 && !twoRows.value } : {}),
     ...(too ? { too: nameOfChild(too) } : {}),
   }, local.value, now.value)
 }
