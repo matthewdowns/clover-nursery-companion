@@ -31,6 +31,7 @@
 .shelf .byname p > span { position: relative; }
 .shelf .byname p > span > span { white-space: nowrap; }
 .shelf .byname .opens { inset: -15px -3px; pointer-events: auto; animation: wait .5s !important; } /* The second of two quick taps opens nothing. */
+.shelf .byname .opens:focus-visible { inset: -5px -2px -2px -5px; z-index: 1; min-height: 0; border-radius: 10px; outline-offset: -3px; }
 @keyframes wait { from, to { visibility: hidden; } }
 .shelf .byname > .icon { position: absolute; right: 9px; top: 50%; translate: 0 -50%; pointer-events: none; }
 .shelf .pair button { min-width: 0; min-height: var(--high); padding: 0 4px; font-size: min(calc(16 * var(--px)), max(16px, 9cqi)); }

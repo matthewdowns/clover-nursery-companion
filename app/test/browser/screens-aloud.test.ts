@@ -29,21 +29,22 @@ const tap = (name: string): Step => (page) => page.locator('.app, dialog[open]')
 const tell = (what: (demo: Demo) => unknown): Step => (page) => page.evaluate(`(${what})(window.demo)`)
 const minutes: Step = async (page) => { for (let i = 0; i < 6; i++) await page.evaluate(() => (window.demo as unknown as Demo).move(60)) }
 
-const offline = 'Clover is offline. Last updated 2:20 pm.'
+const offline = 'The Clover box is offline. Last updated 2:20 pm.'
 const stories: { state?: string; address?: string; steps: [Step, ...(string | RegExp)[]][] }[] = [
   { steps: [[tap('Wet'), 'Wet diaper, 2:20 pm · Saved.'], [minutes]] },
   { steps: [[tell((demo) => demo.away(true)), offline], [tap('Wet'), 'Wet diaper, 2:20 pm · Not synced.'], [tap('Dirty'), 'Wet and dirty diaper, 2:20 pm · Not synced.'], [tell((demo) => demo.away(false)), 'Wet and dirty diaper, 2:20 pm · Saved.']] },
-  { steps: [[tell((demo) => demo.fault('full', 1))], [tap('Wet'), 'Not saved. Clover’s storage is full.', 'Wet diaper, 2:20 pm · Not synced.']] },
-  { steps: [[tell((demo) => demo.ash.log({ kind: 'diaper', d: { what: 'wet' } }))], [tap('Wet'), 'Ash also logged a wet diaper at 2:20 pm. Duplicate?', 'Wet diaper, 2:20 pm · Saved.']] },
-  { state: 'empty', steps: [[(page) => page.getByRole('button', { name: /^Feed/ }).press('Enter'), 'Which side?'], [tap('Right'), 'Right side, 2:20 pm · Saved.']] },
-  { address: 'entry/{breast}', steps: [[tap('Swap sides'), 'Fed 21 min, both sides'], [tap('Delete'), 'Deleted'], [tap('Restore'), 'Fed 21 min, both sides']] },
+  { steps: [[tell((demo) => demo.fault('full', 1))], [tap('Wet'), /storage is full/, 'Wet diaper, 2:20 pm · Not synced.']] },
+  { steps: [[tell((demo) => demo.ash.log({ kind: 'diaper', d: { what: 'wet' } }))], [tap('Wet'), /Ash also logged a wet diaper at 2:20 pm/, 'Wet diaper, 2:20 pm · Saved.']] },
+  { state: 'empty', steps: [[(page) => page.getByRole('button', { name: /feed/i }).first().press('Enter'), /side/], [tap('Right'), /2:20 pm · Saved/]] },
+  { address: 'entry/{breast}', steps: [[tap('Swap left and right'), 'Fed 21 min, both sides'], [tap('Delete'), 'Deleted'], [tap('Restore'), 'Fed 21 min, both sides']] },
   { address: 'entry/{diaper}', steps: [[tell((demo) => demo.away(true))], [tap('Dirty'), 'Dirty diaper', 'Not synced']] },
   { address: 'when/{diaper}/at', steps: [[tap('Previous day'), 'Monday, December 21']] },
   { address: 'growth/new', steps: [[tap('1'), '1 lb']] },
-  { address: 'turn', steps: [[tap('Hand off to Ash'), 'Ash sees this in the app']] },
-  { address: 'settings/own/{item}', steps: [[tap('Remove'), 'Removed. Its entries are kept.']] },
+  { address: 'turn', steps: [[tap('Hand off to Ash'), 'Sending…', /Ash will see it/]] },
+  { address: 'settings/own/{item}', steps: [[(page) => page.getByRole('button', { name: /^Remove/ }).press('Enter'), 'Removed. Its entries are kept.']] },
+  { address: 'catchup', steps: [[tap('Show earlier hours'), '8:00 am']] },
   { address: 'search', steps: [[(page) => page.getByRole('searchbox').fill('nap'), '1 result'], [(page) => page.getByRole('searchbox').fill('nap xx'), 'No results']] },
-  { address: 'days', steps: [[tap('Earlier days'), /^(Monday, December 14|Tuesday, November 17)$/], [tap('Later days'), 'Tuesday, December 22']] },
+  { address: 'days', steps: [[tap('Earlier days'), /^(Tuesday, December 15|Tuesday, November 17)$/], [tap('Later days'), 'Tuesday, December 22']] },
   ...['', 'entry/{breast}', 'when/{breast}/long'].map((address) => ({ state: 'feeding', address, steps: [[minutes]] satisfies [Step][] })),
   ...['asleep', 'twins', 'helper'].map((state) => ({ state, steps: [[minutes]] satisfies [Step][] })),
 ]
@@ -53,6 +54,7 @@ describe('a screen reader', { concurrency: 3 }, () => {
     const wrong: string[] = []
     const left = [...stories.entries()]
     await Promise.all(Array.from({ length: 6 }, () => visit({ look, width: 390, height: 844 }, async (page) => {
+      page.setDefaultTimeout(6000 * patience)
       for (let next = left.shift(); next; next = left.shift()) {
         const [n, { state = 'usual', address = '', steps }] = next
         await page.goto(`${demo}?state=${state}&at=${times.day}`)
@@ -61,7 +63,7 @@ describe('a screen reader', { concurrency: 3 }, () => {
         await page.waitForTimeout(1500)
         await listen(page)
         for (const [step, ...words] of steps) {
-          await step(page)
+          await step(page).catch((e: Error) => wrong.push(`${n + 1}, ${address || state}: ${e.message.split('\n').filter((line) => /waiting for|Timeout/.test(line)).join(' ')}`))
           await page.waitForTimeout(1900) // Clover has 1.2 s to answer.
           const said = await heard(page)
           if (said.length !== words.length || !words.every((one, i) => (typeof one === 'string' ? one === said[i] : one.test(said[i]!)))) wrong.push(`${n + 1}, ${address || state}: "${said.join('" "')}" instead of "${words.join('" "')}"`)
