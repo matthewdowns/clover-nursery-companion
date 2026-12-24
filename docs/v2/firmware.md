@@ -512,6 +512,7 @@ firmware/Clover/
   src/console/  src/third_party/gas_index/  src/third_party/littlefs/
 firmware/app-stub/      the page served by firmware built without the app
 firmware/setup-page/    the setup hotspot's page
+firmware/BenchTest/     the bench test, a sketch of its own that can light every LED fully
 firmware/sim/           the simulated board
 tests/v2/               host tests, simulator scenarios and web server tests
 site/door/              the front page, with the app to try
@@ -521,7 +522,7 @@ site/test/              their tests, and the pretend board
 
 ## Build and test
 
-`tools/v2.py` uses only Python's standard library and works on Windows, macOS and Linux. The app inside the firmware needs Node 24, and `tools/v2.py` runs that itself. Only `upload` writes to a board.
+`tools/v2.py` uses only Python's standard library and works on Windows, macOS and Linux. The app inside the firmware needs Node 24, and `tools/v2.py` runs that itself. Only `upload` and `bench` write to a board.
 
 ```
 python3 tools/v2.py setup     # install the pinned ESP32 core (once)
@@ -536,6 +537,7 @@ python3 tools/v2.py upload    # build, flash over the XIAO's USB port, and store
 python3 tools/v2.py upload --erase   # the same, erasing the whole board first
 python3 tools/v2.py upload --wifi [--address http://clover.local]   # build and send over Wi-Fi
 python3 tools/v2.py monitor   # open the console
+python3 tools/v2.py bench     # flash the bench test instead, for the checks in the wiring guide (--build-only compiles it)
 ```
 
 The install page and the front page need Node 24 and `npm ci` in `app/`, whose tools they share:
