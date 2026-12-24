@@ -84,7 +84,7 @@ export function Choice<T extends string>({ title, options, value, onChange, list
 
 // ---- Words ----
 
-interface FieldProps {
+export interface FieldProps {
   name: string
   value: string
   onSave: (words: string) => void // When the field is left, and when its sheet closes

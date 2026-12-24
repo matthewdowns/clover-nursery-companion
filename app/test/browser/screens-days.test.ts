@@ -183,21 +183,50 @@ describe('Days and Family', { concurrency: 4 }, () => {
     await book.getByRole('button', { name: 'Add note, photo or letter', exact: true }).tap()
     await tap(page, 'Drawing of a day')
     await sheet(page).getByRole('button', { name: 'Previous day' }).tap()
-    await sheet(page).getByRole('textbox', { name: 'Caption' }).fill('Snow')
+    await sheet(page).getByRole('textbox', { name: 'Words under the drawing' }).fill('Snow')
     await tap(page, 'Add to the baby book')
     await page.waitForTimeout(400)
-    await sheet(page).getByText('Baby book · Saved').waitFor()
+    await sheet(page).getByText('Added to the baby book', { exact: true }).waitFor()
+    await sheet(page).getByText(/^Drawing of December \d+ · Saved$/).waitFor()
     assert.equal((await kept(page, 'pressed'))!.d.text, 'Snow')
     await sheet(page).getByRole('button', { name: /^Snow/ }).tap()
     await tap(page, 'Remove from the baby book')
+    await sheet(page).getByText('Removed from the baby book', { exact: true }).waitFor()
     await page.waitForTimeout(400)
     await tap(page, /Restore/)
     await sheet(page).getByRole('button', { name: /^Snow/ }).waitFor()
     await go(page, 'month/2')
-    await sheet(page).getByText('No feeds or sleep were logged in month 2').waitFor()
+    await sheet(page).getByText(/None were logged in month\s2/).waitFor()
     await go(page, 'book')
     await book.locator('[data-photo]').first().tap()
     await sheet(page).getByRole('heading', { name: 'Photo', exact: true }).waitFor()
+  }))
+
+  // It has no button, so somebody thought that the words were lost. What it says instead mustn't move the buttons below.
+  test('a note in the baby book says when it’s saved, and then that it is, and nothing moves', () => visit(phone, async (page) => {
+    await open(page, 'month/3')
+    const field = sheet(page).getByRole('textbox', { name: /^Note for month/ }).first()
+    await sheet(page).getByRole('button', { name: 'Save or print drawing' }).waitFor()
+    const top = async () => (await sheet(page).getByRole('button', { name: 'Milestone', exact: true }).boundingBox())!.y
+    const before = await top()
+    await field.fill('She laughed')
+    await sheet(page).getByText('Saved when you close this page', { exact: true }).waitFor()
+    assert.equal(await top(), before)
+    await field.blur()
+    await sheet(page).getByText('Saved', { exact: true }).waitFor()
+    assert.equal(await top(), before)
+    assert.equal((await kept(page, 'month'))!.d.text, 'She laughed')
+    // Closing the page is enough.
+    await field.fill('She laughed twice')
+    await tap(page, 'Close')
+    await page.waitForTimeout(400)
+    assert.equal((await kept(page, 'month'))!.d.text, 'She laughed twice')
+  }))
+
+  test('today in Days leads to the daily averages', () => visit(phone, async (page) => {
+    await open(page, 'days')
+    await page.getByRole('button', { name: 'Show daily averages' }).tap()
+    await sheet(page).getByRole('table', { name: 'Daily average' }).waitFor()
   }))
 
   test('with twins, the name stays beside the date, and an entry that was moved says where it went', () => visit(phone, async (page) => {

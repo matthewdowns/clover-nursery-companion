@@ -21,12 +21,15 @@ const datesOf = ({ from, to, over }: Pick<Month, 'from' | 'to' | 'over'>) => ({
   printed: dates(middle(from), middle(over ? to - 1 : today.value), local.value),
 })
 
+const soFar = ({ from, to }: Days) => Math.min(to, today.value) - from // Today may have nothing yet.
+
 interface Shows extends Omit<Plated, 'days'> {
   of: string // What it is a picture of, in words
   title: string
   dates: string
   printed: string // The dates on paper
   hours: string // Those of a single day. Bloom writes them on its flower.
+  span: number // How many whole days it's about so far. Those without anything aren't drawn.
   parts: readonly Days[] // Oldest first
 }
 
@@ -35,7 +38,7 @@ export function showing(what: string): Shows | undefined {
   if (what === 'year') {
     const { from, to } = firstYear.value
     const parts = months.value.filter((one) => one.n <= 12).toReversed()
-    return parts.length ? { of: book.theYear, title: book.year, ...datesOf({ from, to, over: to <= today.value }), hours: '', parts, number: '1', rows: to - from, month: 0 } : undefined
+    return parts.length ? { of: book.theYear, title: book.year, ...datesOf({ from, to, over: to <= today.value }), hours: '', span: soFar({ from, to }), parts, number: '1', rows: to - from, month: 0 } : undefined
   }
   if (isDay(what)) {
     const n = numberOf(what)
@@ -43,11 +46,11 @@ export function showing(what: string): Shows | undefined {
     const month = months.value.find((one) => n >= one.from)
     const [words, date] = [keptOn(n)?.d.text, fullDate(middle(n), local.value)]
     const hours = look.value === 'bloom' ? '' : hoursOf(dayOf(n), local.value)
-    return { of: monthDay(middle(n), local.value), title: words || date, dates: words ? date : '', printed: words ? date : '', hours, parts: [{ from: n, to: n + 1 }], number: String(+what.slice(8)), rows: 1, month: month?.n ?? 1 }
+    return { of: monthDay(middle(n), local.value), title: words || date, dates: words ? date : '', printed: words ? date : '', hours, span: 1, parts: [{ from: n, to: n + 1 }], number: String(+what.slice(8)), rows: 1, month: month?.n ?? 1 }
   }
   const month = monthAt(Number(what))
   if (!month?.n) return undefined
-  return { of: lower(monthTitle(month.n)), title: monthTitle(month.n), ...datesOf(month), hours: '', parts: [month], number: what, rows: month.over ? 0 : month.to - month.from, month: month.n }
+  return { of: lower(monthTitle(month.n)), title: monthTitle(month.n), ...datesOf(month), hours: '', span: soFar(month), parts: [month], number: what, rows: month.over ? 0 : month.to - month.from, month: month.n }
 }
 
 export function platedOf({ number, rows, month }: Omit<Plated, 'days'>, found: readonly Stretch[]): Plated {

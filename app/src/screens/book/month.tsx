@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'preact/hooks'
 import type { Entry } from '../../core/index.ts'
 import { isTheirs } from '../../day/log.ts'
 import { local, look, me, nameOf, now } from '../../state.ts'
-import { Group, Field, Row } from '../../ui/kit.tsx'
+import { Group, Row } from '../../ui/kit.tsx'
 import { Photo } from '../../ui/photos.tsx'
 import { open } from '../../ui/route.ts'
 import { Sheet } from '../../ui/sheet.tsx'
@@ -19,7 +19,7 @@ import { gladOf, insideOf, loadKept, monthAt, whose } from './months.ts'
 import { keyOf, type Month } from './pages.ts'
 import { Proof } from './plate.tsx'
 import { useStretches } from './read.ts'
-import { Unsent, Wrong } from './saved.tsx'
+import { Written, Wrong } from './saved.tsx'
 import { useShown } from './shown.ts'
 
 const { book } = words
@@ -43,13 +43,11 @@ function Lines({ month, first }: { month: Month; first: boolean }) {
   return (
     <>
       {all.map((one, i) => (
-        <div key={fresh && !i ? 'new' : one!.id}>
-          <Field
-            long name={words.lineFor(month.n, one && isTheirs(one, me.value) ? nameOf(one.by) : '')} value={one?.d.text ?? ''} most={2000} first={first && !i}
-            onType={() => begin(fresh)} onSave={(text) => void write(text, one)}
-          />
-          <Unsent id={one?.id} />
-        </div>
+        <Written
+          key={fresh && !i ? 'new' : one!.id} id={one?.id}
+          long name={words.lineFor(month.n, one && isTheirs(one, me.value) ? nameOf(one.by) : '')} value={one?.d.text ?? ''} most={2000} first={first && !i}
+          onType={() => begin(fresh)} onSave={(text) => void write(text, one)}
+        />
       ))}
       <Wrong />
     </>

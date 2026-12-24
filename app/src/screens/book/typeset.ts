@@ -15,12 +15,13 @@ export interface Poster extends Plated {
   name: string
   dates: string
   hours: string
+  some: boolean // Not every day is in it.
 }
 
 const [serif, round] = ['\'Instrument Serif\', serif', 'Nunito, sans-serif']
 const byDay: Air = { dusk: 0, night: 0, red: false, ground: '', label: `600 12px ${round}`, words: '#6e6258', ink: { slept: '#3d3a9e', fed: '#ff7f50', number: '#ffd24d', over: 'multiply' } }
 
-const howTo = (s: Poster) => reads(s.look, s.rows, s.hours)
+const howTo = (s: Poster) => reads(s.look, s.rows, s.hours, s.some)
 const whose = (s: Poster) => [s.name, s.dates].filter(Boolean).join(', ')
 
 // As few lines as fit, and smaller letters only if two aren't enough. Of two lines, neither is much shorter than the other.

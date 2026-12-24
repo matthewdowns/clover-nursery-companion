@@ -15,7 +15,7 @@ import { other } from '../today/acts.ts'
 import { keptOn, whose } from './months.ts'
 import { isDay } from './pages.ts'
 import { Proof } from './plate.tsx'
-import { Unsent, Wrong } from './saved.tsx'
+import { Written, Wrong } from './saved.tsx'
 import { middle, useShown } from './shown.ts'
 
 // At the end of a day in Days. Of an empty one there's nothing to draw.
@@ -50,11 +50,9 @@ export function KeepSheet({ id }: { id: string }) {
       {shown.plated?.days.length === 0
         ? <p class="aside">{shown.all ? noPicture('day') : book.away}</p>
         : <><p class="aside">{book.drawnFrom}</p><Proof of={shown.plated} what={dateOf(n)} span={shown.hours} /></>}
-      <Field
-        long key={entry?.id ?? n} name={book.oneLine} value={(entry ? entry.d.text : halfway.get(n)) ?? ''} most={100}
-        onType={(words) => halfway.set(n, words)} onSave={(words) => { if (entry) void rewrite(entry, { d: { text: words || null } }) }}
-      />
-      <Unsent id={entry?.id} />
+      {entry
+        ? <Written key={entry.id} id={entry.id} long name={book.oneLine} value={entry.d.text ?? ''} most={100} onSave={(words) => void rewrite(entry, { d: { text: words || null } })} />
+        : <Field key={n} long name={book.oneLine} value={halfway.get(n) ?? ''} most={100} onType={(words) => halfway.set(n, words)} onSave={() => {}} />}
       <Wrong />
     </Sheet>
   )

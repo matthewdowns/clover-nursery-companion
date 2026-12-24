@@ -62,7 +62,7 @@ function usePictures(): { made: Pictures; ready: boolean } {
         const found = []
         for (const one of shows.parts) found.push(await read(one))
         const plated = platedOf(shows, found)
-        const file = plated.days.length ? await picture({ ...plated, look: look.value, title: shows.title, name: child.value?.name ?? '', dates: shows.printed, hours: shows.hours }, wide, ratio, () => on) : undefined
+        const file = plated.days.length ? await picture({ ...plated, look: look.value, title: shows.title, name: child.value?.name ?? '', dates: shows.printed, hours: shows.hours, some: plated.days.length < shows.span }, wide, ratio, () => on) : undefined
         if (file && !all.has('front')) all.set('front', { url: await addressOf(await stampOn(plated.days), urls) })
         all.set(what, { stretch: found[0], ...(file && { url: await addressOf(file, urls) }) })
         if (!on) return urls.forEach(URL.revokeObjectURL)
@@ -181,7 +181,7 @@ export function PrintedSheet() {
     <Sheet title={book.printed} foot={<button class="wide chief" disabled={!there} onClick={() => window.print()}>{there ? book.printAll : words.drawing(Math.min(all, sheets.length + 1), all)}</button>}>
       <div class="proofs">{sheets}</div>
       {[...made.values()].some((one) => one.stretch?.all === false) && <p class="note">{book.away}</p>}
-      <p class="note">{book.printedAbout}{standalone && ` ${book.noPrinter}`}</p>
+      <p class="note">{book.printedAbout(paperFor(family.value.country).name)}{standalone && ` ${book.noPrinter}`}</p>
       {ready && <OnPaper kind="bound"><Pages pictures={made} /></OnPaper>}
     </Sheet>
   )

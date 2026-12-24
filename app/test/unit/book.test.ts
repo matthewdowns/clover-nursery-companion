@@ -309,9 +309,9 @@ test('a note says whose words it is, and a page without a drawing says why', () 
   assert.equal(writtenBy('Ash'), 'Written by Ash')
   assert.equal(writtenBy(''), '')
   assert.equal(justOver(3), 'Month 3 is over. Add a note?')
-  assert.equal(noPicture(2), 'No feeds or sleep were logged in month 2, so there’s\u00a0no\u00a0drawing')
-  assert.equal(noPicture('day'), 'No feeds or sleep were logged on this day, so there’s\u00a0no\u00a0drawing')
-  assert.equal(noPicture(), 'No feeds or sleep were logged, so there’s\u00a0no\u00a0drawing')
+  assert.equal(noPicture(2), 'Clover draws each month from its feeds and sleep. None were logged in month\u00a02.')
+  assert.equal(noPicture('day'), 'Clover draws each day from its feeds and sleep. None were logged on this day.')
+  assert.equal(noPicture(), 'Clover draws the year from its feeds and sleep. None were logged yet.')
 })
 
 test('every look says how to read its picture', () => {
@@ -322,6 +322,7 @@ test('every look says how to read its picture', () => {
   }
   assert.equal(each.hills, 'Each row of hills is a day')
   assert.equal(reads('blocks', 18), 'Each row is a day. Long blocks are sleep, and short ones are feeds.')
+  assert.equal(reads('hills', 79, '', true), 'Each row of hills is a day with feeds or sleep. Hills are time awake, and lights are feeds.', 'and who counts them knows why there are fewer')
   assert.equal(reads('hills', 1, '6 am to 6 am'), 'Hills are time awake, and lights are feeds, from 6 am to 6 am.', 'a day by itself says its hours')
 })
 

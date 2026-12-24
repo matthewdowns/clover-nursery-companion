@@ -32,7 +32,7 @@ export async function addressOf(file: Blob, urls: string[]): Promise<string> {
 }
 
 // First as large as the screen shows it, so that it's there at once, and then with 300 dots to the inch
-function usePoster({ plated, title, printed, hours }: Shown): { url: string; file?: Blob } | undefined {
+function usePoster({ plated, title, printed, hours, span }: Shown): { url: string; file?: Blob } | undefined {
   const [made, setMade] = useState<{ url: string; file?: Blob }>()
   const { name = '' } = child.value ?? {}
   useEffect(() => {
@@ -42,7 +42,7 @@ function usePoster({ plated, title, printed, hours }: Shown): { url: string; fil
     const { ratio, wide } = paperFor(family.value.country)
     const make = async () => {
       for (const width of [900, wide]) {
-        const file = await picture({ ...plated, look: look.value, title, name, dates: printed, hours }, width, ratio, () => on)
+        const file = await picture({ ...plated, look: look.value, title, name, dates: printed, hours, some: plated.days.length < span }, width, ratio, () => on)
         const url = file && await addressOf(file, urls)
         if (!url || !on) return
         setMade({ url, ...(width === wide && { file }) })

@@ -9,6 +9,7 @@ import { child, family, local, look, time } from '../../state.ts'
 import { choices, type LookName } from '../../ui/choices.ts'
 import { open } from '../../ui/route.ts'
 import { addThings, book } from '../../words/book.ts'
+import { hoursOf } from '../../words/days.ts'
 import { fullDate } from '../../words/time.ts'
 import { dayOf } from '../days/model.ts'
 import { isNew, months } from './months.ts'
@@ -67,7 +68,7 @@ export function Cover({ day }: { day: PlateDay | undefined }) {
         {first && <p>{book.born(fullDate(dayOf(first.from).from + 43200, local.value))}</p>}
         <p class="for">{dedication || book.dedicate}</p>
       </div>
-      {day && <p class="oncover">{book.shows(look.value)}</p>}
+      {day && <p class="oncover">{book.shows(look.value, hoursOf(dayOf(first!.from), local.value))}</p>}
       {isNew.value && <p class="oncover">{book.comes}</p>}
       <div class="chips">
         {latest && <button onClick={() => open(`month/${latest.n}`)}>{addThings(true)}</button>}

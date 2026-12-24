@@ -271,7 +271,7 @@ export function firstsFor(child: Pick<Child, 'born' | 'due'> | undefined, used: 
 
 const take = 'Add photos from a file'
 export const photo = {
-  name: 'Photo', choose: 'Choose photo', another: 'Choose another', words: 'Caption', hint: 'Add a caption',
+  name: 'Photo', choose: 'Choose photo', another: 'Choose another', words: 'Words under the photo', hint: 'Add words under the photo',
   // A file takes them to the other parent's phone. `take` is the button that they tap there.
   send: (to: string) => `Share photos with ${to}`,
   onThis: (n: number) => (n ? `${many(n, 'photo')} to share` : 'No photos to share yet'),
