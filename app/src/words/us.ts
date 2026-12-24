@@ -144,7 +144,7 @@ export const away = {
 // ---- Letters ----
 
 export const letter = {
-  title: 'A letter', all: 'Letters', none: 'No letters yet', write: 'Write a letter', words: 'Your letter', baby: 'the baby', next: 'Next', toWhom: 'To',
+  title: 'A letter', all: 'All letters', none: 'No letters yet', write: 'Write a letter', words: 'Your letter', baby: 'the baby', next: 'Next', toWhom: 'To',
   opens: 'It opens', ways: { age: 'At an age', date: 'On a date', night: 'Tonight', now: 'Right away' } as Record<Way, string>, age: 'How old they’ll be', day: 'The day',
   past: 'Pick a day that’s still to come.', unfold: 'Unfold', read: 'Read it now', open: 'Open it',
   waits: 'It isn’t locked. It’s only waiting.',

@@ -17,7 +17,8 @@ async function fetchRest() {
     missing.value = true
     // It got lost on the way, and Chrome never asks for a file again on the same page. Or Clover was updated and no longer
     // has it. A new page helps with both, and an open sheet has nothing in it yet that could be lost.
-    void startAgain()
+    // Safari also drops it when somebody leaves this page. By then they have, and nothing brings them back.
+    setTimeout(() => void startAgain(), 1000)
   }
   asking = false
 }
