@@ -106,7 +106,7 @@
 
 /* ---- Sheets ---- */
 .quiet.keep { margin-top: 10px; }
-.saves > .note { min-height: calc(19 * var(--px) + 8px); } /* What it says about saving comes and goes. */
+.saves > .note { position: static; min-height: calc(19 * var(--px) + 8px); } /* What it says about saving comes and goes. It keeps its room. */
 [data-size=large] .saves > .note { min-height: calc(38 * var(--px) + 8px); } /* That's two lines on a small phone. */
 .proof { position: relative; display: block; width: 100%; padding: 0; overflow: clip; border-radius: var(--corner); background: var(--line); font-weight: 600; font-size: calc(16 * var(--px)); line-height: calc(21 * var(--px)); }
 .proof canvas { display: block; width: 100%; max-height: clamp(110px, 100dvh - 440px, 40vh); aspect-ratio: 4 / 3; } /* The words under it stay in view. */

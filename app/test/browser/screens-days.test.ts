@@ -339,7 +339,7 @@ describe('Days and Family', { concurrency: 4 }, () => {
     await sheet(page).getByRole('button', { name: /When do we move up a bottle size/ }).waitFor()
     assert.equal(await sheet(page).getByRole('button', { name: 'Weight and length' }).getAttribute('aria-pressed'), 'false')
     await sheet(page).getByRole('searchbox', { name: 'Search' }).fill('xyzzy')
-    await sheet(page).getByText('No results', { exact: true }).waitFor()
+    await sheet(page).locator('.none').getByText('No results', { exact: true }).waitFor()
     assert.equal(await sheet(page).getByRole('button', { name: 'Search everything' }).count(), 0)
   }))
 

@@ -175,7 +175,7 @@ describe('How much was in the bottle', { concurrency: 4 }, () => {
     assert.equal(await button(page, /^(Save|Log)/).count(), 0)
     await type(page, '5')
     await sheet(page).getByText('Up to 12 oz. Type 2.5 for 2½ oz.').waitFor()
-    for (const key of ['Delete', 'Delete', 'Decimal point', '5']) await tapOn(page, button(page, key))
+    for (const key of ['Delete last digit', 'Delete last digit', 'Decimal point', '5']) await tapOn(page, button(page, key))
     await button(page, 'Save 2½ oz').tap()
     await page.waitForTimeout(500)
     assert.deepEqual((await logged(page, 'bottle')).map(({ d }) => d.ml), [73.9])
@@ -185,7 +185,7 @@ describe('How much was in the bottle', { concurrency: 4 }, () => {
     await open(page, 'amount', 'metric')
     await type(page, '361')
     await sheet(page).getByText('Up to 360 ml').waitFor()
-    await button(page, 'Delete').tap()
+    await button(page, 'Delete last digit').tap()
     await type(page, '0')
     assert.ok(await button(page, 'Save 360 ml').isEnabled())
   }))
@@ -267,7 +267,7 @@ describe('An entry’s page', { concurrency: 4 }, () => {
       })
       await calm(page)
       await button(page, 'Delete').tap()
-      const [said, back] = [sheet(page).getByRole('status').getByText('Deleted', { exact: true }), button(page, 'Restore')]
+      const [said, back] = [sheet(page).locator('.deleted').getByText('Deleted', { exact: true }), button(page, 'Restore')]
       await said.waitFor()
       await calm(page)
       assert.deepEqual([await inSight(said), await inSight(back)], [true, true])

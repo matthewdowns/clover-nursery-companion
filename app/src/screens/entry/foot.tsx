@@ -45,8 +45,9 @@ export function Foot({ entry, seen, act, undo }: Props) {
   return (
     <footer class="who">
       <div>
+        {/* With its key, Undo stays the same button when the words beside it become one. */}
         {changes ? <button class="logged" aria-expanded={all} onClick={() => show(!all)}>{who}<Icon name="later" size={18} width={2.4} /></button> : <div class="logged">{who}</div>}
-        {seen && undo && <button class="undo" onClick={undo.act}>{undo.does}</button>}
+        {seen && undo && <button key="undo" class="undo" onClick={undo.act}>{undo.does}</button>}
       </div>
       {all && <History id={id} rev={rev} />}
       {seen && (
