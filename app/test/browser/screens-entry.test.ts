@@ -102,6 +102,52 @@ describe('With twins', { concurrency: 4 }, () => {
   }))
 })
 
+describe('How much was in the bottle', { concurrency: 4 }, () => {
+  const newest = (page: Page) => page.evaluate(() => {
+    const all = [...(window.demo as Demo).clover.entries.value.values()].map((one) => one.entry)
+    return all.filter((one) => one.kind === 'bottle' && !one.removed).sort((a, b) => b.at - a.at)[0]!.id
+  })
+
+  test('a point that was left out isn’t saved, and the page says how to type a half', () => visit(phone, async (page) => {
+    await open(page, 'amount')
+    await sheet(page).getByText('Recent amounts').waitFor()
+    await type(page, '25')
+    await sheet(page).getByText('Up to 12 oz. Type 2.5 for 2½ oz.').waitFor()
+    assert.equal(await button(page, /^(Save|Log)/).count(), 0)
+    await type(page, '5')
+    await sheet(page).getByText('Up to 12 oz. Type 2.5 for 2½ oz.').waitFor()
+    for (const key of ['Delete', 'Delete', 'Decimal point', '5']) await tapOn(page, button(page, key))
+    await button(page, 'Save 2½ oz').tap()
+    await page.waitForTimeout(500)
+    assert.deepEqual((await logged(page, 'bottle')).map(({ d }) => d.ml), [73.9])
+  }))
+
+  test('in milliliters it goes up to 360', () => visit(phone, async (page) => {
+    await open(page, 'amount', 'metric')
+    await type(page, '361')
+    await sheet(page).getByText('Up to 360 ml').waitFor()
+    await button(page, 'Delete').tap()
+    await type(page, '0')
+    assert.ok(await button(page, 'Save 360 ml').isEnabled())
+  }))
+
+  test('one that’s there shows its amount until another is typed, and says whose it is', () => visit(phone, async (page) => {
+    await open(page, '', 'twins')
+    const id = await newest(page)
+    const its = await page.evaluate((id) => {
+      const { ml } = (window.demo as Demo).clover.entries.value.get(id)!.entry.d as { ml: number }
+      return Math.round(ml / 29.5735295625 * 4) / 4
+    }, id)
+    await page.evaluate((id) => { location.hash = `#/amount/${id}` }, id)
+    await page.waitForTimeout(400)
+    assert.match(await title(page).innerText(), /^Change the .* bottle for (Wren|Lark)$/)
+    const shown = async () => (await sheet(page).locator('.typed').innerText()).replace('¼', '.25').replace('½', '.5').replace('¾', '.75').replace(/\s+/g, ' ').trim()
+    assert.equal(await shown(), `${its} oz`)
+    await type(page, '4')
+    assert.equal(await shown(), '4 oz')
+  }))
+})
+
 describe('Nothing that can be tapped moves because of the last tap', { concurrency: 4 }, () => {
   const places = async (page: Page) => {
     await page.waitForTimeout(500) // A button that was just pressed is a little smaller for a moment.

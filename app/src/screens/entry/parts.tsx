@@ -10,6 +10,7 @@ import { amount } from '../../words/entries.ts'
 import { diaper, milk, note, rest, sideName, solids, told } from '../../words/entry.ts'
 import { coloursWorthACall, diaperCard, reaction, worthACall } from '../../words/health.ts'
 import { HealthCard, HealthLine } from '../care/told.tsx'
+import { mostIn } from '../feed.tsx'
 import { Hold } from './hold.tsx'
 import { Marks, paper } from './note.tsx'
 import { Meal } from './solids.tsx'
@@ -103,6 +104,9 @@ export function Milk({ entry, edit, draft }: Its<'bottle' | 'tube'>) {
   const [one, step] = ounces ? [29.5735295625, 29.5735295625 / 2] : [30, 5]
   const [full, setFull] = useState(8 * one)
   const wants = Math.max(8, Math.ceil(ml * 1.25 / (2 * one)) * 2) * one
+  // One that was saved with more than a bottle holds stays as it is.
+  const most = entry.kind === 'bottle' ? Math.max(ounces ? mostIn.oz * one : mostIn.ml, ml) : Infinity
+  const top = Math.min(most, Math.max(full, wants))
   const near = (value: number) => Math.round(Math.max(step, Math.round(value / step) * step) * 10) / 10
   const set = (value: number) => edit({ d: { ml: value } })
   const stepped = (by: number) => edit((now) => ({ d: { ml: stepVolume((now as typeof entry).d.ml ?? 0, by, its) } }))
@@ -111,7 +115,7 @@ export function Milk({ entry, edit, draft }: Its<'bottle' | 'tube'>) {
       <div class="measure">
         <button class="round" aria-label={milk.less} onClick={() => stepped(-1)}>−</button>
         <Hold
-          scale={[0, Math.max(full, wants)]} step={step} knobs={[{ value: ml, min: step, max: Math.max(full, wants), name: milk.level, text: amount(ml, local.value) }]}
+          scale={[0, top]} step={step} knobs={[{ value: ml, min: step, max: top, name: milk.level, text: amount(ml, local.value) }]}
           onMove={(_, value) => { setFull(Math.max(full, wants)); draft({ ...entry, d: { ...entry.d, ml: near(value) } }) }}
           onDone={(good) => (good ? set(ml) : draft(undefined))} onTap={(value) => set(near(value))}
         >
@@ -119,11 +123,11 @@ export function Milk({ entry, edit, draft }: Its<'bottle' | 'tube'>) {
             <>
               <i class="spell" style={place(0, ml)} />
               {/* A number that the handle would cover is left out. */}
-              {Array.from({ length: Math.round(Math.max(full, wants) / one) - 1 }, (_, i) => i + 1).map((i) => <i key={i} class={`grade ${i * one < ml ? 'in' : ''}`} style={place(i * one)}>{i % 2 || Math.abs(i * one - ml) < one / 3 ? '' : <span>{ounces ? i : i * one}</span>}</i>)}
+              {Array.from({ length: Math.round(top / one) - 1 }, (_, i) => i + 1).map((i) => <i key={i} class={`grade ${i * one < ml ? 'in' : ''}`} style={place(i * one)}>{i % 2 || Math.abs(i * one - ml) < one / 3 ? '' : <span>{ounces ? i : i * one}</span>}</i>)}
             </>
           )}
         </Hold>
-        <button class="round" aria-label={milk.more} onClick={() => stepped(1)}>+</button>
+        <button class="round" aria-label={milk.more} disabled={ml >= most - 0.1} onClick={() => stepped(1)}>+</button>
       </div>
       <Chips two name={milk.what} all={milk.contents} value={contents} onChange={(value) => edit({ d: { contents: value } })} />
     </>

@@ -1,7 +1,7 @@
 // A note, which can be a question for the doctor or something for the other parent to see. And a number of the family's own.
 import { signal } from '@preact/signals'
 import { useEffect } from 'preact/hooks'
-import { nameWith, several } from '../../children.ts'
+import { nameInView, several, whose } from '../../children.ts'
 import { clover, items, local, may, now } from '../../state.ts'
 import { Icon } from '../../ui/icons.tsx'
 import { Field } from '../../ui/kit.tsx'
@@ -80,11 +80,16 @@ export function CustomSheet({ id }: { id: string }) {
   }
   const value = typed ? Number(typed) : undefined
   const before = lately(what)
-  const saves = (one: number) => amountAsk.save(`${one} ${item.unit ?? ''}`.trim())
+  const much = (one: number) => `${one} ${item.unit ?? ''}`.trim()
   return (
-    <Sheet kind="clock" title={is ? amountAsk.fix(when(is.at, now.value, local.value), item.name) : forOne(item.name, several.value ? nameWith(is) : '')} foot={<button class="wide chief" disabled={value === undefined} onClick={() => void save(value!)}>{value === undefined ? note.save : saves(value)}</button>}>
-      <p class="typed" aria-live="polite">{typed || <span class="none">0</span>} <small>{item.unit}</small></p>
-      {before.length > 0 && <div class={typed ? 'chips gone' : 'chips'}>{before.map((one) => <button key={one} onClick={() => void save(one)}>{saves(one)}</button>)}</div>}
+    <Sheet kind="clock" title={forOne(is ? amountAsk.fix(when(is.at, now.value, local.value), item.name) : item.name, several.value ? (is ? whose(is) : nameInView.value) : '')} foot={<button class="wide chief" disabled={value === undefined} onClick={() => void save(value!)}>{value === undefined ? note.save : amountAsk.save(much(value))}</button>}>
+      <p class="typed" aria-live="polite">{typed || <span class="none">{is?.d.value ?? 0}</span>} <small>{item.unit}</small></p>
+      {before.length > 0 && (
+        <fieldset class={typed ? 'lately gone' : 'lately'}>
+          <legend>{amountAsk.lately}</legend>
+          <div class="chips">{before.map((one) => <button key={one} onClick={() => void save(one)}>{(is ? amountAsk.save : amountAsk.log)(much(one))}</button>)}</div>
+        </fieldset>
+      )}
       <Pad press={press} point />
     </Sheet>
   )

@@ -256,7 +256,8 @@ test('what ends a timer names it, and what changes a side says which into which'
 test('a button that saves says how much, or what and when', () => {
   assert.deepEqual([amountAsk.save('4 oz'), amountAsk.save()], ['Save 4 oz', 'Save'])
   assert.deepEqual([amountAsk.change('4 oz'), amountAsk.fix('2:42 am', 'bottle')], ['Change 4 oz', 'Change the 2:42 am bottle'])
-  assert.equal(amountAsk.tooHigh('bottle'), 'This number is too high for one bottle. Check it.')
+  assert.equal(amountAsk.tooHigh('tube feed'), 'This number is too high for one tube feed. Check it.')
+  assert.deepEqual([amountAsk.most.oz, amountAsk.most.ml, amountAsk.log('4 oz')], ['Up to 12 oz. Type 2.5 for 2½ oz.', 'Up to 360 ml', 'Log 4 oz'])
   assert.deepEqual([pump.save('4¼ oz', true), pump.save('2 oz', false), pump.save('', false)], ['Save 4¼ oz in total', 'Save 2 oz', 'Save'])
   assert.equal(late.save(entry('breast', now, {}), '1:50 to 2:10 pm'), 'Save feed, 1:50 to 2:10 pm')
   assert.equal(late.save(entry('diaper', now, {}), '2:10 pm'), 'Save diaper, 2:10 pm')
