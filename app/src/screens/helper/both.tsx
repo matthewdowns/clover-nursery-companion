@@ -9,7 +9,7 @@ import { open } from '../../ui/route.ts'
 import { InView } from '../../ui/whose.tsx'
 import { amount } from '../../words/entries.ts'
 import { factsOf, helper, type Fact } from '../../words/helper.ts'
-import { mainName, type Here } from '../../words/today.ts'
+import type { Here } from '../../words/today.ts'
 import { diaper, fallAsleep, fix, receipts, wakeUp, wordsFor } from '../today/acts.ts'
 import { short } from '../today/blocks.tsx'
 import { feedsOf, press } from '../today/dock.tsx'
@@ -40,7 +40,7 @@ function buttonsFor(is: Fact['is'], number: number, here: Here): Button[] {
     const { main } = feedsOf(here, number)
     const last = lastOf(log.feeds.filter((one) => one.kind === 'bottle'), now)
     const ml = main.act === 'bottle' && last?.kind === 'bottle' ? last.d.ml : undefined
-    return [{ id: 'main', name: main.act === 'stop' ? helper.stop : main.act === 'bottle' ? helper.bottle : main.brief ?? mainName(main), small: ml === undefined ? undefined : amount(ml, here.local), act: () => press(main.act, true) }]
+    return [{ id: 'main', name: main.name, small: ml === undefined ? undefined : amount(ml, here.local), act: () => press(main.act, true) }]
   }
   if (is === 'changed' && !off.value.has('diaper')) return [{ id: 'wet', name: helper.isWet, act: () => diaper('wet') }, { id: 'dirty', name: helper.isDirty, act: () => diaper('dirty') }]
   if (is !== 'slept' || off.value.has('sleep')) return []

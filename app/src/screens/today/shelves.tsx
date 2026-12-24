@@ -9,7 +9,7 @@ import { Icon } from '../../ui/icons.tsx'
 import { Unseen } from '../../ui/kit.tsx'
 import { open } from '../../ui/route.ts'
 import { nameFor } from '../../words/children.ts'
-import { feedKey, keyInFull, keyName, lately, latelyInFull, onLine } from '../../words/shelf.ts'
+import { feedKey, isAgo, keyInFull, keyName, lately, latelyInFull, onLine } from '../../words/shelf.ts'
 import { keys } from '../../words/today.ts'
 import { Over } from './corners.tsx'
 import { type Below, below, belowOf, feedsOf, press, Sign } from './dock.tsx'
@@ -23,7 +23,7 @@ function Head({ one, inView, rows }: { one: Child; inView: boolean; rows: readon
       <h2>{nameFor(one)}</h2>
       <p>
         {known.map(({ kind, tile, of }, i) => (
-          <span key={kind}><span aria-hidden="true">{lately(tile)}{i < known.length - 1 && ','}</span>{inView && <Over of={of} />}{' '}</span>
+          <span key={kind}><span aria-hidden="true">{lately(tile)}{isAgo(tile) && <span class="after"> ago</span>}{i < known.length - 1 && ','}</span>{inView && <Over of={of} />}{' '}</span>
         ))}
       </p>
       {!inView && <Icon name="later" size={20} />}
@@ -46,7 +46,7 @@ function Shelf({ one }: { one: Child }) {
         {!noFeeds.value && (
           <button class="eat" onClick={forThem(number, () => press(main.act, true))}>
             <span class="disc" aria-hidden="true"><Sign act={main.act} /></span>
-            <span class="since"><b><Unseen>{key.before}</Unseen>{key.name}<Unseen>{key.after}{key.small && ','}</Unseen></b> <small>{key.fed && <i>fed </i>}{key.small}{key.fed && <Unseen> ago</Unseen>}</small></span>
+            <span class="since"><b><Unseen>{key.before}</Unseen>{key.name}<Unseen>{key.after}{key.small && ','}</Unseen></b> <small>{key.fed && <i>fed </i>}{key.small}{key.fed && ' ago'}</small></span>
           </button>
         )}
         {rows.flatMap(({ kind, tile, buttons }) => buttons.map(({ act, icon, press }) => (

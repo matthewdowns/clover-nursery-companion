@@ -12,7 +12,7 @@ export const helper = {
   howTo: 'Care notes', numbers: 'Contacts',
   medicine: 'Medicine', noDose: 'None in the last 24 hours', mayMiss: 'Clover is offline. Some entries may be missing.', dose: 'Log a dose',
   own: 'Your entries', rest: 'Show all',
-  also: 'More', isWet: 'Wet', isDirty: 'Dirty', stop: 'Stop', bottle: 'Bottle', undo: 'Undo', putBack: 'Restore',
+  also: 'More', isWet: 'Wet', isDirty: 'Dirty', undo: 'Undo', putBack: 'Restore',
   looks: 'Look', text: 'Text size', usual: 'Same as phone', larger: 'Larger', largest: 'Largest', dark: 'Night mode', lights: 'Lights',
 } as const
 

@@ -2,7 +2,6 @@
 import { noFeeds } from '../../state.ts'
 import { Unseen } from '../../ui/kit.tsx'
 import type { Fact } from '../../words/helper.ts'
-import { mainName } from '../../words/today.ts'
 import { Digits, short, Words } from '../today/blocks.tsx'
 import { feeds, press } from '../today/dock.tsx'
 import { facts, Keys, Resting, Title } from './hero.tsx'
@@ -13,7 +12,7 @@ const colours: Record<Fact['is'], string> = { fed: 'fed', changed: 'diaper', sle
 function feedKeys(): Key[] {
   if (noFeeds.value) return []
   const { main, beside } = feeds.value
-  return [main, ...beside].map((one, i) => ({ id: i ? one.act : 'main', name: one.short ?? mainName(one), ...(one.short ? { before: one.name } : {}), press: () => press(one.act, !i) }))
+  return [main, ...beside].map((one, i) => ({ id: i ? one.act : 'main', name: one.line ?? one.name, press: () => press(one.act, !i) }))
 }
 
 export function Stripes() {

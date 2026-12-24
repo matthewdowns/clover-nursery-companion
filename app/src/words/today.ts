@@ -31,7 +31,7 @@ export const rightNow: Piece = { n: 'Just now', unit: '' }
 const plain = (big: string): Say => ({ lead: '', pieces: [], ago: false, big, more: '', time: false })
 // What stands on the buttons
 export const keys = {
-  wet: 'Wet', dirty: 'Dirty', asleep: 'Start sleep', awake: 'End sleep', add: 'Add', start: 'Start', stop: 'Stop', letter: 'Write a letter', room: 'Room', born: 'Birth date',
+  wet: 'Wet', dirty: 'Dirty', asleep: 'Start sleep', awake: 'End sleep', add: 'Add', start: 'Start', stop: 'End', letter: 'Write a letter', room: 'Room', born: 'Enter birth date',
 } as const
 export type BelowAct = 'wet' | 'dirty' | 'asleep' | 'awake' | 'add' | 'start' | 'stop'
 
@@ -163,11 +163,11 @@ export function sleepTile({ log, now }: Here): Tile & { asleep: boolean } {
 export type FeedAct = Side | 'bottle' | 'tube' | 'amount' | 'switch' | 'stop' | 'side' | 'ask'
 export interface FeedButton {
   act: FeedAct
-  name: string
-  rest?: string // After the name, on the large button
-  small?: string
-  short?: string // For Blocks
-  brief?: string // Where there's hardly any room
+  name: string // What a tap does
+  small?: string // Which side, or how much
+  why?: string // Why that, where there's room for it
+  line?: string // Name and side or amount in one, for Blocks
+  around?: readonly [before: string, after: string] // What a small key leaves out, for a screen reader
 }
 export interface FeedSay {
   main: FeedButton
@@ -175,46 +175,53 @@ export interface FeedSay {
   running: boolean
 }
 
-const right: FeedButton = { act: 'right', name: 'Right' }
-const left: FeedButton = { act: 'left', name: 'Left' }
-const bottle: FeedButton = { act: 'bottle', name: 'Bottle' }
+const start = 'Start feed'
+const right: FeedButton = { act: 'right', name: 'Right', around: [`${start}, `, ' side'] }
+const left: FeedButton = { act: 'left', name: 'Left', around: [`${start}, `, ' side'] }
 
 // `next` where it depends on more than their own log
 export function feedSay({ log, now, local }: Here, { feeds }: Pick<Family, 'feeds'>, next = nextSide(log, now)): FeedSay {
   const one = during(log.feeds, now)
+  const much = (kind: 'bottle' | 'tube') => amount(lastMilk(log, kind, now).ml, local)
+  // It's saved with the amount of the last one, so that's on the button.
+  const usual = much('bottle')
+  const bottle: FeedButton = { act: 'bottle', name: 'Bottle', ...(usual && { small: usual }), around: [`Log ${usual ? `${usual} ` : ''}`, ''] }
   if (one) {
     const side = sideOf(one)
     const what = side ? sideWords[side] : one.kind === 'breast' ? 'Feeding' : one.kind === 'tube' ? 'Tube' : 'Bottle'
     const { here, there } = side && bothSides(one) ? onSides(one, side, now) : { here: 0, there: 0 }
     return {
       running: true,
-      main: { act: 'stop', name: 'Stop', small: there && side ? `${side === 'left' ? 'Left' : 'Right'} ${long(here)}, ${otherSide(side)} ${long(there)}` : `${what}, ${long(minutesBetween(one.at, now))}` },
-      beside: one.kind === 'breast' ? [{ act: 'switch', name: 'Switch', short: 'Switch side' }] : [],
+      main: { act: 'stop', name: 'End feed', small: there && side ? `${side === 'left' ? 'Left' : 'Right'} ${long(here)}, ${otherSide(side)} ${long(there)}` : `${what}, ${long(minutesBetween(one.at, now))}` },
+      beside: one.kind === 'breast' ? [{ act: 'switch', name: 'Switch side' }] : [],
     }
   }
-  if (feeds === 'see') return { running: false, main: { act: 'ask', name: 'Feed' }, beside: [] }
+  if (feeds === 'see') return { running: false, main: { act: 'ask', name: 'Log feed', small: 'Breast, bottle or tube' }, beside: [] }
   if (feeds === 'bottle' || feeds === 'tube') {
-    const much = amount(lastMilk(log, feeds, now).ml, local)
-    const name = feeds === 'tube' ? 'Tube' : 'Bottle'
+    const [same, name] = [much(feeds), feeds === 'tube' ? 'Log tube feed' : 'Log bottle']
     return {
       running: false,
-      main: { act: feeds, name, ...(much ? { rest: much, small: 'Same as last' } : {}) },
-      beside: [...(much ? [{ act: 'amount', name: 'Amount' } as const] : []), ...(feeds === 'tube' ? [bottle] : [])],
+      main: { act: feeds, name, ...(same ? { small: same, why: 'same as last', line: `Log ${same} ${feeds === 'tube' ? 'by tube' : 'bottle'}` } : {}) },
+      beside: [...(same ? [{ act: 'amount', name: 'Other amount' } as const] : []), ...(feeds === 'tube' ? [bottle] : [])],
     }
   }
-  if (!next) return { running: false, main: { act: 'side', name: 'Feed', small: 'Left or right' }, beside: [bottle] }
-  const last = otherSide(next)
+  if (!next) return { running: false, main: { act: 'side', name: start, small: 'Left or right' }, beside: [bottle] }
+  // A twin's feed can have settled it, and then there's no more to say.
+  const last = nextSide(log, now) === next ? lastOf(log.feeds.filter(({ kind }) => kind === 'breast'), now) : undefined
   return {
     running: false,
-    main: { act: next, name: 'Feed', rest: `${next} side`, small: `Last: ${last}`, short: sideWords[next], brief: sideWords[next] },
-    beside: [last === 'left' ? left : right, bottle],
+    main: {
+      act: next, name: start, small: sideWords[next], line: `Start ${next} side`,
+      ...(last && { why: `last ${bothSides(last) ? 'started' : 'was'} ${otherSide(next)}` }),
+    },
+    beside: [next === 'left' ? right : left, bottle],
   }
 }
-export const mainName = ({ name, rest }: FeedButton) => (rest ? `${name}, ${rest}` : name)
 
 // ---- The corners ----
 
 export interface Corner {
+  before?: string
   bold: string
   rest: string
 }
@@ -229,7 +236,7 @@ export const lightsOn = 'lights on'
 // Nothing if no air sensor was ever heard from. A reading keeps getting older while Clover can't be reached.
 export function room(heard: Now | null, now: number, local: Local, atNight = false): Corner | undefined {
   if (!heard?.room) return undefined
-  const { temperatureC, co2Ppm, stuffy } = heard.room
+  const { temperatureC, stuffy } = heard.room
   if (temperatureC.quality === 'missing' && temperatureC.age === null) return undefined
   const silent = Math.max(0, now - (heard.utc ?? now))
   if (temperatureC.quality === 'warming' && silent <= 1800) return { bold: '', rest: 'Sensor warming up' }
@@ -237,5 +244,5 @@ export function room(heard: Now | null, now: number, local: Local, atNight = fal
   if (temperatureC.value === null || temperatureC.quality === 'missing' || old > 1800) return { bold: '', rest: 'No room data' }
   const bold = `${temperatureC.quality === 'reduced' ? 'About ' : ''}${degrees(temperatureC.value, local)}`
   if (old > 120) return { bold, rest: `at ${clockTime(now - old, local)}` }
-  return { bold, rest: stuffy ? (atNight ? '' : 'Stuffy') : co2Ppm.quality === 'good' ? 'Fresh' : '' }
+  return stuffy && !atNight ? { bold, rest: 'Stuffy' } : { before: 'Room', bold, rest: '' }
 }

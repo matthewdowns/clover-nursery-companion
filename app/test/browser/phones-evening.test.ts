@@ -14,7 +14,7 @@ describe('An evening with two phones', { concurrency: true }, () => {
   check('one tap logs, and the other phone knows', async (kit) => {
     const { robin, ash, api, ashApi } = await family(kit)
     await settled(robin, ash)
-    await tap(robin, 'Bottle')
+    await tap(robin, /^Log .*Bottle$/)
     await sees(robin, saved)
     assert.ok(await sees(ash, /Fed Just now 3 oz bottle at \d+:\d\d [ap]m, by Robin/) < 2000 * patience)
     await robin.page.waitForTimeout(500)
@@ -41,10 +41,10 @@ describe('An evening with two phones', { concurrency: true }, () => {
   check('both log the same bottle, and only the second is asked', async (kit) => {
     const { robin, ash, api } = await family(kit)
     await settled(robin, ash)
-    await tap(robin, 'Bottle')
+    await tap(robin, /^Log .*Bottle$/)
     await sees(ash, /Fed Just now/)
     await ash.page.waitForTimeout(1100) // Of two in the same second, either one may be asked.
-    await tap(ash, 'Bottle')
+    await tap(ash, /^Log .*Bottle$/)
     await sees(ash, /Robin also logged a bottle at \d+:\d\d [ap]m Merge Keep both/)
     await until(async () => (await kept(api, 'bottle')).length === 3, 'both bottles are on Clover', 15_000)
     assert.doesNotMatch(await words(robin), /Same one/)
@@ -56,11 +56,11 @@ describe('An evening with two phones', { concurrency: true }, () => {
 
   check('either parent can stop the other’s feed', async (kit) => {
     const { robin, ash, api } = await family(kit)
-    await tap(robin, /Feed,? right/)
+    await tap(robin, /^Start feed Right/)
     await sees(ash, /Feeding/)
     await tellTime(kit.board, 15 * minute)
     await sees(ash, /1\d min/)
-    await tap(ash, /Stop/)
+    await tap(ash, /^End feed/)
     await sees(ash, saved)
     await sees(robin, /Fed 1[45] min ago \d+:\d\d (am )?to \d+:\d\d (am|pm), right side/)
     assert.doesNotMatch(await words(robin), /Undo|earlier/) // Nothing is left to undo there.
@@ -86,7 +86,7 @@ describe('An evening with two phones', { concurrency: true }, () => {
     ash.away(true)
     await tap(ash, 'Wet')
     await sees(ash, waiting)
-    await tap(ash, 'Bottle')
+    await tap(ash, /^Log .*Bottle$/)
     await sees(ash, waiting)
     assert.deepEqual((await kept(api, 'diaper', 'bottle')).length, 1)
     ash.away(false)
@@ -98,7 +98,7 @@ describe('An evening with two phones', { concurrency: true }, () => {
   check('the plug is pulled in the middle of a tap', async (kit) => {
     const { robin, ash, api } = await family(kit)
     for (const [i, pause] of [0, 4, 9, 15, 25, 60].entries()) {
-      await tap(robin, i % 2 ? 'Bottle' : 'Dirty')
+      await tap(robin, i % 2 ? /^Log .*Bottle$/ : 'Dirty')
       await robin.page.waitForTimeout(pause)
       await kit.board.kill()
       await kit.board.boot()
@@ -115,7 +115,7 @@ describe('An evening with two phones', { concurrency: true }, () => {
   check('closed right after a tap, nothing is lost', async (kit) => {
     const { robin, api } = await family(kit)
     for (const [i, pause] of [0, 5, 20, 80].entries()) {
-      await tap(robin, i % 2 ? 'Bottle' : 'Dirty')
+      await tap(robin, i % 2 ? /^Log .*Bottle$/ : 'Dirty')
       if (pause) await robin.page.waitForTimeout(pause)
       await robin.page.goto('about:blank')
       await robin.page.goto(home)

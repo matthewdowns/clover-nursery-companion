@@ -11,7 +11,7 @@ import { behind } from '../../visit.ts'
 import { nameFor } from '../../words/children.ts'
 import { feedThem, keyInFull, shortPieces, tight } from '../../words/shelf.ts'
 import type { Piece } from '../../words/time.ts'
-import { entryAt, feedToTell, keys, mainName, type Tile } from '../../words/today.ts'
+import { entryAt, feedToTell, keys, type Tile } from '../../words/today.ts'
 import { aTime, Digits, kindOf, markAt, short, Words } from './blocks.tsx'
 import { Over } from './corners.tsx'
 import { belowOf, feedsOf, press } from './dock.tsx'
@@ -53,7 +53,7 @@ function Band({ one }: { one: Child }) {
           <h2 aria-label={[s.lead, s.big].filter(Boolean).join(' ')}>{s.lead}</h2>
           {s.pieces.length ? <Digits pieces={short(s.pieces)} ago={s.ago} of={s.time ? entryAt(at, here) : feedToTell(here)} {...(s.time ? { like: aTime } : {})} /> : <Words words={s.big} />}
           {s.pieces.length > 0 && <p class="detail">{tight(s.brief ?? s.more)}</p>}
-          {!noFeeds.value && <div class="buttons"><button class="main" onClick={forThem(number, () => press(main.act, true))}><Unseen>{feedThem(name)}</Unseen>{main.short ?? mainName(main)}</button></div>}
+          {!noFeeds.value && <div class="buttons"><button class="main" onClick={forThem(number, () => press(main.act, true))}><Unseen>{feedThem(name)}</Unseen>{main.line ?? main.name}</button></div>}
         </section>
         {rows.map(({ kind, tile, of, buttons }, i) => (
           <section class={`block ${kindOf(kind)}`} style={{ gridArea: i ? 'low' : 'high' }} key={kind}>

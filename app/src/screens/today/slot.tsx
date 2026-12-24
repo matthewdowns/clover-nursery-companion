@@ -226,8 +226,8 @@ function Row({ what }: { what: Shown }) {
       const { words, open: sheet, book } = what.one
       const line = words.length > 52 ? 'line long' : 'line'
       return sheet || book
-        ? <button class={line} onClick={() => { opened(what.one); if (sheet) open(sheet); else go('book') }}>{words}</button>
-        : <p class={line}>{words}</p>
+        ? <button class={line} onClick={() => { opened(what.one); if (sheet) open(sheet); else go('book') }}><span class="most">{words}</span></button>
+        : <p class={line}><span class="most">{words}</span></p>
     }
   }
 }

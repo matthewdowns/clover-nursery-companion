@@ -9,7 +9,7 @@ import { Unseen } from '../../ui/kit.tsx'
 import { open } from '../../ui/route.ts'
 import { lower } from '../../words/entries.ts'
 import {
-  type BelowAct, diaperTile, diaperToTell, type FeedAct, feedSay, type Here, keys, mainName, otherTile, otherToTell, sleepTile, sleepToTell, type Tile,
+  type BelowAct, diaperTile, diaperToTell, type FeedAct, type FeedButton, feedSay, type Here, keys, otherTile, otherToTell, sleepTile, sleepToTell, type Tile,
 } from '../../words/today.ts'
 import { things } from '../things.ts'
 import { asking, diaper, fallAsleep, feed, other, stop, stopFeed, switchSide, wakeUp } from './acts.ts'
@@ -49,23 +49,27 @@ export function Sign({ act }: { act: FeedAct }) {
     case 'switch': return <Icon name="switch" />
     case 'bottle': return <Icon name="bottle" />
     case 'tube': return <Icon name="drop" />
-    case 'amount': return <>{clover.units.value.volume}</>
     default: return <Icon name="plus" />
   }
 }
-const inRing: FeedAct[] = ['left', 'right', 'amount']
+const inRing: FeedAct[] = ['left', 'right']
 
+// What a small key says, and the rest of it for a screen reader
+export const Around = ({ of: { name, around } }: { of: FeedButton }) => (
+  <span>{around?.[0] && <Unseen>{around[0]}</Unseen>}{name}{around?.[1] && <Unseen>{around[1]}</Unseen>}</span>
+)
 export function FeedButtons() {
   const { main, beside, running } = feeds.value
   return (
     <div class={`feed ${running ? 'running' : ''}`}>
       <button class="main" onClick={() => press(main.act, true)}>
         <span class="disc" aria-hidden="true"><Sign act={main.act} /></span>
-        <span class="text"><b>{main.brief ? <><span class="full">{mainName(main)}</span><span class="tiny"><Unseen>{main.name}, </Unseen>{main.brief}</span></> : mainName(main)}</b> {main.small && <small>{main.small}</small>}</span>
+        <span class="text"><b>{main.name}</b> {main.small && <small>{main.small}{main.why && <span class="full">, <span>{main.why}</span></span>}</small>}</span>
       </button>
       {beside.map((one) => (
         <button class="side" key={one.act} onClick={() => press(one.act)}>
-          {inRing.includes(one.act) ? <span class="letter" aria-hidden="true"><Sign act={one.act} /></span> : <Sign act={one.act} />}{one.name}
+          {one.small ? <span class="much" aria-hidden="true">{one.small}</span> : inRing.includes(one.act) ? <span class="letter" aria-hidden="true"><Sign act={one.act} /></span> : one.act !== 'amount' && <Sign act={one.act} />}
+          <Around of={one} />
         </button>
       ))}
     </div>
@@ -94,7 +98,7 @@ export const belowOf = (here: Here): Below[] => tiles.value.flatMap((kind): Belo
   const [tile, of] = [otherTile(thing.kind, here), otherToTell(thing.kind, here)]
   const act = of?.running ? 'stop' : entry?.running ? 'start' : 'add'
   const press = () => void (of?.running ? stop(of) : sheet ? open(sheet) : other(entry!))
-  return [{ kind, tile, of, buttons: [{ act, label: `${keys[act]} ${lower(tile.name)}`, icon, press }] }]
+  return [{ kind, tile, of, buttons: [{ act, label: `${keys[act]} ${kind === 'pump' ? 'pumping' : lower(tile.name)}`, icon, press }] }]
 })
 export const below = computed(() => belowOf(here.value))
 
@@ -106,7 +110,7 @@ export const Dock = () => (
       {below.value.map(({ kind, tile, of, buttons }) => (
         <section class="tile" key={kind}>
           <div class="shows">
-            <h2>{tile.name} <small>{tile.words.replace(/ ago$/, '')}{tile.ago && <span class="after"> ago</span>}</small></h2>
+            <h2>{tile.name} <small>{lower(tile.words.replace(/ ago$/, ''))}{tile.ago && <span class="after"> ago</span>}</small></h2>
             <Over of={of} />
           </div>
           <div class="pair">
