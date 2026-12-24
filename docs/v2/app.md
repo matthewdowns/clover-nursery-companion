@@ -1088,9 +1088,9 @@ python3 tools/v2.py sim --web 8080 --lan    phones on your network too
 | | Page | For Today, night and logging | Other screens | Fonts | Icons | First load | Everything |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | Now | 1 KB | 102 KB JavaScript, 22 KB CSS | 180 KB JavaScript, 39 KB CSS | 17 to 41 KB, of the phone's own look | 13 KB | 127 KB | 449 KB |
-| Goal | | | | | | **160 KB** | **400 KB** |
+| Goal | | | | | | **130 KB** | **450 KB** |
 
-- CI fails above 250 KB for the first load, or 450 KB in all.
+- CI fails above 160 KB for the first load, or 480 KB in all.
 - Only the first load is waited for: `style.css`, and one file with Today and what every screen shares. The rest, `rest.css` and `screens/rest.ts`, comes once Today is on the screen, and phones keep all of it until Clover is updated.
 - The whole firmware, app included, must stay under 2,831,155 bytes: 90 % of its slot. `tools/v2.py` checks it.
 - At most 6 requests before Today can be used.
