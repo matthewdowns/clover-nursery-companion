@@ -19,7 +19,7 @@ async def test_diaper(family, connect, press, what) -> None:
     """A diaper is in the log at once, from the key and at Clover's own time."""
     await connect("diaper")
     before = family.ask("GET", "now")["utc"]
-    await press(f"{what}_diaper")
+    await press(f"log_{what}_diaper")
     (entry,) = family.log()
     assert (entry["kind"], entry["d"]) == ("diaper", {"what": what})
     assert (entry["source"], entry["phone"]) == (
@@ -33,17 +33,17 @@ async def test_one_diaper(family, connect, press) -> None:
     """Wet and dirty within a minute are one diaper."""
     await connect("diaper")
     for button, what in (("wet", "wet"), ("wet", "wet"), ("dirty", "both")):
-        await press(f"{button}_diaper")
+        await press(f"log_{button}_diaper")
         assert [one["d"]["what"] for one in family.log()] == [what]
     family.happen("!wait 60")
-    await press("dirty_diaper")
+    await press("log_dirty_diaper")
     assert [one["d"]["what"] for one in family.log()] == ["dirty", "both"]
 
 
 async def test_feed(hass: HomeAssistant, family, connect, press) -> None:
     """Left, then right, then done: one feed with two sides."""
     await connect("breast", "care")
-    await press("feed_left")
+    await press("start_feed_left")
     assert hass.states.get("sensor.clover_last_feed_side").state == "left"
     began = family.log()[0]["at"]
     assert (
@@ -51,12 +51,12 @@ async def test_feed(hass: HomeAssistant, family, connect, press) -> None:
         == dt_util.utc_from_timestamp(began).isoformat()
     )
     family.happen("!wait 60")
-    await press("feed_left")  # Which changes nothing
-    await press("feed_right")
+    await press("start_feed_left")  # Which changes nothing
+    await press("start_feed_right")
     assert hass.states.get("sensor.clover_last_feed_side").state == "right"
     family.happen("!wait 60")
-    await press("stop_feed")
-    await press("stop_feed")
+    await press("end_feed")
+    await press("end_feed")
 
     (feed,) = family.log()
     left, right = feed["d"]["sides"]
@@ -84,7 +84,7 @@ async def test_sleep(hass: HomeAssistant, family, connect, press) -> None:
 
 
 @pytest.mark.parametrize(
-    ("kind", "button"), [("breast", "start_or_stop_feed"), ("sleep", "start_or_end_sleep")]
+    ("kind", "button"), [("breast", "start_or_end_feed"), ("sleep", "start_or_end_sleep")]
 )
 async def test_one_button_for_both(family, connect, press, kind, button) -> None:
     """A press starts it, and another ends it. The key needs nothing but the kind."""
@@ -102,14 +102,14 @@ async def test_bottle(family, connect, press) -> None:
     """A bottle is as large as the last one."""
     family.write({"kind": "bottle", "ago": 3 * HOUR, "d": {"ml": 90}})
     await connect("bottle")
-    await press("bottle")
+    await press("log_bottle")
     assert (family.log()[0]["d"], len(family.log())) == ({"ml": 90}, 2)
 
 
 @pytest.mark.parametrize(
     ("forgotten", "button", "stop"),
     [
-        ({"kind": "breast", "ago": 3 * HOUR}, "feed_left", "stop_feed"),
+        ({"kind": "breast", "ago": 3 * HOUR}, "start_feed_left", "end_feed"),
         ({"kind": "sleep", "ago": 15 * HOUR}, "start_sleep", "end_sleep"),
     ],
 )
@@ -169,7 +169,7 @@ async def test_press_during_a_restart(family, connect, press) -> None:
         family.plug_in()
 
     with patch.object(api.asyncio, "sleep", meanwhile):
-        await press("wet_diaper")
+        await press("log_wet_diaper")
     assert len(family.log()) == 1
 
 
@@ -181,6 +181,6 @@ async def test_press_without_clover(family, connect, press) -> None:
         patch.object(api, "PATIENCE", 0),
         pytest.raises(HomeAssistantError, match="Can't connect to Clover"),
     ):
-        await press("wet_diaper")
+        await press("log_wet_diaper")
     family.plug_in()
     assert family.log() == []

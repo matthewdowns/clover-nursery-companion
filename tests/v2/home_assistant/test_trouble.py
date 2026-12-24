@@ -44,7 +44,7 @@ async def test_restart(hass: HomeAssistant, family, connect, later, caplog) -> N
     family.plug_in()
     await later()
     assert hass.states.get("sensor.clover_last_diaper").state == before
-    assert hass.states.get("button.clover_wet_diaper").state == STATE_UNKNOWN
+    assert hass.states.get("button.clover_log_wet_diaper").state == STATE_UNKNOWN
 
 
 async def test_starting_over(hass: HomeAssistant, family, connect, later) -> None:
@@ -102,8 +102,8 @@ async def test_other_ticks(hass: HomeAssistant, family, connect, later) -> None:
     await later()
     await hass.async_block_till_done(wait_background_tasks=True)
     assert hass.states.get("light.clover_left_flower")
-    assert hass.states.get("button.clover_wet_diaper") is None
-    assert not er.async_get(hass).async_get("button.clover_wet_diaper")
+    assert hass.states.get("button.clover_log_wet_diaper") is None
+    assert not er.async_get(hass).async_get("button.clover_log_wet_diaper")
     assert hass.states.get("sensor.clover_temperature")
 
 

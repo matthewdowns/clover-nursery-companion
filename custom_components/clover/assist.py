@@ -63,7 +63,7 @@ TAPS = (
     ("bottle", "bottle", ["log a bottle [for {child}]"]),
     ("left", "breast", ["feed[ing] [on the] left [side] [for {child}]"]),
     ("right", "breast", ["feed[ing] [on the] right [side] [for {child}]"]),
-    ("stop", "breast", ["stop [the] feed[ing] [for {child}]"]),
+    ("stop", "breast", ["(stop|end) [the] feed[ing] [for {child}]"]),
     ("asleep", "sleep", ["the baby is asleep", "{child} fell asleep"]),
     ("awake", "sleep", ["the baby is awake", "{child} woke up"]),
     ("note", "note", ["clover note {text}", "note for clover {text}"]),

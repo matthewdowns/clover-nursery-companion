@@ -36,12 +36,12 @@ CARE = {
 }
 FLOWERS = {"light.clover_left_flower", "light.clover_right_flower"}
 FEEDS = {
-    "button.clover_feed_left",
-    "button.clover_feed_right",
-    "button.clover_start_or_stop_feed",
-    "button.clover_stop_feed",
+    "button.clover_start_feed_left",
+    "button.clover_start_feed_right",
+    "button.clover_start_or_end_feed",
+    "button.clover_end_feed",
 }
-DIAPERS = {"button.clover_dirty_diaper", "button.clover_wet_diaper"}
+DIAPERS = {"button.clover_log_dirty_diaper", "button.clover_log_wet_diaper"}
 SLEEP = {
     "button.clover_end_sleep",
     "button.clover_start_or_end_sleep",
@@ -196,7 +196,7 @@ async def test_sleep(
     [
         ("diaper", DIAPERS),
         ("sleep care", SLEEP | CARE),
-        ("breast bottle", FEEDS | {"button.clover_bottle"}),
+        ("breast bottle", FEEDS | {"button.clover_log_bottle"}),
         ("lights", FLOWERS),
         ("medicine note", set()),
     ],
