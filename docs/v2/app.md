@@ -216,11 +216,11 @@ A note never comes within 10 seconds of a save. At night there are fewer: your t
 
 | State | What it looks like |
 | --- | --- |
-| **Still waiting** | The land before sunrise, a closed bud on the dial, or one block. "Waiting for Wren." The buttons are *Write a letter*, *The room* and *They're here*. No countdown |
+| **Still waiting** | The land before sunrise, a closed bud on the dial, or one block. "Waiting for Wren". The buttons are *Write a letter*, *The room* and *They're here*. No countdown |
 | **They're here** | A birth card to fill in: "Wren, born today at 4:12 am, 7 lb 9 oz, 20 in". Only the day is filled in already, and all the rest can wait |
 | **Empty** | The picture with nothing on it yet, and "Whenever you're ready." The first tap on *Feed* asks how, and remembers |
-| **Days 0 to 14** | A First days note, "Day 4. What to expect.", opens marks for feeds, wet and dirty without targets, the sourced text for that day `[REVIEW]` and *Call our doctor*. Today's marks look back 24 hours, so there's something to see at 2 am. A day nobody wrote down shows no marks |
-| **Day 14** | Said once: "Feeding's settled? You can stop counting whenever you like. Clover will keep the memories." |
+| **Days 0 to 13** | A First days note, "Day 4. What to expect.", opens marks for feeds, wet and dirty without targets, the sourced text for that day `[REVIEW]` and *Call our doctor*. Today's marks look back 24 hours, so there's something to see at 2 am. A day nobody wrote down shows no marks |
+| **Days 14 to 20** | Said once: "Is feeding settled? You can stop counting whenever you like." |
 | **Day 200** | The same layout. Foods or tummy time may have replaced a tile, by the family's choice |
 | **Back after a long time** | "Lovely to see you." Nothing about the gap. Anything older than 24 hours shows a date ("Tue 3:10 pm") and no elapsed time |
 
@@ -230,10 +230,10 @@ Never show a zero, a dash or a blank in place of a reading.
 
 | `quality` or age | Shows |
 | --- | --- |
-| `good` | "71 °F" |
-| `reduced` | "About 71 °F", with the reason in Room |
+| `good` | "71°", and "Fresh" or "Getting stuffy" |
+| `reduced` | "About 71°", with the reason in Room |
 | `warming` | "Air sensor is waking up" |
-| Older than 2 minutes | "71 °F at 2:14", without "Fresh" |
+| Older than 2 minutes | "71° at 2:14 pm", without "Fresh" |
 | Older than 30 minutes, or `missing` | "No room reading". Room says "Clover can't hear from its air sensor. Everything else works." |
 | Part never fitted | Mentioned only in Settings, Clover itself |
 | No light sensor | Night follows quiet hours alone |
@@ -245,7 +245,7 @@ Temperature, humidity and CO₂ come from one part and fail together, so they sh
 ### Large screens
 
 - **744 px and up:** Today on the left (at most 460 px, with its dock), Days or Book on the right, tabs down the left edge.
-- **1100 px and up:** the open entry or Room is a third column instead of a sheet.
+- **1100 px and up:** Room is a third column. An entry opens as a sheet in the middle.
 - **Phones in landscape:** the picture and the sentence on the left, the dock on the right. A sheet has its buttons on the right too. A number pad fills that half, under the switch for whose it is. The number, what belongs to it and Save are on the left, in sight without scrolling. Only pictures and backgrounds reach into the margins that the phone keeps.
 
 ## Night
