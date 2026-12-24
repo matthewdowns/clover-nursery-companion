@@ -187,7 +187,7 @@ async function film(browser: Browser, look: Choices['look'], time: Time): Promis
     })
     await cast.send('Page.startScreencast', { format: 'jpeg', quality: 95, everyNthFrame: 1 })
     await page.waitForTimeout(900)
-    for (const [name, rest] of [[/^Wet$/, 2600], [/^(Feed,?|Start) (left|right)/, 3300]] as const) {
+    for (const [name, rest] of [[/^Wet$/, 2600], [/^Breastfeed, start (left|right)/, 3300]] as const) {
       const button = page.getByRole('button', { name }).first()
       const box = (await button.boundingBox())!
       const [x, y] = [box.x + box.width / 2, box.y + box.height / 2]
