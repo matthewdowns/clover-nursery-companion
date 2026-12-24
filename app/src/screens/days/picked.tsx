@@ -68,9 +68,9 @@ export function Picked() {
         {countOn(n) || isHere(n)
           ? <p class="sums">{countOn(n) ? summed(n).map(([one, mark]) => <span key={mark} class={mark}>{one}</span>) : nothing}</p>
           : <p class="usual late" key={String(stuck.value)}>{stuck.value ? notHere : fetching}</p>}
-        {[...(ago ? [] : [usual.value, average.value]), ...(several.value ? besides(n) : [])].map((one) => one && <p key={one} class="usual">{one}</p>)}
         <Strip day={drawn} from={0} to={24} until={until(n)} mark={ago ? undefined : until(n)} />
         <RoomLane n={n}><Hours n={n} /></RoomLane>
+        {[...(ago ? [] : [usual.value, average.value]), ...(several.value ? besides(n) : [])].map((one) => one && <p key={one} class="usual">{one}</p>)}
         <List n={n} />
         {!ago && n > first.value && <button class="quiet" onClick={() => pick(n - 1)}>{nightBefore(day, now.value, local.value)}</button>}
         <button class="wide add" onClick={() => open(ago ? `catchup/${dateOf(n)}` : 'catchup')}><Icon name="plus" size={20} width={2.2} />{addTo}</button>

@@ -91,6 +91,7 @@
 .sums .changed::before { width: 5px; height: 5px; vertical-align: .16em; background: var(--changed); }
 .sums .slept::before { width: 14px; height: 10px; border-radius: 3.5px; vertical-align: -.02em; background: var(--slept); }
 .usual { font-size: calc(15 * var(--px)); color: var(--sheet-soft); text-wrap: balance; }
+:not(.usual) + .usual { margin-top: 10px; }
 .late { animation: appear .2s .4s both; }
 :where(.days) .about > .strip { margin-top: 12px; }
 .room-lines { display: block; width: 100%; height: 34px; margin: 2px 0; overflow: visible; color: var(--sheet-soft); }
