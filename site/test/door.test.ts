@@ -61,13 +61,13 @@ describe('the front page', { concurrency: patience > 1 ? 1 : 4 }, () => {
   check('the phone shows today, and the page changes with it', laptop, async (page) => {
     await wears(page, 'hills', 'day')
     const today = app(page).getByRole('region', { name: 'Today' })
-    assert.match(await today.innerText(), /Fed\s+1\s*h\s*1\d\s*min ago/)
+    assert.match(await today.innerText(), /Last feed started\s+1\s*h\s*1\d\s*min ago/)
     const grounds = new Set<string>()
     for (const [look, hour] of [['bloom', 'day'], ['blocks', 'day'], ['blocks', 'night'], ['hills', 'night'], ['bloom', 'night'], ['bloom', 'day'], ['hills', 'day']] as const) {
       await choose(page, look)
       await choose(page, hours[hour])
       await wears(page, look, hour)
-      assert.match(await today.innerText(), hour === 'day' ? /Fed[^]*1\s*h\s*1\d/ : /Fed[^]*5\d\s*min/)
+      assert.match(await today.innerText(), hour === 'day' ? /Last feed started[^]*1\s*h\s*1\d/ : /Last feed started[^]*5\d\s*min/)
       const seen = await page.evaluate(() => {
         const [phone, status] = [document.querySelector('iframe')!, document.querySelector('.status')!]
         return {
@@ -134,7 +134,7 @@ describe('the front page', { concurrency: patience > 1 ? 1 : 4 }, () => {
     const phone = app(page)
     await phone.getByRole('button', { name: 'More', exact: true }).click()
     await phone.getByRole('button', { name: 'Settings' }).click()
-    await phone.getByRole('button', { name: /^Look/ }).click()
+    await phone.getByRole('button', { name: /^Appearance/ }).click()
     await phone.getByRole('radio', { name: /^Hills/ }).press('ArrowRight')
     await wears(page, 'bloom', 'night')
     assert.ok(await page.getByRole('radio', { name: 'Bloom' }).isChecked())
@@ -177,7 +177,7 @@ describe('the front page', { concurrency: patience > 1 ? 1 : 4 }, () => {
       await tap()
       await page.waitForURL(/\/try\//)
       await page.waitForFunction(() => document.documentElement.dataset.look === 'bloom' && document.documentElement.dataset.time === 'night')
-      assert.match(await page.getByRole('region', { name: 'Today' }).innerText(), /^Wren[^]*Fed/)
+      assert.match(await page.getByRole('region', { name: 'Today' }).innerText(), /^Wren[^]*Last feed started/)
       await page.goBack()
     }
   }, both)
