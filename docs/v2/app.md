@@ -671,7 +671,7 @@ A page for each month, newest first, in the large letters of the phone's look, w
 **A month's page,** starting on the day of the month Wren was born. It's called "The third month", because a month of the calendar would be only a part of it. Where a month is too short, its last day stands for the rest.
 
 1. The picture: every day of the month in this phone's look, with the month's name and its dates
-2. One line the family writes, or a blank ruled line that opens it. If both parents write one at the same time, both stay
+2. One line the family writes. Once the month is over, a blank ruled line stands there until they do, and opens it. If both parents write one at the same time, both stay
 3. Firsts, newest first
 4. Letters opened that month. A letter is in the Book of the child it names, also by a name they had before. What the parents write to each other never is, nor a letter to a name that nobody can place
 5. Kept days, each as its own small picture
@@ -686,7 +686,7 @@ A page for each month, newest first, in the large letters of the phone's look, w
 | Bloom | A bouquet with a flower for each day. Each month has its own colour | A flower for each day, opening in rings from the first month out |
 | Blocks | A strip for each day, with the number of the month printed over them | 365 strips under a 1 |
 
-A day without entries is left out. At the end of the Book a line says how to read the picture, for whoever wasn't there.
+A day without a feed or a sleep is left out. At the end of the Book a line says how to read the picture, for whoever wasn't there.
 
 | Keepsake | What it is |
 | --- | --- |
