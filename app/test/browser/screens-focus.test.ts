@@ -109,6 +109,17 @@ describe('the focus', { concurrency: 3 }, () => {
     assert.ok(!wrong.length, wrong.join('\n'))
   }))
 
+  for (const [what, state, address, role, name, key] of [
+    ['what it opens', 'usual', 'clover', 'button', 'Technical details', 'Enter'], ['larger text', 'helper', '', 'radio', 'Same as phone', 'ArrowLeft'],
+  ] as const) test(`stays on the screen, whatever room ${what} takes`, { timeout: 60_000 * patience }, () => visit({ width: 390, height: 844 }, async (page) => {
+    await start(page, state)
+    if (address) await page.evaluate(open, address)
+    await page.getByRole(role, { name, exact: true }).press(key)
+    await page.waitForTimeout(700)
+    const { top, bottom } = await page.evaluate(() => document.activeElement!.getBoundingClientRect())
+    assert.ok(top >= 0 && bottom <= 844, `it's at ${Math.round(top)} to ${Math.round(bottom)} px`)
+  }))
+
   test('stays away from a field that someone is done with, whatever changes at that moment', { timeout: 60_000 * patience }, () => visit({ width: 390, height: 844 }, async (page) => {
     await start(page, 'usual')
     await page.evaluate(open, 'settings/family')

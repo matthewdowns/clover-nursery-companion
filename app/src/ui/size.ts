@@ -13,6 +13,7 @@ export function followTextSize() {
   const look = () => {
     textSize.value = probe.offsetWidth > 128 ? 'large' : probe.offsetWidth > 112 ? 'larger' : 'usual'
     document.documentElement.dataset.size = textSize.value
+    if (document.activeElement !== document.body) document.activeElement!.scrollIntoView({ block: 'nearest' }) // What's above it has grown.
   }
   const measure = () => { height.value = innerHeight }
   new ResizeObserver(look).observe(probe)
