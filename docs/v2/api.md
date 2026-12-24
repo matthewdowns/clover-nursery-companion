@@ -246,7 +246,7 @@ An entry is anything a family logs:
 
 ```json
 {"id": "00000000abcdef02", "kind": "bottle", "at": 1798000060, "end": 1798000660, "zone": -360,
- "child": [1], "note": "Took it all", "d": {"ml": 90, "contents": "milk"},
+ "child": [2], "note": "Took it all", "d": {"ml": 90, "contents": "milk"},
  "loggedAt": 1798000700, "by": 1, "phone": 1, "timeQuality": "clock", "source": "app",
  "rev": 2, "seq": 31, "editedAt": 1798000900, "editedBy": 1, "editedPhone": 1}
 ```
@@ -256,7 +256,7 @@ An entry is anything a family logs:
 | `id` | 16 lowercase hex digits, chosen at random by the phone. Sending the same entry twice is therefore safe. IDs below `0000000000010000` are for the shared settings kinds. |
 | `at`, `end` | When it started and ended. `running: true` marks one that hasn't ended. |
 | `zone` | A multiple of 15. Left out, it's the family's own at that time. |
-| `child` | Child numbers. Left out, it means child 1. |
+| `child` | Child numbers. Left out, it means child 1, and that's how Clover sends it. |
 | `note` | Up to 960 bytes |
 | `assumed` | The names of fields the app filled in without being told |
 | `loggedAt` | When it was logged. A phone that was away sends this; otherwise Clover fills it in. |
