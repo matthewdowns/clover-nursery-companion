@@ -124,8 +124,8 @@
 /* On large screens Today stays on the left, with Days or the Book beside it. A sheet is a card in the middle. */
 @media (min-width: 744px) and (min-height: 501px) {
   :root { --first: clamp(320px, 46vw - 36px, 460px); --third: 0px; }
-  .first { right: auto; width: var(--first); }
-  .second { left: calc(var(--rail) + var(--left) + var(--first)); right: var(--third); }
+  .pane.first { right: auto; width: var(--first); }
+  .pane.second { left: calc(var(--rail) + var(--left) + var(--first)); right: var(--third); }
   .over:is([open], .leaving) { align-items: center; }
   .sheet { border-radius: var(--curve); max-height: calc(100% - 48px); }
   .sheet > .body:last-child { border-radius: 0 0 var(--curve) var(--curve); } /* What goes on below keeps to the round corners. */
