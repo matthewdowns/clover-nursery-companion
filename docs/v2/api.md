@@ -383,7 +383,7 @@ Got it. A wet diaper for Wren, at 2:10.
 - **`source`** can say `nfc` or `shortcut`, as in an [entry](#entries).
 - **Twice is once.** Stickers get read twice, and Siri gets asked again. Within a minute, the same word from the same phone or key saves nothing new: "Already written down. A wet diaper for Wren, at 2:10."
 - **A slip can be put right** within that minute. `dirty` right after `wet` makes it one diaper with both, another amount corrects the bottle, and the other side corrects a feed that has just begun.
-- **Rights** are those of the entry it makes. With no `care`, a key hears nothing about what others have logged.
+- **Rights** are those of the entry it makes. With no `care`, a key hears nothing about what others have logged, but that a feed or a sleep is running already.
 - **A forgotten timer** isn't guessed at. After 2 hours of feeding or pumping, or 14 hours of sleep, the answer is 409 and asks for the real end, which goes in the app. `stop` and `awake` still end it now.
 - **Medicine isn't logged this way.** A dose needs eyes.
 

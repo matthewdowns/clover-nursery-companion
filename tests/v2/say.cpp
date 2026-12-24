@@ -240,6 +240,10 @@ void turnTests() {
   is(clover.tap("feed"), "Wren's eating, since 7:24. Say left or right, and Clover adds the side.");
   assert(!clover.saved("sides") && !clover.saved("assumed"));
   is(clover.tap("right"), "Wren's eating on the right side, since 7:24.");
+  clover.pass(hour);
+  clover.tap("stop");
+  clover.pass(hour);
+  is(clover.tap("feed", sticker), "Wren's eating on the left side, since 9:24.");
 }
 
 // For a baby who has bottles, it's a bottle.
@@ -271,6 +275,8 @@ void bottleTests() {
   is(clover.tap("stop"), "No feed is running for Wren, so there's nothing to stop.");
   clover.pass(hour);
   is(clover.tap("bottle", siri, ",\"oz\":\" 5 \""), "Got it. A bottle for Wren, 5 ounces, at 6:10.");
+  is(clover.tap("bottle", sticker), "Got it. A bottle for Wren, as much as last time, at 6:10.");
+  assert(clover.saved("\"ml\":147.9"));
 }
 
 void howTheyFeedTests() {

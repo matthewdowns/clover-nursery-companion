@@ -504,7 +504,7 @@ void Api::Talk::recite(const Record& entry) {
       if (runs || entry.value(fieldLength)) break;
       is.what = entry.kind() == kinds::kindTube ? "tube feed" : "bottle";
       if (Field ml; !entry.find(fieldMl, ml)) tell("A {what} for {who}, at {time}. The amount can wait.");
-      else if (assumes(entry, fieldMl)) tell("A {what} for {who}, {much} like last time, at {time}.");
+      else if (assumes(entry, fieldMl)) tell(who.sees(mayCare) ? "A {what} for {who}, {much} like last time, at {time}." : "A {what} for {who}, as much as last time, at {time}.");
       else tell("A {what} for {who}, {much}, at {time}.");
       return;
   }
@@ -515,7 +515,7 @@ void Api::Talk::recite(const Nursing& feed, const Record& entry) {
   is.right = feed.any() && feed.last().right;
   if (entry.running()) {
     tell(feed.any() ? "{who}'s eating on the {side} side, since {time}." : "{who}'s eating, since {time}.");
-    if (assumes(entry, fieldSides)) tell(" The last feed began on the {other}.");
+    if (assumes(entry, fieldSides) && who.sees(mayCare)) tell(" The last feed began on the {other}.");
     else if (!feed.any() && entry.kind() == kinds::kindBreast) tell(" Say left or right, and Clover adds the side.");
   } else if (!told(entry)) {
     is.at = endOf(entry);
