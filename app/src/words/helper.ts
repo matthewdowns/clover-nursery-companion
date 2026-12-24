@@ -90,7 +90,7 @@ export function about({ name, born, due }: Child, now: number, local: Local): st
   if (!is) return ''
   const corrected = correctedAge(born, due, now, local)
   const day = fullDate(Date.parse(`${born}T12:00Z`) / 1000, { ...local, zone: fixedZone(0) }).replace(' ', '\u00a0')
-  return `${name || 'Baby'} ${/^\d/.test(is) ? `is ${is} old${corrected && ` ${corrected}`}, born on ${day}` : `was born today, ${day}`}.`
+  return `${name || 'Baby'} ${/^\d/.test(is) ? `is ${is} old${corrected && ` ${corrected}`}, born on ${day}` : `was born today, ${day}`}`
 }
 
 // ---- Medicine ----

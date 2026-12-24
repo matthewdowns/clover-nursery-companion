@@ -15,7 +15,7 @@ const said = (file: string) =>
   [...code(file).matchAll(/'((?:[^'\\\n]|\\.)*)'|`((?:[^`\\]|\\.)*)`|"((?:[^"\\\n]|\\.)*)"/g)]
     .map(([, a, b, c]) => a ?? b ?? c ?? '').filter((text) => /[A-Z]|\s/.test(text.replace(/\$\{[^}]*\}/g, '')))
 
-const never = /\b(should(?!.*\?$)|still hasn.t|missed|overdue|too much|too little|at risk|great job|don.t forget|mommy|daddy|caregiver|oops|submit|are you sure|no data|whilst|nappy|nappies|colou?rful)\b/i
+const never = /\b(should(?!.*\?$)|still hasn.t|missed|overdue|too much|too little|at risk|great job|don.t forget|mommy|daddy|oops|submit|are you sure|no data|whilst|nappy|nappies|colou?rful)\b/i
 const british = /\b(colours?|favourites?|centimetres?|litres?|metres?|organis\w+|recognis\w+|grey|diarrhoea|paediatric\w*)\b/i
 
 // Health texts keep to what their sources say, in the words of their country.

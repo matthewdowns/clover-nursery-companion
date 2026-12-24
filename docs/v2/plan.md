@@ -63,7 +63,7 @@ Also the [wiring guide's checks](wiring.md#bench-checks) and the firmware page's
 
 ## Needs a person or real hardware
 
-- **A pediatrician** to approve every `[REVIEW]` line in [the app's spec](app.md): the temperature, diaper, sleep, reaction and first-days text, and the page "Help and support".
+- **A pediatrician** to approve every `[REVIEW]` line in [the app's spec](app.md): the temperature, diaper, sleep, reaction and first-days text, and the page "Parent support".
 - **Someone to call every helpline and poison number** before each release.
 - **A real board** for all the checks above, including the LED current for each channel.
 - **A look in a dark room:** the night light's level, the 7 % night limit, and an LED colour to match each of the six flower colours.

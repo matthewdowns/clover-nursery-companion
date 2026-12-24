@@ -127,7 +127,7 @@ The iPhone recognizes a sticker by its number, so you don't have to write anythi
 
 One shortcut in the free, open-source app [HTTP Shortcuts](https://http-shortcuts.rmy.ch) works for all the stickers. It's on F-Droid and on Google Play.
 
-1. In the Clover app, create a key as [for Siri](#hey-siri-wet-diaper), but tap **Stickers**. On the next page, tap **Android phone** and copy the first command. It's this one, with your key in place of `YOUR KEY`:
+1. In the Clover app, create a key as [for Siri](#hey-siri-wet-diaper), but tap **NFC stickers**. On the next page, tap **Android phone** and copy the first command. It's this one, with your key in place of `YOUR KEY`:
 
    ```sh
    curl http://clover.local/api/v2/log -H "Authorization: YOUR KEY" -d '{"what": "{{what}}", "source": "nfc"}'
@@ -207,7 +207,7 @@ Each file has the date in its name, such as `clover-2026-12-23.jsonl`, and conta
 
 Phones join Clover. Everything else uses a key, which can only do what you select.
 
-- **It can** log the types you select, and end one that's running. **Care** includes the last feed, diaper and sleep, the medicine of the last 24 hours and the totals for today. **Room** includes the air and the light, and **Lights** the flowers.
+- **It can** log the types you select, and end one that's running. **Latest entries** includes the last feed, diaper and sleep, the medicine of the last 24 hours and the totals for today. **Room** includes the air and the light, and **Lights** the flowers.
 - **It can't** read the rest of the log, change entries from others, add phones, change settings, or update or reset Clover.
 - **To end its access,** open it under **People and phones** and tap **Revoke key**. It stops working at once, and its entries are kept. Create a separate key for each thing, so that you can revoke one without the others.
 - **Use Clover only at home.** It uses plain HTTP, without encryption. Someone on your Wi-Fi could read the traffic, including keys, or pretend to be Clover. Use a home network you trust, give visitors the guest Wi-Fi, and don't let your router open Clover to the internet.

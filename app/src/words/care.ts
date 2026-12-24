@@ -54,7 +54,7 @@ export const nothingFor = (name: string) => (name ? `None for ${name} in the las
 export const nothingHereFor = (name: string) => (name ? `None for ${name} on this phone in the last 24 hours` : nothingHere)
 // Twins may well share a bottle, so what the other one just had is said in full.
 export const hadToo = (what: string, minutes: number | undefined) =>
-  ` had ${what}, ${minutes === undefined ? 'time unknown' : minutes < 1 ? 'just now' : `${long(minutes)} ago`}.`
+  ` had ${what}, ${minutes === undefined ? 'time unknown' : minutes < 1 ? 'just now' : `${long(minutes)} ago`}`
 export const typeTheTime = 'Enter time'
 
 const by = (name: string) => (name === 'you' ? 'You' : name || 'Someone')
