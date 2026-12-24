@@ -53,16 +53,17 @@ function Given({ doses, sure, answer, name }: { doses: readonly Dose[]; sure: bo
       {doses.map((one) => {
         const minutes = sure && sureOf(one) ? since(one.at, now.value) : undefined
         const save = clover.entries.value.get(one.id)?.save
+        const Row = clover.entries.value.has(one.id) ? 'button' : 'div' // A helper's phone hears of a parent's dose, and has no page for it.
         const small = [clockTime(one.at, local.value), whoOf(one), saveWords(save)]
         return (
           <li key={one.id}>
-            <button onClick={() => open(`medicine/${one.id}`)}>
+            <Row onClick={Row === 'button' ? () => open(`medicine/${one.id}`) : undefined}>
               <span class="what">{[one.d.name?.trim() || words.unnamed, amountOf(one)].filter(Boolean).join(', ')}</span>
               <span class={minutes === undefined ? 'unsure' : 'since'}>
                 {minutes === undefined ? words.notSure : minutes ? <>{lengthPieces(minutes).map(({ n, unit }) => <Fragment key={unit}><span>{n} <small>{unit}</small></span> </Fragment>)}<small>ago</small></> : 'Just now'}
               </span>
               <span class="small">{small.filter(Boolean).join(', ')}</span>
-            </button>
+            </Row>
           </li>
         )
       })}
@@ -74,7 +75,7 @@ interface Form {
   name: string
   amount: string
   reason: string
-  givenBy: string // A person's number. Empty is whoever holds the phone.
+  givenBy: string // A person's number. Empty is whoever logged it.
   at: number | undefined // Without one it's now.
   more?: boolean // The reason and who gave it have their fields.
   second?: boolean // It isn't the dose that's there already.
@@ -124,6 +125,8 @@ export function Medicine({ id }: { id: string }) {
 
   const young = feverMedicine(family.value.country, cardMonths(childOf(old), now.value, local.value), nameWith(old))
 
+  const logger = String(old?.by ?? me.value ?? '')
+
   const save = () => {
     for (const [number, form] of all) if (form && ready(form)) keep(number, form)
     shut()
@@ -132,7 +135,7 @@ export function Medicine({ id }: { id: string }) {
     const name = form.name.trim()
     const givenBy = form.givenBy ? Number(form.givenBy) : undefined
     if (old) {
-      void rewrite(old, { ...(form.at === undefined ? {} : { at: form.at }), d: { name, amount: form.amount.trim() || null, unit: null, reason: form.reason.trim() || null, givenBy: givenBy ?? null } })
+      void rewrite(old, { ...(form.at === undefined ? {} : { at: form.at }), d: { name, ...(form.amount.trim() === amountOf(old) ? {} : { amount: form.amount.trim() || null, unit: null }), reason: form.reason.trim() || null, givenBy: givenBy ?? null } })
     } else {
       void other({
         kind: 'medicine', ...childIn(number), ...(form.at === undefined ? {} : { at: form.at }),
@@ -180,7 +183,7 @@ export function Medicine({ id }: { id: string }) {
             <>
               <Field name={words.reason} value={form.reason} most={120} onType={(reason) => set({ reason })} onSave={(reason) => set({ reason })} />
               {people.value.length > 1 && (
-                <Choice title={words.whoGave} value={form.givenBy || String(me.value ?? '')} options={people.value.map((one) => ({ value: String(one.number), name: one.name }))} onChange={(who) => set({ givenBy: who === String(me.value) ? '' : who })} />
+                <Choice title={words.whoGave} value={form.givenBy || logger} options={people.value.map((one) => ({ value: String(one.number), name: one.name }))} onChange={(who) => set({ givenBy: who === logger ? '' : who })} />
               )}
             </>
           ) : <button class="quiet" onClick={() => set({ more: true })}>{words.moreAboutIt(people.value.length > 1)}</button>}

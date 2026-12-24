@@ -1,5 +1,5 @@
 // Changing and removing what's on the log. New entries go through Today's own `other`, which leaves the receipt.
-import type { Entry, EntrySet, Outcome } from '../../core/index.ts'
+import { partsBetween, type Entry, type EntrySet, type Outcome } from '../../core/index.ts'
 import { clover, tick } from '../../state.ts'
 import { refused } from '../../words/trouble.ts'
 import { leaveReceipt, made, placeFor, refusal } from '../today/acts.ts'
@@ -11,10 +11,11 @@ export async function change(id: string, set: EntrySet) {
   return done.ok
 }
 
-// Something that was there already. The receipt says so once its page is closed, and takes back only that.
-export async function rewrite(entry: Entry, set: EntrySet) {
+// Something that was there already. The receipt says so once its page is closed, and takes back only that
+// and what the same Save changed `along` with it.
+export async function rewrite(entry: Entry, set: EntrySet, along?: Promise<Outcome>) {
   const done = await clover.edit(entry.id, set)
-  if (done.ok) leaveReceipt(placeFor(done.receipt.after), { did: 'changed', id: entry.id, entry: done.receipt.after, undo: done.receipt, made: made() })
+  if (done.ok && partsBetween(done.receipt.before!, done.receipt.after).length) leaveReceipt(placeFor(done.receipt.after), { did: 'changed', id: entry.id, entry: done.receipt.after, undo: done.receipt, made: made(), along })
   refusal.value = done.ok ? undefined : { words: refused(done), made: performance.now() }
   if (done.ok) tick()
   return done

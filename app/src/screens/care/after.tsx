@@ -10,7 +10,7 @@ import { Sheet } from '../../ui/sheet.tsx'
 import { InView } from '../../ui/whose.tsx'
 import * as words from '../../words/care.ts'
 import { keep } from '../today/acts.ts'
-import { change, rewrite, takeAway } from './acts.ts'
+import { rewrite, takeAway } from './acts.ts'
 import { visits } from './facts.ts'
 import { percentileOf } from './points.ts'
 import { dateOf, noon, nothing, OnDay, readSizes, Sizes, type Typed } from './sizes.tsx'
@@ -79,7 +79,7 @@ function New() {
       <Fields key={number} is={{ ...is, next }} put={put}>
         <Sizes typed={is.typed} onType={(typed) => put({ typed })} />
         <fieldset disabled={!measured}>
-          <Field name={words.percentile(measured ? percentileOf(sizes!) : 'weight')} value={is.percentile} most={80} onType={(percentile) => put({ percentile })} onSave={(percentile) => put({ percentile })} hint={measured ? words.percentileHint : words.weightFirst} />
+          <Field name={words.percentile(percentileOf(sizes ?? {}))} value={is.percentile} most={80} onType={(percentile) => put({ percentile })} onSave={(percentile) => put({ percentile })} hint={measured ? words.percentileHint : words.weightFirst} />
         </fieldset>
       </Fields>
     </Sheet>
@@ -93,9 +93,9 @@ function Change({ old }: { old: Entry<'visit'> }) {
     shut()
     const time = is.at === undefined ? {} : { at: is.at }
     // What they measured goes along to another day.
-    if (theirs && is.at !== old.at && dateOf(theirs.at) === dateOf(old.at)) void change(theirs.id, time)
+    const along = theirs && is.at !== old.at && dateOf(theirs.at) === dateOf(old.at) ? clover.edit(theirs.id, time) : undefined
     const next = !is.next ? null : old.d.next && dateOf(old.d.next) === is.next ? old.d.next : noon(is.next)
-    void rewrite(old, { ...time, d: { said: is.said.trim() || null, with: is.who.trim() || null, next } })
+    void rewrite(old, { ...time, d: { said: is.said.trim() || null, with: is.who.trim() || null, next } }, along)
   }
   return (
     <Sheet title={words.visitOn(old.at, local.value)} kind="care after" foot={<button class="wide chief" onClick={save}>{words.saveVisit([])}</button>}>

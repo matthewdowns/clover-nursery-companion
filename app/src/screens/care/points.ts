@@ -13,7 +13,7 @@ export interface Point {
 
 const field = { weight: 'grams', length: 'lengthMm', head: 'headMm' } as const
 // Which of them a percentile is of: only one is asked for, and what was weighed comes first.
-export const percentileOf = (d: Pick<Entry<'growth'>['d'], 'grams' | 'lengthMm'>): Measure => (d.grams ? 'weight' : d.lengthMm ? 'length' : 'head')
+export const percentileOf = (d: Entry<'growth'>['d']): Measure => (d.grams ? 'weight' : d.lengthMm ? 'length' : d.headMm ? 'head' : 'weight')
 
 export function pointsOf(entries: Iterable<Entry>, measure: Measure, child = 1): Point[] {
   const all: Point[] = []

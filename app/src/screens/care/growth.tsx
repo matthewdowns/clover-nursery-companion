@@ -1,6 +1,6 @@
 // Growth: how much, how long, how round, and one plain graph for each
 import { useEffect, useState } from 'preact/hooks'
-import type { Entry } from '../../core/index.ts'
+import { childrenOf, type Entry } from '../../core/index.ts'
 import { nameWith, several } from '../../children.ts'
 import { child, childIn, clover, entries, family, local, now } from '../../state.ts'
 import { ItsChild } from '../../ui/its.tsx'
@@ -85,7 +85,7 @@ function Form({ old }: { old?: Entry<'growth'> }) {
   const drafts = all.map(([number, one]) => ({ number, ...one, d: readSizes(one.typed, units) }))
   const name = several.value ? nameWith(old) : ''
   const { born } = child.value ?? {}
-  const hasBirth = entries.value.some((one) => one.kind === 'growth' && !!born && ageAt(born, one.at, local.value).days === 0)
+  const hasBirth = entries.value.some((one) => one.kind === 'growth' && childrenOf(one).includes(number) && !!born && ageAt(born, one.at, local.value).days === 0)
 
   const last = (measure: Measure) => {
     const one = old ? undefined : pointsOf(entries.value, measure, child.value?.number).at(-1)
@@ -121,7 +121,7 @@ function Form({ old }: { old?: Entry<'growth'> }) {
       <Sizes key={number} typed={typed} onType={(typed) => put({ typed })} last={last} />
       <Choice title={words.whereWas} value={where} options={[{ value: 'visit', name: words.atVisit }, { value: 'home', name: words.atHome }]} onChange={(where) => put({ where })} none={() => put({ where: undefined })} />
       <OnDay key={`day ${number}`} at={at} onChange={(at) => put({ at })} birth={!hasBirth} />
-      {(where === 'visit' || percentile) && (
+      {((where === 'visit' && read && Object.keys(read).length > 0) || percentile) && (
         <Field key={`percentile ${number}`} name={words.percentile(percentileOf(read ?? {}))} value={percentile} hint={words.percentileHint} most={80} onType={(percentile) => put({ percentile })} onSave={(percentile) => put({ percentile })} />
       )}
       {old && <button class="quiet" onClick={() => { void takeAway(old); shut() }}>{words.remove}</button>}

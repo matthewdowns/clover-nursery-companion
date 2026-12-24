@@ -1,8 +1,9 @@
 // For the doctor: one screen, and one page to print. Questions come first, because a visit is over so soon.
 import { Fragment } from 'preact'
 import { useEffect, useState } from 'preact/hooks'
-import { several } from '../../children.ts'
+import { numberInView, several } from '../../children.ts'
 import { isFeed, type Entry } from '../../core/index.ts'
+import { isDaily } from '../../day/log.ts'
 import { clover, local, now } from '../../state.ts'
 import { Icon } from '../../ui/icons.tsx'
 import { Choice, Field, Group, Row } from '../../ui/kit.tsx'
@@ -45,6 +46,7 @@ function ForDoctor() {
   ] as const).filter(([, all, sheet]) => all.length || sheet === 'growth') // There's always a way to add those.
   const lists = listsOf(facts)
   const nothing = lists.length < 2 && last && (span === 'week' ? words.noneThisWeek : words.noneSinceVisit(last.at, from > weekAgo && listsOf(factsSince(weekAgo)).length > 1, local.value))
+  const [added, again] = useState(0)
   const unasked = questionsNow()
   const [asked, setAsked] = useState<readonly Entry<'note'>[]>([])
   const isAsked = (one: Entry) => !unasked.some((each) => each.id === one.id)
@@ -52,7 +54,7 @@ function ForDoctor() {
     setAsked([...asked.filter((each) => each.id !== one.id), one]) // It stays in sight until the page is closed.
     void change(one.id, isAsked(one) ? { note: words.questionIn(one.note!), d: { question: true } } : { note: words.askedDoctor(one.note!), d: { question: null } })
   }
-  const questions = [...unasked, ...asked.filter(isAsked)].map((one) => ({ ...one, note: words.questionIn(one.note!) })).sort((a, b) => a.at - b.at)
+  const questions = [...unasked, ...asked.filter((one) => isAsked(one) && isDaily(one, numberInView.value))].map((one) => ({ ...one, note: words.questionIn(one.note!) })).sort((a, b) => a.at - b.at)
   const said = (one: Entry) => [bothOf(one) && words.about(bothOf(one)), isAsked(one) && words.asked].filter(Boolean).join('. ')
 
   return (
@@ -81,7 +83,7 @@ function ForDoctor() {
             ))}
           </ol>
         )}
-        <NewQuestion key={questions.length} />
+        <NewQuestion key={added} saved={() => again(added + 1)} />
       </section>
       <Numbers {...facts} onTap={(key) => open(`doctor/${key}`)} />
       {(last || lists.length > 1) && (
@@ -105,11 +107,11 @@ function ForDoctor() {
 }
 
 // It's added when somebody leaves the field, and the button is a way to.
-function NewQuestion() {
+function NewQuestion({ saved }: { saved: () => void }) {
   const [typed, setTyped] = useState('')
   return (
     <>
-      <Field name={words.newQuestion} value="" onType={setTyped} onSave={(note) => { if (note) void other({ kind: 'note', note, d: { question: true } }) }} />
+      <Field name={words.newQuestion} value="" onType={setTyped} onSave={(note) => { if (note) void other({ kind: 'note', note, d: { question: true } }).then((done) => { if (done.ok) saved() }) }} />
       {typed.trim() && <button class="wide" onClick={() => (document.activeElement as HTMLElement | null)?.blur()}>{words.addQuestion}</button>}
     </>
   )
