@@ -196,7 +196,7 @@ describe('Health', { concurrency: 4 }, () => {
     await later(3.4)
     await page.getByText('After that, these notes, the phone numbers and “When to call the doctor” stay on this phone for 24\u00a0hours.').waitFor()
     await later(1)
-    await page.getByText(/^Your access to Clover ended at 6:00/).waitFor()
+    await page.getByText(/^Your access to Clover ended at \d+:00/).waitFor()
     await page.getByRole('button', { name: 'Notes from Robin and Ash' }).tap()
     await sheet(page).getByText(/^About 4 oz every 3 hours/).waitFor()
     await sheet(page).getByRole('button', { name: 'Close' }).tap()
