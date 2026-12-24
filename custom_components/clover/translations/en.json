@@ -3,7 +3,7 @@
     "step": {
       "user": {
         "title": "Connect Clover",
-        "description": "In the Clover app, open Settings, People and phones, Integrations. Create a key for Home Assistant, then enter it here.",
+        "description": "In the Clover app, open Settings, People and phones, Connect other apps and devices, Home Assistant. Create a key there, then enter it here.",
         "data": {
           "host": "Address",
           "api_key": "Key"
@@ -15,7 +15,7 @@
       },
       "key": {
         "title": "Connect Clover",
-        "description": "Clover was found at {host}. In the Clover app, open Settings, People and phones, Integrations. Create a key for Home Assistant, then enter it here.",
+        "description": "Clover was found at {host}. In the Clover app, open Settings, People and phones, Connect other apps and devices, Home Assistant. Create a key there, then enter it here.",
         "data": {
           "api_key": "Key"
         },
@@ -25,7 +25,7 @@
       },
       "reauth_confirm": {
         "title": "Enter a new key",
-        "description": "The key no longer works. It was revoked, or Clover was reset. In the Clover app, open Settings, People and phones, Integrations. Create a key for Home Assistant, then enter it here.",
+        "description": "The key no longer works. It was revoked, or Clover was reset. In the Clover app, open Settings, People and phones, Connect other apps and devices, Home Assistant. Create a key there, then enter it here.",
         "data": {
           "api_key": "Key"
         },
@@ -71,28 +71,28 @@
         "name": "End sleep"
       },
       "bottle": {
-        "name": "Bottle"
+        "name": "Log bottle"
       },
       "dirty": {
-        "name": "Dirty diaper"
+        "name": "Log dirty diaper"
       },
       "feed": {
-        "name": "Start or stop feed"
+        "name": "Start or end feed"
       },
       "feed_left": {
-        "name": "Feed left"
+        "name": "Start feed left"
       },
       "feed_right": {
-        "name": "Feed right"
+        "name": "Start feed right"
       },
       "sleep": {
         "name": "Start or end sleep"
       },
-      "stop_feed": {
-        "name": "Stop feed"
+      "end_feed": {
+        "name": "End feed"
       },
       "wet": {
-        "name": "Wet diaper"
+        "name": "Log wet diaper"
       }
     },
     "light": {
@@ -101,7 +101,7 @@
         "state_attributes": {
           "effect": {
             "state": {
-              "breathing": "Breathing",
+              "breathing": "Slow fade",
               "night": "Night light",
               "off": "Steady"
             }
@@ -113,7 +113,7 @@
         "state_attributes": {
           "effect": {
             "state": {
-              "breathing": "Breathing",
+              "breathing": "Slow fade",
               "night": "Night light",
               "off": "Steady"
             }

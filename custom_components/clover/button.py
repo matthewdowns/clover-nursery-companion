@@ -28,7 +28,7 @@ BUTTONS = [
     for key, what, kind in (
         ("feed_left", "left", "breast"),
         ("feed_right", "right", "breast"),
-        ("stop_feed", "stop", "breast"),
+        ("end_feed", "stop", "breast"),
         ("feed", "feed", "breast"),
         ("bottle", "bottle", "bottle"),
         ("wet", "wet", "diaper"),

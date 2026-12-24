@@ -33,7 +33,7 @@
       "sleep": {
         "default": "mdi:power-sleep"
       },
-      "stop_feed": {
+      "end_feed": {
         "default": "mdi:stop-circle-outline"
       },
       "wet": {
