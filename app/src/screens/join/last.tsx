@@ -28,7 +28,7 @@ export function Glow({ done }: Step) {
   }
   const show = () => {
     setShown(shown + 1)
-    light('amber', { level: 25, seconds: 5, after: 0 })
+    light('amber', { flower: 'both', level: 25, seconds: 5, after: 0 })
   }
   return (
     <Ask

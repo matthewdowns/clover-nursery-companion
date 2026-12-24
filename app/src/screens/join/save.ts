@@ -49,12 +49,12 @@ let waiting: ReturnType<typeof setTimeout> | undefined
 
 interface Wish {
   flower?: FlowerName | 'both'
-  level?: number
+  level?: number // Much dimmer than usual, marigold and peony are the same red on the wall.
   seconds?: number
   after?: number // Milliseconds
   atNight?: boolean // Also in quiet hours. Nobody sleeps beside a Clover that has no baby yet.
 }
-export function light(colour: FlowerColour | 'amber', { flower = 'left', level = 15, seconds = 10, after = 300, atNight = !child.value?.born }: Wish = {}) {
+export function light(colour: FlowerColour | 'amber', { flower = 'left', level = 60, seconds = 10, after = 300, atNight = !child.value?.born }: Wish = {}) {
   clearTimeout(waiting)
   waiting = setTimeout(async () => {
     try {

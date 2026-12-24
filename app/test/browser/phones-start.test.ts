@@ -16,7 +16,19 @@ check('from the first question to two parents in Today', async (kit) => {
     await robin.page.waitForTimeout(450) // A quick second tap doesn't answer the next question.
     await tap(robin, name)
   }
-  await answer(/Who’s this phone/, 'That’s me', 'Robin')
+  // The left flower on the wall takes each colour, and no two of them look alike there.
+  const onWall = async (work: () => Promise<void>) => {
+    let colour = ''
+    kit.board.heard = (words) => { colour ||= /plate 1 (rgbw\(.*?\)), plate 2 \1, plate 3 off/.exec(String(words))?.[1] ?? '' }
+    await work()
+    await until(() => !!colour, 'the left flower takes it', 15_000)
+    return colour
+  }
+  const shown = [await onWall(() => answer(/Who’s this phone/, 'That’s me', 'Robin'))]
+  for (const name of ['Peony', 'Cornflower', 'Iris', 'Buttercup', 'Sage', 'Marigold']) {
+    shown.push(await onWall(() => robin.page.getByRole('radio', { name: `${name}, round` }).tap()))
+  }
+  assert.equal(new Set(shown).size, 6, shown.join())
   await answer(/Pick your flower/, 'This one')
   await answer(/How should your day look/, /^Use /)
   await answer(/Who is Clover for/, 'They’re here', 'Wren')
@@ -26,6 +38,8 @@ check('from the first question to two parents in Today', async (kit) => {
   await answer(/How is Wren fed/, 'Both')
   await answer(/Is this home/, 'That’s right')
   await answer(/Who do you call/, 'Not now')
+  await answer(/Should the flowers glow/, 'Show me')
+  await kit.board.said(/flowers: plate 1 (rgbw\(12, 2, 0, 0\)), plate 2 \1, plate 3 \1, plate 4 \1/)
   await answer(/Should the flowers glow/, 'Yes, glow')
   await answer(/Keep your alarms/, 'Begin')
   await sees(robin, /Whenever you’re ready/)
