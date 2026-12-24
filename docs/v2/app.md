@@ -326,7 +326,7 @@ It says exactly what one tap will do. The other ways this baby is fed stand besi
 
 In Blocks, at night and on narrow phones it's **Feed left**. Blocks has no second line on its button.
 
-A bottle or a tube feed saves the last amount, marked as assumed. The next side is the one that didn't begin the last feed, so each side has its turn at being first. A feed that already happened, a sleep that already happened, and solids are in More.
+A bottle or a tube feed saves the last amount, marked as assumed. The next side is the one that didn't begin the last feed, so each side has its turn at being first. What already happened, and solids, are in More.
 
 ### Tap counts
 
@@ -339,7 +339,7 @@ Requirements, counted from an open Today, one-handed.
 | Bottle, any amount | 2, digits, Done | | |
 | Diaper, wet or dirty | 1 | | 2 for both |
 | Sleep | 1 to start, 1 to stop | | |
-| A feed or sleep that already happened | | 3, its time, Save | |
+| A feed, sleep or diaper that already happened | | 3, its time, Save | |
 | Pump | 1 to start, 1 to stop, if it has a tile | 2 and 1 | Digits for each side |
 | Solids | | 3 for a recent food | The name of a new one |
 | Bath, tummy time, custom | 1, if it has a tile | 2 | |
@@ -375,9 +375,9 @@ An entry can name [more than one child](#more-than-one-child).
 It always opens on what has been given: every dose of anything in the past 24 hours (`GET doses`), large, with the name, amount, clock time, time since and who.
 
 - Until Clover has answered, or while it can't be reached, it never says that nothing was given.
-- *Given before* chips fill the form, then the parent taps Save. The amount is text the parent wrote and is never worked out.
-- **The same name within 6 hours, or another phone's dose in the last 15 minutes:** "Ash logged this at 2:10. Is this the same dose?" with *Same dose* and *Another dose* in place of Save. *Same dose* logs nothing. "Tylenol" and "Infant Tylenol" count as one name. That is a question about the log, never advice on timing.
-- **Clover out of reach,** by the list and above Save: "This may not show what others logged since 1:15." Save it with `unsent`.
+- Chips with what was given before fill the form, then the parent taps Save. The amount is text the parent wrote and is never worked out.
+- **The same name within 6 hours, or anything somebody else logged in the last 15 minutes:** "Ash logged this at 2:10 pm. Is this the same dose?" with *Same dose* and *Another dose* in place of Save. *Same dose* logs nothing. "Tylenol" and "Infant Tylenol" count as one name. That is a question about the log, never advice on timing.
+- **Clover out of reach,** by the list, or above Save once the form is open: "This may not show what others logged since 1:15." Save it with `unsent`.
 - **Uncertain clock:** "Time not certain", no time since, and the parent is asked to type the time.
 - **At the foot:** "Too much, or the wrong one?" with Poison Help 1-800-222-1222, and 911 if the baby collapses, has a seizure, has trouble breathing or can't be woken (US). In the UK, 999 or A&E if they may have swallowed something harmful, and 111 if nobody is sure. 111 doesn't answer in Northern Ireland, so its button names the GP out of hours `[REVIEW]`.
 - The words "next dose", "safe", "due" and "too soon" never appear.
@@ -401,12 +401,12 @@ All health texts sit in one file, `src/words/health.ts`, with their source, coun
 
 ### Time
 
-- An entry logged a moment ago asks in words: "It was *10*, *30*, *60* min ago". One that can last also asks "It took *5*, *10*, *20*, *30* min".
+- For 15 minutes after a tap, its entry asks in words: "It was *10 min*, *30 min*, *1 h*, *2 h* or *3 h* ago". One that can last also asks "It took *5*, *10*, *20*, *30* min". One that still runs asks "It started *5*, *10*, *15* min earlier" and "It ended *5*, *10*, *15* min ago".
 - Every time is a button. It opens large digits to type over it: "215" becomes 2:15, am or pm, whichever is nearest to the time that was there and isn't still to come. A button flips it, and the day has a step to either side.
 - **With two ends,** the same sheet shows the start, the end and how long that makes it, and any of the three can be typed. The end is the first such time after the start. A length works as on a kitchen timer: "130" is an hour and a half. The button says the whole result: **Save 12:30 to 1:15 pm**.
 - Never a spinning dial. A future time is refused where it's typed: "That's still to come."
 
-**A feed or a sleep that already happened** first asks what it was, with large buttons. Then it lies among the last hours, beside what's already there, and a finger puts it in its place. How long it took is one tap, and its times can be typed. The button says them before anything is saved.
+**A feed, a sleep or a diaper that already happened** first asks what it was, with large buttons. Then it lies among the last hours, beside what's already there, and a finger puts it in its place. How long it took is one tap, and its times can be typed. The button says them before anything is saved.
 
 ### Entry
 
