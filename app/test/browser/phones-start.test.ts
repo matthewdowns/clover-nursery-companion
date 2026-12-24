@@ -82,7 +82,7 @@ check('a helper sees their page and nothing else, until a parent ends it', async
   await sees(jo, /Today Fed .*, 3 oz bottle/)
 
   // What Jo logs is there for the parents, with Jo's name on it.
-  await tap(jo, 'Wet diaper')
+  await tap(jo, 'Log wet diaper')
   await sees(robin, /Diaper Just now/)
   assert.equal((await kept(api, 'diaper'))[0]!.by, person)
 

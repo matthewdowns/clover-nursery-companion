@@ -13,6 +13,7 @@ import {
 import { hoursOf, hoursSince, putAt, sleptIn, startedIn } from '../../src/screens/entry/table.ts'
 import { endTyped, minutesTyped, startTyped, typedEnds } from '../../src/screens/entry/typed.ts'
 import { changeWords, factWords, headline, plain, told } from '../../src/words/entry.ts'
+import { ownTap, tapNames } from '../../src/words/more.ts'
 import type { Local } from '../../src/words/time.ts'
 
 const at = (text: string) => Date.parse(text) / 1000
@@ -226,4 +227,12 @@ test('foods are known by name, and a first time is noticed', () => {
   assert.deepEqual(known(meals, 3), ['Peas', 'Avocado', 'Oats'])
   assert.deepEqual(firsts(meals[1]!, meals), ['Avocado'])
   assert.deepEqual(firsts(entry('solids', now + 1, { foods: 'peas, BANANA' }), meals), [])
+})
+
+test('a button that saves at once says what it does', () => {
+  for (const words of Object.values(tapNames)) assert.match(words, /^(Log|Start) /)
+  assert.equal(ownTap('Walk', true, false), 'Start walk\u00a0timer')
+  assert.equal(ownTap('Walk', true, true), 'End walk\u00a0timer')
+  assert.equal(ownTap('Nail trim', false, false), 'Log nail trim')
+  assert.equal(ownTap('TV time', false, false), 'Log TV time')
 })
