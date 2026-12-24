@@ -212,6 +212,8 @@
 .diary span { font-size: calc(17 * var(--px)); line-height: calc(23 * var(--px)); text-wrap: pretty; overflow-wrap: anywhere; }
 .diary span b { font-weight: 600; }
 .diary small { font-size: calc(15 * var(--px)); color: var(--sheet-soft); }
+.diary .none .wide { margin-top: 14px; }
+.diary .aside { text-wrap: pretty; }
 .diary q { quotes: none; }
 .diary h3:not(:first-child) { padding-top: 30px; }
 .diary mark { border-radius: 4px; background: color-mix(in oklab, var(--fed) 38%, transparent); color: inherit; }

@@ -170,13 +170,15 @@ export function roomRanges({ temperatureC, co2Ppm }: RoomHistory, { units }: Loc
 
 // ---- Search ----
 
-export const findHint = 'Notes, milestones, foods'
-export const findEmpty = 'No notes, milestones or visits yet'
-export const findNothing = 'No results'
-export const findElsewhere = 'The search covers notes, milestones, foods, medicine and visits. Feeds, diapers and sleep are in Days.'
+export const findHint = 'Notes, letters, milestones'
+export const findEmpty = 'No notes, letters or milestones yet'
+export const findNothing = (chip = '') => (chip ? `No results in “${chip}”` : 'No results')
+export const findAll = 'Search everything'
+export const findElsewhere = 'The search finds notes, milestones, letters, photos, hearts, handoffs, visits, foods, medicine, temperatures and weights. To see feeds, diapers and sleep, close the search and tap a day.'
 export const findOffline = 'The Clover box is offline. Some entries may be missing.'
 export const kindChips: Partial<Record<Kind, string>> = {
-  note: 'Notes', first: 'Milestones', medicine: 'Medicine', visit: 'Doctor’s visits', solids: 'Foods', temperature: 'Temperature', growth: 'Weight and length', bath: 'Baths', tummy: 'Tummy time',
+  note: 'Notes', first: 'Milestones', letter: 'Letters', photo: 'Photos', medicine: 'Medicine', visit: 'Doctor’s visits', solids: 'Foods', temperature: 'Temperature', growth: 'Weight and length', bath: 'Baths', tummy: 'Tummy time', heart: 'Hearts', turn: 'Handoffs',
 }
+export const letterTo = (to = '') => (to ? `Letter to ${to}` : 'Letter')
 export const diaryDate = stripName
 export const moreLike = (count: number) => `Show ${count} earlier entries like this`

@@ -2,11 +2,13 @@
 import { computed } from '@preact/signals'
 import { childrenOf, type Entry, type Kind } from '../../core/index.ts'
 import { nameOfChild, several, whose } from '../../children.ts'
-import { countFeeds, joined, logOf } from '../../day/log.ts'
+import { countFeeds, isTheirs, joined, logOf } from '../../day/log.ts'
 import { child, children, clover, entries, items, local, log, me, nameOf, night, now, off, people, said } from '../../state.ts'
 import { place } from '../../ui/route.ts'
-import { averageWords, byWhom, lately, totals, type Sum } from '../../words/days.ts'
+import { together } from '../../words/children.ts'
+import { averageWords, byWhom, lately, sentWords, totals, type Sum } from '../../words/days.ts'
 import { countDays } from '../care/sums.ts'
+import { others } from '../us/who.ts'
 import { hourOn } from './calendar.ts'
 import { dayOf, isHere, logOn, today } from './model.ts'
 import { milkOf, nursedOf, sleepOf, usualGap } from './sums.ts'
@@ -43,6 +45,8 @@ export const hasJoined = (n: number) => isFedShown() && joined(logOn(n).log.feed
 export type Sent = Entry<'heart' | 'turn'>
 export const isSent = (one: Entry): one is Sent => !one.removed && (one.kind === 'heart' || one.kind === 'turn')
 const sent = computed(() => entries.value.filter(isSent))
+// "Heart from Ash", or "Handed off to Ash" with whether it was accepted
+export const sentSay = (one: Sent) => sentWords(one, isTheirs(one, me.value) ? nameOf(one.by) : '', together(others.value.map(({ name }) => name)), local.value)
 export const sentOn = (n: number) => sent.value.filter(inDay(n))
 
 export const countOn = (n: number) => Object.values(logOn(n).log).reduce((sum, list) => sum + list.length, sentOn(n).length)

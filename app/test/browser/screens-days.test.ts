@@ -242,12 +242,51 @@ describe('Days and Family', { concurrency: 4 }, () => {
     await open(page, 'search')
     const box = sheet(page).getByRole('searchbox', { name: 'Search' })
     await box.fill('formula')
-    await sheet(page).getByText('Feeds, diapers and sleep are in Days.').waitFor()
+    await sheet(page).getByText('To see feeds, diapers and sleep, close the search and tap a day.').waitFor()
     await box.fill('pediatrician')
     await sheet(page).getByRole('button', { name: /^4\s*Fri\s*Doctor’s visit/ }).waitFor()
     await go(page, 'days')
-    await page.getByRole('button', { name: 'Show deleted entries' }).tap()
+    await page.getByRole('button', { name: 'Show deleted entries from all days' }).tap()
     await sheet(page).getByRole('heading', { name: 'Recently deleted' }).waitFor()
+  }))
+
+  test('the search finds letters, photos, hearts and handoffs by their words, but not what’s inside a letter that waits', () => visit(phone, async (page) => {
+    await open(page, 'search')
+    await page.evaluate(() => {
+      const { ash, clover } = window.demo as Demo
+      const [now, year] = [clover.now(), 365 * 86400]
+      ash.log({ kind: 'turn', at: now - 7200, d: { text: 'The marmalade is in the fridge.' } })
+      ash.log({ kind: 'heart', at: now - 8000, d: { text: 'Marmalade and coffee' } })
+      ash.log({ kind: 'letter', at: now - 9000, d: { to: 'Wren', text: 'You love marmalade.', opens: now + year } }) // Folded, and by somebody else
+      ash.log({ kind: 'letter', at: now - 9100, d: { to: 'Robin', text: 'More marmalade.', opens: now + year } }) // Still a surprise
+      return clover.log({ kind: 'letter', at: now - 9200, d: { to: 'Wren', text: 'Your own marmalade.', opens: now + year } })
+    })
+    const lines = sheet(page).locator('.diary').getByRole('button')
+    const line = (name: RegExp) => sheet(page).locator('.diary').getByRole('button', { name }).waitFor()
+    await sheet(page).getByRole('searchbox', { name: 'Search' }).fill('marmalade')
+    await line(/Handoff from Ash, not accepted The marmalade is in the fridge\.$/)
+    await line(/Heart from Ash Marmalade and coffee$/)
+    await line(/Letter to Wren, opens December 22, 2027 Your own marmalade\. By you$/)
+    assert.equal(await lines.count(), 3)
+    await sheet(page).getByRole('searchbox', { name: 'Search' }).fill('')
+    await sheet(page).getByRole('button', { name: 'Letters', exact: true }).tap()
+    await line(/Letter to Wren, opens December 22, 2027, by Ash$/)
+    assert.equal(await sheet(page).getByText('marmalade').count(), 1) // Your own
+    await sheet(page).locator('.diary > button').first().tap()
+    await page.waitForFunction(() => /^#\/letter\//.test(location.hash))
+  }))
+
+  test('with a kind still chosen, no results says so, and one tap searches everything', () => visit(phone, async (page) => {
+    await open(page, 'search')
+    await sheet(page).getByRole('button', { name: 'Weight and length' }).tap()
+    await sheet(page).getByRole('searchbox', { name: 'Search' }).fill('bottle')
+    await sheet(page).getByText('No results in “Weight and length”').waitFor()
+    await tap(page, 'Search everything')
+    await sheet(page).getByRole('button', { name: /When do we move up a bottle size/ }).waitFor()
+    assert.equal(await sheet(page).getByRole('button', { name: 'Weight and length' }).getAttribute('aria-pressed'), 'false')
+    await sheet(page).getByRole('searchbox', { name: 'Search' }).fill('xyzzy')
+    await sheet(page).getByText('No results', { exact: true }).waitFor()
+    assert.equal(await sheet(page).getByRole('button', { name: 'Search everything' }).count(), 0)
   }))
 
   // Words that lead somewhere without a sign of it are found only by accident.

@@ -3,28 +3,24 @@
 import type { Entry } from '../../core/index.ts'
 import { Fragment } from 'preact'
 import { useLayoutEffect, useRef } from 'preact/hooks'
-import { endOf, isTheirs, joined, type Feed } from '../../day/log.ts'
+import { endOf, joined, type Feed } from '../../day/log.ts'
 import { clamp } from '../../look/day.ts'
-import { clover, local, me, nameOf, now, shapeOf } from '../../state.ts'
+import { clover, local, now, shapeOf } from '../../state.ts'
 import { Flower, Icon } from '../../ui/icons.tsx'
 import { open } from '../../ui/route.ts'
-import { together } from '../../words/children.ts'
-import { countedWith, halfName, inList, isAfterMidnight, saveWords, sentWords, tied } from '../../words/days.ts'
+import { countedWith, halfName, inList, isAfterMidnight, saveWords, tied } from '../../words/days.ts'
 import { upper } from '../../words/entries.ts'
 import { clockTime } from '../../words/time.ts'
-import { others } from '../us/who.ts'
-import { bothOf, isSent, itemOf, sentOn, whoOf } from './day.ts'
+import { bothOf, isSent, itemOf, sentOn, sentSay, whoOf } from './day.ts'
 import { sentencesOf } from './find.ts'
 import { isHere, lit, logOn, stuck } from './model.ts'
 
 const groups: Partial<Record<Entry['kind'], string>> = { breast: 'fed', bottle: 'fed', tube: 'fed', sleep: 'slept', diaper: 'changed', note: 'noted', first: 'noted first' }
 
-const namesOfOthers = () => together(others.value.map(({ name }) => name))
-
 // `whole` are the feeds that this one is counted with, if it isn't the first of them.
 function Line({ one, whole, led }: { one: Entry; whole: readonly Feed[] | undefined; led: boolean }) {
   const wasSent = isSent(one)
-  const [words, more] = wasSent ? sentWords(one, isTheirs(one, me.value) ? nameOf(one.by) : '', namesOfOthers(), local.value) : inList(one, now.value, local.value, itemOf(one))
+  const [words, more] = wasSent ? sentSay(one) : inList(one, now.value, local.value, itemOf(one))
   const quiet = [
     more, bothOf(one), whole && countedWith(one as Feed, whole, local.value), !wasSent && whoOf(one), saveWords(clover.entries.value.get(one.id)?.save),
   ].flatMap((part) => part || [])
