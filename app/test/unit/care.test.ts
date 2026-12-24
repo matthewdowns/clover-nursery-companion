@@ -80,7 +80,7 @@ test('the lines beside a diaper name each sign, say that one is enough, and open
   assert.deepEqual(health.diaperCard('US').signs, ['No pee for more than 8 hours', 'Dark pee', 'A very dry mouth', 'No tears when crying'])
   for (const country of ['US', 'GB']) assert.match(health.coloursWorthACall(country).signs!.join(' '), country === 'US' ? /White or light gray.*Red poop, or black/ : /Pale or creamy.*red or black/)
   assert.deepEqual(['white', 'grey', 'red', 'black', 'yellow', 'brown', 'green', 'orange'].map((one) => health.worthACall.has(one)), [true, true, true, true, false, false, false, false])
-  assert.deepEqual([care.callDoctor('Wren'), care.callDoctor(''), care.callOutOfHours('Nurse line')], ['Call Wren’s doctor', 'Call the doctor', 'Call Nurse line'])
+  assert.deepEqual([care.callDoctor('Wren'), care.callDoctor(''), care.callOutOfHours('Nurse line'), care.callOutOfHours('HealthLink')], ['Call Wren’s doctor', 'Call the doctor', 'Call nurse line', 'Call HealthLink'])
 })
 
 test('the temperature card goes by country and age, and there is no way to give it a reading', () => {

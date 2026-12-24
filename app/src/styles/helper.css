@@ -6,6 +6,7 @@
 [data-look=bloom] .helper { --peek: calc(33 * var(--px)); }
 [data-look=blocks] .helper { --peek: calc(41 * var(--px)); }
 @media (max-height: 700px) { [data-look=hills] .helper { --peek: calc(42 * var(--px)); } }
+@media (max-height: 600px) and (max-width: 539px) { .helper .hero:not(.several) h1 { position: absolute; clip-path: inset(50%); } } /* What there is to read shows in its place. */
 .helper:not(:has(.callbar)) { --bar: var(--bottom); }
 .helper .scroll { position: absolute; inset: 0 0 var(--bar); overflow: hidden auto; overscroll-behavior: contain; scrollbar-width: none; background: linear-gradient(var(--sky) 50%, var(--sheet) 50%); }
 
@@ -21,6 +22,7 @@
 .helper .hero .slot .resting:has(.saying) { display: block; align-content: center; font-size: min(calc(17 * var(--px)), 5.6vw); }
 [data-look=bloom]:not([data-size=large]) .helper .hero:not(.several) .resting:has(.saying) { display: flex; } /* The stem comes up between them. */
 .helper .resting .saying { flex: 0 1 42%; display: inline-block; }
+@container pane (max-width: 345px) { .helper .resting .saying + .saying { display: none; } }
 .helper .helps { display: flex; flex-wrap: wrap; gap: var(--gap); }
 .helper .helps button { flex: 1 1 0; min-width: 0; min-height: 62px; padding: 6px; background: var(--tile); color: var(--tile-ink); font-weight: 600; font-size: calc(16 * var(--px)); line-height: calc(19 * var(--px)); letter-spacing: -.2px; text-wrap: balance; overflow-wrap: anywhere; }
 @container dock (max-width: 330px) { .helper .helps button { padding: 6px 2px; font-size: min(calc(16 * var(--px)), 5.9cqw); } }
@@ -42,7 +44,8 @@
 .helper .leaflet h3 { font-weight: 650; font-size: calc(22 * var(--px)); line-height: calc(28 * var(--px)); letter-spacing: -.3px; }
 .helper .leaflet p { white-space: pre-line; text-wrap: pretty; }
 .helper .leaflet .until { font-size: calc(17 * var(--px)); line-height: calc(24 * var(--px)); text-wrap: balance; }
-.helper .leaflet .until + * { margin-top: -42px; } /* So the heading of the notes can be seen on most phones. */
+.helper .leaflet h2 + .until { margin-top: 4px; }
+.helper .leaflet > section:first-child h2 { font-size: min(calc(27 * var(--px)), 7.2cqw); line-height: 1.2; } /* On one line, so the first screen shows it. */
 .helper .howto { margin-top: 26px; }
 .helper .howto p { margin-top: 4px; }
 .helper .howto.short p { font: var(--title); font-size: calc(32 * var(--px)); line-height: calc(37 * var(--px)); letter-spacing: var(--title-space); text-wrap: balance; }
@@ -82,6 +85,7 @@
 [data-look=hills] .helper .hero .resting { align-self: center; margin: 0 14px; }
 [data-look=hills] .helper .helps button { border-radius: 26px; }
 [data-look=hills] .helper .leaflet h2 { font-size: calc(46 * var(--px)); line-height: calc(48 * var(--px)); }
+[data-look=hills] .helper .leaflet > section:first-child h2 { font-size: min(calc(46 * var(--px)), 9.8cqw); line-height: 1.05; }
 @media (max-height: 700px) {
   [data-look=hills] .helper .hero h1 { padding-top: 5px; font-size: calc(40 * var(--px)); }
   [data-look=hills] .helper .glance { margin-top: 30px; }
@@ -96,6 +100,7 @@
 [data-look=bloom] .helper .glance { display: block; min-height: 262px; margin: 12px 0 -14px; }
 [data-look=bloom] .helper .glance li { position: absolute; translate: -50% -50%; align-items: center; text-align: center; color: var(--on-leaf); font-weight: 600; font-size: max(13px, var(--leaf) * .115); line-height: 1.2; transition: color var(--fade); }
 [data-look=bloom] .helper .hero .lead { font-size: inherit; line-height: inherit; letter-spacing: 0; }
+:root:not([data-size=large])[data-look=bloom] .helper .hero .lead span:not(.unseen) { display: block; font-weight: 500; }
 [data-look=bloom] .helper .glance li .big { display: flex; flex-wrap: wrap; justify-content: center; align-items: baseline; gap: 0 .22em; }
 [data-look=bloom] .helper .glance li .big b { font-weight: 650; font-size: calc(var(--leaf) * .28); line-height: .98; letter-spacing: -.04em; }
 [data-look=bloom] .helper .glance li .two b { font-size: calc(var(--leaf) * .255); }
@@ -121,12 +126,14 @@
   .helper .glance .block { --two: 36cqw; }
   .helper .glance .block .lead { margin-left: 9px; font-size: calc(15 * var(--px)); }
   .helper .glance .block .lead b { font-size: calc(19 * var(--px)); }
+  .helper .glance .block .buttons button { font-size: calc(16 * var(--px)); line-height: calc(19 * var(--px)); }
 }
 [data-look=blocks] .helper .hero .slot { --slot: 56px; }
 [data-look=blocks] .helper .hero .resting { background: none; color: var(--ink); font-size: calc(18 * var(--px)); }
 [data-look=blocks] .helper .helps { --gap: 5px; }
 [data-look=blocks] .helper .helps button { border-radius: 27px; background: var(--air); color: var(--air-ink); }
 [data-look=blocks] .helper .leaflet h2 { font-size: calc(38 * var(--px)); line-height: calc(41 * var(--px)); }
+[data-look=blocks] .helper .leaflet > section:first-child h2 { font-size: min(calc(38 * var(--px)), 7cqw); line-height: 1.1; }
 [data-hand=left] .helper .glance .block { grid-template-areas: 'buttons lead' 'buttons look'; grid-template-columns: var(--two) minmax(0, 1fr); }
 
 @media (max-height: 700px) {
@@ -312,6 +319,8 @@
 [data-look=blocks] .deed:first-of-type { margin-top: 0; }
 [data-look=blocks] .kid .about-fed { --back: var(--feeds); --front: var(--feeds-ink); --main: var(--feeds-main); --main-ink: var(--feeds-main-ink); }
 [data-look=blocks] .kid .about-slept { --back: var(--naps); --front: var(--naps-ink); --main: var(--naps-main); --main-ink: var(--naps-main-ink); }
+[data-look=blocks] .kid .about-slept.awake { --back: var(--up); --front: var(--up-ink); --main: var(--up-main); --main-ink: var(--up-main-ink); }
+[data-look=blocks][data-time=night] .kid .about-slept.awake { box-shadow: inset 0 0 0 2px var(--naps); }
 [data-look=blocks] .kid .about-changed { --back: var(--diapers); --front: var(--diapers-ink); }
 [data-look=blocks] .kid .howlong { padding-left: 11px; }
 [data-look=blocks] .kid .figure { font-size: calc(30 * var(--px)); line-height: 1; }

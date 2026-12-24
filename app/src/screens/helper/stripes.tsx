@@ -1,6 +1,7 @@
 // Blocks: a stripe for each fact, all the way across, with its number as large as it goes and its buttons beside it
-import { noFeeds } from '../../state.ts'
+import { asleep, noFeeds } from '../../state.ts'
 import { Unseen } from '../../ui/kit.tsx'
+import { tied } from '../../words/days.ts'
 import type { Fact } from '../../words/helper.ts'
 import { Digits, short, Words } from '../today/blocks.tsx'
 import { feeds, press } from '../today/dock.tsx'
@@ -12,7 +13,7 @@ const colours: Record<Fact['is'], string> = { fed: 'fed', changed: 'diaper', sle
 function feedKeys(): Key[] {
   if (noFeeds.value) return []
   const { main, beside } = feeds.value
-  return [main, ...beside].map((one, i) => ({ id: i ? one.act : 'main', name: one.line ?? one.name, press: () => press(one.act, !i) }))
+  return [main, ...beside].map((one, i) => ({ id: i ? one.act : 'main', name: tied(one.line ?? one.name), press: () => press(one.act, !i) }))
 }
 
 export function Stripes() {
@@ -25,7 +26,7 @@ export function Stripes() {
       <Title />
       <ul class="glance">
         {facts.value.map((one) => (
-          <li key={one.is} class={`block ${colours[one.is]}`}>
+          <li key={one.is} class={`block ${colours[one.is]} ${one.is === 'slept' && !asleep.value ? 'awake' : ''}`}>
             <p class="lead"><b>{one.lead}</b> <span class="unseen">{[one.big, one.more].filter(Boolean).join(', ')}</span> <span>{one.at}</span></p>
             {one.pieces.length ? <Digits pieces={short(one.pieces)} ago={one.ago} like={alike} /> : <Words words={one.big} />}
             {keys[one.is].length > 0 && (

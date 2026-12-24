@@ -7,6 +7,7 @@ import { clover, local, nameOf, people } from '../../state.ts'
 import { Flower, Icon } from '../../ui/icons.tsx'
 import { dial } from '../../ui/kit.tsx'
 import * as words from '../../words/join.ts'
+import { clockTime } from '../../words/time.ts'
 import { Steps } from '../data/button.tsx'
 import { dropCalls, lateCalls, type Call } from '../helper/late.ts'
 import { Ask, Moment, Phrase, startTyping, TypedName, Way } from './ask.tsx'
@@ -71,7 +72,7 @@ const ToCall = ({ calls }: { calls: readonly Call[] }) => calls.length ? (
 ) : null
 
 function Asked() {
-  const { phrase, name } = asked.value!
+  const { phrase, name, at } = asked.value!
   const [late] = useState(() => (clover.state.value.access === 'ended' ? lateCalls(clover.now(), clover.state.value.you?.ends) : undefined))
   useEffect(() => {
     let timer: ReturnType<typeof setTimeout>
@@ -82,7 +83,7 @@ function Asked() {
   }, [])
   const away = clover.state.value.link === 'away'
   return (
-    <Ask lead={words.bothShow} title={<Phrase words={phrase} />} answers={<><ToCall calls={late?.calls.filter((one) => one.chief) ?? []} /><button class="other" onClick={stopAsking}>{words.stopAsking}</button></>}>
+    <Ask lead={words.sentAt(clockTime(at / 1000, local.value))} title={<Phrase words={phrase} />} answers={<><ToCall calls={late?.calls ?? []} /><button class="other" onClick={stopAsking}>{words.stopAsking}</button></>}>
       <p class="aside" role="status">{away ? words.stillTrying : words.letIn(name)}</p>
     </Ask>
   )

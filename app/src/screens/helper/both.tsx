@@ -85,7 +85,7 @@ function Child({ number }: { number: number }) {
         <Notice number={number} />
       </header>
       {factsOf(here, off.value).map((one) => (
-        <div key={one.is} class={`deed about-${one.is}`}>
+        <div key={one.is} class={`deed about-${one.is} ${one.is === 'slept' && !here.log.sleeps.some((nap) => nap.running) ? 'awake' : ''}`}>
           <Said {...one} />
           <div class="buttons">
             {buttonsFor(one.is, number, here).map(({ id, name: words, small, act }) => (
@@ -127,7 +127,7 @@ export function Both() {
       <Title />
       <Resting apart />
       {(shelves.value.length ? shelves.value : children.value).map(({ number }) => <Child key={number} number={number} />)}
-      {others.value.length > 0 && <div class="further"><h2>{helper.also}</h2><InView /><Keys keys={others.value} /></div>}
+      {others.value.length > 0 && <div class="further"><h2 class={others.value.length > 1 ? undefined : 'unseen'}>{helper.also}</h2><InView /><Keys keys={others.value} /></div>}
     </section>
   )
 }

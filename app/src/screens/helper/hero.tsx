@@ -54,7 +54,7 @@ export function Hero() {
       <ul class="glance">
         {facts.value.map((one) => (
           <li key={one.is} class={one.is}>
-            <p class="lead"><b>{one.lead}</b> <span class={look.value === 'bloom' ? 'unseen' : undefined}>{[one.at, one.more].filter(Boolean).join(', ')}</span></p>
+            <p class="lead"><b>{one.lead}</b> {one.at && <span>{one.at}</span>}{one.more && <span class={look.value === 'bloom' ? 'unseen' : undefined}>{one.at && ', '}{one.more}</span>}</p>
             <p><Number {...one} /></p>
           </li>
         ))}

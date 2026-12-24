@@ -111,7 +111,7 @@ When it fails, say which, and keep the chosen network:
 
 ### Part B: on the home network
 
-One question on each screen, a Back button, and progress as words ("2 of 10"). A button that needs something typed first says what: "Type your name first". Under each question one line says what the answer is for, or who sees it, and where it can be changed later. The question stands where Today has its sentence, in the look's large letters, and the answers where it has its buttons. Behind them the look draws the first day. It begins before sunrise, and each answer leaves a light on the hills, opens a petal or adds a mark, as a feed does later.
+One question on each screen, a Back button, and progress as words ("2 of 10"). A button that needs something typed first says what: "Type your name first". Under each question one line says what the answer is for, or who sees it, and where it can be changed later. The question stands where Today has its sentence, in the look's large letters, and the answers where it has its buttons. Behind them the look draws the first day. It begins before sunrise, and each answer leaves a light on the hills, opens a petal or adds a mark, as a feed does later. In Bloom the flower is closed until the first answer.
 
 | Step | Asks | Rules |
 | --- | --- | --- |
@@ -147,7 +147,7 @@ There are no accounts and no passwords to remember. The [API](api.md#joining) ha
 | Who | How |
 | --- | --- |
 | **First phone** | Opens the link or scans the QR code that the hotspot page ends with, `http://clover.local/#join=<code>`, or types its code. The app sends the code with [`POST join`](api.md#post-join). *I don't have the code* is there after a wrong one too, and shows how the box makes a new one: with the Boot button, as in the last row. |
-| **Another parent** | Opens the address, types a name and taps *Ask for access*. On a parent's phone Today says so, and *Review* opens "Ash asks for access". Setup opens it by itself, once it knows who holds that phone. On both screens the same two words are the largest thing. If Ash is in the family and has no phone in yet, one tap on *Approve* lets them in. For any other name it says "Approve as": someone in the family, "New parent" ("Can see and change everything") or "New helper" ("Can log what you choose next"). |
+| **Another parent** | Opens the address, types a name and taps *Ask for access*. On a parent's phone Today says so, and *Review* opens "Ash asks for access". Setup opens it by itself, once it knows who holds that phone. On both screens the same two words are the largest thing, and the phone that asks says when it did, and what the words are for. If Ash is in the family and has no phone in yet, one tap on *Approve* lets them in. For any other name it says "Approve as": someone in the family, "New parent" ("Can see and change everything") or "New helper" ("Can log what you choose next"). |
 | **Helper** | A parent creates a code with a name, what they can log, and when their access ends: "Tomorrow, 6:00 am", "In 1 week" or "Never". Tomorrow is when the next day begins, so a late evening isn't cut short. The page with the code has a QR code and says two things apart: until when the code works, for one phone and at most a week, and when Jo's access ends. Jo's page in Settings says what they can log and when it ends from then on, also before the code is used. Someone who was a helper before comes back as one: `helps` in their `person` entry says so, because Clover forgets a phone's role when it's removed. |
 | **Every phone lost** | Hold the Boot button for 10 seconds and join the hotspot. It lets in one new parent and deletes nothing. That phone starts as person 1, so on a Clover with a family it asks "What's your name?" with the people it knows to pick from, then fixes it with [`access/change`](api.md#post-access). |
 
@@ -580,7 +580,7 @@ There is no list of recommended visits, and never "overdue".
 
 One page in the phone's look, 20 px body text, no tabs, in the order someone wonders who is alone with the baby and has never seen this app. It works from `now`, `doses`, `shift` and `live`: `shift` also tells this phone whose it is, the country and the quiet hours, because a helper can't read the settings. It never says when something is likely next: how long ago it was, large, answers that without a guess.
 
-1. **"Today",** then last feed, last diaper, and asleep or awake, as three facts to read across a room. A fact stays out if nobody logged it and this helper can't. After two hours, a feed that nobody stopped counts as one that was.
+1. **"Today",** then last feed, last diaper, and asleep or awake, as three facts to read across a room, each with its time and how long ago that was. A fact stays out if nobody logged it and this helper can't. After two hours, a feed that nobody stopped counts as one that was.
 
    | Look | The three facts |
    | --- | --- |
@@ -589,14 +589,14 @@ One page in the phone's look, 20 px body text, no tabs, in the order someone won
    | **Blocks** | Three stripes, with the number on one side and its buttons on the other |
 
 2. **The same buttons,** with only what the family allows. Each says all of what it logs, such as "Log wet diaper". A helper can also stop a feed or a sleep that a parent started, if they may log that kind. The slot above says the baby's name and age, and the room.
-3. **Until when:** "You can use this app until 6:00 pm today", at the top of the sheet below.
-4. **"Notes from Robin and Ash":** the family's own text, starting with the one about sleep. Until they write one, a part of its own called "Sleep" says it, with its source: "On their back, in their own crib or bassinet, on a firm, flat mattress. Nothing else in it besides a fitted sheet: no blankets, pillows, toys or bumper pads." `[REVIEW]`
-5. **Phone numbers:** *Call Robin*, *Call Wren's doctor* and the after-hours line under the family's name for it, below the baby's name, age and birthday, because a doctor asks for those first. *When to call the doctor* stands above them: a page with every sign, from the same sources as the cards `[REVIEW]`. Two buttons for the parents also stay at the bottom, wherever someone is on the page.
+3. **"Notes from Robin and Ash":** the sheet below begins with this title, and it shows on the first screen of every phone. "You can use this app until 6:00 pm today" stands right under it.
+4. **The family's own text,** starting with the one about sleep. Until they write one, a part of its own called "Sleep" says it, with its source: "On their back, in their own crib or bassinet, on a firm, flat mattress. Nothing else in it besides a fitted sheet: no blankets, pillows, toys or bumper pads." `[REVIEW]`
+5. **Phone numbers:** *Call Robin*, *Call Wren's doctor* and the after-hours line under the family's name for it, below "If the doctor asks: Wren is 11 weeks old, born on October 5, 2026". *When to call the doctor* stands above them: a page with every sign, from the same sources as the cards `[REVIEW]`. Two buttons for the parents also stay at the bottom, wherever someone is on the page.
 6. **Medicine,** if they may log it: the last doses first, exactly as for parents.
-7. **What you logged,** to edit or delete for 24 hours, each with its note below it: "Asleep since 2:12 pm", "Lark: wet and dirty diaper, a lot".
-8. **At the end:** the look, larger text and *Dark screen*.
+7. **What you logged,** to edit or delete for 24 hours, each with its note below it: "Asleep since 2:12 pm", "Slept 1 h 20 min, until 12:43 pm", "Lark: wet and dirty diaper, a lot".
+8. **At the end:** the look, larger text and *Night mode*, with a line that says it also turns on by itself at night.
 
-In the last half hour the slot says "You can use this app until 6:00 pm". They can't see the Book, letters, notes between parents, past days, growth, people or settings, and nothing hints at them: a link to one of those shows only their page.
+In the last half hour the slot says "You can use this app until 6:00 pm. The phone numbers stay on this phone." They can't see the Book, letters, notes between parents, past days, growth, people or settings, and nothing hints at them: a link to one of those shows only their page.
 
 ## Room and lights
 

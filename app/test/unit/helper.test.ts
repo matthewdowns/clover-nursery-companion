@@ -147,7 +147,7 @@ test('when a helper\u2019s time was over, with the day only if it was another on
 test('the page says when access ends in its last half hour', () => {
   assert.deepEqual(closing(null, now, us), [])
   assert.deepEqual(closing(now + 31 * minute, now, us), [])
-  assert.deepEqual(closing(now + 25 * minute, now, us), ['You can use this app until 3:25 pm'])
+  assert.deepEqual(closing(now + 25 * minute, now, us), ['You can use this app until 3:25 pm.', 'The phone numbers stay on this phone.'])
   assert.equal(openUntil(now + 3 * hour, now, us), 'You can use this app until 6:00 pm today')
   assert.match(openUntil(now + 4 * day, now, us), /until Sat\w* 3:00 pm$/)
 })

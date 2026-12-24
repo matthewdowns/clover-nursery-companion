@@ -80,6 +80,7 @@ export interface BloomScene {
   sleeps: readonly Span[]
   asleep: number // 0 to 1
   diapers: readonly { t: number; open: number }[]
+  timeless?: boolean // Without the hours around it, where it's a flower and tells no time
 }
 
 const turn = (t: number) => ((((t % 12) + 12) % 12) / 6 - 0.5) * Math.PI
@@ -180,7 +181,7 @@ function drawDial(ctx: Ctx, s: BloomScene, c: typeof byDay | typeof byDusk | typ
   ctx.textAlign = 'center'
   ctx.textBaseline = 'middle'
   ctx.font = `600 ${14 / Math.min(1, s.size * 1.04)}px ${text}`
-  for (let i = 0; i < 12; i++) {
+  for (let i = 0; i < 12 && !s.timeless; i++) {
     const a = turn(i)
     const [x, y] = [175 * Math.cos(a), 175 * Math.sin(a)]
     if (i % 3) {

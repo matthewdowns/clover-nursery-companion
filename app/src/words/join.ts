@@ -158,8 +158,8 @@ export const codeFirst = 'Type all 8 digits first'
 export const oneMoment = 'Loading…'
 export const stillTrying = 'Can’t connect to the Clover box. Retrying…'
 
-export const bothShow = 'Request sent. A parent’s phone now shows the same two words:'
-export const letIn = (name: string) => `Waiting for a parent to approve ${name}. They can do that in Clover on their phone.`
+export const sentAt = (time: string) => `Request sent at ${time}`
+export const letIn = (name: string) => `Not approved yet. A parent can approve ${name} in Clover on their phone, if it shows the same two words.`
 export const stopAsking = 'Cancel request'
 
 // What came in the way: the words, what to do about it, and the button

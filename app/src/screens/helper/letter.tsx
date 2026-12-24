@@ -1,4 +1,5 @@
 // Everything to read, on one sheet of paper: the family's own words, the numbers, and what someone wrote down here
+import type { ComponentChildren } from 'preact'
 import { useEffect, useState } from 'preact/hooks'
 import { onlyName, whose } from '../../children.ts'
 import { howToOf, type Entry } from '../../core/index.ts'
@@ -11,7 +12,7 @@ import { open } from '../../ui/route.ts'
 import { callDoctor, callOutOfHours, signs } from '../../words/care.ts'
 import { tied } from '../../words/days.ts'
 import { sleepCard } from '../../words/health.ts'
-import { about, callWords, cardsFor, doseWords, helper, inOwn, notesFrom, openUntil, otherName, parentName, phoneWords, saveWords, tellsSleep } from '../../words/helper.ts'
+import { about, callWords, cardsFor, doseWords, helper, inOwn, notesFrom, openUntil, otherName, parentName, phoneWords, saveWords, tellsSleep, toldDoctor } from '../../words/helper.ts'
 import { lookWords } from '../../words/looks.ts'
 import { when } from '../../words/time.ts'
 import { From } from '../care/told.tsx'
@@ -20,16 +21,18 @@ import { callable, contacts } from './calls.tsx'
 import { keepCalls } from './late.ts'
 import { mine } from './mine.ts'
 
-function HowTo() {
+function HowTo({ until }: { until: ComponentChildren }) {
   const cards = howToOf(clover.single('howTo'))
   const sleep = tellsSleep(cards) ? undefined : sleepCard(family.value.country)
   const parents = contacts.value.parents.flatMap((one) => one.name || []) // Clover tells a helper of nobody else.
   return (
     <>
-      {sleep && <section><h2>{helper.sleep}</h2><div class="howto short"><p>{sleep.lead}</p></div>{sleep.lines.map((one) => <p key={one}>{one}</p>)}<From from={sleep.from} /></section>}
+      {!sleep && !cards.length && until}
+      {sleep && <section><h2>{helper.sleep}</h2>{until}<div class="howto short"><p>{sleep.lead}</p></div>{sleep.lines.map((one) => <p key={one}>{one}</p>)}<From from={sleep.from} /></section>}
       {cards.length > 0 && (
         <section>
           <h2>{notesFrom(parents)}</h2>
+          {!sleep && until}
           {cardsFor(cards).map(({ title: name, text }, i) => <div key={i} class={text.length < 150 && !i ? 'howto short' : 'howto'}>{name && <h3>{name}</h3>}{text && <p>{text}</p>}</div>)}
         </section>
       )}
@@ -57,7 +60,7 @@ function Numbers() {
   return (
     <section class="numbers">
       <h2>{helper.numbers}</h2>
-      {children.value.map((one) => <p key={one.id}>{about(one, now.value, local.value)}</p>)}
+      <p>{toldDoctor(children.value.flatMap((one) => about(one, now.value, local.value) || []))}</p>
       <button class="wide" onClick={() => open('signs')}>{signs}</button>
       {[...first, ...rest].map(({ words, who, phone }, i) => (
         <a key={phone + words} class={i < first.length ? 'chief' : undefined} href={dial(phone)}>
@@ -132,8 +135,9 @@ const sizes: { value: Choices['text']; name: string }[] = [
 const Foot = () => (
   <section class="options">
     <Choice title={helper.looks} options={looks.map((one) => ({ value: one, name: lookWords[one].name }))} value={look.value} onChange={(one) => pickLook(one)} />
+    <p class="until">{helper.looksWhy}</p>
     <Choice title={helper.text} options={sizes} value={choices.value.text} onChange={(text) => choose({ text })} />
-    <Toggle name={helper.dark} on={night.value} onChange={(on) => turnNight(on)} />
+    <Toggle name={helper.dark} note={helper.darkWhy} on={night.value} onChange={(on) => turnNight(on)} />
   </section>
 )
 
@@ -141,8 +145,7 @@ export const Letter = () => {
   const { ends } = clover.state.value.you ?? {}
   return (
     <div class="leaflet">
-      {ends && <p class="until">{openUntil(ends, now.value, local.value)}</p>}
-      <HowTo />
+      <HowTo until={ends && <p class="until">{openUntil(ends, now.value, local.value)}</p>} />
       <Numbers />
       {!off.value.has('medicine') && <Medicine />}
       <Own />

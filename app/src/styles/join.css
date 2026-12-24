@@ -252,7 +252,11 @@
 [data-look=blocks] .asking .truths strong { font: 700 min(calc(52 * var(--px)), var(--wide) * .136)/.9 var(--font); font-stretch: 84%; letter-spacing: -.025em; margin-bottom: 10px; }
 
 /* Short screens */
+@container pane (max-width: 345px) { .asking .tocall a { gap: 6px; padding-inline: 10px; } }
+@container pane (max-height: 700px) { .asking .answers:has(.tocall) :is(.main, .other) { min-height: 56px; padding-block: 6px; } }
 @container pane (max-height: 600px) {
+  .asking:has(.tocall) .head header:empty { min-height: 14px; }
+  [data-look=blocks] .asking:has(.tocall) .question .aside { font-size: calc(17 * var(--px)); line-height: calc(21 * var(--px)); padding-block: 12px; }
   .asking[data-step=flower] .body { min-height: 0; margin-top: 4px; }
   .asking[data-step=flower] .mine .lamp { padding: 2px 0; }
   .asking[data-step=flower] .head header { min-height: 44px; }

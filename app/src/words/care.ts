@@ -3,7 +3,7 @@ import type { Entry } from '../core/index.ts'
 import type { Measure, Point } from '../screens/care/points.ts'
 import type { Notes } from '../screens/care/sums.ts'
 import { of } from './children.ts'
-import { lengthWords, weight } from './entries.ts'
+import { lengthWords, lower, weight } from './entries.ts'
 import { more, openNames } from './more.ts'
 import { ageAt, clockTime, fullAge, fullDate, long, longDate, many, shortDate, spanWords, when, type Local } from './time.ts'
 
@@ -12,7 +12,8 @@ import { ageAt, clockTime, fullAge, fullDate, long, longDate, many, shortDate, s
 // `child` when there's one. The family may have named the line for the night, "Nurse line".
 export const doctorOf = (child: string) => (child ? `${of(child)} doctor` : 'Doctor')
 export const callDoctor = (child: string) => `Call ${child ? doctorOf(child) : 'the doctor'}`
-export const callOutOfHours = (name: string) => `Call ${name || 'the after-\u2060hours line'}` // It never breaks at the hyphen.
+const plainly = /^(nurse|night|after|out|advice|clinic|hospital|urgent|on)\b/i // What such a line is, and not what it's called
+export const callOutOfHours = (name: string) => `Call ${plainly.test(name) ? lower(name) : name || 'the after-\u2060hours line'}` // It never breaks at the hyphen.
 export const addDoctor = 'Add the doctor’s number', numbers = 'Phone numbers'
 export const { signs } = more
 export const whereAreYou = 'Choose your country to see phone numbers'

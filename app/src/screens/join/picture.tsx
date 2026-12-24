@@ -56,10 +56,12 @@ function bloom(): Paint {
     petals.see(given(), time)
     const size = Math.min(1.05, w / 390)
     const floor = moves.follow('floor', room.value.floor, time, 500) - 8
-    const up = Math.min(lerp(-34, 150, answers.value / most.value), between() / size - reach - 18)
+    // Before the first answer it's a closed flower, in the middle of what's free. At night the page stays black.
+    const shut = !answers.value && !waits.value
+    const up = shut ? Math.min(between() / size / 2, 170) : Math.min(lerp(-34, 150, answers.value / most.value), between() / size - reach - 18)
     const scene = {
       w, h, top: room.value.top + Math.round(Math.min(w, 520) * 0.06), dock: floor, at: 12, knob: 0, dusk: moves.follow('dusk', light.value === 'day' ? 0 : 1, time, 900),
-      night: moves.follow('night', night.value ? 1 : 0, time, 900), red: choices.value.night === 'red', bud: 0, asleep: 0, sleeps: [], diapers: [],
+      night: moves.follow('night', night.value ? 1 : 0, time, 900), red: choices.value.night === 'red', bud: moves.follow('bud', shut ? 1 : 0, time, 1100), asleep: 0, sleeps: [], diapers: [], timeless: true,
     }
     drawBloom(ctx, { ...scene, x: 0, y: 0, size: 0, petals: [] })
     ctx.save()
@@ -67,7 +69,7 @@ function bloom(): Paint {
     ctx.rect(0, 0, w, floor)
     ctx.clip()
     drawBloom(ctx, {
-      ...scene, x: w / 2, size, y: floor - lerp(-reach, moves.follow('up', between() > 130 ? up : -reach, time, 1100), moves.at('rise', time, 1)) * size,
+      ...scene, x: w / 2, size, y: floor - lerp(-reach, moves.follow('up', between() > (shut ? 300 * size : 130) && !(shut && night.value) ? up : -reach, time, 1100), moves.at('rise', time, 1)) * size,
       petals: [...petals].map(({ item, k }) => ({ t: hourOf(item.id), shape: petal.value, open: k(time), last: item.id === answers.value - 1 ? 1 : 0, breath: breath(time) })),
     })
     ctx.restore()

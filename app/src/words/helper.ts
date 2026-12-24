@@ -4,7 +4,7 @@ import { during, endOf, lastOf } from '../day/log.ts'
 import { together } from './children.ts'
 import { inList } from './days.ts'
 import { more } from './more.ts'
-import { details, lower, title } from './entries.ts'
+import { details, lower, sentences, title } from './entries.ts'
 import { age, ago, clockTime, correctedAge, fullDate, lengthPieces, since, when, whenPiece, inWords, type Local } from './time.ts'
 import { feedSentence, lastBegan, noSleep, rightNow, sleepSentence, type Here, type Say } from './today.ts'
 
@@ -15,7 +15,8 @@ export const helper = {
   medicine: 'Medicine', noDose: 'No medicine logged in the last 24 hours', mayMiss: 'The Clover box is offline. Some entries may be missing.', dose: 'Log a dose',
   own: 'What you logged', rest: 'Show all entries',
   also: 'More', isWet: 'Wet', isDirty: 'Dirty', edit: 'Edit entry',
-  looks: 'Appearance', text: 'Text size', usual: 'Same as phone', larger: 'Larger', largest: 'Largest', dark: 'Dark screen', lights: 'Lights',
+  looks: 'Appearance', text: 'Text size', usual: 'Same as phone', larger: 'Larger', largest: 'Largest', lights: 'Lights',
+  looksWhy: 'Colors, shapes and lettering, on this phone only', dark: 'Night mode', darkWhy: 'A black screen with dim text. It turns on by itself at night.',
 } as const
 
 // ---- The three facts ----
@@ -91,6 +92,8 @@ export function about({ name, born, due }: Child, now: number, local: Local): st
   return `${name || 'Baby'} ${/^\d/.test(is) ? `is ${is} old${corrected && ` ${corrected}`}, born on ${day}` : `was born today, ${day}`}`
 }
 
+export const toldDoctor = (all: readonly string[]) => sentences(all.length > 0 && `If the doctor asks: ${all.join('. ')}.`)
+
 // ---- Medicine ----
 
 export function doseWords(one: Entry, now: number, local: Local) {
@@ -113,7 +116,8 @@ const typed: readonly Kind[] = ['medicine', 'custom']
 export function inOwn(one: Entry, now: number, local: Local, item?: { name?: string; unit?: string }, whose = ''): [words: string, more: string] {
   const [first, more] = one.running ? [`${goingOn[one.kind] ?? title(one, item?.name)} since ${clockTime(one.at, local)}`, ''] : inList(one, now, local, item)
   const words = first || title(one)
-  return [whose ? `${whose}: ${typed.includes(one.kind) ? words : lower(words)}` : words, more]
+  const until = one.kind === 'sleep' && one.end ? `until ${clockTime(one.end, local)}` : ''
+  return [whose ? `${whose}: ${typed.includes(one.kind) ? words : lower(words)}` : words, [until, more].filter(Boolean).join(', ')]
 }
 
 // After an entry in the list of what they wrote down
@@ -127,5 +131,5 @@ export function openUntil(ends: number, now: number, local: Local) {
   return `You can use this app until ${time}${time === clockTime(ends, local) ? ' today' : ''}`
 }
 export const closing = (ends: number | null | undefined, now: number, local: Local) =>
-  ends && ends - now < soon ? [`You can use this app until ${clockTime(ends, local)}`] : []
+  ends && ends - now < soon ? [`You can use this app until ${clockTime(ends, local)}.`, 'The phone numbers stay on this phone.'] : []
 

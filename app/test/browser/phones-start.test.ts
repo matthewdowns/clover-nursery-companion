@@ -115,16 +115,17 @@ check('when a helper\u2019s time is over, their phone still says who to call, an
   await sees(robin, /Diaper just now/)
 
   const phone = (await api.access()).phones.find((one) => one.role === 'helper')!.phone
-  await api.changePhone(phone, { ends: (await now()) + 1 })
+  await api.changePhone(phone, { ends: (await now()) + 2 })
   await sees(jo, /Your access to Clover ended at \d/)
   await sees(jo, /Robin or Ash can add time on their phone/)
-  const calls = await jo.page.locator('.tocall a').evaluateAll((all) => all.map((one) => `${one.textContent} ${one.getAttribute('href')}`))
-  assert.deepEqual(calls, ['Call Robin tel:5550100', 'Call Ash tel:5550101', 'Call Wren’s doctor tel:5550142'])
+  const calls = () => jo.page.locator('.tocall a').evaluateAll((all) => all.map((one) => `${one.textContent} ${one.getAttribute('href')}`))
+  const numbers = ['Call Robin tel:5550100', 'Call Ash tel:5550101', 'Call Wren’s doctor tel:5550142']
+  assert.deepEqual(await calls(), numbers)
   assert.doesNotMatch(await words(jo), /diaper|oz|Fed/i) // Its copy is gone.
 
   await tap(jo, 'Ask for more time')
-  await sees(jo, /Request sent\. A parent\u2019s phone now shows the same two words/)
-  assert.equal(await jo.page.locator('.tocall a').count(), 2)
+  await sees(jo, /Request sent at \d+:\d\d [ap]m[\s\S]*Not approved yet\. A parent can approve Jo in Clover on their phone, if it shows the same two words\./)
+  assert.deepEqual(await calls(), numbers) // Also while Jo waits for an answer
   await sees(robin, /Jo asks for access/)
   await tap(jo, 'Cancel request')
   await sees(jo, /Your access to Clover ended/)
