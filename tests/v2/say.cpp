@@ -420,6 +420,13 @@ void rightTests() {
   is(clover.tap("stop", sticker), "Wren has finished eating, at 2:10.");
   is(clover.tap("stop", sticker), "Already written down. Wren has finished eating, at 2:10.");
 
+  // A backup may say that anything runs, such as the family's settings. That's no feed.
+  assert(clover.post("restore", R"({"entries":[{"id":"0000000000000022","kind":"family","at":1797958800,"zone":0,)"
+                                R"("running":true,"by":0,"phone":0,"rev":1,"d":{"json":"{}"}}]})") == 200);
+  assert(clover.says("\"saved\""));
+  clover.pass(hour);
+  is(clover.tap("stop"), "No feed is running for Wren, so there's nothing to stop.");
+
   for (const char* about : {"feed", "diaper", "sleep", "medicine", "day"}) {
     is(clover.ask(about, room), "403 This key can't see feeds, diapers or sleep. Tick Care in Clover, under People and phones.");
   }

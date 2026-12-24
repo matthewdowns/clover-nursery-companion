@@ -298,8 +298,9 @@ int Api::Talk::stranger(const char* wanted) {
 Record Api::Talk::running(uint32_t wanted) const {
   for (uint8_t i = 0; i < api.runningCount_; ++i) {
     const Record entry = api.log_.latest(api.scratch_->running[i]);
+    if (entry.kind() > kinds::lastCare || !(wanted >> entry.kind() & 1)) continue;  // A backup may say that anything runs.
     // Whose tab was open when somebody began to pump says nothing.
-    if ((wanted >> entry.kind() & 1) && (wanted == pumps || isTheirs(entry))) return entry;
+    if (wanted == pumps || isTheirs(entry)) return entry;
   }
   return Record();
 }
