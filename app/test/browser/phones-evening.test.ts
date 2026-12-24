@@ -153,6 +153,20 @@ describe('An evening with two phones', { concurrency: true }, () => {
     await sees(ash, /Spare clothes are in the second drawer/)
   })
 
+  check('Today can be used after six requests, before Clover has answered anything else', async (kit) => {
+    const { robin, ash } = await family(kit)
+    await settled(robin, ash)
+    const others = /\/api\/|\/rest-/
+    const answer = robin.hold(others)
+    await robin.reopen()
+    await tap(robin, 'Wet')
+    await sees(robin, waiting)
+    const asked = robin.asked().filter((one) => !others.test(one))
+    assert.ok(asked.length <= 6, asked.join(', '))
+    answer()
+    await sees(robin, saved)
+  })
+
   check('nothing is asked while nothing happens', async (kit) => {
     const { robin, ash } = await family(kit)
     await settled(robin, ash)

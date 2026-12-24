@@ -26,7 +26,7 @@ When two principles disagree, the earlier one wins.
 6. **Light use looks complete.** Two taps in a day still make a lovely page.
 7. **The flowers on the wall are part of the app.** What you do on the phone shows on them, and the app always says what they're doing.
 8. **Nothing is decoration.** Every shape in a picture stands for something that happened.
-9. **One finished thing beats three good ones.** Anything not on the [Must list](#order-of-work) waits.
+9. **One finished thing beats three good ones.** What's [for later](#order-of-work) waits.
 
 ## Places and sheets
 
@@ -976,9 +976,9 @@ A part that was never fitted isn't a fault.
 | Language | TypeScript, strict |
 | Interface | Preact and `@preact/signals` |
 | Bundler | esbuild: ES modules, splitting, minified, for Safari 16.4 and Chrome 111 |
-| Styles | Plain CSS with layers and custom properties |
+| Styles | Plain CSS with custom properties |
 
-No router, chart, date or CSS library. Node 24 is needed only to build the app. Source goes in `app/src`: `core` (API, sync, queue, time and units, all built), `words` (every sentence), `day` (turns entries into what the pictures draw), `look` (the pictures), `ui`, `screens` and `styles`. `app/demo` holds the invented family, and never goes into the firmware.
+No router, chart, date or CSS library. Node 24 is needed only to build and test the app. Its source is in `app/src`: `core` (API, sync, queue, time and units), `words` (every sentence), `day` (turns entries into what the pictures draw), `look` (the pictures), `ui`, `screens` and `styles`. `app/demo` holds the invented family, and never goes into the firmware.
 
 `tools/v2.py` compresses the built folder and puts it inside the firmware, so the app and the API always match. While developing:
 
@@ -987,7 +987,7 @@ python3 tools/v2.py sim --web 8080          this computer
 python3 tools/v2.py sim --web 8080 --lan    phones on your network too
 ```
 
-**Security policy:** pages carry `default-src 'self'; img-src 'self' blob:`. The `blob:` is for photos, which the app draws from the phone's own storage. One small script is part of the page itself, and the policy names it by its hash. It picks day or night before the first paint, and it loads the page again if one of the app's files got lost on the way, which it couldn't do as a file. No other inline script runs. Setting `element.style` from a script is allowed.
+**Security policy:** pages carry `default-src 'self'; img-src 'self' blob:; frame-ancestors 'none'; base-uri 'none'; form-action 'self'`. The `blob:` is for photos, which the app draws from the phone's own storage. One small script is part of the page itself, and the policy names it by its hash. It picks day or night before the first paint, and it loads the page again if one of the app's files got lost on the way, which it couldn't do as a file. No other inline script runs. Setting `element.style` from a script is allowed.
 
 **Size,** compressed:
 
@@ -1000,47 +1000,24 @@ python3 tools/v2.py sim --web 8080 --lan    phones on your network too
 - Only the first load is waited for. The rest comes once Today is on the screen, and phones keep all of it until Clover is updated.
 - The whole firmware, app included, must stay under 2,831,155 bytes: 90 % of its slot. `tools/v2.py` checks it.
 - At most 6 requests before Today can be used.
-- On home Wi-Fi with a warm cache, the first tile works within 1 s of opening, on a four-year-old mid-range phone.
+- On home Wi-Fi with a warm cache, the buttons work within 1 s of opening, on a four-year-old mid-range phone. `[UNTESTED]`
 
 ## Order of work
 
-**Must.** v2.0 isn't released without these.
+**Everything on this page is built,** and tested on the real firmware code in a simulator.
 
-1. Phone-only setup, joining, and helper codes
-2. Today in three looks, with the sentence, the slot, the buttons and looking back
-3. Feeds, diapers, sleep, notes, medicine and temperature, with the cards reviewed
-4. Shared timers, undo, editing, back-dating, duplicate questions, While you were away
-5. The offline queue, live updates, honest save states, Catch up
-6. Night in amber and deep red
-7. The room sentence, last-day graph and lights
-8. Days in three looks, with search and the visit sheet
-9. The Book with the months' posters, firsts, letters, hearts and the dedication
-10. Copies on phones, download, and a tested restore
-11. "This is hard right now", For you, Pause Clover, Start over
-12. Moments 1, 2, 4, 5, 6 and 8, and WCAG 2.2 AA
-
-**Should.** v2.0 if ready, otherwise 2.1.
-
-1. Pump, solids, bath, tummy time, custom
-2. Growth graphs
-3. The printed book, the first year, photos, On this day
-4. Moments 3, 7 and 9, and the evening colours
-5. First days, Your turn, the helper's "How we do things"
-6. The milk shelf, week and year room history
-7. Large-screen layouts
-8. A demo that runs in any browser, with an invented family and no Clover
-9. [More than one child](#more-than-one-child)
+**Before v2.0 is released,** all of it has to be tried on a real Clover with real phones, first what's marked `[UNTESTED]`, and a pediatrician has to approve what's marked `[REVIEW]`. [The plan](plan.md#left-in-order) has the order.
 
 **Later:** translation, southern-hemisphere seasons, other apps' files, webhooks and MQTT. Siri, NFC stickers and Home Assistant need nothing from the app but [a key](connect.md#a-key-for-each-thing).
 
-**Left out on purpose:** AI, sleep prediction, community, articles, streaks, goals, badges with progress, leaderboards, percentiles, vital signs, alarms, sounds, accounts, analytics, advertising, more looks, a colour wheel, a widget board, a tally for each parent, and reminders (HTTP can't make them reliable).
+**Left out on purpose:** AI, sleep prediction, community, articles, streaks, goals, badges with progress, leaderboards, percentiles of its own, vital signs, alarms, sounds, accounts, analytics, advertising, more looks, a colour wheel, a widget board, a tally for each parent, and reminders (HTTP can't make them reliable).
 
 ## Tests
 
-- **Unit tests** (`node --test`) for the queue, sync, time, units and sentences. They read the same example replies as the C++ tests, in `tests/v2/fixtures/`.
-- **Browser tests** in Chromium, WebKit and Firefox, against the real firmware in the simulator, never a mock. Use the simulator as an HTTP proxy and open `http://clover.local/`: `localhost` counts as secure and would hide every limit of plain HTTP. Sizes: 390×664, 390×844, 320 px wide, and 200 % text.
-- **axe** on every screen in every look, by day and at night. The same test finds words that are cut off, faint or too small, and whatever there is to read or tap in the margins that a phone keeps for its camera and corners, upright and on its side.
-- **Pictures** of every look around the clock, compared by eye: an empty day, a day without sleep, 14 feeds in a day, and a sleep of 14 hours. A test also reads the contrast of every word over the sky.
+- **Unit tests** (`npm test`) for the queue, sync, time, units, sentences, and what each screen works out. `npm run test:sim` tries the core on the real firmware code, power cuts included.
+- **Browser tests** (`npm run test:browser`). `phones-…` are phones at the real firmware in the simulator, in Chromium, WebKit and Firefox. A proxy leads them there from `http://clover.local/`, because `localhost` counts as secure and would hide every limit of plain HTTP. `screens-…` open the demo page, with a pretend Clover, in Chromium and WebKit. Sizes: 320×568 to 1100×820, also sideways, and text up to 200 %.
+- **axe** on every screen in every look, by day, in the evening and at night. The same test finds words that are cut off, faint or too small, and whatever there is to read or tap in the margins that a phone keeps for its camera and corners, upright and on its side.
+- **Pictures** of every look around the clock, compared by eye after a change. The demo page shows any time, and days that are hard to draw: `?state=empty`, `nosleep` (a day without sleep) or `busy` (14 feeds). A test also reads the contrast of every word over the sky, every half hour.
 - **Cases that must pass:**
   - a batch sent twice changes nothing;
   - a receipt comes and goes, and no button moves by more than 2 px, in any look, at any size of text;
@@ -1051,7 +1028,7 @@ python3 tools/v2.py sim --web 8080 --lan    phones on your network too
   - a helper never sees letters, notes between parents, past days, growth or people;
   - a backup restored onto an erased Clover returns every entry and version, even if it was stopped halfway and repeated;
   - no health card changes with the number typed;
-  - tap counts, sizes and request counts hold.
+  - one tap logs, sizes hold, and six requests are enough for Today.
 - **By hand before release:** VoiceOver and TalkBack, and every state on this page on a real iPhone and a real Android phone.
 
 **Ready means:** two parents use it for 14 days without a lost or doubled entry, five new parents each log a feed in under 5 seconds, one-handed in the dark and with no instruction, and a pediatrician has approved every `[REVIEW]` line.
