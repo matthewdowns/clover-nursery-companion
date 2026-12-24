@@ -255,7 +255,7 @@ describe('Settings', { concurrency: 4 }, () => {
 
   test('Clover’s Wi-Fi page says that whoever is on it could read along', () => visit(phone, async (page) => {
     await open(page, 'wifi')
-    await says(page, /isn’t encrypted\. Others on this Wi.+Fi could read it\./)
+    await says(page, /isn’t encrypted, so everyone on it could read your entries\./)
   }))
 
   test('a phone goes in two steps, and the last parent’s never does', () => visit(phone, async (page) => {

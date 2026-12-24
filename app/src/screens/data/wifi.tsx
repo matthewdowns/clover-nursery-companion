@@ -39,7 +39,7 @@ function Now() {
   return (
     <Telling say={say} more={more} foot={<button class="wide chief" disabled={going} onClick={() => open(to)}>{name}</button>}>
       <Wall lit={link === 'away' || going ? 0 : waves(network?.signal ?? null)} seeking={going} />
-      {settings && (
+      {settings && link !== 'away' && (
         <Choice
           title={wifiWords.bands} value={band ?? settings.wifiBand}
           options={(['auto', '2.4', '5'] as const).map((value) => ({ value, name: wifiWords.band[value] }))}
@@ -49,7 +49,9 @@ function Now() {
           }}
         />
       )}
+      {settings && link !== 'away' && <p class="tells">{wifiWords.bandsWhy}</p>}
       {link !== 'away' && network && !going && <p class="tells">{unbroken(wifiWords.heard)}</p>}
+      {link !== 'away' && <div class="rows"><Row name={wifiWords.moving} onClick={() => open('wifi/button')} /></div>}
     </Telling>
   )
 }

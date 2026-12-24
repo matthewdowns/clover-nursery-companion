@@ -6,7 +6,7 @@
 [data-look=hills] :is(.telling > header h2, .on-page h1) { font-size: min(calc(44 * var(--px)), 19vmin); line-height: 1.05; }
 [data-look=bloom] :is(.telling > header h2, .on-page h1) { font-size: min(calc(32 * var(--px)), 14.5vmin); line-height: 1.19; }
 [data-look=blocks] :is(.telling > header h2, .on-page h1) { font-size: min(calc(39 * var(--px)), 14vmin); line-height: 1.05; }
-.telling .halves + .halves { margin-top: 8px; }
+.telling :is(.halves + .halves, .foot > .wide + .wide) { margin-top: 8px; }
 .tells { padding: 0 10px; font-size: calc(17 * var(--px)); line-height: calc(24 * var(--px)); color: var(--sheet-soft); text-wrap: pretty; }
 .telling a.wide { display: grid; place-items: center; text-decoration: none; }
 ul.tells li + li { margin-top: 7px; }
