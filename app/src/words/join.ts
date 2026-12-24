@@ -157,7 +157,7 @@ export const someoneElse = 'Someone else'
 // ---- On a parent's phone ----
 
 export const letSomeoneIn = 'Let someone in'
-export const onTheirPhone = 'Open this on their phone and tap “Ask to join”. You’ll see it here.'
+export const onTheirPhone = (either: boolean) => `Open ${either ? 'one of these' : 'this'} on their phone and tap “Ask to join”. You’ll see it here.${either ? ' Under the other one, it would have to join again.' : ''}`
 export const orAddress = (address: string) => `or ${address}`
 export const helperNeeds = 'Make a code for a helper'
 

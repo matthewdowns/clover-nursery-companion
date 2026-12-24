@@ -129,9 +129,9 @@ class Api {
   int say(const ApiRequest& request, JsonOut& out);
   int restore(const ApiRequest& request, JsonOut& out);
   // Whether the log can take this list, or anything. 200, or the refusal's status with the refusal written.
-  int allowBatch(const Json& list, JsonOut& out) const;
-  int allowWriting(JsonOut& out) const;
-  int commit(JsonOut& out);
+  int allowBatch(const ApiRequest& request, const Json& list, JsonOut& out) const;
+  int allowWriting(const ApiRequest& request, JsonOut& out) const;
+  int commit(const ApiRequest& request, JsonOut& out);
   int entries(const ApiRequest& request, JsonOut& out);
   int history(uint64_t id, const ApiRequest& request, JsonOut& out);
   int roomHistory(const ApiRequest& request, JsonOut& out);
@@ -166,7 +166,8 @@ class Api {
   bool numberTaken(const Record& record, const Result& now) const;
   // The running entry that this one can't run beside, or 0.
   uint64_t runningBeside(const Draft& entry) const;
-  bool addRunning(uint64_t id);
+  static uint8_t mostRunning(const Who& who);
+  bool addRunning(uint64_t id, uint8_t most = maxRunning);
   void dropEnded();  // From the running list, as this batch has them
   uint32_t nextNumber(uint8_t kind) const;
   // What `body` says a phone may do, over what `grant` has. Null, or what's wrong with it.

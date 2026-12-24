@@ -71,6 +71,7 @@ esp_err_t httpd_req_async_handler_complete(httpd_req_t* r);
 int httpd_send(httpd_req_t* r, const char* buf, size_t buf_len);
 esp_err_t httpd_resp_set_status(httpd_req_t* r, const char* status);
 esp_err_t httpd_resp_set_type(httpd_req_t* r, const char* type);
+esp_err_t httpd_resp_set_hdr(httpd_req_t* r, const char* field, const char* value);
 esp_err_t httpd_resp_send(httpd_req_t* r, const char* buf, ssize_t buf_len);
 esp_err_t httpd_queue_work(httpd_handle_t handle, httpd_work_fn_t work, void* arg);
 esp_err_t httpd_sess_trigger_close(httpd_handle_t handle, int sockfd);

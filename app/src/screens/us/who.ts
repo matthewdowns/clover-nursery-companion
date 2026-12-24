@@ -22,7 +22,7 @@ export async function askWho() {
 }
 
 const has = (person: number, role: PhoneInList['role']) => phones.value.some((one) => one.person === person && one.role === role)
-export const parents = computed(() => people.value.filter(({ number }) => has(number, 'parent') || !has(number, 'helper')))
+export const parents = computed(() => people.value.filter(({ number, helps }) => has(number, 'parent') || !(helps || has(number, 'helper'))))
 export const others = computed(() => parents.value.filter((one) => one.number !== me.value))
 
 export const writerOf = (one: Entry) => personAt(isTheirs(one, me.value) ? one.by : me.value)

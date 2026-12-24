@@ -28,8 +28,8 @@ function simulator() {
   return (program = said.trim().split('\n').at(-1)!.trim())
 }
 
-// Each test file is a process, and looks for ports in a stretch of its own.
-let nextPort = Number(process.env.CLOVER_PORT ?? 8180 + (process.pid % 500) * 40)
+// Each test file is a process, and looks for ports in a stretch of its own. The longest takes 44.
+let nextPort = Number(process.env.CLOVER_PORT ?? 8180 + (process.pid % 400) * 60)
 async function freePort() {
   for (;;) {
     const port = nextPort++

@@ -1,4 +1,4 @@
-// What was removed in the last 30 days, to put back. The phone keeps none of it, so Clover is asked.
+// What was removed in the last 30 days, to put back. This phone may not have heard of all of it, so Clover is asked.
 import { useEffect, useState } from 'preact/hooks'
 import type { Entry } from '../../core/index.ts'
 import { clover, items, local, nameOf, now } from '../../state.ts'

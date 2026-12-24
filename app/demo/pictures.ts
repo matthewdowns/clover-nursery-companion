@@ -1,4 +1,4 @@
-// Makes the pictures of the front page: the real app with the pretend Clover, photographed on its demo page.
+// Makes the pictures of the front page, and `app` for the app's own document: the real app with the pretend Clover, photographed on its demo page.
 //   npm run demo && node demo/pictures.ts [name ...]
 // The moving one, `tap`, needs img2webp: brew install webp, or apt install webp.
 // Each has a second one for people who read GitHub in dark colours: the same phones at ten past three in the morning.
@@ -30,6 +30,7 @@ type Time = keyof typeof times
 
 const all = (one: Omit<Shot, 'look'>): Shot[] => (['hills', 'bloom', 'blocks'] as const).map((look) => ({ look, ...one }))
 const rows: Record<string, Shot[]> = {
+  app: all({}),
   days: all({ address: 'days' }),
   twins: all({ state: 'twins' }),
   family: [{ look: 'hills', address: 'away/1797904800', night: { address: 'away/1797885000' } }, { look: 'bloom', address: 'us' }, { look: 'blocks', state: 'helper' }],

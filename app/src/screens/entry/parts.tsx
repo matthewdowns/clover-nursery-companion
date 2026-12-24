@@ -68,7 +68,7 @@ export function Details({ entry, edit, draft }: Its) {
       {entry.kind === 'solids' && shows('reaction', solids.reaction, entry.d.reaction) && (
         <>
           <Field name={solids.reaction} value={entry.d.reaction ?? ''} long first={wants('reaction')} onSave={(words) => edit({ d: { reaction: words || null } })} />
-          <HealthCard told={reaction(family.value.country)} />
+          <HealthCard told={reaction(family.value.country)} doctor />
         </>
       )}
       {entry.kind === 'pump' && <Pump entry={entry} edit={edit} draft={draft} />}

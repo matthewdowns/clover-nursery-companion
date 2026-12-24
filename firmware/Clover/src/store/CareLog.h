@@ -105,6 +105,7 @@ class CareLog {
   // Puts a version after the last one, in memory only. commit() then saves all of them, and until it
   // has, changes() and all() don't show them. Returns the seq it will have, or 0 if there's no room.
   uint32_t stage(const Draft& draft, uint32_t utc, Use use = Use::New);
+  uint32_t stagedBytes() const;
   // After anything but Yes, what was staged is dropped, except that the part of it in an earlier file
   // may have been saved. Sending the same again is safe.
   Saved commit();

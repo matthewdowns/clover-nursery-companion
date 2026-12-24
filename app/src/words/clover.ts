@@ -105,7 +105,7 @@ export function partsInside({ version, parts, power, wifi, timeQuality }: Health
     { name: 'Computer', part: 'XIAO ESP32-C5', value: version, note: 'Its version' },
     { name: 'CO₂ and climate', part: 'SEN0678', ...sensor('pod', co2 !== undefined && `${Math.round(co2)} ppm`, degrees && damp !== undefined ? `${degrees.text} ${degrees.unit}, ${Math.round(damp)}%` : undefined) },
     { name: 'Clock', part: 'DS3231', ...sensor('clock', timeQuality !== 'unknown' && clockTime(now, local), `Set by ${timeFrom[timeQuality]}`) },
-    { name: 'Air quality', part: 'SGP41', ...sensor('voc', voc !== undefined && `VOC ${Math.round(voc)}`, nox === undefined ? undefined : `NOx ${Math.round(nox)}`) },
+    { name: 'Air quality', part: 'SGP41', ...sensor('voc', !!voc && `VOC ${Math.round(voc)}`, nox ? `NOx ${Math.round(nox)}` : undefined) }, // Both begin at 1.
     power.millivolts < 1000
       ? { name: 'Charger', value: 'Not measured', ...(lit ? { note: 'So the lights stay at half.' } : {}) }
       : { name: 'Charger', value: `${(power.millivolts / 1000).toFixed(2)} V`, note: `Below 4.6 is weak.${lit && power.lightCapPercent < 100 ? ` The lights stay under ${power.lightCapPercent}%.` : ''}` },
@@ -135,6 +135,7 @@ export const wifiWords = {
   name: 'Its name, exactly as the router has it', password: 'Its password', hide: 'Hide it while I type', length: 'A Wi-Fi password is 8 to 63 characters.',
   join: 'Join', retry: 'Try again', done: 'Done', bands: 'It may use', band: { auto: 'Both bands', '2.4': '2.4 GHz', '5': '5 GHz' },
   trying: 'It can take half a minute. This phone may lose Clover until then.',
+  heard: 'What Clover and your phones tell each other isn’t encrypted. Someone on this Wi-Fi who knows how could read along.',
 } as const
 export const isOn = (ssid: string) => `Clover is on ${ssid}.`
 export const isTrying = (ssid: string) => `Clover is trying ${ssid}.`

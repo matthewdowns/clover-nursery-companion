@@ -16,7 +16,19 @@ check('from the first question to two parents in Today', async (kit) => {
     await robin.page.waitForTimeout(450) // A quick second tap doesn't answer the next question.
     await tap(robin, name)
   }
-  await answer(/Who’s this phone/, 'That’s me', 'Robin')
+  // The left flower on the wall takes each colour, and no two of them look alike there.
+  const onWall = async (work: () => Promise<void>) => {
+    let colour = ''
+    kit.board.heard = (words) => { colour ||= /plate 1 (rgbw\(.*?\)), plate 2 \1, plate 3 off/.exec(String(words))?.[1] ?? '' }
+    await work()
+    await until(() => !!colour, 'the left flower takes it', 15_000)
+    return colour
+  }
+  const shown = [await onWall(() => answer(/Who’s this phone/, 'That’s me', 'Robin'))]
+  for (const name of ['Peony', 'Cornflower', 'Iris', 'Buttercup', 'Sage', 'Marigold']) {
+    shown.push(await onWall(() => robin.page.getByRole('radio', { name: `${name}, round` }).tap()))
+  }
+  assert.equal(new Set(shown).size, 6, shown.join())
   await answer(/Pick your flower/, 'This one')
   await answer(/How should your day look/, /^Use /)
   await answer(/Who is Clover for/, 'They’re here', 'Wren')
@@ -26,6 +38,8 @@ check('from the first question to two parents in Today', async (kit) => {
   await answer(/How is Wren fed/, 'Both')
   await answer(/Is this home/, 'That’s right')
   await answer(/Who do you call/, 'Not now')
+  await answer(/Should the flowers glow/, 'Show me')
+  await kit.board.said(/flowers: plate 1 (rgbw\(12, 2, 0, 0\)), plate 2 \1, plate 3 \1, plate 4 \1/)
   await answer(/Should the flowers glow/, 'Yes, glow')
   await answer(/Keep your alarms/, 'Begin')
   await sees(robin, /Whenever you’re ready/)
@@ -86,6 +100,55 @@ check('a helper sees their page and nothing else, until a parent ends it', async
   jo.wrong.splice(0, Infinity, ...jo.wrong.filter((one) => !one.startsWith('401 '))) // Clover says so to every question.
 })
 
+check('on an iPhone, Safari lets in the app on the Home Screen, and then rests', async (kit) => {
+  const [safari, app] = [await kit.phone(), await kit.phone()]
+  await safari.page.addInitScript(() => Object.defineProperty(navigator, 'userAgent', { value: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.0 Mobile/15E148 Safari/604.1' }))
+  await safari.page.goto(`${home}#join=${await kit.board.code()}`)
+  await sees(safari, /Put Clover on your Home Screen/)
+  await safari.page.waitForTimeout(450)
+  await tap(safari, 'It’s there')
+  await sees(safari, /Now open Clover from there/)
+  await app.page.goto(home)
+  await sees(app, /Who’s there/)
+  await app.page.getByRole('textbox').fill('Robin')
+  await tap(app, 'Ask to join')
+  await sees(safari, /Robin wants to join/)
+  await tap(safari, 'Let Robin in')
+  await sees(app, /Pick your flower, Robin/)
+  await sees(safari, /^Back Now open Clover from there\. Clover Stay in Safari$/)
+})
+
+check('a helper whose phone was taken off comes back as a helper', async (kit) => {
+  const { robin, api } = await family(kit)
+  await robin.page.evaluate(() => { location.hash = '#/join/helper'; dispatchEvent(new PopStateEvent('popstate')) })
+  await sees(robin, /They can log/)
+  await robin.page.getByRole('dialog').getByRole('textbox').fill('Jo')
+  await tap(robin, 'Make the code')
+  await sees(robin, /Jo’s code/)
+  const jo = await kit.phone()
+  await jo.page.goto(`${home}#join=${(await robin.page.locator('.letin .code').innerText()).replace(/\D/g, '')}`)
+  await sees(jo, /Hello, Jo\./)
+  await sees(robin, /Jo is in/)
+  await sees(robin, /^(?!.*Jo is in)/)
+  const helper = async () => (await api.access()).phones.find((one) => one.role === 'helper')
+  const { phone, person } = (await helper())!
+  await api.removePhone(phone)
+
+  await sees(jo, /isn’t on Clover anymore/)
+  await tap(jo, 'Ask to join')
+  await jo.page.getByRole('textbox').fill('Jo')
+  await jo.page.waitForTimeout(450)
+  await tap(jo, 'Ask to join')
+  await sees(robin, /Jo would like to join/)
+  await tap(robin, 'Look')
+  await tap(robin, 'Let Jo in')
+  await sees(robin, /They can log/) // It isn't a parent's phone that comes in with one tap.
+  await tap(robin, 'Let Jo in')
+  await sees(jo, /Hello, Jo\./)
+  assert.equal((await helper())?.person, person) // Jo is still the same person.
+  jo.wrong.length = 0 // Clover said that this phone was taken off.
+})
+
 check('when one parent answers at the door, the other one’s phone says so', async (kit) => {
   const { robin, ash } = await family(kit)
   const jo = await kit.phone()
@@ -99,6 +162,7 @@ check('when one parent answers at the door, the other one’s phone says so', as
     await sees(one, /Jo wants to join/)
   }
   await tap(ash, 'Don’t let them in')
+  await sees(ash, /clover\.local or 192\.168\.1\.50 Open one of these on their phone and tap “Ask to join”\. You’ll see it here\. Under the other one, it would have to join again\./)
   await sees(jo, /Not this time/)
   await sees(robin, /That phone isn’t waiting anymore/)
 

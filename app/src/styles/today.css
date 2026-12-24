@@ -4,6 +4,9 @@
 .today header button { pointer-events: auto; text-align: left; }
 .today header button, .fed .baby { position: relative; }
 .today header button:last-child:not(:first-child) { text-align: right; }
+.today header .baby b + span { white-space: nowrap; }
+button.room:not(.lit) .flower { visibility: hidden; }
+button.room .flower { width: .95em; height: auto; margin-right: .3em; vertical-align: -.1em; color: var(--lit, currentColor); }
 .today header button::before { content: ''; position: absolute; inset: -12px -14px; } /* The finger gets more room than the words take. */
 .today .words { position: relative; pointer-events: none; }
 .today .words :is(.lead, .big) { display: block; }
@@ -101,6 +104,8 @@
 [data-hand=left] .tiles { grid-template-columns: var(--right-tile, 1fr) var(--left-tile, 1fr); }
 [data-hand=left] .tiles .tile:first-child { order: 1; }
 [data-hand=left] .receipt { padding: 2px 14px 2px 6px; }
+[data-look=blocks][data-hand=left] :is(.today, .quilt, .slot, .today .buttons) > * { direction: ltr; }
+[data-look=blocks][data-hand=left] :is(.today, .quilt, .slot, .today .buttons) { direction: rtl; }
 
 .tabs { position: absolute; z-index: 1; inset: auto 0 0; height: calc(var(--tabs) + var(--bottom)); padding: 0 16px var(--bottom); display: flex; justify-content: space-around; align-items: center; color: var(--tab); }
 .tabs button { position: relative; flex: 0 1 74px; min-height: 46px; display: grid; justify-items: center; align-content: center; gap: 1px; font-weight: 600; font-size: calc(13 * var(--px)); line-height: calc(15 * var(--px)); border-radius: 16px; }

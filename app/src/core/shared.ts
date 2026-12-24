@@ -62,11 +62,12 @@ export interface Person {
   name: string // Empty until somebody writes one
   colour: FlowerColour
   shape: FlowerShape
+  helps: boolean // They came as a helper. Clover itself forgets that along with their phone.
 }
 
 // Until somebody picks a flower, it follows from the number, so two people never start with the same one.
 export function personOf(entry: Entry<'person'>): Person {
-  const { name, colour, shape } = membersOf(entry)
+  const { name, colour, shape, helps } = membersOf(entry)
   const number = entry.d.number ?? 0
   const nth = Math.max(0, number - 1)
   return {
@@ -75,6 +76,7 @@ export function personOf(entry: Entry<'person'>): Person {
     name: textOf(name),
     colour: oneOf(colour, flowerColours) ?? flowerColours[nth % flowerColours.length]!,
     shape: oneOf(shape, flowerShapes) ?? flowerShapes[nth % flowerShapes.length]!,
+    helps: helps === true,
   }
 }
 

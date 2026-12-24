@@ -7,8 +7,6 @@ import { age, ago, clockTime, correctedAge, fullDate, lengthPieces, since, when,
 import { feedSentence, ready, sleepSentence, type Here, type Say } from './today.ts'
 
 export const greeting = (name: string) => (name ? `Hello, ${name}.` : 'Hello.')
-// Until they have tapped something
-export const hint = ['Tap it when it happens.', 'You can always take it back.']
 
 export const helper = {
   call: 'Call', wet: 'Wet diaper', dirty: 'Dirty diaper', asleep: 'Asleep now', awake: 'Woke up',

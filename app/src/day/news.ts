@@ -6,12 +6,13 @@ import { isQuiet, type Quiet } from './night.ts'
 
 export type News = { id: string } & (
   | { is: 'turn'; turn: Entry<'turn'> }
-  | { is: 'sleepy' } // In a feed of yours at night, and where to fall asleep matters
+  | { is: 'sleepy'; feed: string } // In a feed of yours at night, and where to fall asleep matters
   | { is: 'latest'; entry: Entry } // At night, only the last thing someone else did
   | { is: 'slept'; entries: Entry[]; from: number; to: number; by?: number | undefined } // `by` was the only one up, and it wasn't you.
   | { is: 'away'; entries: Entry[]; from: number }
   | { is: 'back' }
   | { is: 'out' } // Nobody logged a thing for some hours of the day.
+  | { is: 'filling'; filled: number } // Once full, Clover saves nothing new.
   | { is: 'pinned'; note: Entry<'note'> }
   | { is: 'letter'; letter: Entry<'letter'>; toYou: boolean }
   | { is: 'heart'; heart: Entry<'heart'> }
@@ -41,6 +42,7 @@ export interface Facts {
   zone: Zone
   child: Child | undefined
   paused: boolean // The family asked for no ages, memories or kind words.
+  filled: number // How much of Clover's storage is, from 0 to 1
 }
 type Rule = (facts: Facts) => News | undefined
 
@@ -91,9 +93,11 @@ const turn: Rule = ({ entries, me, now }) => {
   return takenAt && now - takenAt < 2 * HOUR ? { is: 'taken', id: `taken:${one.id}`, turn: one } : undefined
 }
 
-// Once a night. A night is counted by the noon before it.
-const sleepy: Rule = ({ entries, me, now, zone }) =>
-  entries.some((one) => one.kind === 'breast' && one.running && one.by === me) ? { is: 'sleepy', id: `sleepy:${dayNumber(now - DAY / 2, zone)}` } : undefined
+// In one feed a night. A night is counted by the noon before it.
+const sleepy: Rule = ({ entries, me, now, zone }) => {
+  const feed = entries.find((one) => one.kind === 'breast' && one.running && one.by === me)
+  return feed && { is: 'sleepy', id: `sleepy:${dayNumber(now - DAY / 2, zone)}`, feed: feed.id }
+}
 
 // Today's own sentence is about the last feed, and says who gave it.
 const saidAbove = (entries: readonly Entry[]) => entries.find((one) => isFeed(one.kind))
@@ -132,6 +136,10 @@ const out: Rule = ({ entries, visit, zone, quiet }) => {
   for (let utc = last; utc < visit.at; utc += HOUR / 4) if (!isQuiet(utc, zone, quiet)) empty += HOUR / 4
   return empty >= 3 * HOUR ? { is: 'out', id: `out:${visit.from}` } : undefined
 }
+
+export const nearly = 0.8
+// Said again with each twentieth, which takes a month or more
+const filling: Rule = ({ filled }) => (filled >= nearly && filled < 1 ? { is: 'filling', id: `filled:${Math.floor(filled * 20)}`, filled } : undefined)
 
 // It's there every day until it's no longer pinned.
 const pinned: Rule = ({ entries, now, zone }) => {
@@ -193,7 +201,7 @@ const kind: Rule = ({ now, zone }) => {
 }
 
 const byNight: readonly Rule[] = [turn, sleepy, letter, latest]
-const byDay: readonly Rule[] = [turn, written, (facts) => slept(facts) ?? away(facts), (facts) => (written(facts) ? undefined : pinned(facts)), out, letter, heart, month, firstDay, settled, thisDay, kind]
+const byDay: readonly Rule[] = [turn, written, (facts) => slept(facts) ?? away(facts), (facts) => (written(facts) ? undefined : pinned(facts)), out, filling, letter, heart, month, firstDay, settled, thisDay, kind]
 const cheerful = new Set<Rule>([letter, month, settled, thisDay, kind])
 
 export function newsOf(given: Facts): News[] {

@@ -545,6 +545,12 @@ uint32_t CareLog::stage(const Draft& draft, uint32_t utc, Use use) {
   return 0;
 }
 
+uint32_t CareLog::stagedBytes() const {
+  uint32_t bytes = 0;
+  for (uint32_t s = 0; s < segmentCount_; ++s) bytes += segments_[s].staged - segments_[s].saved;
+  return bytes;
+}
+
 CareLog::Saved CareLog::commit() {
   for (uint32_t s = 0; s < segmentCount_; ++s) {
     Segment& segment = segments_[s];

@@ -135,7 +135,7 @@ export function offSay({ role, waiting }: Pick<PhoneInList, 'role' | 'waiting'>,
   if (waiting) return 'The code stops working.'
   if (role === 'key') return `${name} can’t do anything here from then on. What it logged stays.`
   if (mine) return 'This phone can’t see or log anything new then. All you wrote stays on Clover. To come back, ask to join again.'
-  return `It can’t see or log anything new then. What ${name} wrote stays. To come back, ${role === 'helper' ? 'they need a new code' : 'they ask to join again'}.`
+  return `It can’t see or log anything new then${role === 'parent' ? ', but it keeps the copy it has' : ''}. What ${name} wrote stays. To come back, ${role === 'helper' ? 'they need a new code' : 'they ask to join again'}.`
 }
 
 // ---- What we track ----

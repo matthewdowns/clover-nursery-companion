@@ -21,7 +21,7 @@ function facts(change: Partial<Facts> = {}): Facts {
   const visit = { from: at('22T13:00'), at: at('22T14:00') }
   return {
     entries: [], visit, now: (change.visit ?? visit).at, me: robin, people: [{ number: robin, name: 'Robin' }, { number: ash, name: 'Ash' }],
-    night: false, quiet: { quietStartMinute: 19 * 60, quietEndMinute: 7 * 60 }, zone, child: wren, paused: false,
+    night: false, quiet: { quietStartMinute: 19 * 60, quietEndMinute: 7 * 60 }, zone, child: wren, paused: false, filled: 0.3,
     ...change, ...(change.entries ? { entries: [...change.entries].sort((a, b) => b.at - a.at) } : {}),
   }
 }
@@ -42,6 +42,12 @@ test('no word in them judges, urges or shouts', () => {
     assert.doesNotMatch(one, /!|\bshould\b|\bonly\b|\bmissed\b|great job|well done|mom|dad/i)
     assert.ok(one.length <= 84, one)
   }
+})
+
+test('a Clover that fills up says so by day, and again with each twentieth', () => {
+  assert.deepEqual([0.79, 0.8, 0.849, 0.85, 1].map((filled) => newsOf(facts({ filled })).find((one) => one.is === 'filling')?.id), [undefined, 'filled:16', 'filled:16', 'filled:17', undefined])
+  assert.deepEqual(words({ filled: 0.81 })[0], { words: 'Clover is 81% full.', open: 'data' })
+  assert.deepEqual(kinds({ filled: 0.81, night: true }), [])
 })
 
 test('the first visit after a night tells what happened in it', () => {

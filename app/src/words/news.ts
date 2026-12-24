@@ -108,6 +108,7 @@ export function newsWords(news: News, { nameOf, itemOf = () => '', baby, whose =
     }
     case 'back': return { words: 'Lovely to see you.' }
     case 'out': return { words: 'Been out? Add the day in one go.', open: 'catchup' }
+    case 'filling': return { words: `Clover is ${Math.floor(news.filled * 100)}% full.`, open: 'data' }
     case 'pinned': return { words: news.note.note ?? '', open: `entry/${news.note.id}` }
     case 'letter': return { words: news.toYou ? `A letter from ${by(news.letter)}.` : `A letter to ${news.letter.d.to || baby} has opened.`, open: `letter/${news.letter.id}` }
     case 'heart': return { words: news.heart.d.text ? `${by(news.heart)}: “${news.heart.d.text}”` : `A heart from ${by(news.heart)}.`, open: `heart/${news.heart.id}` }

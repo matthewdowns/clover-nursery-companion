@@ -81,7 +81,7 @@ export function PickFlower({ done }: Step) {
   }, [colour, lights])
   const save = () => {
     void saveMe({ colour, shape })
-    if (lights) light(colour, { flower: 'both', level: 25, seconds: 3, after: 0 })
+    if (lights) light(colour, { flower: 'both', seconds: 3, after: 0 })
     done()
   }
   const title = pickFlower(person?.name ?? '')

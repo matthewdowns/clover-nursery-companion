@@ -2,6 +2,7 @@
 // docs/v2/api.md.
 import { ApiError, type Api, type ErrorCode } from './api.ts'
 import type { Tx } from './db.ts'
+import { latestTime } from './kinds.ts'
 import { activeChanges, byEntry, seen } from './model.ts'
 import type { Entry, Settings, You } from './types.ts'
 
@@ -222,11 +223,15 @@ const isObject = (value: unknown): value is Record<string, unknown> =>
 
 const isId = (value: unknown): value is string => typeof value === 'string' && /^[0-9a-f]{16}$/.test(value)
 
+// Null for what no Clover has ever written. Anybody may have made the file, and a time that no calendar has would stop the
+// page that shows it.
 export function versionIn(value: unknown): Entry | null {
   if (!isObject(value) || !isId(value.id)) return null
-  const whole = (one: unknown, least: number) => Number.isInteger(one) && (one as number) >= least
-  if (!whole(value.rev, 1) || !whole(value.at, 0) || !Number.isInteger(value.zone)) return null
-  if (value.kind !== null && typeof value.kind !== 'string') return null
+  const whole = (one: unknown, least: number, most = Infinity) => Number.isInteger(one) && (one as number) >= least && (one as number) <= most
+  const { end = 0, child = [], note = '' } = value
+  if (!whole(value.rev, 1) || !whole(value.at, 0, latestTime) || !whole(end, 0, latestTime) || !Number.isInteger(value.zone)) return null
+  if (!Array.isArray(child) || typeof note !== 'string') return null
+  if (value.kind !== null && (typeof value.kind !== 'string' || value.kind in {})) return null // "constructor" is in every table.
   const { seq: _, short: _short, ...rest } = value // Clover gives it a new place.
   return { by: 0, phone: 0, ...rest, d: isObject(value.d) ? value.d : {} } as unknown as Entry
 }

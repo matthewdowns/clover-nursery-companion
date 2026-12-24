@@ -13,9 +13,10 @@ import { mainName, type Here } from '../../words/today.ts'
 import { diaper, fallAsleep, fix, receipts, wakeUp, wordsFor } from '../today/acts.ts'
 import { short } from '../today/blocks.tsx'
 import { feedsOf, press } from '../today/dock.tsx'
-import { Greeting, Keys, Resting } from './hero.tsx'
+import { shown } from '../today/slot.tsx'
+import { Greeting, Keys, Resting, sayings } from './hero.tsx'
 import { others } from './keys.ts'
-import { drawRidges } from './ridges.ts'
+import { besides, drawRidges } from './ridges.ts'
 
 const Said = ({ lead, pieces, ago, big }: Fact) => (
   <p class="howlong">
@@ -84,15 +85,19 @@ function hills(canvas: HTMLCanvasElement): Paint {
   return (ctx, w, h) => {
     const words = [...hero.querySelectorAll<HTMLElement>('h1 > span, .slot')]
     const [right, bottom] = [Math.max(...words.map((one) => one.offsetLeft + one.offsetWidth)), Math.max(...words.map((one) => one.offsetTop + one.offsetHeight))]
+    // The room is a short word, and leaves the sun its place. What else can be said there doesn't.
+    const said = hero.querySelectorAll(`h1 > span, ${hero.querySelector('.resting') && !sayings.value.length ? '.resting > span' : '.slot'}`)
+    const middle = canvas.getBoundingClientRect().left + w * besides
+    const sun = [...said].map((one) => one.getBoundingClientRect()).every((one) => one.right < middle - 34 || one.left > middle + 34)
     drawRidges(ctx, {
-      w, h, words: { right, bottom }, full: true, ground: h + 60, hour: hours.value % 24, night: night.value ? 1 : 0, red: choices.value.night === 'red', rise: 1,
+      w, h, words: { right, bottom }, full: true, sun, ground: h + 60, hour: hours.value % 24, night: night.value ? 1 : 0, red: choices.value.night === 'red', rise: 1,
       ridges: [...hero.querySelectorAll<HTMLElement>('.kid')].map((one) => ({ y: one.offsetTop, ago: undefined, high: 0.62, breath: 0 })),
     })
     return false
   }
 }
 function Land() {
-  const canvas = usePicture(hills, { watch: () => [light.value, Math.floor(hours.value * 4), shelves.value], beside: 'h1, .kid' })
+  const canvas = usePicture(hills, { watch: () => [light.value, Math.floor(hours.value * 4), shelves.value, sayings.value.length, shown.value?.is], beside: 'h1, .kid' })
   return <canvas ref={canvas} aria-hidden="true" />
 }
 

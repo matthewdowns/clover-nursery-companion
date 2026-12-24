@@ -32,6 +32,8 @@ class Web {
   bool begin();
   httpd_handle_t server() const { return server_; }
   void serve();
+  // For another module's route: false if the request came under a name that isn't this board's, and has its answer.
+  bool meant(httpd_req_t* request);
   // address: this board's own on home Wi-Fi, such as "192.168.1.50", or "".
   void tick(uint32_t now, const char* address);
   uint8_t streams() const;

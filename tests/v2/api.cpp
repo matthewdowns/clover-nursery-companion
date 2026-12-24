@@ -131,7 +131,7 @@ void phoneTests() {
     board::nvsWritesLeft = -1;
     assert(access.stillIn(301, 0));
     // The longest name there is, and what it may do, come back after a restart. Its role never changes.
-    Access::Grant longest = grantOf(Role::Parent, maxPeople, UINT32_MAX, UINT32_MAX);
+    Access::Grant longest = grantOf(Role::Parent, maxPeople, ~mayNoMore, UINT32_MAX);
     memset(longest.name, 'x', Access::nameBytes);
     longest.name[Access::nameBytes] = '\0';
     assert(access.change(301, longest) == Outcome::Done);
@@ -139,7 +139,7 @@ void phoneTests() {
     again.begin();
     Access::Phone phone;
     assert(again.find(301, 0, phone) && phone.grant.role == Role::Helper && phone.grant.person == maxPeople);
-    assert(phone.grant.may == UINT32_MAX && phone.grant.ends == UINT32_MAX && strlen(phone.grant.name) == Access::nameBytes);
+    assert(phone.grant.may == ~mayNoMore && phone.grant.ends == UINT32_MAX && strlen(phone.grant.name) == Access::nameBytes);
   }
   // A list that can't be read is not an empty one.
   Access::Code code;
@@ -387,6 +387,13 @@ void endingTests() {
   const string token = clover.token;
   assert(jo.role == Role::Helper && clover.access.stillIn(jo.phone, 1798039999) && !clover.access.stillIn(jo.phone, 1798040000));
   clover.setTime(1798040000, TimeQuality::Clock);
+  // After a power cut without the clock chip, Clover doesn't know the time. Whoever was out by then stays out, even if it
+  // never asked since. Another phone's request is enough.
+  clover.known("0123456789abcdef0123456789abcdef");
+  Access cut;
+  cut.begin();
+  assert(cut.who(token.c_str(), 0, 0).ended && !cut.stillIn(jo.phone, 0));
+  assert(cut.who(token.c_str(), 0, 1798039999).role == Role::Helper);  // Unless the time it had was wrong
   const Who over = clover.known(token.c_str());
   assert(over.role == Role::None && over.ended && clover.get("now", over) == 401 && clover.says("\"ended\""));
   assert(clover.get("hello", over) == 200 && clover.says("\"you\":null,\"ended\":true"));
@@ -952,6 +959,43 @@ void fullTests() {
     for (int i = 0; i < 100; ++i) assert(clover.save(only("remove", idOf(1000 + i).c_str())) == "saved");
     for (uint32_t i = 0; i < 3; ++i) assert(clover.save(only("remove", idOf(i).c_str())) == "saved");
   }
+}
+
+// A lost sticker, or an automation gone wrong, writes as much as it can.
+void floodTests() {
+  board::blank();
+  Home clover;
+  auto key = [&](const char* may) {
+    assert(clover.post("access/key", string(R"({"name":"Sticker","may":)") + may + "}") == 200);
+    return clover.known(clover.member("key").c_str());
+  };
+  const Who lost = key(R"(["note","bath"])"), other = key(R"(["diaper"])");
+  const string note = "\"kind\":\"note\",\"note\":\"" + string(900, 'x') + "\"";
+  const auto floods = [&](uint32_t from) {
+    uint32_t count = 0;
+    string word;
+    while ((word = clover.save(create(idOf(from + count).c_str(), note.c_str()), lost)) == "saved") ++count;
+    assert(word == "429" && clover.retryAfter == 60 && clover.says("Too much was logged this way"));
+    return count;
+  };
+  const uint32_t first = floods(0);
+  assert(first > 60 && first < 75);
+  assert(clover.post("log", R"({"what":"note","text":"More"})", lost) == 429 && clover.says("Use the app"));
+  // Everybody else goes on.
+  assert(clover.save(create(a, R"("kind":"diaper")"), other) == "saved" && clover.save(create(b, note.c_str())) == "saved");
+  clover.now += 86400000;
+  const uint32_t next = floods(first);
+  assert(next > 14 && next < 20);
+
+  // Nor can it keep a feed from starting.
+  clover.now += 2 * 86400000;
+  string word;
+  uint32_t baths = 0;
+  while ((word = clover.save(create(idOf(1000 + baths).c_str(), R"("kind":"bath","running":true)"), lost)) == "saved") ++baths;
+  assert(word == "full" && baths == 32);
+  const string bath = idOf(2000), run = edit(bath.c_str(), 1, R"({"running":true})");
+  assert(clover.save(create(bath.c_str(), R"("kind":"bath","end":1798000060)"), lost) == "saved" && clover.save(run, lost) == "full");
+  assert(clover.save(create(c, R"("kind":"breast","running":true,"d":{"sides":[{"side":"left","at":1798000000}]})")) == "saved");
 }
 
 void damagedTests() {
@@ -2685,6 +2729,7 @@ int main() {
   pagingTests();
   aheadTests();
   fullTests();
+  floodTests();
   damagedTests();
   restoreTests();
   droppedTests();

@@ -121,10 +121,14 @@ export function around({ at, end }: Span, now: number): [number, number] {
 
 export const repeats: ReadonlySet<Kind> = new Set<Kind>(['breast', 'bottle', 'tube', 'solids', 'diaper', 'sleep', 'bath', 'tummy', 'custom'])
 
-// The same again, now. What lasted ends now, and what was only true of the first one stays behind.
+// The same again, now. What lasted ends now, and what was only true of the first one stays behind. In whole minutes, so
+// that by the clock it's as long as the first.
 export function again(one: Entry, now: number): NewEntry {
-  const later = now - (one.end ?? one.at)
+  const { end } = one
+  const minute = (utc: number) => Math.floor(utc / 60) * 60
+  const later = end === undefined ? now - one.at : minute(now) - minute(end)
+  const moved = (utc: number) => (end === undefined ? utc : minute(utc)) + later
   const { reaction: _, from: __, ...d } = one.d as Record<string, unknown>
-  if (one.kind === 'breast') d.sides = one.d.sides?.map((side) => ({ ...side, at: side.at + later, end: (side.end ?? one.end ?? one.at) + later }))
-  return { kind: one.kind, at: one.at + later, ...(one.end === undefined ? {} : { end: now }), d } as NewEntry
+  if (one.kind === 'breast') d.sides = one.d.sides?.map((side) => ({ ...side, at: moved(side.at), end: moved(side.end ?? end ?? one.at) }))
+  return { kind: one.kind, at: moved(one.at), ...(end === undefined ? {} : { end: moved(end) }), d } as NewEntry
 }

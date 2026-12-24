@@ -227,6 +227,11 @@ describe('Settings', { concurrency: 4 }, () => {
     assert.equal(await page.evaluate(() => (window.demo as Demo).clover.held.value.length), 0) // Nobody is asked which one to keep.
   }))
 
+  test('Clover’s Wi-Fi page says that whoever is on it could read along', () => visit(phone, async (page) => {
+    await open(page, 'wifi')
+    await says(page, /isn’t encrypted\. Someone on this Wi.+Fi who knows how could read along\./)
+  }))
+
   test('a phone goes in two steps, and the last parent’s never does', () => visit(phone, async (page) => {
     await open(page, 'settings/person/2')
     const phones = () => page.evaluate(() => (window.demo as Demo).home.phones.places.map((one) => one.phone))
@@ -330,5 +335,15 @@ describe('Settings', { concurrency: 4 }, () => {
     await tap(page, 'Take it back')
     await page.waitForTimeout(400)
     assert.equal(await key(), undefined)
+  }))
+
+  test('when a sensor has stopped, the drawing has one red flower, as Clover has when its button is pressed', () => visit(phone, async (page) => {
+    await open(page, '')
+    await page.evaluate(() => { (window.demo as Demo).home.sensors = 'old' })
+    await go(page, 'clover')
+    await says(page, /have stopped/)
+    const [left, right, sensor] = await Promise.all(['.glow-left rect', '.glow-right rect', '.drawn .bad'].map((one) => sheet(page).locator(one).first().evaluate((it) => getComputedStyle(it).fill)))
+    assert.equal(left, sensor)
+    assert.notEqual(right, sensor)
   }))
 })

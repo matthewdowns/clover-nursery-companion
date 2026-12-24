@@ -255,7 +255,7 @@ GET  /api/update   → {"nonce":"<32 hex digits>","space":<bytes in the app slot
 POST /api/update   the raw image, with X-Update-Size, X-Update-SHA256 and X-Update-Proof
 ```
 
-1. **Prove the sender.** The board issues a random 16-byte nonce from the hardware random number generator. It works once, for 10 minutes, and a new one replaces it. The sender returns:
+1. **Prove the sender.** The board issues a random 16-byte nonce from the hardware random number generator. It works once, for 10 minutes. Whoever asks within the first five gets the same one, and a wrong proof doesn't use it up, so nobody on the network can spoil an update. The sender returns:
 
    `HMAC-SHA256(key, nonce ‖ image SHA-256 ‖ image size as 4 bytes, little-endian)`
 
@@ -358,7 +358,7 @@ The [API](api.md) and the app's page. `tools/v2.py` puts the [app](../../app/REA
 
 ### Console
 
-A plain-text console runs over the XIAO's USB port. Whoever can plug Clover into a computer could erase it anyway, so the console needs no password. A program that has the port open and stops reading, such as a terminal after Ctrl-S, holds the main loop for 0.4 s at most. What Clover says after that is dropped until the program reads again.
+A plain-text console runs over the XIAO's USB port. Whoever can plug Clover into a computer could erase it anyway, or read all of its flash, which isn't encrypted, so the console needs no password. A program that has the port open and stops reading, such as a terminal after Ctrl-S, holds the main loop for 0.4 s at most. What Clover says after that is dropped until the program reads again.
 
 | Command | Does |
 | --- | --- |

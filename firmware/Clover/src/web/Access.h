@@ -25,6 +25,8 @@ enum class Role : uint8_t { None, Helper, Parent, Key };
 constexpr uint32_t mayRoom = 1u << 28;    // See the room. Every helper may.
 constexpr uint32_t mayCare = 1u << 29;    // See the last feed, diaper and sleep. Every helper may.
 constexpr uint32_t mayLights = 1u << 30;
+// Its time was up once, by a time that Clover knew. That's all there is to go by after a power cut without the clock chip.
+constexpr uint32_t mayNoMore = 1u << 31;
 
 struct Who {
   Role role = Role::None;
@@ -103,7 +105,7 @@ class Access {
   void begin();
   // hasEntries: the family log holds something, or something unreadable.
   State state(bool hasEntries) const;
-  // utc: now, or 0 if it isn't known. A helper's end then can't be judged, and it stays in.
+  // utc: now, or 0 if it isn't known. A helper's end then can't be judged, and it stays in unless it was out before.
   Who who(const char* token, uint32_t now, uint32_t utc);
   // Whether this phone is still let in, for a stream that began earlier.
   bool stillIn(uint32_t phone, uint32_t utc) const;
@@ -135,6 +137,11 @@ class Access {
   Outcome invite(const Grant& grant, uint32_t utc, Code& code, Who& who);
   Outcome change(uint32_t phone, const Grant& grant);  // All but its role
   Outcome remove(uint32_t phone);
+  // What a helper's phone or a key wrote lately, in bytes, with these. One is forgotten every five seconds. Nobody
+  // comes near the most by hand, but a lost sticker or an automation gone wrong would fill the log.
+  static constexpr uint32_t wroteMost = 65536;
+  static constexpr uint32_t wroteMs = 5000;
+  uint32_t wrote(uint32_t phone, uint32_t now, uint32_t bytes = 0);
   // The phone in this place, from 0 to maxPlaces - 1. False if there's none.
   bool at(uint8_t place, uint32_t utc, Phone& out) const;
   bool find(uint32_t phone, uint32_t utc, Phone& out) const;
@@ -160,6 +167,8 @@ class Access {
     Grant grant;
     bool seen = false;
     uint32_t seenAt = 0;
+    uint32_t wrote = 0;
+    uint32_t wroteAt = 0;
   };
   struct Handover {
     Code code = "";
@@ -182,6 +191,7 @@ class Access {
   State stateLocked(bool hasEntries) const;
   Request* requestLocked(uint32_t id, uint32_t now);
   void firstUse(uint32_t phone);
+  void noteEnds(uint32_t utc);
 
   mutable std::mutex lock_;
   Place places_[maxPlaces];

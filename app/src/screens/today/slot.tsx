@@ -6,7 +6,7 @@ import { useLayoutEffect, useRef } from 'preact/hooks'
 import { nameInView, numberInView, several, shelved, shelves, whose } from '../../children.ts'
 import { isFeed, maybeForgotten, type Entry, type Kind, type Side } from '../../core/index.ts'
 import { otherSide, sideOf } from '../../day/log.ts'
-import { canChange, clover, feeding, items, local, may, nameOf, now, say } from '../../state.ts'
+import { canChange, clover, feeding, items, local, may, nameOf, now } from '../../state.ts'
 import { Icon, type IconName } from '../../ui/icons.tsx'
 import { go, open, place } from '../../ui/route.ts'
 import { asks, atTheDoor, goingOn, onSide, sameQuestion, sideQuestion, stillQuestion, switchTo } from '../../words/slot.ts'
@@ -35,7 +35,7 @@ const younger = (made: number, seconds: number) => performance.now() - made < se
 const itsName = () => (several.value ? nameInView.value : '')
 const unanswered = (id: string) => (answered.value.get(id) ?? 0) < now.value
 
-const shown = computed((): Shown | undefined => {
+export const shown = computed((): Shown | undefined => {
   void now.value
   if (refusal.value && younger(refusal.value.made, 20)) return { is: 'refusal', words: refusal.value.words }
   if (asking.value?.of === numberInView.value) return { is: 'side' }
@@ -156,7 +156,7 @@ export function Slot({ children, apart = false }: { children?: ComponentChildren
   })
   return (
     <div class="slot" ref={box} onClickCapture={() => { pressed.current = true }}>
-      {what ? <><Row key={key} what={what} />{what.is === 'note' && children}</> : children ?? (say.value.time && <p class="line looking">{say.value.more}</p>)}
+      {what ? <><Row key={key} what={what} />{what.is === 'note' && children}</> : children}
     </div>
   )
 }

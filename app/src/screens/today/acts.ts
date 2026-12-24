@@ -33,7 +33,7 @@ export async function keep(did: Did, work: Promise<Outcome>, taught?: Taught): P
     back.value = 0
     refusal.value = undefined
     leaveReceipt(placeFor(done.receipt.after), { did, id: done.id, entry: done.receipt.after, undo: done.receipt, made: made(), asleep: slept && did === 'started', taught })
-    if (!night.value) navigator.vibrate?.(8)
+    if (!night.value) navigator.vibrate?.(10)
   } else {
     refusal.value = { words: refused(done), made: running() }
   }
