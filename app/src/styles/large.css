@@ -10,7 +10,7 @@
 [data-size=large] .receipt > .icon { display: none; }
 @media (max-height: 700px) { [data-size=large] .receipt b { display: inline; } [data-size=large] .receipt small { display: inline-block; } }
 [data-size=large] .receipt :is(p, .about) { flex-basis: 100%; margin: 0; }
-[data-size=large] .receipt .about { position: relative; min-height: 0; }
+[data-size=large] .receipt .about { position: relative; min-height: 32px; }
 [data-size=large] .receipt .about::before { content: ''; position: absolute; inset: -8px -8px -4px -16px; } /* Tall enough for a thumb */
 /* By the width it has, so that its words keep to their lines and nothing above it moves */
 [data-size=large] .receipt b { font-size: clamp(13px, 7.4cqw, calc(17 * var(--px))); line-height: 1.24; }
