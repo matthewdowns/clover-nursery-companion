@@ -51,10 +51,10 @@ export function hills(canvas: HTMLCanvasElement): Paint {
     const under = words.offsetTop + words.offsetHeight
     // On a small phone the words take the room of the land, so there it lies lower, behind the slot.
     const base = within ? floor : beside ? floor - 40 : Math.max(floor - 9, Math.min(under + 48, foot - 32))
-    // The sun comes up once the baby is there.
+    // Once the baby is there, the sky goes to the hour before sunrise, and the sun comes up from there to where it is.
     const dawn = moves.follow('dawn', expecting.value ? 1 : 0, time, 3200)
     drawHills(ctx, {
-      w, h, words: under, clear, base, under: base + 26, now: t, at, sky: lerp(((at % 24) + 24) % 24, beforeSunrise, dawn), dot: 1 - dawn,
+      w, h, words: under, clear, base, under: base + 26, now: t, at, sky: lerp(((at % 24) + 24) % 24, beforeSunrise, Math.sin(Math.PI * dawn)), dot: 1 - dawn,
       night: moves.follow('night', night.value ? 1 : 0, time, fading.value), red: choices.value.night === 'red', rise: moves.at('rise', time, 1), land: is.land, past: is.past,
       lights: is.lights, labels: moves.follow('labels', empty.value ? 1 : 0, time, 220) * (left === right ? 1 : 0), clock: (one) => clock(line.value.utc(one), local.value),
     })

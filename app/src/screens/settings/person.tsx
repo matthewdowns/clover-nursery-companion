@@ -62,7 +62,7 @@ export function PersonPage({ of }: { of: string }) {
       <Kept of="name" />
       <div class={`portrait ${isHere(number) ? 'here' : ''}`} data-flower={colour}>
         <Lamp shape={shape} />
-        {number === me.value && <button class="quiet" onClick={() => open('settings/look')}>{words.flower}</button>}
+        {number === me.value && <button class="quiet" onClick={() => open('settings/look/flower')}>{words.flower}</button>}
         {(helper?.ends || helper?.ended) && <p>{helper.ended ? (helper.waiting ? words.expired : words.over) : `${words.helps} ${lower(untilSay(helper.ends, now.value, local.value))}`}</p>}
       </div>
       <p class="aside">{reached.value ? itself : words.away}</p>

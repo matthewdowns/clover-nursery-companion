@@ -31,7 +31,7 @@ export const rightNow: Piece = { n: 'Just now', unit: '' }
 const plain = (big: string): Say => ({ lead: '', pieces: [], ago: false, big, more: '', time: false })
 // What stands on the buttons
 export const keys = {
-  bottle: 'Log bottle', wet: 'Wet', dirty: 'Dirty', asleep: 'Start sleep', awake: 'End sleep', add: 'Add', start: 'Start', stop: 'End', letter: 'Write a letter', room: 'Room', born: 'Enter birth date',
+  bottle: 'Log bottle', wet: 'Wet', dirty: 'Dirty', asleep: 'Start sleep', awake: 'End sleep', add: 'Add', start: 'Start', stop: 'End', letter: (name: string) => (name ? `Write ${name} a\u00a0letter` : 'Write a letter'), room: 'Room', born: 'Enter birth date',
 } as const
 export type BelowAct = 'wet' | 'dirty' | 'asleep' | 'awake' | 'add' | 'start' | 'stop'
 

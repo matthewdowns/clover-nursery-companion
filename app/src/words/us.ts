@@ -14,7 +14,7 @@ export const us = {
   title: 'Family', turn: 'Handoff', help: 'Helplines', send: 'Send message', here: 'online', baby: 'Baby',
   // What there is to do, and what comes of it
   letter: (names: readonly string[]) => ['Write a letter', `For ${together(names, 'or')}, to open on a later\u00a0date`] as const,
-  first: ['Add milestone', 'Such as a first smile, for the baby book'], photo: ['Add photo', 'It stays on this phone'], note: ['Add note', 'Saved in Days, under\u00a0today'],
+  first: ['Add milestone', 'Such as a first smile, for the baby book'], photo: ['Add photo', 'It stays on this phone'], note: ['Add note', 'Saved in the Days\u00a0tab, under\u00a0today'],
   seen: (to: string) => `${to} will see it in the app`,
   sums: (to: string) => `${to} also sees when the last feed, diaper and sleep were`,
 } as const
@@ -255,7 +255,7 @@ export function writtenAt(at: number, child: Pick<Child, 'born'> | undefined, lo
 export const kept = { keep: 'Save', keeping: 'Saving…', change: 'Edit', remove: 'Delete', removed: 'Deleted', putBack: 'Restore', missing: 'No longer available', by: (name: string) => `Added by ${name}` } as const
 
 export const first = {
-  name: 'Milestone', title: 'Title', what: 'Add a title', day: 'Date', time: 'Add time', note: 'Note', hint: 'Add a note',
+  name: 'Milestone', title: 'Title', what: 'Add a title', titleFirst: 'Add a title first', day: 'Date', time: 'Add time', note: 'Note', hint: 'Add a note',
 } as const
 
 // Where a title can start, by the months from which it isn't strange to read. Nothing here is ever counted or ticked off.

@@ -24,6 +24,7 @@ textarea.hand:focus { box-shadow: inset 0 3px; }
 .blossom.closed { --size: 1.6; --wide: .7; --fold: -.42; --eye: 0px; } /* Each petal turns over at its root, and their tips meet in the middle. */
 .blossom.lit .shine { opacity: var(--glow, 1); transition-duration: .35s; }
 [data-time=night] .blossom { --glow: .4; }
+[data-time=night] .blossom:is([data-flower=peony], [data-flower=iris], [data-flower=sage]) path { fill: none; stroke: var(--near); stroke-width: .9; }
 .flying { position: absolute; z-index: 3; pointer-events: none; color: #fff6e6; filter: drop-shadow(0 2px 8px rgb(90 40 10 / .35)); }
 [data-look=blocks] .flying { color: var(--on, #fff); filter: none; }
 [data-time=night] .flying { color: var(--ink); filter: none; }

@@ -107,6 +107,7 @@ describe('Undo', { concurrency: 4 }, () => {
     const before = await newest(page, 'temperature') as Entry<'temperature'>
     await sheet(page).getByRole('button', { name: /^Save/ }).click()
     await shows(page, 'No changes')
+    await pause(page)
     await onPage(page, `temperature/${before.id}`)
     for (let i = 0; i < 4; i++) await sheet(page).locator('.erase').click()
     for (const key of ['9', '9', '1']) await sheet(page).getByRole('button', { name: key, exact: true }).click()

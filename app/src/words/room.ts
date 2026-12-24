@@ -101,7 +101,7 @@ export function endsSay(measure: Measure, [low, high]: Band, range: Range, local
 }
 export const behindSay = (days: number) => `Behind it: the ${days === 1 ? 'day' : `${days} days`} before`
 export const longer = 'Show week'
-export const asList = 'Show list'
+export const asList = 'Show as numbers'
 export const waking = 'Warming up'
 export const noReading = 'No reading'
 export const noHistory = (reached: boolean) =>

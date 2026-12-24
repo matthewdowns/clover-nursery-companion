@@ -83,7 +83,6 @@ export function First({ id: known }: { id: string }) {
   const save = async (button: Element) => {
     const title = draft.title.trim()
     const dialog = button.closest('dialog')!
-    if (!title) return dialog.querySelector('textarea')!.focus()
     const [at, note] = [when(draft), draft.note.trim()]
     const done = was
       // The fields know no seconds, so a time that nobody touched isn't sent.
@@ -101,7 +100,7 @@ export function First({ id: known }: { id: string }) {
   const used = entries.value.flatMap((each) => (each.kind === 'first' && childrenOf(each).includes(its?.number ?? 1) ? each.d.title ?? [] : []))
   const at = when(draft)
   return (
-    <Sheet title={one ? say.name : us.first[0]} kind="keepsake" foot={<Keep wrong={wrong} busy={busy} go={(button) => once(() => save(button))} />}>
+    <Sheet title={one ? say.name : us.first[0]} kind="keepsake" foot={<Keep wrong={wrong} busy={busy} lacks={!draft.title.trim() && say.titleFirst} go={(button) => once(() => save(button))} />}>
       {one ? <ItsChild entry={one} /> : <InView />}
       <Write name={say.title} hint={say.what} value={draft.title} most={most} onType={(title) => put({ title })} />
       {!draft.title && (

@@ -414,7 +414,7 @@ export const sleepyFeed = (country: Country, name: string): Told =>
 
 // In the room, where a number on the wall could look like the baby's own
 export const feelForWarmth = (names: readonly string[]): Told =>
-  told(`To check whether ${names.filter(Boolean).join(' or ') || 'the baby'} is too warm, feel their chest or the back of their neck.`, [uk.safeSleep])
+  told(`To check whether ${names.filter(Boolean).join(' or ') || 'the baby'} is too warm, feel the chest or the back of the neck.`, [uk.safeSleep])
 
 // ---- This is hard right now ----
 

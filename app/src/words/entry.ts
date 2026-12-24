@@ -186,9 +186,9 @@ export const note = {
   title: 'Note', hint: 'Add a note', save: 'Save note', first: 'Write something first', number: 'Type a number first',
   doctor: 'Question for the doctor', asks: 'Listed under More, For the doctor', pin: 'Pin to the Today screen', unpin: 'Unpin from the Today screen', stays: 'Stays there until you unpin it',
   // A helper's note is for the parents. Clover shows it to nobody else.
-  toParents: { title: 'Note to the parents', hint: 'Write a note', save: 'Send note', asks: 'The parents find it in their questions for the next visit', seen: (me: string) => `The parents see it on Today in their app, as a note from ${me || 'you'}. Other helpers can’t read it.` },
+  toParents: { title: 'Note to the parents', hint: 'Write a note', save: 'Send note', asks: 'The parents find it in their questions for the next visit', seen: (me: string) => `The parents see it on the Today screen of their app, as a note from ${me || 'you'}. Other helpers can’t read it.` },
   // Days has every note, and Today the pinned ones.
-  seen: (names: readonly string[], pinned: boolean) => names.length > 0 && `${together(names)} ${pinned ? `${names.length > 1 ? 'see' : 'sees'} this on Today when they open Clover` : 'can read this in Days'}`,
+  seen: (names: readonly string[], pinned: boolean) => names.length > 0 && `${together(names)} ${pinned ? `${names.length > 1 ? 'see' : 'sees'} this on the Today screen when they open Clover` : 'can read this in the Days\u00a0tab'}`,
 }
 
 // ---- Several at once ----
@@ -207,7 +207,7 @@ export const gone = {
   // What isn't an entry of a day
   of: { child: 'child', person: 'person', item: 'in What to track' } as Partial<Record<Kind, string>>, noName: 'No name',
   from: (when: string) => `From ${when}`, started: (when: string) => `Started ${when}`,
-  after: 'Deleted entries are erased after 30 days. Downloaded backups may still include them.', back: 'Restored',
+  after: 'You can restore an entry for 30 days. Then it’s erased from Clover, but downloaded backups may still include it.', back: 'Restored',
 }
 
 // ---- What the app filled in ----

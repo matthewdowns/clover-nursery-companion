@@ -80,7 +80,7 @@ async function hold(one: Handset, name: string) {
 async function erase(one: Handset) {
   await goTo(one, 'startover')
   await tap(one, 'Continue to erase without a backup')
-  await tap(one, 'Tap instead of holding')
+  await tap(one, 'I can’t hold the button')
   await one.page.waitForTimeout(900) // Until then it's deaf, so that two quick taps erase nothing.
   await tap(one, 'Erase all data')
   await sees(one, /The Clover box was reset All data/, 30_000)
@@ -166,7 +166,7 @@ check('started over without a file: what the other phone still has brings it bac
   await sees(robin, /About your baby/)
   await moment(robin)
   await tap(robin, 'Back')
-  await sees(robin, /The Clover box was reset.*copies on other phones aren’t affected/)
+  await sees(robin, /The Clover box was reset.*other phones still show the entries already on them/)
 
   await sees(ash, /This phone still has 3 entries\. To restore entries from this phone, join again\./, 30_000)
   await tap(ash, 'Join again')

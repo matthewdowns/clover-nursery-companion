@@ -92,6 +92,7 @@ export const whoElse = (name: string, two = false) => `Who else looks after ${th
 export const elseWhy = 'For example the other parent. Anyone you add here gets full access. For limited access, invite a helper later in Settings.'
 export const add = (name: string) => `Add ${name || 'person'}`
 export const theirName = 'Their name'
+export const helpersName = 'Helper’s name'
 export const justMe = 'Skip'
 export const justUs = 'Continue'
 export const changeName = (name: string) => `Change ${of(name)} name`
@@ -101,7 +102,7 @@ export const wasAdded = (names: readonly string[]) => `${together(names)} ${name
 
 export const howFed = (name: string, waits: boolean, two = false) =>
   waits ? `How will ${two ? 'they' : them(name)} be fed?` : two ? 'How are they fed?' : `How is ${them(name)} fed?`
-export const feedsWhy = 'Sets the feed buttons on Today. You can change it later in Settings.'
+export const feedsWhy = 'Sets the feed buttons on the Today screen. You can change it later in Settings.'
 export const ways: Record<WayToFeed, string> = { breast: 'Breast', bottle: 'Bottle', both: 'Breast and bottle', tube: 'Tube', see: 'Not sure yet' }
 
 export const isHome = 'Country and units'
@@ -157,6 +158,7 @@ export const getCodeWhy = 'A code works once, for 10\u00a0minutes. The Clover bo
 export const codeThere = 'The page shows a new code. Then connect this phone to your home Wi-Fi again.'
 export const nameFirst = 'Type your name first'
 export const theirsFirst = 'Type their name first'
+export const helpersFirst = 'Type the helper’s name first'
 export const codeFirst = 'Type all 8 digits first'
 
 export const oneMoment = 'Loading…'
@@ -198,7 +200,7 @@ export const letInFor = (name: string) => `Add a phone for ${name}`
 // `name` is whose it is, if that's known.
 export const waysIn = (either: boolean, name = '') => [
   `Connect ${name ? `${name}’s` : 'the other'} phone to your home Wi-Fi.`, `Scan this QR code with its camera, or open ${either ? 'one of these addresses' : 'this address'} in its browser.`,
-  `There, ${name && `type “${name}” and `}tap “${askToJoin}”.`, name ? `Here, tap “${letThemIn}”.` : 'Here, approve it and choose what they can do.',
+  `There, ${name && `type “${name}” and `}tap “${askToJoin}”.`, name ? `Here, tap “${letThemIn}”.` : 'Here, approve that phone and choose what its owner can do.',
 ]
 export const staysTheirs = (name: string) => `${name}’s entries stay. What’s logged on the new phone is added to them.`
 export const sameAddress = (either: boolean) => (either ? 'Save one of these two addresses on that phone and always open that one. At the other, it has to ask for access again.' : 'Save this address on that phone')
@@ -234,7 +236,7 @@ export const helperSees = (name = 'The helper', notes: boolean) => [
 export const careNotes = 'Write care notes'
 export const howLong = (name: string) => `${name ? `${name}’s access` : 'Access'} ends`
 export const howLongNow = (name: string) => `Change when ${name}’s access ends`
-export const everyDay = (ends: boolean) => `Access is for every day${ends ? ' until it ends' : ''}`
+export const everyDay = (ends: boolean) => (ends ? 'Until then, access is for every day' : 'Access stays until you change this or remove the phone')
 // `morning` is when the family's next day begins.
 export const lengths: Record<Length, (morning: string) => string> = { day: (morning) => `Tomorrow, ${morning}`, week: () => 'In 1 week', open: () => 'Never' }
 export const makeCode = 'Create code'

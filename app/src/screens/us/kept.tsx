@@ -4,6 +4,7 @@ import type { Entry, Kind } from '../../core/index.ts'
 import { clover } from '../../state.ts'
 import { rest } from '../../ui/press.ts'
 import { Sheet } from '../../ui/sheet.tsx'
+import { Main } from '../../ui/kit.tsx'
 import { saveWords } from '../../words/days.ts'
 import { upper } from '../../words/entries.ts'
 import { kept as say } from '../../words/us.ts'
@@ -33,12 +34,13 @@ export function atTop(dialog: Element) {
 interface KeepProps {
   wrong: string // Why it isn't kept yet
   busy: boolean
+  lacks?: string | false
   go: (button: Element) => void
 }
-export const Keep = ({ wrong, busy, go }: KeepProps) => (
+export const Keep = ({ wrong, busy, lacks, go }: KeepProps) => (
   <>
     {wrong && <p class="unkept" role="alert">{wrong}</p>}
-    <button class="wide chief" onClick={(e) => go(e.currentTarget)}>{busy ? say.keeping : say.keep}</button>
+    <Main lacks={lacks} onClick={go}>{busy ? say.keeping : say.keep}</Main>
   </>
 )
 

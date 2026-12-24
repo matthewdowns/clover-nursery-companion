@@ -1,7 +1,7 @@
 // Quiet hours, and what the flowers do by themselves
 import { useState } from 'preact/hooks'
 import { civil } from '../../core/index.ts'
-import { breastfeeds, clover, family, flowers, local, now, quiet } from '../../state.ts'
+import { breastfeeds, clover, family, flowers, keep, local, now, quiet, recall } from '../../state.ts'
 import { Toggle } from '../../ui/kit.tsx'
 import { rest } from '../../ui/press.ts'
 import { open } from '../../ui/route.ts'
@@ -59,7 +59,7 @@ export function Lights() {
         {from !== to && <Night from={from} to={to} />}
         {from !== to && <p class="aside">{quietWhy(flowers.value.length > 0, heard?.room?.lux.quality === 'good')}</p>}
         <Kept of="quiet" />
-        <button class="quiet" onClick={(e) => { rest(e.currentTarget); void set('quiet', from === to ? usual : { quietEndMinute: from }) }}>{from === to ? words.on : words.off}</button>
+        <button class="quiet" onClick={(e) => { rest(e.currentTarget); if (from !== to) keep('clover.quietHours', { quietStartMinute: from, quietEndMinute: to }); void set('quiet', from === to ? recall<typeof usual>('clover.quietHours') ?? usual : { quietEndMinute: from }) }}>{from === to ? words.on : words.off}</button>
         {flowers.value.length > 0 && (
           <section>
             {from !== to && <Toggle name={words.night} note={words.nightWhy} on={nightLight === 'on'} onChange={(on) => void set('night', { nightLight: on ? 'on' : 'off' })} />}

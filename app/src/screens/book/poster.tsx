@@ -96,7 +96,7 @@ export function PosterSheet({ id }: { id: string }) {
     >
       <div class="sleeve" style={{ aspectRatio: 1 / ratio }}>
         {made && <img src={made.url} alt={posterOf(name, shown.title, shown.printed)} />}
-        {shown.plated?.days.length === 0 && <p>{noPicture()}</p>}
+        {shown.plated?.days.length === 0 && <p>{noPicture(id === 'year' ? undefined : Number(id))}</p>}
       </div>
       {id === 'year' && <InDays show="year" to={firstYear.value.to} />}
       {!shown.all && <p class="note">{book.away}</p>}

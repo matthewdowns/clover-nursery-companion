@@ -6,7 +6,7 @@ import { byHour, fade, mix, ramp, redden } from './ink.ts'
 
 const sunUp = 7.2
 const sunDown = 17.7
-export const beforeSunrise = 6.75 // The hour it always is for a family that still waits
+export const beforeSunrise = 6.75 // The hour it is for a moment when the baby is there
 const span = 11.2 // hours from the left edge to now
 export const place = 318 / 390 // where now stands across the screen
 const ending = 22 // pixels in which today's hill fades out after now

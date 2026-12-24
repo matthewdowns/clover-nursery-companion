@@ -68,7 +68,7 @@ describe('Room', { concurrency: 4 }, () => {
     await page.getByText('Year', { exact: true }).tap()
     await name.getByText('Temperature since Dec 2').waitFor()
     await name.getByText(/^Daily averages: lowest/).waitFor()
-    await page.getByRole('button', { name: 'Show list' }).tap()
+    await page.getByRole('button', { name: 'Show as numbers' }).tap()
     await page.getByRole('heading', { name: 'Room since Dec 2' }).waitFor()
   }))
 

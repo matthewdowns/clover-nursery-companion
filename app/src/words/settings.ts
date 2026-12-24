@@ -94,7 +94,7 @@ export const unitsWhy = 'Tap a unit to change it'
 
 export const family = {
   name: 'Baby’s name', born: 'born', at: 'at', due: 'due', addTime: 'Add time of birth', addDue: 'Add due date', bornOn: 'Born on', bornAt: 'Born at', dueOn: 'Due on',
-  countryWhy: 'Sets the helplines and health information you see', starts: 'Day starts at', startsWhy: 'Entries before this time count toward the previous day',
+  countryWhy: 'Sets the helplines and health information you see', starts: 'Day starts at', startsWhy: 'Entries before this time are listed under the day before',
   tap: `Tap a detail to change it. ${itself}.`, contactsWhy: 'Phone numbers for you and your helpers', howWhy: 'Instructions that helpers see on their phones', noCountry: 'Not set',
   notBorn: (name: string) => `${name || 'Your baby'} isn’t born yet`, notBornWhy: 'This deletes the birth date and time. Entries stay.', deleteBirth: 'Delete date',
   mistake: (name: string) => `Remove ${name || 'this child'}`, mistakeWhy: (name: string) => `Remove ${name || 'this child'} from Clover? Nothing has been logged for ${name || 'them'} yet, so no entries are deleted.`,
@@ -102,7 +102,7 @@ export const family = {
 } as const
 // What it hides holds while it's on and before.
 export const pause = {
-  is: 'Age, milestones and baby book are hidden', what: 'On all phones. This also hides memories on Today. You can still log, and nothing is deleted.',
+  is: 'Age, milestones and baby book are hidden', what: 'On all phones. This also hides memories on the Today screen. You can still log, and nothing is deleted.',
   on: 'Hide age, milestones and baby book', sure: 'Hide age, milestones and baby book?', does: 'Hide on all phones', off: 'Show age, milestones and baby book',
 } as const
 
@@ -149,15 +149,15 @@ export const untilSay = (ends: number | null | undefined, now: number, local: Lo
 export function offSay({ role, waiting }: Pick<PhoneInList, 'role' | 'waiting'>, name: string, mine: boolean): string {
   if (waiting) return `${name} can’t join with this code anymore`
   if (role === 'key') return `${name} loses access. Its entries are kept.`
-  if (mine) return 'This phone loses access. Your entries stay on the Clover box.'
-  return `The phone loses access${role === 'parent' ? ', but keeps the copy it already has' : ''}. Entries by ${name} are kept.`
+  if (mine) return 'If you remove it, you can’t open Clover on this phone. Your entries stay on the Clover box.'
+  return `If you remove it, ${name} can’t open Clover on that phone.${role === 'parent' ? ' The entries already on it stay there.' : ''} Entries by ${name} are kept.`
 }
 
 // ---- What we track ----
 
 export const track = {
-  feedsWhy: 'Sets the feed buttons on Today, on all phones', below: (one: string, other: string) => `Buttons on Today. Tap ${one} or ${other} to show something else there.`, nth: ['First button', 'Second button'], nothing: 'None', feeds: 'Feeds', diapers: 'Diapers', sleep: 'Sleep',
-  all: 'Tap to turn each one off or on. Existing entries are kept.', isOff: 'Off', hearts: (to: string) => (to ? `Hearts for ${to}` : 'Hearts'), yours: 'Your own. Tap one to change or remove it.', own: 'Add your own',
+  feedsWhy: 'Sets the feed buttons on the Today screen, on all phones', below: (one: string, other: string) => `Buttons on the Today screen. Tap ${one} or ${other} to show something else there.`, nth: ['First button', 'Second button'], nothing: 'None', feeds: 'Feeds', diapers: 'Diapers', sleep: 'Sleep',
+  all: 'Tap to turn each one off or on. Existing entries are kept.', isOff: 'Off', hearts: (to: string) => (to ? `Hearts for ${to}` : 'Hearts'), yours: 'Added by you. Tap one to change or remove it.', own: 'Add your own',
 } as const
 export const own = {
   name: 'Name', hint: 'Name, such as Walk', add: 'Everyone can then log it in More', how: 'What to log', hows: { tap: 'Time only', timer: 'How long', number: 'How many' },
@@ -171,9 +171,9 @@ export const own = {
 
 export const lookWord = {
   atNight: 'Night mode color',
-  hand: 'Hand you tap with', hands: { left: 'Left hand', right: 'Right hand' }, handWhy: 'Left hand mirrors the buttons on Today',
+  hand: 'Hand you tap with', hands: { left: 'Left hand', right: 'Right hand' }, handWhy: '“Left hand” swaps the sides of the buttons on the Today screen',
   text: 'Text size', texts: { phone: 'Same as phone', larger: 'Larger', largest: 'Largest' }, clock: 'Time format', asPhone: 'Same as phone',
-  flower: 'Your flower', flowerWhy: 'Stands for you on Family and beside the milestones you add, on all phones', glows: 'The lights glow in its color when somebody sends you a heart.',
+  flower: 'Your flower', taken: 'Pale flowers belong to somebody else.', flowerWhy: 'Stands for you on Family and beside the milestones you add, on all phones', glows: 'The lights glow in its color when somebody sends you a heart.',
 } as const
 export function nightWhy(from: number, to: number, sees: boolean, local: Pick<Local, 'twelve'>): string {
   const is = 'Night mode is a black screen with dim text.'

@@ -89,7 +89,7 @@ check('a helper sees their page and nothing else, until a parent ends it', async
 
   // A note from Jo says before it's sent who reads it, and the parents see on Today whom it's from.
   await tap(jo, 'Write a note to the parents')
-  await sees(jo, /Note to the parents[\s\S]*The parents see it on Today in their app, as a note from Jo\. Other helpers can\u2019t read it\./)
+  await sees(jo, /Note to the parents[\s\S]*The parents see it on the Today screen of their app, as a note from Jo\. Other helpers can\u2019t read it\./)
   await jo.page.getByRole('textbox', { name: 'Note to the parents' }).fill('Drank less than usual')
   await tap(jo, 'Send note')
   await sees(jo, /Note sent to the parents[\s\S]*Saved/)

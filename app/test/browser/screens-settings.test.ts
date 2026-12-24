@@ -10,7 +10,7 @@ import type { SingleKind } from '../../src/core/index.ts'
 import { looks } from '../../src/ui/choices.ts'
 import { lookWords } from '../../src/words/looks.ts'
 import { odd, sensor } from '../../src/words/settings.ts'
-import { demo, visit } from './demo.ts'
+import { demo, times, visit } from './demo.ts'
 
 const phone = { width: 390, height: 844 }
 async function open(page: Page, address: string, state = 'usual') {
@@ -305,6 +305,36 @@ describe('Settings', { concurrency: 4 }, () => {
     await page.waitForTimeout(400)
     return longest
   }
+  test('quiet hours that are turned off and on again have their own times', () => visit(phone, async (page) => {
+    await open(page, 'settings/lights')
+    const hours = () => sheet(page).locator('.say').first().innerText()
+    const before = await hours()
+    await tap(page, 'Turn off quiet hours')
+    await tap(page, 'Turn on quiet hours')
+    await sheet(page).getByRole('button', { name: 'Turn off quiet hours' }).waitFor()
+    assert.equal(await hours(), before)
+  }))
+  test('Change flower goes to the flowers, and says why a pale one can’t be chosen', () => visit({ width: 390, height: 700 }, async (page) => {
+    await open(page, 'settings/person/1')
+    await tap(page, 'Change flower')
+    const said = sheet(page).getByText('Pale flowers belong to somebody else')
+    await said.waitFor()
+    await page.waitForFunction(() => { const { top, bottom } = document.querySelector('dialog[open]:last-of-type .bed')!.getBoundingClientRect(); return top > 0 && bottom < innerHeight })
+  }))
+  test('at night two people’s flowers of one shape still look different', () => visit({ ...phone, look: 'hills' }, async (page) => {
+    await page.goto(`${demo}?state=usual&at=${times.night}`)
+    await page.waitForFunction(() => document.querySelector('.app')?.firstElementChild)
+    const looks = await page.evaluate(() => ['marigold', 'peony', 'iris', 'cornflower', 'buttercup', 'sage'].map((name) => {
+      const box = document.createElement('span')
+      box.dataset.flower = name
+      box.innerHTML = '<svg class="flower" fill="currentColor"><path d="M0 0H9V9Z"/></svg>'
+      document.querySelector('.app')!.append(box)
+      const { fill, stroke, opacity, color } = getComputedStyle(box.firstElementChild!)
+      box.remove()
+      return [fill, stroke, opacity, color].join()
+    }))
+    assert.equal(new Set(looks).size, 6, looks.join('\n'))
+  }))
   const quick = 330 // On a busy machine the second of two taps may come later than that.
   for (const text of ['phone', 'largest'] as const) {
     test(`two quick taps do what one does, with the text size ${text}`, () => visit({ ...phone, look: 'blocks', text }, async (page) => {
@@ -592,7 +622,7 @@ describe('Settings', { concurrency: 4 }, () => {
     assert.equal(await sheet(page).getByRole('button', { name: /code$/ }).count(), 0)
     await go(page, 'join/helper')
     await sheet(page).getByRole('textbox').fill('Jo')
-    await says(page, 'Access is for every day until it ends')
+    await says(page, 'Until then, access is for every day')
     await tap(page, 'Create code')
     await says(page, 'To see it again on this phone, open Jo under Settings, People and phones')
     const first = await code()

@@ -175,10 +175,10 @@ export const startWords = {
   say: 'Reset the Clover box?', more: 'This erases all data on it for everyone. It can’t be undone.', away: 'It has to be online to be reset. Check that it’s plugged in and this phone is on your home Wi-Fi.',
   goes: 'Erased', stays: 'Kept',
   download: 'Download backup first', goOn: 'Continue to erase', without: 'Continue to erase without a backup', noPhotos: (n: number) => `Continue to erase without the ${n > 1 ? 'photos' : 'photo'}`,
-  hold: 'Erase all data', holdMore: 'Hold the button for 2 seconds to erase', tapMore: 'Tapping the button erases all data for everyone', erase: 'Erase all data', cant: 'Tap instead of holding',
+  hold: 'Erase all data', holdMore: 'Hold the button for 2 seconds to erase', tapMore: 'Tapping the button erases all data for everyone', erase: 'Erase all data', cant: 'I can’t hold the button',
   erasing: 'Erasing…', erasingMore: 'This takes a few minutes. You can close this page.', wait: 'Connecting…',
-  done: 'The Clover box was reset', doneMore: 'All data on the box and on this phone was erased. Downloaded files and copies on other phones aren’t affected.', again: 'Set up Clover again',
-  handOn: 'To also erase the Wi-Fi settings, for example before giving the box away, run this on the computer you used to set it up:', command: 'python3 tools/v2.py upload --erase',
+  done: 'The Clover box was reset', doneMore: 'All data on the box and on this phone was erased. Downloaded files are kept, and other phones still show the entries already on them.', again: 'Set up Clover again',
+  handOn: 'To also erase the Wi-Fi settings, for example before giving the box away, open the Terminal app (PowerShell on Windows) on the computer you used to set it up, and type this in Clover’s folder:', command: 'python3 tools/v2.py upload --erase',
   name: 'Your name', nameSay: 'What’s your name?',
 } as const
 export const holdTo = (name: string) => `Hold to ${lower(name)}`

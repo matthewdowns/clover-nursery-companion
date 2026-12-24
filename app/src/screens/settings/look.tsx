@@ -1,6 +1,6 @@
 // How this phone shows Clover, and the flower that everyone knows its person by
 import { useState } from 'preact/hooks'
-import { clover, family, flowers, local, now, quiet } from '../../state.ts'
+import { clover, family, flowers, local, now, people, quiet } from '../../state.ts'
 import { choices, choose, type Choices, type LookName } from '../../ui/choices.ts'
 import { Choice } from '../../ui/kit.tsx'
 import { Sheet } from '../../ui/sheet.tsx'
@@ -18,7 +18,7 @@ const nights = ['amber', 'red'] as const
 const hands = ['left', 'right'] as const
 const texts = ['phone', 'larger', 'largest'] as const
 
-export function Look() {
+export function Look({ of = '' }: { of?: string }) {
   const [near, setNear] = useState<LookName>(choices.value.look ?? 'hills')
   const { night, hand, text, clock: hours } = choices.value
   const { quietStartMinute: from, quietEndMinute: to } = quiet.value
@@ -49,10 +49,10 @@ export function Look() {
       <Choice title={words.text} options={texts.map((value) => ({ value, name: words.texts[value] }))} value={text} onChange={(is) => choose({ text: is })} />
       <Choice title={words.clock} options={clocks.map((value) => ({ value, name: value === 'phone' ? words.asPhone : at(value === '12') }))} value={hours} onChange={(is) => choose({ clock: is })} />
       {person && (
-        <section>
+        <section ref={(el) => { if (el && of === 'flower' && !el.dataset.seen) { el.dataset.seen = 'yes'; requestAnimationFrame(() => el.scrollIntoView({ block: 'end' })) } }}>
           <h3>{words.flower}</h3>
           <Bed title={words.flower} value={person} onPick={({ colour, shape }) => { void edit('flower', person.id, { colour, shape }); if (family.value.flowers) light(colour) }} />
-          <p class="aside">{sentences(words.flowerWhy, flowers.value.length > 0 && words.glows)}</p>
+          <p class="aside">{sentences(words.flowerWhy, flowers.value.length > 0 && words.glows, people.value.length > 1 && words.taken)}</p>
           <Kept of="flower" />
         </section>
       )}
