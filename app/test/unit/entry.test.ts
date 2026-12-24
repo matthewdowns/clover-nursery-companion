@@ -167,7 +167,7 @@ test('the headline says what happened', () => {
   assert.equal(says(entry('medicine', now, { name: 'Vitamin D', amount: '400', unit: 'IU' })), 'Vitamin D, 400 IU')
   // One that was deleted while it ran doesn't count on.
   const deleted = (one: Entry) => says({ ...one, removed: true })
-  assert.equal(deleted(fed('r8', now - 8 * minute, true)), `Breast feed, started ${clockTime(now - 8 * minute, us)}`)
+  assert.equal(deleted(fed('r8', now - 8 * minute, true)), `Breastfeed, started ${clockTime(now - 8 * minute, us)}`)
   assert.equal(deleted(entry('sleep', now - 80 * minute, {}, { end: now })), 'Slept 1 h 20 min')
 })
 

@@ -56,7 +56,7 @@ describe('An evening with two phones', { concurrency: true }, () => {
 
   check('either parent can stop the other’s feed', async (kit) => {
     const { robin, ash, api } = await family(kit)
-    await tap(robin, /^Start feed, Right/)
+    await tap(robin, /^Breastfeed, start right/)
     await sees(ash, /Feeding/)
     await tellTime(kit.board, 15 * minute)
     await sees(ash, /1\d min/)

@@ -1,10 +1,10 @@
-// The sides of a breast feed, as its entry stores them.
+// The sides of a breastfeed, as its entry stores them.
 #pragma once
 #include "Record.h"
 
 namespace clover {
 
-constexpr uint8_t fieldSides = 16;  // Of a breast feed
+constexpr uint8_t fieldSides = 16;  // Of a breastfeed
 constexpr uint8_t maxSides = 32;
 
 inline size_t putVarint(uint8_t* out, uint32_t v) {
@@ -23,7 +23,7 @@ inline bool takeVarint(const uint8_t*& p, const uint8_t* end, uint32_t& v) {
   return false;
 }
 
-// A breast feed's segments. Stored as, for each: varint (seconds after `at` << 1 | right), then a
+// A breastfeed's segments. Stored as, for each: varint (seconds after `at` << 1 | right), then a
 // varint: 0 while it's open, or its length plus one.
 struct Sides {
   struct Side {

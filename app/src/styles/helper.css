@@ -228,9 +228,9 @@
 .helper .hero.several .slot:not(:has(> .line)) { margin-top: calc(-44 * var(--px)); min-height: calc(84 * var(--px)); }
 .kid { container: kid / inline-size; padding: 0 var(--edge); font-size: calc(16 * var(--px)); }
 .kid + .kid { margin-top: 10px; }
-.kid header { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: max(52px, 48 * var(--px)); padding: 0 calc(24px - var(--edge)); }
+.kid header { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: calc(62 * var(--px)); padding: 0 calc(24px - var(--edge)); } /* As high as what was just logged is with three lines */
 .kid h2 { flex: 1; min-width: 0; font: var(--title); font-size: calc(28 * var(--px)); line-height: calc(29 * var(--px)); letter-spacing: var(--title-space); }
-.kid h2 small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 500 calc(15 * var(--px))/calc(18 * var(--px)) var(--font); letter-spacing: -.1px; color: var(--soft); }
+.kid h2 small { display: block; font: 500 calc(15 * var(--px))/calc(18 * var(--px)) var(--font); letter-spacing: -.1px; color: var(--soft); }
 .took { flex: none; max-width: 72%; display: flex; align-items: center; border-radius: 24px; background: var(--receipt); color: var(--receipt-ink); font-size: min(calc(16 * var(--px)), 5.2cqi); line-height: 1.2; }
 .took > :first-child { min-width: 0; min-height: 48px; padding: 3px 10px 3px 16px; display: grid; align-content: center; text-align: left; letter-spacing: -.2px; font-weight: 650; }
 .took b { font-weight: 650; }
@@ -254,11 +254,9 @@
 .kid .buttons small { display: block; font-size: max(13px, .9em); font-weight: 550; }
 [data-time=night] .kid .buttons button { min-height: 62px; }
 @container kid (max-width: 21.9em) { .deed { grid-template-columns: minmax(0, 1fr) 48%; } }
-@container kid (max-width: 27em) { .kid .began { display: none; } }
 /* In large text they stand one below the other. */
 @container kid (max-width: 17.5em) {
   .deed { grid-template-columns: minmax(0, 1fr); gap: 4px; padding: 5px 0; }
-  .kid .began { display: inline; }
   .kid .buttons button { font-size: min(calc(16 * var(--px)), 6.4cqi); }
 }
 .further { padding: 18px var(--edge) 0; }

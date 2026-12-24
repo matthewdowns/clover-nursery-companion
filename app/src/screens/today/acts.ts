@@ -2,7 +2,7 @@
 import type { Details, Entry, Kind, NewEntry, Outcome, Side } from '../../core/index.ts'
 import { asChosen, endFor, nextSideFor, numberInView } from '../../children.ts'
 import { lastMilk, ofUsAll, otherSide, sideOf } from '../../day/log.ts'
-import { asleep, back, clover, family, feeding, items, log, night, off, theChild, tick } from '../../state.ts'
+import { asleep, back, clover, family, feeding, items, log, night, theChild, tick } from '../../state.ts'
 import { crying } from '../../words/more.ts'
 import type { Did } from '../../words/receipt.ts'
 import { refused } from '../../words/trouble.ts'
@@ -25,14 +25,13 @@ function twice(button: string) {
 
 export async function keep(did: Did, work: Promise<Outcome>, taught?: Taught, along?: Promise<Outcome>): Promise<Outcome> {
   const number = numberInView.value // Until Clover has it, somebody may have turned to the other one.
-  const slept = !!asleep.value && !off.value.has('sleep')
   const done = await work
   if (asking.value?.of === number) asking.value = undefined
   if (done.ok) {
     tick()
     back.value = 0
     refusal.value = undefined
-    leaveReceipt(placeFor(done.receipt.after), { did, id: done.id, entry: done.receipt.after, undo: done.receipt, made: made(), asleep: slept && did === 'started', taught, along })
+    leaveReceipt(placeFor(done.receipt.after), { did, id: done.id, entry: done.receipt.after, undo: done.receipt, made: made(), taught, along })
     if (!night.value) navigator.vibrate?.(10)
   } else {
     refusal.value = { words: refused(done), made: running() }

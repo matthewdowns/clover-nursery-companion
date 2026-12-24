@@ -308,7 +308,7 @@ export const sleepCard = (country: Country): Told =>
     ? told('On their back, in their own cot or Moses basket, on a firm, flat mattress, with nothing that could cover their face.', [uk.safeSleep])
     : told('On their back, in their own crib or bassinet, on a firm, flat mattress.', [us.safeSleep], ['Nothing else in it besides a fitted sheet: no blankets, pillows, toys or bumper pads.'])
 
-// Once a night, during a breast feed. The NHS doesn't rank the bed, so its line doesn't either.
+// Once a night, during a breastfeed. The NHS doesn't rank the bed, so its line doesn't either.
 export const sleepyFeed = (country: Country, name: string): Told =>
   country === 'GB'
     ? told(`Never fall asleep with ${who(name)} on a sofa or armchair. Their own cot is safest.`, [uk.safeSleep])

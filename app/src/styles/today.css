@@ -58,6 +58,11 @@
 @container slot (max-width: 400px) { .receipt [data-act=less] .full, .receipt [data-act=more] .full { display: none; } .receipt [data-act=less] .tiny, .receipt [data-act=more] .tiny { display: inline; } }
 .receipt button { flex: none; min-height: min(var(--slot) - 12px, 52px); min-width: 44px; padding: 0 12px; border-radius: 22px; background: var(--receipt-key); font-weight: 600; font-size: calc(15 * var(--px)); white-space: nowrap; }
 .receipt:not(.fixable) .two { width: min-content; padding: 0 10px; white-space: normal; font-size: calc(14 * var(--px)); line-height: calc(17 * var(--px)); } /* "Started" and "5 min ago" */
+/* With four buttons only the ones stay that its page doesn't have. */
+.receipt.packed button { padding-inline: 10px; }
+/* On a phone there's room for what can't wait and for Undo. The rest is on its page, one tap away. */
+@container slot (max-width: 440px) { :root:not([data-size=large]) .packed:not(.fixable) :is([data-act=less], [data-act=more], [data-act=earlier]) { display: none; } }
+[data-size=larger] .packed:not(.fixable) :is([data-act=less], [data-act=more], [data-act=earlier]) { display: none; }
 .receipt .round { padding: 0; font-size: calc(22 * var(--px)); }
 .receipt .round .icon { display: block; margin: auto; }
 .receipt > .icon { flex: none; }

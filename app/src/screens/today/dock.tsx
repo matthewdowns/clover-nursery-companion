@@ -54,6 +54,7 @@ export function Sign({ act }: { act: FeedAct }) {
   }
 }
 const inRing: FeedAct[] = ['left', 'right']
+const logs = keys.bottle.split(' ') // "Log 3 oz" and below it "bottle"
 
 // On a shelf, whatever somebody taps is about the child whose name is on it.
 export function FeedButtons({ of: { main, beside, running } = feeds.value, whose }: { of?: FeedSay; whose?: { number: number; name: string } }) {
@@ -67,8 +68,8 @@ export function FeedButtons({ of: { main, beside, running } = feeds.value, whose
       </button>
       {beside.map((one) => (
         <button class="side" key={one.act} aria-label={label(one)} onClick={on(() => press(one.act))}>
-          {one.small ? <><span class="much">{one.small}</span> </> : inRing.includes(one.act) ? <span class="letter"><Sign act={one.act} /></span> : one.act !== 'amount' && <Sign act={one.act} />}
-          <span>{one.name}</span>
+          {one.small ? <><span class="much">{logs[0]} {one.small}</span> </> : inRing.includes(one.act) ? <span class="letter"><Sign act={one.act} /></span> : one.act !== 'amount' && <Sign act={one.act} />}
+          <span>{one.small ? logs[1] : one.name}</span>
         </button>
       ))}
     </div>

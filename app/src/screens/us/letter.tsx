@@ -74,7 +74,7 @@ export function Letter({ id: known }: { id: string }) {
       if (wish.way === 'date' && !wish.opens) return button.closest('dialog')!.querySelector<HTMLInputElement>('[type=date]')!.focus()
       const d = { text: text.trim(), ...(to ? { to } : {}) }
       const opens = wish.opens || (child ? 0 : clover.now())
-      const done = one ? await clover.edit(id, { d: { ...d, opens: opens || null } }) : await other({ kind: 'letter', d: opens ? { ...d, opens } : d })
+      const done = one ? await clover.edit(id, { d: { ...d, opens: opens || null } }) : await other({ kind: 'letter', ...(child ? { child: [child.number] } : {}), d: opens ? { ...d, opens } : d })
       if (!done.ok) return setWrong(refused(done))
       keep(place(id), null)
       setId(done.id)
