@@ -17,6 +17,7 @@ constexpr uint8_t nightLimitPercent = 7;  // Of the cap, while the room is dark
 
 constexpr float darkLux = 5.0f;
 constexpr float lightLux = 15.0f;
+constexpr float temperatureOffsetC = 0.0f;  // Added to what the sensor reads
 
 constexpr const char* posixTimezone = "UTC0";
 // Quiet hours in local time, as minutes after midnight. The night limit applies between them.

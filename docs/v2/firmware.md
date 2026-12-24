@@ -447,6 +447,7 @@ A new optional file, `device.json`, joins the profile and theme in a family repo
 | `lights.capMilliamps` | 150 | 20–150: the fuse holds 0.25 A in a cool room and less in a warm case |
 | `lights.nightLimitPercent` | 7 | 1–7 % of the cap |
 | `room.darkLux` / `room.lightLux` | 5 / 15 | Above 0, up to 1000. Dark must be below light. |
+| `room.temperatureOffsetC` | 0 | −10 to 10 °C, added to what the sensor reads. The humidity goes along. |
 | `time.timezone` | `"UTC0"` | A POSIX timezone of up to 60 characters, such as `"CST6CDT,M3.2.0,M11.1.0"` |
 | `time.quietHours` | `"19:00-07:00"` | Local `HH:MM-HH:MM`; the same start and end means none |
 | `network.hostname` | `"clover"` | The local name, as `clover.local`: 1–31 lowercase letters, digits and inner hyphens |
@@ -466,7 +467,7 @@ The [install page](../../site/install/) puts the same image on every board: `pyt
 | Told over USB | Kept in | In force |
 | --- | --- | --- |
 | Plates, byte order, mA per channel, cap, local name, the hotspot's name and password | One value beside the saved network, so a power cut leaves the old ones or the new ones, never a mix | After a restart |
-| Time zone, quiet hours, dark and light, night limit | The settings a parent changes in the app | At once |
+| Time zone, quiet hours, dark and light, temperature offset, night limit | The settings a parent changes in the app | At once |
 
 - **Which counts:** what the board was told, then `device.json`, then the example. An update of either kind leaves it alone, and so does starting over. `api device {"lights":null}` forgets the lights it was told.
 - **Checks:** every value has to be within the limits above before it's stored, and again when it's read at the start. One that isn't costs only itself: the build's is used, and the console says so. Over USB, `milliampsPerChannel` can't be under 10, because the cap is worked out from it. Whatever is told, [the ceiling](#lights) holds.

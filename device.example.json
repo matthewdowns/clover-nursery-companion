@@ -8,7 +8,8 @@
   },
   "room": {
     "darkLux": 5,
-    "lightLux": 15
+    "lightLux": 15,
+    "temperatureOffsetC": 0
   },
   "time": {
     "timezone": "UTC0",
