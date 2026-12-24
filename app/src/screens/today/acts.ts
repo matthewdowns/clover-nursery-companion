@@ -2,7 +2,7 @@
 import type { Details, Entry, Kind, NewEntry, Outcome, Side } from '../../core/index.ts'
 import { endFor, nextSideFor, numberInView } from '../../children.ts'
 import { lastMilk, ofUsAll, otherSide, sideOf } from '../../day/log.ts'
-import { asleep, back, clover, family, feeding, items, log, off, theChild, tick } from '../../state.ts'
+import { asleep, back, clover, family, feeding, items, log, night, off, theChild, tick } from '../../state.ts'
 import { crying } from '../../words/more.ts'
 import type { Did } from '../../words/receipt.ts'
 import { refused } from '../../words/trouble.ts'
@@ -33,7 +33,7 @@ export async function keep(did: Did, work: Promise<Outcome>, taught?: Taught): P
     back.value = 0
     refusal.value = undefined
     leaveReceipt(placeFor(done.receipt.after), { did, id: done.id, entry: done.receipt.after, undo: done.receipt, made: made(), asleep: slept && did === 'started', taught })
-    navigator.vibrate?.(8)
+    if (!night.value) navigator.vibrate?.(10)
   } else {
     refusal.value = { words: refused(done), made: running() }
   }

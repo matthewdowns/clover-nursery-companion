@@ -141,3 +141,18 @@ test('where not to fall asleep is said in one feed a night', { timeout: 60_000 *
   await page.waitForTimeout(500)
   assert.equal(await line.count(), 0)
 }))
+
+// Somebody sleeps beside this phone.
+test('a save buzzes by day, and never at night', { timeout: 60_000 * patience }, () => visit({ look: 'hills', width: 390, height: 844 }, async (page) => {
+  for (const [at, buzzes] of [['2026-12-22T14:10', [10]], ['2026-12-22T03:10', []]] as const) {
+    await page.goto(`${demo}?at=${at}`)
+    await page.evaluate(() => {
+      const felt: number[] = []
+      Object.defineProperty(navigator, 'vibrate', { configurable: true, value: (ms: number) => felt.push(ms) })
+      Object.assign(window, { felt })
+    })
+    await page.getByRole('button', { name: 'Wet', exact: true }).click()
+    await page.getByRole('button', { name: 'Undo' }).waitFor()
+    assert.deepEqual(await page.evaluate(() => (window as unknown as { felt: number[] }).felt), buzzes, at)
+  }
+}))
