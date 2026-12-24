@@ -90,7 +90,8 @@ a { color: inherit; }
 }
 @media (max-height: 700px) { :root { --tabs: max(50px, calc(35 * var(--px))); --pill: 66px; --round: 46px; --gap: 7px; --edge: 10px; } }
 /* Everything to tap grows at night, where the phone has room for it. */
-@media (min-height: 750px) { :root[data-time=night] { --pill: 98px; --round: 72px; --keys: 70px; --slot: 64px; } }
+@media (min-height: 640px) { :root[data-time=night]:not([data-size=larger], [data-size=large]) { --pill: 84px; --round: 62px; --keys: 70px; } }
+@media (min-height: 750px) { :root:root[data-time=night] { --pill: 98px; --round: 72px; --keys: 70px; --slot: 64px; } }
 
 .page { position: absolute; inset: 0; --wide: 100cqw; display: flex; flex-direction: column; padding-bottom: calc(var(--tabs) + var(--bottom)); }
 .page canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }

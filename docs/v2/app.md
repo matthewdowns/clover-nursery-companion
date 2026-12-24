@@ -246,7 +246,7 @@ Temperature, humidity and CO₂ come from one part and fail together, so they sh
 
 ## Night
 
-Night is the same screen with the lights off: black, amber and dim. Every button stays where it is by day, so hands find it in the dark, and each one grows.
+Night is the same screen with the lights off: black, amber and dim. Every button stays where it is by day, so hands find it in the dark, and each one grows, on all but the smallest phones.
 
 ![Hills, Bloom and Blocks at 3:10 in the morning](images/app-night.webp)
 

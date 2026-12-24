@@ -28,7 +28,8 @@
   .slot .room { border-radius: 28px; font-size: calc(15 * var(--px)); }
   .slot .room b { font-size: calc(24 * var(--px)); line-height: calc(28 * var(--px)); }
 }
-@media (min-height: 750px) { [data-look=blocks][data-time=night] .today { --half: 240px; --keys: 70px; } }
+@media (min-height: 640px) { [data-look=blocks][data-time=night]:not([data-size=larger], [data-size=large]) .today { --half: 178px; --keys: 70px; } }
+@media (min-height: 750px) { :root[data-look=blocks][data-time=night] .today { --half: 240px; --keys: 70px; } }
 @media (max-width: 375px) { .receipt button { padding: 0 10px; } }
 @container dock (max-width: 355px) { /* Also beside the picture, and on an upright tablet */
   .feed .main { gap: 9px; }
