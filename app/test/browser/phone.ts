@@ -19,9 +19,15 @@ const wanted = (Object.keys(engines) as Engine[]).filter((one) => (process.env.E
 export const readAlready = { gone: looks.map((look) => `picture:${look}`), day: '', shown: [] }
 export const patience = process.env.CI ? 6 : 1 // GitHub's machines have few cores, and draw without a graphics chip.
 
+// Where these families live, whatever the machine's own time zone: at ten past two in the afternoon there it's evening in Greenwich,
+// and Clover's lights are dimmer.
+export const zone = { name: 'America/Chicago', rule: 'CST6CDT,M3.2.0,M11.1.0' }
+
 const started = new Map<Engine, Promise<Browser>>()
+// On Linux, Chromium makes every letter a whole number of pixels wide. No phone does: on one, letters are as wide as they're drawn.
+const args = ['--font-render-hinting=none']
 export const browser = (engine: Engine) => {
-  const one = started.get(engine) ?? engines[engine].launch()
+  const one = started.get(engine) ?? engines[engine].launch(engine === 'chromium' ? { args } : {})
   started.set(engine, one)
   return one
 }
@@ -146,10 +152,10 @@ class Handset {
     const road = new Road(() => (hotspot ? board.hotspotPort : board.port))
     const folder = disk ? await mkdtemp(join(tmpdir(), 'clover-phone-')) : undefined
     const options = {
-      viewport: { width: wide, height: high }, hasTouch: true, ...(engine === 'firefox' ? {} : { isMobile: true }), deviceScaleFactor: 2, locale: 'en-US',
+      viewport: { width: wide, height: high }, hasTouch: true, ...(engine === 'firefox' ? {} : { isMobile: true }), deviceScaleFactor: 2, locale: 'en-US', timezoneId: zone.name,
       colorScheme: dark ? 'dark' : 'light', reducedMotion: calm ? 'reduce' : 'no-preference', proxy: { server: await road.start() },
     } as const
-    const context = folder ? await engines[engine].launchPersistentContext(folder, options) : await (await browser(engine)).newContext(options)
+    const context = folder ? await engines[engine].launchPersistentContext(folder, engine === 'chromium' ? { ...options, args } : options) : await (await browser(engine)).newContext(options)
     context.setDefaultTimeout(15_000 * patience)
     return new Handset(context, engine, await context.newPage(), road, folder)
   }

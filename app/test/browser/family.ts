@@ -8,7 +8,7 @@ import { singleIds } from '../../src/core/kinds.ts'
 import { creation, makeCreated } from '../../src/core/model.ts'
 import type { Entry, NewEntry } from '../../src/core/types.ts'
 import type { LookName } from '../../src/ui/choices.ts'
-import { patience, readAlready, type Kit } from './phone.ts'
+import { patience, readAlready, zone, type Kit } from './phone.ts'
 
 type Handset = Awaited<ReturnType<Kit['phone']>>
 export const home = 'http://clover.local/'
@@ -25,7 +25,6 @@ export const apiOf = (page: Page) => new Api({
 })
 
 export const minute = 60
-const zone = { name: 'America/Chicago', rule: 'CST6CDT,M3.2.0,M11.1.0' }
 const start = Date.parse('2026-12-22T20:10:00Z') // 2:10 pm there. The phones' own clocks are days off, as they may be.
 
 const startedAt = new WeakMap<Kit['board'], number>()
@@ -121,9 +120,17 @@ const blank = async ({ page, wrong }: Handset) => {
   return `nothing at ${page.url()}\n${how}\n${wrong.join('; ')}`
 }
 
-// Until a phone has asked for everything it wants as it opens
+// Until a phone has asked for everything it wants as it opens. The live stream's first word always brings one more round, which can
+// take more than a second to begin on a slow machine.
 export async function settled(...phones: Handset[]) {
-  for (const one of phones) while (one.asked().length) await one.page.waitForTimeout(1000)
+  for (const one of phones) {
+    for (let last = ''; ; ) {
+      const asked = one.asked().filter((what) => what.includes('/api/'))
+      if (!asked.length && last !== 'GET /api/v2/live') break
+      last = asked.at(-1) ?? last
+      await one.page.waitForTimeout(1000)
+    }
+  }
 }
 
 export const tap = ({ page }: Handset, name: string | RegExp) => page.getByRole('button', { name, exact: typeof name === 'string' }).first().tap()
