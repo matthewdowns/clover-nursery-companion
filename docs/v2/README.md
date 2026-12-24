@@ -72,7 +72,7 @@ There are no scores, targets or streaks. Clover records and never judges.
 </picture>
 
 - **While you were away** says what happened since you last looked.
-- **Us** is for the two of you: a heart that lights the other's flower, a note, and *Your turn*.
+- **Us** is for the two of you: a heart that lights the flowers in the other's color, a note, and *Your turn*.
 - **A helper gets a page of their own.** A grandparent or a sitter sees the last feed, the last diaper, how you do things, and who to call. They never see your letters or notes, and the page closes when you said it would.
 
 ## Twins fit on one page
