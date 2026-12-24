@@ -168,6 +168,8 @@ def strangers(clover):
     clover.refused(421, "wrong_name", "GET", "/", {"Host": "example.com"})
     clover.refused(421, "wrong_name", "GET", hello, {"Host": None})
     clover.refused(421, "wrong_name", "GET", hello, {"Host": "clover.local.example.com"})
+    for method in ("GET", "POST"):
+        clover.refused(421, "wrong_name", method, "/api/update", {"Host": "example.com"})
     status, _, reply = clover.ask("GET", hello, {"Host": "clover.local"})
     assert status == 200 and reply["id"] == "02:00:00:C1:0E:05", reply  # As it's announced on the network
     assert clover.ask("GET", hello, {"Host": "CLOVER.local"})[0] == 200

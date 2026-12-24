@@ -90,7 +90,8 @@ void Updates::begin(Print& log, uint32_t now) {
   if (trial_.onTrial()) log.println("This firmware is new and on trial. It keeps itself after 2 minutes of health.");
 }
 
-void Updates::serve(httpd_handle_t server) {
+void Updates::serve(httpd_handle_t server, Ours ours) {
+  ours_ = ours;
   httpd_uri_t challenge = {};
   challenge.uri = "/api/update";
   challenge.method = HTTP_GET;
@@ -152,7 +153,7 @@ void Updates::printStatus(Print& out, uint32_t now) const {
 esp_err_t Updates::onChallenge(httpd_req_t* request) {
   Updates& self = *static_cast<Updates*>(request->user_ctx);
   // The server would read a body that nothing here asked for, however long.
-  if (request->content_len) return ESP_FAIL;
+  if (!self.ours_(request) || request->content_len) return ESP_FAIL;
   uint8_t nonce[UpdateEngine::nonceSize];
   char hex[UpdateEngine::nonceSize * 2 + 1];
   self.engine_.issueNonce(millis(), nonce);
@@ -163,7 +164,10 @@ esp_err_t Updates::onChallenge(httpd_req_t* request) {
   return httpd_resp_send(request, body, HTTPD_RESP_USE_STRLEN);
 }
 
-esp_err_t Updates::onImage(httpd_req_t* request) { return static_cast<Updates*>(request->user_ctx)->receive(request); }
+esp_err_t Updates::onImage(httpd_req_t* request) {
+  Updates& self = *static_cast<Updates*>(request->user_ctx);
+  return self.ours_(request) ? self.receive(request) : ESP_FAIL;
+}
 
 esp_err_t Updates::receive(httpd_req_t* request) {
   char sizeText[16], shaText[65], proofText[65];

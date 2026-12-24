@@ -41,29 +41,26 @@ bool UpdateEngine::hasKey() const {
 
 void UpdateEngine::issueNonce(uint32_t now, uint8_t out[nonceSize]) {
   std::lock_guard<std::mutex> hold(lock_);
-  random_(nonce_, nonceSize);
-  nonceLive_ = true;
-  nonceAt_ = now;
+  // The same one for a while. Otherwise anyone on the network could spoil an update by asking too.
+  if (!nonceLive_ || now - nonceAt_ >= nonceMs / 2) {
+    random_(nonce_, nonceSize);
+    nonceLive_ = true;
+    nonceAt_ = now;
+  }
   memcpy(out, nonce_, nonceSize);
 }
 
 UpdateResult UpdateEngine::start(uint32_t size, const uint8_t sha[32], const uint8_t proof[32], uint32_t now) {
-  uint8_t key[keySize];
-  uint8_t nonce[nonceSize];
   {
     std::lock_guard<std::mutex> hold(lock_);
     if (!hasKey_) return UpdateResult::NoKey;
     if (running_) return UpdateResult::Busy;
-    const bool live = nonceLive_ && now - nonceAt_ < nonceMs;
-    nonceLive_ = false;  // Used up, whatever happens next.
-    if (!live) return UpdateResult::NoNonce;
-    memcpy(key, key_, keySize);
-    memcpy(nonce, nonce_, nonceSize);
+    if (!nonceLive_ || now - nonceAt_ >= nonceMs) return UpdateResult::NoNonce;
+    uint8_t expected[32];
+    this->proof(key_, nonce_, sha, size, expected);
+    if (!sameBytes(expected, proof, 32)) return UpdateResult::BadProof;
+    nonceLive_ = false;  // Used up, whatever happens next. A wrong proof doesn't do that: anyone could send one.
   }
-  uint8_t expected[32];
-  this->proof(key, nonce, sha, size, expected);
-  memset(key, 0, sizeof key);
-  if (!sameBytes(expected, proof, 32)) return UpdateResult::BadProof;
   if (slot_.onTrial()) return UpdateResult::OnTrial;
   if (size == 0 || size > slot_.capacity()) return UpdateResult::TooBig;
   if (!slot_.begin(size)) return UpdateResult::WriteFailed;

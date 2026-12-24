@@ -15,6 +15,7 @@ namespace clover {
 namespace {
 
 constexpr size_t headRoom = 640;  // Kept free in front of each reply for its status line and headers
+constexpr const char* wrongName = "Open Clover by its own name or address.";
 
 const char* statusText(int status) {
   switch (status) {
@@ -246,6 +247,13 @@ Who Web::caller(httpd_req_t* request, uint32_t now, Access::Token& cookie, bool&
   return who;
 }
 
+bool Web::meant(httpd_req_t* request) {
+  char host[80];
+  if (ours(request, overHotspot(httpd_req_to_sockfd(request)), host, sizeof host)) return true;
+  refuse(request, 421, "wrong_name", wrongName, true);
+  return false;
+}
+
 esp_err_t Web::answer(httpd_req_t* request) {
   char host[80];
   const bool post = request->method == HTTP_POST;
@@ -254,7 +262,7 @@ esp_err_t Web::answer(httpd_req_t* request) {
   if (!ours(request, hotspot, host, sizeof host)) {
     // Every name leads here on the hotspot, so this is a phone's sign-in check or somebody's browser.
     if (hotspot && reads && !request->content_len) return toSetup(request);
-    return refuse(request, 421, "wrong_name", "Open Clover by its own name or address.", true);
+    return refuse(request, 421, "wrong_name", wrongName, true);
   }
   char path[128];
   const char* question = strchr(request->uri, '?');

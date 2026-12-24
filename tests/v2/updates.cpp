@@ -171,18 +171,30 @@ static void engineTests() {
   UpdateEngine::proof(key, nonce, digest, 777, proof);
   assert(e.start(777, digest, proof, 2000 + UpdateEngine::nonceMs) == UpdateResult::NoNonce);
 
-  // A new nonce makes the last one useless; only one update runs at a time.
-  uint8_t first[16];
-  e.issueNonce(3000, first);
-  e.issueNonce(3000, nonce);
-  UpdateEngine::proof(key, first, digest, 777, proof);
-  assert(e.start(777, digest, proof, 3000) == UpdateResult::BadProof);
-  e.issueNonce(4000, nonce);
+  // Somebody without the key can't spoil it for the one who is about to send, by asking too or with a wrong proof.
+  const uint32_t then = 2000 + UpdateEngine::nonceMs, later = then + UpdateEngine::nonceMs / 2;
+  uint8_t again[16];
+  e.issueNonce(then, nonce);
+  e.issueNonce(later - 1, again);
+  assert(memcmp(nonce, again, 16) == 0);
+  UpdateEngine::proof(other, nonce, digest, 777, proof);
+  assert(e.start(777, digest, proof, later) == UpdateResult::BadProof);
   UpdateEngine::proof(key, nonce, digest, 777, proof);
-  assert(e.start(777, digest, proof, 4000) == UpdateResult::Ok);
-  e.issueNonce(4000, nonce);
+  assert(e.start(777, digest, proof, later) == UpdateResult::Ok);
+  e.abort();
+  // After half its time another one takes its place, so there's always time to send.
+  e.issueNonce(then, nonce);
+  e.issueNonce(later, again);
+  assert(memcmp(nonce, again, 16) != 0);
   UpdateEngine::proof(key, nonce, digest, 777, proof);
-  assert(e.start(777, digest, proof, 4000) == UpdateResult::Busy);
+  assert(e.start(777, digest, proof, later) == UpdateResult::BadProof);
+
+  // Only one update runs at a time.
+  UpdateEngine::proof(key, again, digest, 777, proof);
+  assert(e.start(777, digest, proof, later) == UpdateResult::Ok);
+  e.issueNonce(later, nonce);
+  UpdateEngine::proof(key, nonce, digest, 777, proof);
+  assert(e.start(777, digest, proof, later) == UpdateResult::Busy);
 
   // More data than promised, or less, fails the check.
   const uint8_t extra[800] = {};

@@ -255,7 +255,7 @@ GET  /api/update   → {"nonce":"<32 hex digits>","space":<bytes in the app slot
 POST /api/update   the raw image, with X-Update-Size, X-Update-SHA256 and X-Update-Proof
 ```
 
-1. **Prove the sender.** The board issues a random 16-byte nonce from the hardware random number generator. It works once, for 10 minutes, and a new one replaces it. The sender returns:
+1. **Prove the sender.** The board issues a random 16-byte nonce from the hardware random number generator. It works once, for 10 minutes. Whoever asks within the first five gets the same one, and a wrong proof doesn't use it up, so nobody on the network can spoil an update. The sender returns:
 
    `HMAC-SHA256(key, nonce ‖ image SHA-256 ‖ image size as 4 bytes, little-endian)`
 
