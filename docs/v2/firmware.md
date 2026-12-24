@@ -315,20 +315,20 @@ What phones see is in the [API](api.md#removed-text). The store task does this o
 - **Saves come first.** No file stays open between turns. If a save needs the space a new file has taken, that file is dropped and written another time.
 - **A request waits for one turn at most,** which writes about as much as a save. The store task rests between turns, never during one.
 - **The newest file** is written again too, and goes on growing. If saves keep coming, it waits.
-- **Speed:** about 2 seconds for each file and, by our sums, 40 seconds for a sweep of a nearly empty chip. It uses about 75 KB of PSRAM meanwhile.
+- **Speed,** by our sums: about 2 seconds for each file, and 40 seconds for a sweep of a nearly empty chip. It uses about 75 KB of PSRAM meanwhile.
 - **What may stay on the chip:** damaged bytes in the log aren't recognised as text until their file is written again, and what a crash leaves in its own partition isn't touched. A log that is read-only isn't changed at all.
 
 #### Packing
 
-Unpacked, 40 entries a day would fill the records' space in about 1.3 years. Packed, they take a little under half: two years fit beside 13 months of room history, and about three once room history gives up its older months.
+Unpacked, 40 entries a day would fill the records' space in a little over a year. Packed, they take a little under half: two years fit beside 13 months of room history, and about three once room history gives up its older months.
 
 - **Files:** `<number>.z` holds a header of 16 bytes (`CLVZ`, format, unpacked size, and a CRC-32 of those) and one raw deflate stream. The records inside have their own CRCs. The chip's ROM has the code, miniz. Tests and the simulator have [their own](../../firmware/sim/Miniz.cpp), which reads and writes the same format.
 - **How:** after removed text is dealt with, each full file that would save at least one block is packed in memory, unpacked again and compared. Then it's written as `.new`, read back and renamed, and only then is the `.log` removed. If both are there after a power cut, the `.log` counts and the `.z` goes.
 - **Not during a trial.** Nothing is packed until the running firmware has passed its trial, because the firmware before may come back and must be able to read the log. Packed files are read, and removed text in them is erased, all the same.
-- **Speed and memory:** about 5 seconds a file, most of it rest, and up to 240 KB of PSRAM. To erase text in a packed file takes 300 KB. The packing code in the chip's ROM takes 6.4 KB of stack, so the store task has 10 KB.
+- **Speed and memory:** by our sums about 5 seconds a file, most of it rest, and up to 240 KB of PSRAM. To erase text in a packed file takes 300 KB. The packing code in the chip's ROM takes 6.4 KB of stack, so the store task has 10 KB.
 - **Damage costs more.** One bad byte in a packed file can take every record after it, up to 64 KB of them. Clover then goes on as with any damage, and never uses their numbers again.
 - **Files with bad bytes** are never packed.
-- **Memory sets two more limits.** A file takes 64 KB of PSRAM, however small it's packed, so there can be 64: that's 4 MB of the board's 8. The index takes 1.5 MB for 65,536 entries and can only double, so there can be no more. Flash is full before that: in our trials, after 51,000 entries with a note each (56 files), or 60,000 with none (33 files). A log that packs smaller still gets to one of the others first, and that's the same kind of full: `used` is whichever is furthest along, flash, files or index. So the app warns at 80 %, new entries stop first, and edits and removals go on for a while. Room history keeps its months then, because more flash wouldn't help.
+- **Memory sets two more limits.** A file takes 64 KB of PSRAM, however small it's packed, so there can be 64: that's 4 MB of the board's 8. The index takes 1.5 MB for 65,536 entries and can only double, so there can be no more. Flash is full before that: in our trials, after 45,000 entries with a note each (55 files), or 56,000 with none (36 files). A log that packs smaller still gets to one of the others first, and that's the same kind of full: `used` is whichever is furthest along, flash, files or index. So the app warns at 80 %, new entries stop first, and edits and removals go on for a while. Room history keeps its months then, because more flash wouldn't help.
 
 #### Starting over
 
