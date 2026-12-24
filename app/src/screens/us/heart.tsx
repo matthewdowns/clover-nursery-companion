@@ -7,7 +7,7 @@ import { clover, entries, local, me, nameOf, now, personAt } from '../../state.t
 import { shut } from '../../ui/route.ts'
 import { Sheet } from '../../ui/sheet.tsx'
 import { shortDate, when } from '../../words/time.ts'
-import { heart as say, heartFor, quoted, sentSmall, together } from '../../words/us.ts'
+import { heart as say, heartFor, quoted, sentSmall, together, us } from '../../words/us.ts'
 import { useHeart } from './acts.ts'
 import { Blossom } from './flowers.tsx'
 import { Missing, useEntry } from './kept.tsx'
@@ -36,9 +36,8 @@ function Mine({ id: known }: { id: string }) {
   const you = personAt(me.value)
   const text = words ?? one?.entry.d.text ?? ''
   const to = together(others.value.map((each) => each.name)) || names.value
-  const save = () => {
-    if (one && text.trim() !== (one.entry.d.text ?? '')) void clover.edit(one.entry.id, { d: { text: text.trim() || null } })
-  }
+  const more = one && text.trim() !== (one.entry.d.text ?? '') // Words that haven't left yet
+  const save = () => { if (more) void clover.edit(one.entry.id, { d: { text: text.trim() || null } }) }
   const cells = others.value.length ? others.value.map((who) => ({ who, to: true })) : you ? [{ who: you, to: true }] : []
   return (
     <Sheet title={say.to(to)} kind="us heart">
@@ -46,7 +45,7 @@ function Mine({ id: known }: { id: string }) {
         cells={cells} lit={lit}
         words={<Write name={say.words} hint={say.hint} value={text} most={most} small={sent && sentSmall(sent, one?.save, others.value.length ? to : '')} onType={type} onDone={save} />}
         acts={sent?.id
-          ? [{ name: one?.save === 'saved' ? say.sent : say.leaving, icon: 'check', go: shut }, { name: say.back, icon: 'close', go: () => { void clover.remove(sent.id); shut() } }]
+          ? [{ name: more ? us.send : one?.save === 'saved' ? say.sent : say.leaving, icon: 'check', go: shut }, { name: say.back, icon: 'close', go: () => { void clover.remove(sent.id); shut() } }]
           : [{ name: heartFor(others.value.map((each) => each.name)), icon: 'heart', go: (button) => void send(button, text.trim()) }]}
       />
     </Sheet>

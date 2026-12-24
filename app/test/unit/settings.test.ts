@@ -8,11 +8,11 @@ import type { Child, Contacts } from '../../src/core/shared.ts'
 import { posixZone } from '../../src/core/time.ts'
 import type { Kind, PhoneInList } from '../../src/core/types.ts'
 import { american, metric } from '../../src/core/units.ts'
-import { includes, inC, inF, inFeet, inMeters, clockOf, minutesOf, putBackAt, quietIn, swapped } from '../../src/screens/settings/sums.ts'
+import { includes, inC, inF, inFeet, inMeters, clockOf, minutesOf, offsetFor, putBackAt, quietIn, swapped } from '../../src/screens/settings/sums.ts'
 import { looks, type Choices } from '../../src/ui/choices.ts'
 import { lookWords } from '../../src/words/looks.ts'
 import {
-  cant, cardsSay, contactsSay, dataSay, daySay, familySay, lookSay, offSay, quietSay, quietWhy, seenSay, spelled, together, trackSay, untilSay,
+  besideSay, cant, cardsSay, contactsSay, dataSay, daySay, familySay, lookSay, offSay, quietSay, quietWhy, seenSay, spelled, together, trackSay, untilSay,
 } from '../../src/words/settings.ts'
 import { hourSay, type Local } from '../../src/words/time.ts'
 
@@ -55,6 +55,20 @@ test('what a family tracks is said the shorter way', () => {
   assert.equal(say('breast', 'bottle', 'tube', 'diaper', 'sleep', 'pump', 'solids', 'medicine', 'temperature', 'bath', 'tummy', 'note', 'photo', 'heart'), 'Nothing right now')
 })
 
+test('another thermometer puts Clover’s right, also a second time and in °F', () => {
+  assert.equal(offsetFor(0, 21.8, 20.6), -1.2)
+  assert.equal(offsetFor(-1.2, 20.6, 20.9), -0.9)
+  for (let typed = 60; typed < 80; typed += 0.1) {
+    const reads = 21.8 // The sensor itself, in °C
+    const says = reads + offsetFor(0, reads, (typed - 32) / 1.8)
+    assert.ok(Math.abs(says * 1.8 + 32 - typed) < 0.1, `${typed} is ${says * 1.8 + 32}`)
+  }
+  const plain = (...one: Parameters<typeof besideSay>) => besideSay(...one).replaceAll('\u00a0', ' ')
+  assert.equal(plain(21.8, 0, { units: american }), 'Clover says 71.2 °F. If the other one is right, write down what it says.')
+  assert.equal(plain(20.8, -1, { units: american }), 'Clover says 69.4 °F. 1.8 °F is taken off what its sensor reads.')
+  assert.equal(plain(18.5, 0.4, { units: metric }), 'Clover says 18.5 °C. 0.4 °C is added to what its sensor reads.')
+})
+
 test('an hour is short when it can be', () => {
   const minutes = [0, 5, 390, 720, 750, 1140, 1439]
   assert.deepEqual(minutes.map((one) => hourSay(one, us).replace('\u00a0', ' ')), ['midnight', '12:05 am', '6:30 am', 'noon', '12:30 pm', '7 pm', '11:59 pm'])
@@ -90,7 +104,7 @@ test('a phone says when it was last here, and what stays when it goes', () => {
   assert.deepEqual([90, 86400, null].map((one) => seenSay(phone({ role: 'key', seen: one }))), ['Used 2 min ago', 'Used a day ago', 'Not used since Clover started'])
   assert.equal(seenSay(phone({ waiting: true })), 'Not used yet')
   assert.equal(seenSay(phone({ ended: true })), 'Their time is over')
-  assert.equal(untilSay(null, now, us), 'Until you remove them')
+  assert.equal(untilSay(null, now, us), 'Until we remove them')
   assert.match(untilSay(now + 3600, now, us), /^Until .*4:00 pm$/)
   assert.match(offSay({ role: 'helper' }, 'Jo', false), /What Jo wrote stays\. To come back, they need a new code\.$/)
   assert.match(offSay({ role: 'parent' }, 'Ash', false), /What Ash wrote stays\. To come back, they ask to join again\.$/)

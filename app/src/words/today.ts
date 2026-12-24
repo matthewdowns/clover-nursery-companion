@@ -225,7 +225,7 @@ export const who = (child: Child | undefined, now: number, local: Local): Corner
 const degrees = (celsius: number, { units }: Local) => `${Math.round(units.temperature === 'F' ? celsius * 1.8 + 32 : celsius)}°`
 
 // Nothing if no air sensor was ever heard from. A reading keeps getting older while Clover can't be reached.
-export function room(heard: Now | null, now: number, local: Local): Corner | undefined {
+export function room(heard: Now | null, now: number, local: Local, atNight = false): Corner | undefined {
   if (!heard?.room) return undefined
   const { temperatureC, co2Ppm, stuffy } = heard.room
   if (temperatureC.quality === 'missing' && temperatureC.age === null) return undefined
@@ -235,5 +235,5 @@ export function room(heard: Now | null, now: number, local: Local): Corner | und
   if (temperatureC.value === null || temperatureC.quality === 'missing' || old > 1800) return { bold: '', rest: 'No room reading' }
   const bold = `${temperatureC.quality === 'reduced' ? 'About ' : ''}${degrees(temperatureC.value, local)}`
   if (old > 120) return { bold, rest: `at ${clockTime(now - old, local)}` }
-  return { bold, rest: stuffy ? 'Getting stuffy' : co2Ppm.quality === 'good' ? 'Fresh' : '' }
+  return { bold, rest: stuffy ? (atNight ? '' : 'Getting stuffy') : co2Ppm.quality === 'good' ? 'Fresh' : '' }
 }

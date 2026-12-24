@@ -2,18 +2,20 @@
 import { useRef } from 'preact/hooks'
 import { nameInView, shelved } from '../../children.ts'
 import type { Entry } from '../../core/index.ts'
-import { baby, back, local, now, roomNow, say } from '../../state.ts'
+import { baby, back, clover, local, night, now, said, say } from '../../state.ts'
 import { open } from '../../ui/route.ts'
 import { title } from '../../words/entries.ts'
 import { when } from '../../words/time.ts'
 import { afterName } from '../../words/shelf.ts'
-import type { Corner } from '../../words/today.ts'
+import { room, type Corner } from '../../words/today.ts'
 import { inPicture } from './picture.tsx'
 
 const Words = ({ bold, rest }: Corner) => <>{bold && <b>{bold}</b>} <span>{rest}</span></>
 
 export const Baby = () => <button class="baby" aria-haspopup="dialog" onClick={() => open('us')}><Words {...baby.value} /></button>
-export const Room = () => roomNow.value && <button class="room" aria-haspopup="dialog" onClick={() => open('room')}><Words {...roomNow.value} /></button>
+// Stuffy air can wait until the morning.
+const air = said(() => room(clover.state.value.now, now.value, local.value, night.value))
+export const Room = () => air.value && <button class="room" aria-haspopup="dialog" onClick={() => open('room')}><Words {...air.value} /></button>
 export const Corners = () => <header><Baby /><Room /></header>
 
 // "Fed", or "Wren fed" over the shelves

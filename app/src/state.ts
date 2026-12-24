@@ -1,6 +1,6 @@
 // What the screens draw from. All of it follows from the one Clover this phone talks to, and from the time.
 import { batch, computed, effect, signal, untracked, type ReadonlySignal } from '@preact/signals'
-import { childOf, familyOf, kinds, membersOf, offOf, personOf, type Clover, type Entry, type FlowerName, type Kind, type Person, type WayToFeed } from './core/index.ts'
+import { addressOf, childOf, familyOf, kinds, membersOf, offOf, personOf, type Clover, type Entry, type FlowerName, type Kind, type Person, type WayToFeed } from './core/index.ts'
 import { firstInView } from './day/children.ts'
 import { drawnOf, type Drawn } from './day/drawn.ts'
 import { daysBetween, lineAt } from './day/line.ts'
@@ -13,6 +13,7 @@ import type { Local } from './words/time.ts'
 import { entryAt, feedSentence, feedToTell, lookingBack, room, sleepSentence, sleepToTell, waitingFor, who, whoTheyAre, type Here, type Say } from './words/today.ts'
 
 export let clover: Clover
+export const address = addressOf(location)
 
 // A computed value that only counts as new when it says something new
 export function said<T>(work: () => T): ReadonlySignal<T> {

@@ -61,11 +61,11 @@ TAPS = (
     ("dirty", "diaper", ["[log] [a] dirty (diaper|nappy) [for {child}]"]),
     ("both", "diaper", ["[log] [a] wet and dirty (diaper|nappy) [for {child}]"]),
     ("bottle", "bottle", ["log a bottle [for {child}]"]),
-    ("left", "breast", ["feed[ing] [on the] left [side]"]),
-    ("right", "breast", ["feed[ing] [on the] right [side]"]),
-    ("stop", "breast", ["stop [the] feed[ing]"]),
-    ("asleep", "sleep", ["the baby (is|fell) asleep"]),
-    ("awake", "sleep", ["the baby (is awake|woke up)"]),
+    ("left", "breast", ["feed[ing] [on the] left [side] [for {child}]"]),
+    ("right", "breast", ["feed[ing] [on the] right [side] [for {child}]"]),
+    ("stop", "breast", ["stop [the] feed[ing] [for {child}]"]),
+    ("asleep", "sleep", ["the baby is asleep", "{child} fell asleep"]),
+    ("awake", "sleep", ["the baby is awake", "{child} woke up"]),
     ("note", "note", ["clover note {text}", "note for clover {text}"]),
 )
 

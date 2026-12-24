@@ -35,6 +35,8 @@ class Print {
  public:
   virtual ~Print() = default;
   virtual size_t write(uint8_t c) = 0;
+  virtual int availableForWrite() { return 0; }
+  virtual void flush() {}
   virtual size_t write(const uint8_t* data, size_t size) {
     size_t n = 0;
     while (size--) n += write(*data++);
@@ -60,15 +62,19 @@ class Stream : public Print {
  public:
   virtual int available() = 0;
   virtual int read() = 0;
+  virtual int peek() = 0;
 };
 
 class HardwareSerial : public Stream {
  public:
   void begin(unsigned long) {}
   size_t setRxBufferSize(size_t size) { return size; }
-  void flush();
+  void setTxTimeoutMs(uint32_t) {}
+  int availableForWrite() override { return 256; }
+  void flush() override;
   int available() override;
   int read() override;
+  int peek() override;
   size_t write(uint8_t c) override;
   using Print::write;
 };

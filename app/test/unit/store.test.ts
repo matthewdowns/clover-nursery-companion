@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { MemoryDb, openDb, PhoneFull, type Db, type Tx } from '../../src/core/db.ts'
 import { phoneZone } from '../../src/core/time.ts'
-import type { Entry } from '../../src/core/types.ts'
+import type { Entry, LiveEvent } from '../../src/core/types.ts'
 import { check, diaper, logged, shown, start, type Page } from '../home.ts'
 import { Browser, until } from '../page.ts'
 
@@ -531,6 +531,34 @@ check('live: a phone that was asleep hears of new quiet hours', async ({ clover,
   clover.settings.quietStartMinute = 1200
   page.sync.setVisible(true)
   await until(() => page.state.value.settings?.quietStartMinute === 1200, 'the new quiet hours')
+})
+
+check('live: what changes while Clover is answering is asked for again', async ({ clover, phone, open }) => {
+  const who = phone(1)
+  let answered = (_path: string) => {}
+  const page = await open(who, {
+    openStream: clover.stream,
+    fetch: async (input, init) => {
+      const answer = await clover.phone(who)(input, init)
+      answered(String(input))
+      return answer
+    },
+  })
+  await until(() => page.state.value.link === 'live', 'live')
+  const twice = (event: LiveEvent, path: string, change: (n: number) => void) => {
+    answered = (asked) => {
+      if (!asked.includes(path)) return
+      answered = () => {}
+      change(2)
+      clover.tell(event)
+    }
+    change(1)
+    clover.tell(event)
+  }
+  twice('lights', '/now', (n) => { clover.zone = { name: `Zone ${n}`, rule: 'UTC0' } })
+  await until(() => page.state.value.now?.zone?.name === 'Zone 2', 'what is now')
+  twice('settings', '/settings', (n) => { clover.settings.quietStartMinute = 1200 + n })
+  await until(() => page.state.value.settings?.quietStartMinute === 1202, 'the settings')
 })
 
 check("live: a stream that never says anything doesn't keep a phone waiting", async ({ clover, phone, open }) => {

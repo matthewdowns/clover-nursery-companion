@@ -182,7 +182,7 @@ export const howLong = 'For'
 export const lengths: Record<Length, string> = { day: 'Today', week: 'A week', open: 'Until we remove them' }
 export const makeCode = 'Make the code'
 export const codeFor = (name: string) => `${name}’s code`
-export const howToUse = (name: string) => `Scan this with ${name}’s phone, or open clover.local there and type the code. It lets in one phone, once, within a week.`
+export const howToUse = (name: string, address: string) => `Scan this with ${name}’s phone, or open ${address} there and type the code. It lets in one phone, once, within a week.`
 export const leadsTo = (address: string) => `QR code for ${address}`
 export const done = 'Done'
 

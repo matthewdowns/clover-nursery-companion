@@ -2,14 +2,15 @@
 import assert from 'node:assert/strict'
 import { describe, test } from 'node:test'
 import type { Page } from 'playwright-core'
+import type { State } from '../../demo/family.ts'
 import type { Demo } from '../../demo/open.ts'
 import type { Kind } from '../../src/core/types.ts'
 import { demo, tested, visit } from './demo.ts'
 
 const phone = { look: 'hills', width: 390, height: 844 } as const
-async function open(page: Page, address: string) {
+async function open(page: Page, address: string, state: State = 'usual') {
   page.setDefaultTimeout(5000)
-  await page.goto(`${demo}?at=2026-12-22T14:20`)
+  await page.goto(`${demo}?state=${state}&at=2026-12-22T14:20`)
   await page.waitForFunction(() => document.querySelector('.app')?.firstElementChild)
   await page.evaluate(() => (window.demo as Demo).ready)
   await go(page, address)
@@ -50,6 +51,13 @@ describe('Health', { concurrency: 4 }, () => {
         one.getBoundingClientRect().height > (parseFloat(getComputedStyle(one).lineHeight) + 0.5) * one.textContent!.split('\n').length ? one.textContent! : []))
       assert.deepEqual(broken, [])
     }
+  }))
+
+  test('a baby born early has a corrected age for the doctor, on the screen as on paper', () => visit(phone, async (page) => {
+    await open(page, 'doctor', 'tube')
+    const age = /11 weeks \(6 weeks corrected\)/
+    await page.locator('body > .printed').getByText(age).waitFor({ state: 'attached' })
+    await sheet(page).getByText(age).waitFor()
   }))
 
   test('a length without its point says how far a length goes', () => visit(phone, async (page) => {

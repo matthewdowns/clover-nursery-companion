@@ -35,7 +35,7 @@ Tap *Wet* and it's saved, with the time. Color, size and a note can come later, 
 
 - **Every phone shows the same day.** What one parent taps appears on the other's phone.
 - **It works at the park too.** The phone keeps what you log, and Clover gets it when you're home.
-- **At night it's dim amber on black,** and the buttons grow. Switch GitHub to its dark theme and this page shows you.
+- **At night it's dim amber on black,** and the buttons grow where there's room. Switch GitHub to its dark theme and this page shows you.
 - **It comes in three looks:** Hills, Bloom and Blocks. Each phone picks its own.
 
 ## Start with one board
@@ -72,7 +72,7 @@ There are no scores, targets or streaks. Clover records and never judges.
 </picture>
 
 - **While you were away** says what happened since you last looked.
-- **Us** is for the two of you: a heart that lights the other's flower, a note, and *Your turn*.
+- **Us** is for the two of you: a heart that lights the flowers in the other's color, a note, and *Your turn*.
 - **A helper gets a page of their own.** A grandparent or a sitter sees the last feed, the last diaper, how you do things, and who to call. They never see your letters or notes, and the page closes when you said it would.
 
 ## Twins fit on one page
@@ -117,7 +117,7 @@ The case is smaller than a paperback: 96 × 152 × 19 mm. It hangs on two screws
 
 ## It works with what you have
 
-Say "Hey Siri, wet diaper". Tap a ten-cent sticker by the changing table. Or add Clover to [Home Assistant](home-assistant.md), and through it to Apple Home, Google Home and Alexa. Each of them gets [a key](connect.md#a-key-for-each-thing) that can do only what you ticked.
+Say "Hey Siri, wet diaper". Tap a ten-cent sticker by the changing table. Or add Clover to [Home Assistant](home-assistant.md), and through it to Apple Home, Google Home and Alexa. Each of them gets [a key](connect.md#a-key-for-each-thing) that can do only what you ticked. The app shows you the steps for Siri and stickers.
 
 ## It's yours
 

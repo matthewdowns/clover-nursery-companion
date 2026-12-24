@@ -110,6 +110,75 @@ describe('Settings', { concurrency: 4 }, () => {
     assert.deepEqual(await kept(page, 'howTo'), before)
   }))
 
+  test('another thermometer puts Clover’s right, and its own can come back', () => visit(phone, async (page) => {
+    await open(page, 'settings/lights')
+    const offset = () => page.evaluate(() => (window.demo as Demo).home.settings.temperatureOffsetC)
+    const other = sheet(page).getByLabel('What the other thermometer says')
+    const write = async (words: string) => { await other.fill(words); await other.press('Enter') }
+    await says(page, /^Clover says 71\.2.°F\. If the other one is right/)
+    await write('69.5')
+    await says(page, /^Clover says 69\.4.°F\. 1\.8.°F is taken off what its sensor reads\.$/)
+    assert.equal(await offset(), -1)
+    assert.equal(await other.inputValue(), '') // It isn't what Clover says, so it doesn't stay.
+    await write('20') // Somebody with a thermometer in °C
+    await says(page, 'That can’t be right, so this is how it was.')
+    assert.equal(await offset(), -1)
+    await tap(page, 'Go by Clover’s sensor')
+    await says(page, /^Clover says 71\.2.°F\. If/)
+    assert.equal(await offset(), 0)
+  }))
+
+  // Many people tap everything twice, and by then something else may lie under the finger.
+  const taps = async (page: Page, name: string | RegExp, times: number, apart = 150) => {
+    const button = sheet(page).getByRole('button', { name }).first()
+    await button.scrollIntoViewIfNeeded()
+    await page.waitForTimeout(400)
+    const { x, y, width, height } = (await button.boundingBox())!
+    for (; times; --times) {
+      await page.touchscreen.tap(x + width / 2, y + height / 2)
+      await page.waitForTimeout(apart)
+    }
+    await page.waitForTimeout(400)
+  }
+  for (const text of ['phone', 'largest'] as const) {
+    test(`two quick taps do what one does, with the text size ${text}`, () => visit({ ...phone, look: 'blocks', text }, async (page) => {
+      await open(page, 'settings')
+      for (const [address, name, then] of [
+        ['settings', /^Lights and quiet hours/, /^Quiet from/],
+        ['settings/person/2', 'Take it off', /What Ash wrote stays/],
+        ['settings/how', 'Remove Bottles', 'Removed Bottles.'],
+        ['settings/family', 'Pause Clover', 'Clover is paused.'],
+        ['month/3', /^Sun in the kitchen/, 'This day is in the Book'],
+      ] as const) {
+        await go(page, address)
+        await taps(page, name, 2)
+        await says(page, then)
+      }
+    }))
+  }
+  // A diaper's colors and a sleep's length come up right where the finger was.
+  for (const look of looks) test(`two quick taps on what it was choose nothing below it in ${look}`, () => visit({ ...phone, look }, async (page) => {
+    await open(page, 'settings')
+    const wet = await page.evaluate(() => [...(window.demo as Demo).clover.entries.value.values()].map((one) => one.entry)
+      .filter((one) => one.kind === 'diaper' && one.d.what === 'wet').sort((a, b) => b.at - a.at)[0]!.id)
+    const chosen = async (address: string, name: string, times: number, apart: number) => {
+      await go(page, 'settings')
+      await go(page, address)
+      await taps(page, name, times, apart)
+      return sheet(page).locator('[aria-pressed=true]').allInnerTexts()
+    }
+    for (const apart of [60, 120, 200]) {
+      assert.deepEqual(await chosen('past', 'Slept', 2, apart), await chosen('past', 'Slept', 1, apart))
+      assert.deepEqual(await chosen(`entry/${wet}`, 'Both', 2, apart), ['Both'])
+      assert.deepEqual(await chosen(`entry/${wet}`, 'Wet', 1, apart), ['Wet'])
+    }
+  }))
+  test('quick taps on an arrow go as many days', () => visit(phone, async (page) => {
+    await open(page, 'keep/2026-12-19')
+    await taps(page, 'The day before', 3)
+    await says(page, 'Wednesday, December 16')
+  }))
+
   test('two phones that write in the same list while apart keep what both wrote', () => visit(phone, async (page) => {
     await open(page, 'settings/how')
     await page.evaluate(() => (window.demo as Demo).away(true))
@@ -177,6 +246,39 @@ describe('Settings', { concurrency: 4 }, () => {
     assert.deepEqual(await ticked(), ['Breast feed', 'Bottle', 'Diaper', 'Sleep', 'Note', 'Care'])
     await sheet(page).getByText('Stickers', { exact: true }).tap()
     assert.deepEqual(await ticked(), ['Breast feed', 'Bottle', 'Diaper', 'Sleep', 'Care'])
+  }))
+
+  test('a key for Siri comes with the steps, and its page has them later without the key', () => visit(phone, async (page) => {
+    await open(page, 'settings/key')
+    await sheet(page).getByText('Siri', { exact: true }).tap()
+    await tap(page, 'Make a key')
+    await says(page, /^Leave this page open/)
+    const steps = () => sheet(page).locator('.way li').count()
+    const pasted = () => sheet(page).locator('.paste code').allInnerTexts()
+    assert.equal(await steps(), 7)
+    const [address, key] = await pasted()
+    assert.equal(address, 'http://clover.local/api/v2/log')
+    assert.match(key!, /^\w{32}$/)
+    await sheet(page).locator('.paste').last().tap()
+    await says(page, 'Copied')
+    const phones = () => page.evaluate(() => (window.demo as Demo).home.phones.places.filter((one) => one.role === 'key').map((one) => one.phone))
+    await go(page, `settings/key/${(await phones())[0]}`)
+    await tap(page, 'How to set it up')
+    assert.deepEqual([await steps(), await pasted()], [7, [address, key]]) // This phone still knows it.
+    await page.reload()
+    await page.waitForFunction(() => document.querySelector('.app')?.firstElementChild)
+    assert.doesNotMatch(await page.evaluate(() => JSON.stringify({ ...localStorage })), new RegExp(key!)) // Nothing keeps it.
+  }))
+  test('the steps for a sticker fit the phone in the hand', () => visit(phone, async (page) => {
+    await open(page, 'settings/key')
+    await sheet(page).getByText('Stickers', { exact: true }).tap()
+    await tap(page, 'Make a key')
+    await says(page, /^Leave this page open/)
+    await sheet(page).getByText('iPhone', { exact: true }).tap()
+    assert.equal(await sheet(page).locator('.way li').count(), 9)
+    await sheet(page).getByText('Android phone', { exact: true }).tap()
+    const [command] = await sheet(page).locator('.paste code').allInnerTexts()
+    assert.match(command!, /^curl http:\/\/clover\.local\/api\/v2\/log -H "Authorization: \w{32}" -d /)
   }))
 
   test('a key does what was ticked, is shown once, and can be taken back', () => visit(phone, async (page) => {

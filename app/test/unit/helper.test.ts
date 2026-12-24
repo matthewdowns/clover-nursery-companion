@@ -41,6 +41,12 @@ test('three facts: fed, changed, and asleep or awake since when', () => {
   assert.deepEqual(said(asleep), ['Asleep', '12 min', 'since 2:48 pm', ''])
 })
 
+test('a feed that nobody stopped is one that was, after two hours', () => {
+  const feed = (began: number) => said(factsOf(here([entry('breast', now - began, { sides: [{ side: 'left', at: now - began }] }, { running: true })]), all)[0]!)
+  assert.deepEqual(feed(119 * minute).slice(0, 3), ['Feeding', '1 h 59 min', 'since 1:01 pm'])
+  assert.deepEqual(feed(198 * minute).slice(0, 3), ['Fed', '3 h 18 min ago', '11:42 am'])
+})
+
 test('what just happened is now, and a feed that runs says since when', () => {
   const facts = factsOf(here([
     entry('breast', now - 10 * minute, { sides: [{ side: 'left', at: now - 10 * minute }] }, { running: true }), entry('diaper', now - 5, { what: 'wet' }),

@@ -1,5 +1,5 @@
 // The button that lets a phone in when Clover can't be reached: where it is, and what the flowers do
-import { buttonWords } from '../../words/clover.ts'
+import { buttonWords, unbroken } from '../../words/clover.ts'
 import { Box, lamps } from './box.tsx'
 import { boards } from './inside.tsx'
 import { Telling } from './telling.tsx'
@@ -26,7 +26,7 @@ export const HoldButton = () => (
       <li><Box view="-31 101 40 41" planter={90} under={<Behind />}><circle class="press" cx="-12.4" cy="110.5" r="4" /></Box>{buttonWords.steps[1]}</li>
       {lamps().length > 0 && <li><Box view="-60 -12 120 120" glow="hotspot" />{buttonWords.steps[2]}</li>}
     </ol>
-    <p class="tells">{buttonWords.then}</p>
+    <p class="tells">{unbroken(buttonWords.then)}</p>
     <a class="wide" href={`http://${buttonWords.page}`} target="_blank" rel="noreferrer">{buttonWords.open}</a>
   </Telling>
 )

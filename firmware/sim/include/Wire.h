@@ -22,6 +22,7 @@ class TwoWire : public Stream {
   using Print::write;
   int available() override { return int(rxLength_ - rxNext_); }
   int read() override { return rxNext_ < rxLength_ ? rx_[rxNext_++] : -1; }
+  int peek() override { return rxNext_ < rxLength_ ? rx_[rxNext_] : -1; }
 
  private:
   static constexpr size_t bufferSize = 128;

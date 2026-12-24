@@ -90,10 +90,12 @@ export function useHeart(to: readonly Person[]) {
   const [sent, setSent] = useState<Sent>()
   const [lit, setLit] = useState(false)
   const timer = useRef(0)
+  const taken = !!sent?.id && !clover.entries.value.has(sent.id) // It was taken back.
   useEffect(() => () => clearTimeout(timer.current), [])
   const send = async (button: Element, text = '') => {
     if (!still()) fly(button.querySelector('[data-icon=heart]')!)
-    if (timer.current) return // Every tap while it glows is the same heart.
+    if (timer.current && !taken) return // Every tap while it glows is the same heart.
+    clearTimeout(timer.current)
     const rest = () => {
       clearTimeout(timer.current)
       timer.current = 0
@@ -113,5 +115,5 @@ export function useHeart(to: readonly Person[]) {
     setTimeout(() => tell({ late: true }), 1200)
     if (await glow(to)) tell({ glows: true })
   }
-  return { sent, lit, send }
+  return { sent: taken ? undefined : sent, lit: lit && !taken, send }
 }

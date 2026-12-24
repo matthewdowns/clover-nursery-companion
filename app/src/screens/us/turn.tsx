@@ -89,7 +89,8 @@ function Passing({ id: known }: { id: string }) {
     if (done.ok) setId(done.id)
     else setWrong(refused(done))
   }
-  const save = () => { if (one && !takenAt && text.trim() !== (one.d.text ?? '')) void clover.edit(id, { d: { text: text.trim() || null } }) }
+  const more = one && !takenAt && text.trim() !== (one.d.text ?? '') // Words that haven't left yet
+  const save = () => { if (more) void clover.edit(id, { d: { text: text.trim() || null } }) }
   const small = wrong || (one && seen?.save !== 'saved' ? sentSmall({ late: true }, seen?.save, '')
     : others.value.some((each) => isHere(each.number)) ? say.open(to) : say.later(to))
   const by = nameOf(takenBy) || to
@@ -102,7 +103,7 @@ function Passing({ id: known }: { id: string }) {
           : <Write name={say.words} hint={say.hint} value={text} most={most} small={small} onType={type} onDone={save} />}
         acts={!one ? [{ name: say.tell(to), icon: 'switch', go: () => once(pass) }]
           : takenAt ? [{ name: heartFor(others.value.map((each) => each.name)), icon: 'heart', go: (button) => void send(button) }]
-          : [{ name: say.passed, icon: 'check', go: shut }, { name: say.back, icon: 'close', go: () => { void clover.remove(id); shut() } }]}
+          : [{ name: more ? us.send : say.passed, icon: 'check', go: shut }, { name: say.back, icon: 'close', go: () => { void clover.remove(id); shut() } }]}
       />
     </Sheet>
   )

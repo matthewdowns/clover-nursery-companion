@@ -35,6 +35,28 @@ def one_limit():
     assert [v2.MAX_LEDS, v2.MAX_PLATES, v2.MAX_CAP_MA] == [int(limits[n]) for n in ("maxLeds", "maxPlates", "ceilingMilliamps")]
 
 
+def refuses(section, name, value):
+    """Whether a device.json with this value stops the build."""
+    given = json.loads(v2.DEVICE_EXAMPLE.read_text(encoding="utf-8"))
+    given[section][name] = value
+    with tempfile.TemporaryDirectory() as folder:
+        path = Path(folder) / "device.json"
+        path.write_text(json.dumps(given), encoding="utf-8")
+        try:
+            v2.device_header(path)
+        except SystemExit:
+            return True
+    return False
+
+
+def one_lamp():
+    """A lamp that claims to need next to nothing would get more current than the cap allows. The board refuses it over USB, too."""
+    fittings = (v2.SKETCH / "src/store/Fittings.h").read_text(encoding="utf-8")
+    least, most = map(int, re.search(r"leastChannelMilliamps = (\d+), mostChannelMilliamps = (\d+)", fittings).groups())
+    for value, bad in ((least - 1, True), (least, False), (most, False), (most + 1, True)):
+        assert refuses("lights", "milliampsPerChannel", value) == bad, value
+
+
 def one_image():
     """The image that anyone may have holds nobody's lights and no password, whatever the example says."""
     header = v2.device_header(v2.DEVICE_EXAMPLE, public=True)
@@ -138,6 +160,7 @@ def main():
     with_the_app()
     named_scripts()
     one_limit()
+    one_lamp()
     one_image()
     reads_utf8()
     with tempfile.TemporaryDirectory() as scratch:

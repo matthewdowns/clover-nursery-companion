@@ -504,8 +504,9 @@ void Api::Talk::recite(const Record& entry) {
       if (runs || entry.value(fieldLength)) break;
       is.what = entry.kind() == kinds::kindTube ? "tube feed" : "bottle";
       if (Field ml; !entry.find(fieldMl, ml)) tell("A {what} for {who}, at {time}. The amount can wait.");
-      else if (assumes(entry, fieldMl)) tell(who.sees(mayCare) ? "A {what} for {who}, {much} like last time, at {time}." : "A {what} for {who}, as much as last time, at {time}.");
-      else tell("A {what} for {who}, {much}, at {time}.");
+      else if (!assumes(entry, fieldMl)) tell("A {what} for {who}, {much}, at {time}.");
+      else if (who.sees(mayCare)) tell("A {what} for {who}, {much} like last time, at {time}.");
+      else tell("A {what} for {who}, as large as the last one, at {time}.");  // That one may be somebody else's.
       return;
   }
   recite(Nursing(entry, utc), entry);

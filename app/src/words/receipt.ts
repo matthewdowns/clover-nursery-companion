@@ -37,6 +37,9 @@ const earlier: Fix = { act: 'earlier', name: '5 min earlier', tiny: '−5 min' }
 const ended = (minutes: number, most: number): Fix =>
   minutes < most ? { act: 'endedEarlier', name: '−5 min', label: 'It ended 5 min earlier' } : { act: 'change', name: 'Earlier', label: 'It ended earlier' }
 
+// Nobody gave these an hour, only a day.
+const isOfDay = (entry: Entry) => entry.kind === 'pressed' || (entry.kind === 'first' && !!entry.d.timeUnknown)
+
 function said({ did, entry, asleep, itemName }: Done, local: Local): ReceiptSay {
   const past = did === 'other' && entry.end !== undefined // Logged later, so it says from when to when.
   const at = past ? spanWords(entry.at, entry.end!, local) : clockTime(entry.at, local)
@@ -75,6 +78,7 @@ function said({ did, entry, asleep, itemName }: Done, local: Local): ReceiptSay 
   if (past && (entry.kind === 'breast' || entry.kind === 'sleep')) return { title: `${entry.kind === 'sleep' ? 'Slept' : 'Fed'} ${length}`, small: at, fixes: [undo] }
   if (did === 'asleep') return { title: 'Asleep', small: at, fixes: [earlier, undo] }
   if (did === 'woke') return { title: `Slept ${length}`, small: clockTime(entry.end ?? entry.at, local), fixes: [ended(minutes, 720), { act: 'stillAsleep', name: 'Still asleep', tiny: 'Undo' }] }
+  if (isOfDay(entry)) return { title: title(entry, itemName), small: 'in the Book', fixes: [undo] }
   if (entry.kind === 'temperature' && entry.d.value !== undefined) return { title: `${entry.d.value.toFixed(1)} °${entry.d.unit ?? ''}`, small: at, fixes: [undo] }
   // A wrong dose should be seen at once. In front, nothing cuts it off.
   const dose = entry.kind === 'medicine' ? amountOf(entry) : ''
@@ -103,7 +107,7 @@ function fixesOf({ did, entry, onShelf, too }: Done, plain: readonly Fix[]): Fix
 }
 
 export function receiptSay(one: Done, local: Local): ReceiptSay {
-  if (one.removed) return { title: 'Removed', small: `${one.name ? `${one.name}, ` : ''}${titleInside(one.entry, one.itemName)}, ${clockTime(one.entry.at, local)}`, fixes: [{ act: 'putBack', name: 'Put back' }] }
+  if (one.removed) return { title: 'Removed', small: `${one.name ? `${one.name}, ` : ''}${titleInside(one.entry, one.itemName)}${isOfDay(one.entry) ? '' : `, ${clockTime(one.entry.at, local)}`}`, fixes: [{ act: 'putBack', name: 'Put back' }] }
   const plain = said(one, local)
   const { small } = plain
   const [name, fixes] = one.name ? [titleOf(one, one.name, plain.title, local), fixesOf(one, plain.fixes)] : [plain.title, plain.fixes]

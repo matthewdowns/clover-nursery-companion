@@ -19,7 +19,7 @@ Clover talks to all of them on your home network, without a cloud or an account.
 
 1. Open **Settings**, then **People and phones**, and tap **Let something else log for you**.
 2. Tap **Siri**. That ticks what it needs.
-3. Tap **Make a key**, then **Copy the key**. Leave that page open until the shortcut works, because Clover shows a key only once.
+3. Tap **Make a key**. The page that comes has the steps below, with a button to copy each thing you paste. Leave it open until the shortcut works, because Clover shows a key only once.
 
 **Then the shortcut,** in the app Shortcuts that comes with the iPhone:
 
@@ -127,13 +127,13 @@ The iPhone knows a sticker by its number, so nothing has to be written on it. Ea
 
 One shortcut in the free, open-source app [HTTP Shortcuts](https://http-shortcuts.rmy.ch) does for all the stickers. It's on F-Droid and on Google Play.
 
-1. In **HTTP Shortcuts**, tap **+**, then **Import from cURL command**, and paste this:
+1. In Clover's app, make a key as [for Siri](#hey-siri-wet-diaper), but tap **Stickers**. On the page that comes, choose **Android phone** and copy the first command. It's this one, with your key in place of `YOUR KEY`:
 
    ```sh
    curl http://clover.local/api/v2/log -H "Authorization: YOUR KEY" -d '{"what": "{{what}}", "source": "nfc"}'
    ```
 
-2. In Clover's app, make a key as [for Siri](#hey-siri-wet-diaper), but tap **Stickers**. Put it in place of `YOUR KEY`, and tap **Import**.
+2. In **HTTP Shortcuts**, tap **+**, then **Import from cURL command**. Paste it, and tap **Import**.
 3. Name it `clover`, in small letters. Under **Response Handling**, choose **Toast Popup** as the **Display Type**, so that Clover's answer shows for a moment. Save.
 4. Write the stickers with a free app such as **NFC Tools**: **Write**, **Add a record**, **Custom URL / URI**. Type `http-shortcuts://clover?what=wet`, choose **Write**, and hold the phone to the sticker. For the others, the word at the end is one from [the table](#more-to-say), such as `feed`, `sleep` or `bottle`.
 5. Unlock the phone and tap a sticker. The first time, Android 17 asks whether the app may reach devices on your network. Allow it.
@@ -144,7 +144,7 @@ There's no key on the stickers. Another Android phone needs steps 1 to 3, and th
 
 ## Home Assistant
 
-[Home Assistant](https://www.home-assistant.io) is free software that runs a smart home on a small computer in your house. It finds Clover by itself. Then it shows the room, the last feed and who's asleep, works the flowers, and has a button for each word above. Its own voice assistant answers "When did Wren last eat?" with nothing to set up.
+[Home Assistant](https://www.home-assistant.io) is free software that runs a smart home on a small computer in your house. It finds Clover by itself. Then it shows the room, the last feed and who's asleep, works the flowers, and has buttons for feeds, diapers and sleep. Its own voice assistant answers "When did Wren last eat?" with nothing to set up.
 
 [Clover in Home Assistant](home-assistant.md) has each step, four automations to copy, and the way on to Apple Home, Google Home and Alexa.
 

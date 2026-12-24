@@ -33,7 +33,7 @@ This page is the design. Code follows it, milestone by milestone.
 
 | Partition | Size |
 | --- | --- |
-| NVS: Wi-Fi and the update key | 20 KB |
+| NVS: Wi-Fi, the update key, and what a board was told over USB | 20 KB |
 | OTA state | 8 KB |
 | Two app slots | 3 MB each |
 | Records and room history (LittleFS) | 1.8 MB |
@@ -48,50 +48,50 @@ These hold for every module.
 
 1. **Never block.**
    - Every I²C transaction times out within 20 ms.
-   - The main loop never waits longer than 1 ms.
+   - The main loop never waits longer than one message to a part takes, 1.7 ms at most by our sums.
    - Anything slower is a state machine that comes back later.
-   - *One exception:* erasing a flash block stops all code on the chip, usually for about 45 ms and at worst for 400 ms. A lock, the flash gate, keeps that out of a sensor transaction or an LED frame, so the only effect is a short pause.
+   - *Two exceptions.* Erasing a flash block stops all code on the chip, usually for about 45 ms and at worst for 400 ms. A lock, the flash gate, keeps that out of a sensor transaction or an LED frame, so the only effect is a short pause. And starting the setup hotspot or changing the band waits for the radio, for up to a second.
 2. **Missing is normal.**
    - Every part is in one of four states: *absent*, *starting*, *ok* or *faulty*.
    - Parts are probed at boot, and re-probed every 30 s until they're ok.
    - Three errors in a row mark a part faulty, and it's probed again later.
    - No part's failure ever resets the board.
 3. **Lights start dark.**
-   - The flowers stay off at boot, after a crash, and whenever settings can't be read.
+   - The flowers stay off at boot and after a crash. If settings can't be read, nothing lights by itself.
    - They only light once settings have loaded.
 4. **The current cap comes last.** The cap is the final step before the LEDs. Nothing upstream can get past it.
 5. **No flashing.**
    - The flowers never blink or strobe.
-   - Every change fades over at least 300 ms.
+   - Every change fades over at least 300 ms. Only a lower current limit applies at once.
    - Slow breathing effects take 4 s or longer per cycle.
 6. **Watchdog.**
    - The core's 5 s task watchdog guards the main loop. A hang reboots the board.
    - The crash cause is kept for the health report.
 7. **Bounded memory.**
    - Drivers allocate nothing after startup.
-   - Buffers are fixed in size, and history lives in PSRAM.
+   - Buffers are fixed in size, except the web server's for a reply, which grows in PSRAM. History lives there too.
 
 ## Architecture
 
-One main loop runs a simple scheduler. Each module has `begin()` and `tick(now)`, and every tick returns quickly. Wi-Fi, the LED timing hardware (RMT) and the USB driver run on their own ESP-IDF tasks. The console reads whatever has arrived on each pass of the loop.
+One main loop runs a simple scheduler. Each module has `begin()` and `tick(now)`, and every tick returns quickly. Wi-Fi runs on ESP-IDF's own tasks. The LED timing hardware (RMT) and USB work by interrupts. The console reads whatever has arrived on each pass of the loop.
 
 ```
- ┌───────────── main loop (cooperative, ~1 kHz) ─────────────┐
- │ Power  Bus→Sensors  Lights  Time  Network  Status         │
- └──────────┬───────────────────────────────────▲────────────┘
+ ┌────────────────── main loop (cooperative) ───────────────────┐
+ │ Power  Bus→Sensors  Lights  Time  Network  Status  Console   │
+ └──────────┬───────────────────────────────────▲───────────────┘
             ▼                                   │
-     State store: latest readings, health,   Event queue: button,
-     settings (snapshot copies for readers)  time synced, power weak…
-            ▲                                   ▲
-            │                                   │
-      Console (USB)              Web server task, store task
+     State store: latest readings, health,   Event queue: the button
+     the time (snapshot copies for readers)
+            ▲
+            │
+      Web server task, store task
 ```
 
-- **State store:** holds the latest value of everything. Each reading carries its time and a quality flag. Readers take a snapshot copy under a short lock, so the web server's task never sees a value half-written.
+- **State store:** holds the latest readings, and how the board is doing. Each reading carries its time and a quality flag. Readers take a snapshot copy under a short lock, so the web server's task never sees a value half-written.
 - **Web server task:** ESP-IDF's HTTP server, one request at a time. It reads the state store and works on the records itself, so a slow phone never holds up the loop.
 - **Store task:** loads the records after a start, saves room history and the VOC state, [erases the text of removed entries](#erasing-removed-text), packs full files, and erases everything when a parent starts over, or when it can't be read and someone types `storage format`.
 - **Locks** are always taken in this order: the records or the room history, then the file system, then the flash gate. The main loop holds the gate for each of its passes and never takes the others. No task rests while it holds one, because a request may be waiting for it. The one exception is making the new file system when a parent starts over: no request needs a lock then.
-- **Event queue:** carries one-off happenings between modules, such as "button held 10 s", "time synced" or "power weak".
+- **Event queue:** carries what the button asks for: the status, or the setup hotspot.
 
 ## Modules
 
@@ -105,10 +105,10 @@ The charger's 5 V comes in through the XIAO's own USB-C port. The firmware reads
 | --- | --- | --- |
 | ≥ 4.6 V | Good | Full LED cap. |
 | 4.4–4.6 V | Weak charger | Halve the LED cap and flag *power weak*. |
-| < 4.4 V while the LEDs are on | Sagging | Lower the cap in steps until the supply recovers. |
+| < 4.4 V while the LEDs are on | Sagging | Lower the cap by a tenth of the family cap each second, until the supply recovers or a tenth is left. |
 | < 1 V | The board couldn't run on this, so the divider isn't connected | Halve the LED cap, because the charger can't be judged. It isn't flagged as a fault. |
 
-If the last reset was a brownout, the board starts at half cap with *power weak* set. Both clear after an hour without a sag.
+If the last reset was a brownout, the board starts at half cap with *power weak* set. Both clear, as after any weak charger, once an hour has passed without a reading under 4.6 V.
 
 The reading is taken before the lights' fuse. If the fuse trips, the flowers go dark and nothing reports it.
 
@@ -125,7 +125,7 @@ status when asked, cue, scene or feeding glow → each plate's target colour (RG
 
 - **Fade:** every change fades over 500 ms, and never less than 300 ms. A new target mid-fade starts from what the plate shows, so nothing jumps.
 - **Gamma:** each channel's level becomes a PWM duty with gamma 2.2. On an RGB strip, white is mixed from red, green and blue.
-- **Night limit:** while the light sensor says the room is dark, the whole frame is scaled down to draw no more than **7 % of the cap** (10 mA by default). Quiet hours apply it by the clock. The limit has to stay under 8 %, because light readings stop counting above that. A higher limit would keep the flowers bright enough to hide the morning from the light sensor, so the generator refuses one. For the same reason, while the flowers are at 8 % or more, the room keeps its last dark or light decision.
+- **Night limit:** while the light sensor says the room is dark, the whole frame is scaled down to draw no more than **7 % of the cap** (10 mA by default). Quiet hours apply it by the clock. The limit has to stay under 8 %, because light readings stop counting there. A higher limit would keep the flowers bright enough to hide the morning from the light sensor, so the generator refuses one. For the same reason, while the flowers are at 8 % or more, the room keeps its last dark or light decision.
 - **Current cap:** the firmware estimates the current as each channel's PWM steps × 18 mA at full ÷ 255, summed. The 18 mA figure gets measured on the bench and set in the family build. If the frame is over the cap in force, the whole frame is scaled down, so colours keep their hue, and rounded down, so rounding can't lift it back over. The cap in force is the family cap (150 mA by default) times the power module's share. This is the last step before the LEDs, and it has a ceiling of 150 mA in the code (`ceilingMilliamps`), which nothing a board is told can lift. Every channel of 14 LEDs at full would be about 1000 mA.
 - **Budget changes:** a lower budget, from the room going dark or the supply sagging, applies at once. A higher one rises by the whole family cap over 2 s, so lifting the night limit or restoring the cap brightens the flowers smoothly, never in one frame.
 - **Output:** a frame is only sent when it changes, plus once a second, so a corrupted frame fixes itself. It's always as long as the longest strip's, and dark after the last LED. So LEDs that Clover was never told of stay dark, even after a restart that found them lit.
@@ -147,7 +147,7 @@ The app's side of this is in [`lights`](api.md#lights). `Scenes` has its own sho
 
 ### Sensor bus
 
-- **Bus:** `Wire` on D4/D5 at 100 kHz, with a 20 ms timeout. One transaction runs at a time. Each pass of the main loop gives one part its turn, and a turn is at most one short transaction. Any wait a part needs, such as a command's execution time, is spent away from the bus, so no part waits on another.
+- **Bus:** `Wire` on D4/D5 at 100 kHz, with a 20 ms timeout. One transaction runs at a time. Each pass of the main loop gives one part its turn, and a turn is at most one short transaction. Any wait a part needs, such as a command's execution time, is spent away from the bus, with a millisecond or two to spare, so no part waits on another.
 - **Recovery:** after a timeout, a bus fault or a short read, the firmware glances at SDA, at most once a second. Only if a part is holding it low does the firmware release the bus, clock SCL up to nine times until the part lets go, send a STOP and start the bus again. Wire allocates memory when it starts, so it isn't restarted for an ordinary NACK. If SDA stays low, the bus stays stopped, the parts go faulty, the console says the bus is stuck, and the check repeats every second.
 - **Checks:** Sensirion parts return a CRC-8 (polynomial 0x31, starting value 0xFF) with every data word, and the firmware sends one with every argument. A failed check counts as an error.
 - **Part states:** each part is *absent*, *starting*, *ok* or *faulty*. A part that doesn't answer its probe is absent, which is normal. Three errors in a row make a part faulty, and its readings are marked missing. Absent and faulty parts are probed again every 30 s. A part seen since boot stays faulty, not absent, until it answers again. No part ever resets the board.
@@ -155,8 +155,8 @@ The app's side of this is in [`lights`](api.md#lights). `Scenes` has its own sho
 
 | Part | Address | Schedule | Details |
 | --- | --- | --- | --- |
-| STCC4 + SHT41 | 0x64 | Continuous mode, read every 10 s | CO₂, temperature and humidity. The STCC4 reads the SHT41 itself, so without the STCC4 there's no temperature or humidity. **Probe:** stop any measurement left running by a restart of the board alone (`0x3F86`, 1.2 s), check the product ID (`0x365B`, `0x0901018A`), then start continuous mode (`0x218B`). **Altitude:** if the family set one, the STCC4 is told the air pressure there (`0xE016`, in steps of 2 Pa, from the standard atmosphere): before each start, and at once when the setting changes, which it allows while measuring. It keeps that until its power goes, so going back to 0 m is told too. If it won't take it, the readings go on without, and it's told again after the next one. **Read:** `0xEC05`, then 4 words after 1 ms. If no new data is ready, it tries again 150 ms later, as the datasheet advises. CO₂ is *warming up* for the first 21 s after each start, because the STCC4 reports a fixed 390 ppm during that time. If the temperature or humidity can't be from a room, they are *missing* and CO₂ is *reduced accuracy*. Automatic self-calibration is built in and always on. A fresh-air calibration (`0x362F`) becomes an app action later. |
-| SGP41 | 0x59 | 10 s conditioning at start (`0x2612`, once a second), then every 1 s (`0x2619`, read 50 ms later) | Each read sends the latest temperature and humidity from the pod, if they're under 30 s old. If those are missing, it sends 25 °C and 50 % and marks the result *reduced accuracy*. Sensirion's Gas Index Algorithm turns the raw signals into VOC and NOx indexes. The indexes are *warming up* while the algorithm gives 0, for its first 45 samples. After an unplug, the algorithm keeps what it has learned. Its VOC state is saved every 5 minutes. After a restart it's used only if it's under 10 minutes old, as Sensirion allows, and only if the time comes from the DS3231 or the internet. |
+| STCC4 + SHT41 | 0x64 | Continuous mode, read every 10 s | CO₂, temperature and humidity. The STCC4 reads the SHT41 itself, so without the STCC4 there's no temperature or humidity. **Probe:** stop any measurement left running by a restart of the board alone (`0x3F86`, 1.2 s), check the product ID (`0x365B`, `0x0901018A`), then start continuous mode (`0x218B`). **Altitude:** if the family set one, the STCC4 is told the air pressure there (`0xE016`, in steps of 2 Pa, from the standard atmosphere): before each start, and at once when the setting changes, which it allows while measuring. It keeps that until its power goes, so going back to 0 m is told too. If it won't take it, the readings go on without, and it's told again after the next one. **Read:** `0xEC05`, then 4 words after 1 ms. If no new data is ready, it tries again 150 ms later, as the datasheet advises. CO₂ is *warming up* for the first 21.5 s after each start, because the STCC4 reports a fixed 390 ppm during that time. If the temperature or humidity can't be from a room, they are *missing* and CO₂ is *reduced accuracy*. Automatic self-calibration is built in and always on. A fresh-air calibration (`0x362F`) becomes an app action later. |
+| SGP41 | 0x59 | 10 s conditioning at start (`0x2612`, once a second), then every 1 s (`0x2619`, read 50 ms later) | Each read sends the latest temperature and humidity from the pod, if they're under 30 s old. If those are missing, it sends 25 °C and 50 % and marks the result *reduced accuracy*. Sensirion's Gas Index Algorithm turns the raw signals into VOC and NOx indexes. The indexes are *warming up* while the algorithm gives 0, for its first 45 samples. After an unplug, the algorithm keeps what it has learned. Once it has learned for 3 hours, its VOC state is saved every 5 minutes. After a restart it's used only if it's under 10 minutes old, as Sensirion allows, and only if the time comes from the DS3231 or the internet. |
 | VEML7700 | 0x10 | Every 2 s, adjusting its own gain and timing | Gives lux. **Probe:** the ID register (`0x07`, low byte `0x81`). **Ranging:** nine steps from gain 1/8 at 25 ms to gain 2 at 800 ms, starting at gain 1/8 and 100 ms. Below 100 counts it steps up, and above 10 000 counts it steps down. Each change waits twice the integration time before reading. Lux is 0.0042 per count at gain 2 and 800 ms, scaled for the others, with Vishay's correction above 1000 lx at the low gains. The config is re-read every 30 s, in case the part lost power and woke up shut down. The room counts as **dark** below 5 lx for 2 minutes, and as **light** above 15 lx for 2 minutes. Readings only count while the flowers are under 8 % of the cap; any other reading breaks the 2-minute run. Both thresholds are settings. |
 | DS3231 | 0x68 | At boot, every hour, and after each internet time sync; status checked every minute | **Probe:** the status register (`0x0F`). If its oscillator-stop flag is set, its time is invalid and ignored, and the status is purple. Registers that hold no real date are treated the same way. **Write:** the seven time registers in 24-hour BCD, then 0 to the status register, which clears the flag and turns off the unused 32 kHz output. See [Time](#time) for when. |
 
@@ -190,7 +190,7 @@ A better source always replaces a worse one, and a worse one never replaces a be
 - **Local name:** an mDNS name from `device.json`, `clover.local` by default. It starts with the first join or the hotspot.
 - **Being found:** with the name, Clover announces the mDNS service `_clover._tcp` on port 80, so that Home Assistant finds it. Its `id` is the radio's MAC address, which never changes and says nothing about the family. [`hello`](api.md#get-hello) has it too.
 - **Internet time:** SNTP starts at the first join.
-- **Never waiting:** the loop polls the link's state. Joining, scanning and the hotspot all run on the Wi-Fi task, and the loop only checks back.
+- **Never waiting:** the loop polls the link's state. Joining, scanning and the hotspot all run on the Wi-Fi task, and the loop only checks back. It does wait for the radio when the hotspot starts, up to a second, and when the band changes, about 100 ms.
 
 ### Setup hotspot
 
@@ -209,8 +209,8 @@ A better source always replaces a worse one, and a worse one never replaces a be
 - **Phones on it can't reach the home network.** The core's network code (lwIP) passes packets on between the two sides, and that can't be switched off. So Clover looks at each packet from the hotspot first. It drops every IPv4 packet that isn't for Clover's address there, for everyone on the hotspot, or multicast. lwIP passes on no other kind. Each start of the hotspot takes this check off, and Clover puts it back straight after, or on the next pass of the loop if the Wi-Fi code restarted it.
 - **Name lookups:** while it's on, Clover answers every name with its own address there. A phone's sign-in check then reaches Clover, which sends it to `/setup`, and the phone opens the page by itself. This covers the checks of iPhones, Macs, Android and Windows.
 - **Which side a request came in on** is read from the connection's own two addresses. Both must be in the hotspot's own network, which home Wi-Fi mustn't share. Nothing the phone sends counts.
-- **The page** is in [firmware/setup-page](../../firmware/setup-page/), about 10 KB compressed, and 17 KB for its lettering. It has no storage and loads nothing from elsewhere. A phone's time and zone go along with the network. A zone whose rule it can't work out goes as today's offset, with no name, and the app puts that right later.
-- **Scanning** listens to each channel for 120 ms and goes back between them, about 5 s in all. Live streams stay open: data waits for a fraction of a second and nothing is lost. The board scans only when someone asks, at most every 15 s, and never during a try.
+- **The page** is in [firmware/setup-page](../../firmware/setup-page/), about 11 KB compressed, and 17 KB for its lettering. It has no storage and loads nothing from elsewhere. A phone's time and zone go along with the network. A zone whose rule it can't work out goes as today's offset, with no name, and the app puts that right later.
+- **Scanning** listens to each channel for 120 ms and goes back between them, about 5 s in all by our sums. Live streams stay open: data waits for a fraction of a second and nothing is lost. The board scans only when someone asks, at most every 15 s, and never during a try.
 
 **Who may do what:** with only the hotspot's password, someone at a Clover with a family gets nothing. The password may be on a card on the wall. They need the button too, and so to be in the room.
 
@@ -268,7 +268,7 @@ POST /api/update   the raw image, with X-Update-Size, X-Update-SHA256 and X-Upda
 
    Because the bootloader does roll back, the fallback the first design had, the app counting three failed trial boots itself, isn't built.
 
-**Replies:** 200 when the image is in (the board saves its room history and restarts within a few seconds), 403 for no key or a wrong proof, 409 during a trial or without a fresh nonce, 413 for a size that doesn't fit, 422 for an image that doesn't match its promise or isn't an app, and 500 if flash fails. Each reply says why in plain words. A sender without the key gets its reply at once and the connection closes, without the board reading its body, so nobody on the network can hold the server. A sender that goes quiet for three receive timeouts in a row (about 15 s) is given up on, and so is one that keeps sending but slower than about 8 KB a second overall.
+**Replies:** 200 when the image is in (the board saves its room history and restarts within a few seconds), 400 without the three headers, 403 for no key or a wrong proof, 409 during a trial or without a fresh nonce, 413 for a size that doesn't fit, 422 for an image that doesn't match its promise or isn't an app, and 500 if flash fails. Each reply says why in plain words. A sender without the key gets its reply at once and the connection closes, without the board reading its body, so nobody on the network can hold the server. A sender that goes quiet for three receive timeouts in a row (about 15 s) is given up on, and so is one that keeps sending but slower than about 8 KB a second overall.
 
 **The key:** v2 has its **own** update key, beside v1's in the per-user Clover folder, named `<family>.v2.update-key` (`clover.v2.update-key` outside a family repo). The tooling creates it on first use, readable only by you, and never overwrites it or touches v1's. `tools/v2.py upload` stores it on the board over USB with the console's `key set`, so the key is never inside an image sent over Wi-Fi. On the board it lives in its own NVS namespace. It is never printed.
 
@@ -293,13 +293,13 @@ POST /api/update   the raw image, with X-Update-Size, X-Update-SHA256 and X-Upda
 - The same partition holds the list of phones (only the SHA-256 of each token), the VOC state, the log's ID and last version number, whether removed text may still be on the chip, and the mark that [starting over](#starting-over) leaves.
 
 **Phones:**
-- The first phone needs the setup code from the console's `join` or the start-up message. It's new at each start. Until that phone has used its token, joining again with the code replaces it, in case the reply was lost. After that, every join is refused until joining by approval arrives.
+- The first phone needs a code: the setup page's, or the one from the console's `join` or the start-up message, which is new at each start. Until that phone has used its token, joining again with the code replaces it, in case the reply was lost. After that a parent lets each phone in: by answering its request, or with a code for one helper.
 - An empty or unreadable list never lets anybody in. A Clover with entries counts as claimed, and the last parent can't be removed.
-- If a Clover that nobody has used yet has lost its phone, `upload --erase` starts it afresh. That erases the records too.
+- If a Clover without records has lost its phone, `join reset` on the console forgets every phone, and a code works again.
 
 **Room history:**
-- One point each minute, kept for three days, and one for each quarter of an hour, kept for 13 months, or 3 months once records need the space. A point is 8 bytes: CO₂, temperature, humidity, VOC, NOx and lux.
-- Points wait in PSRAM and are saved each hour, and before a planned restart. A power cut costs up to an hour of graph, never a record.
+- One point each minute, kept for today and the two days before, by UTC, and one for each quarter of an hour, kept for 13 months, or 3 months once records need the space. A point is 8 bytes: CO₂, temperature, humidity, VOC, NOx and lux.
+- Points wait in PSRAM and are saved each hour, and before a planned restart. A quarter that isn't over yet waits for the next save, so a power cut costs up to 75 minutes of graph, never a record.
 - A missing reading is stored as missing, so the graph shows a gap and never a zero. Minutes measured before the time was known are filed once it is.
 
 #### Erasing removed text
@@ -315,20 +315,20 @@ What phones see is in the [API](api.md#removed-text). The store task does this o
 - **Saves come first.** No file stays open between turns. If a save needs the space a new file has taken, that file is dropped and written another time.
 - **A request waits for one turn at most,** which writes about as much as a save. The store task rests between turns, never during one.
 - **The newest file** is written again too, and goes on growing. If saves keep coming, it waits.
-- **Speed:** about 2 seconds for each file and, by our sums, 40 seconds for a sweep of a nearly empty chip. It uses about 75 KB of PSRAM meanwhile.
+- **Speed,** by our sums: about 2 seconds for each file, and 40 seconds for a sweep of a nearly empty chip. It uses about 75 KB of PSRAM meanwhile.
 - **What may stay on the chip:** damaged bytes in the log aren't recognised as text until their file is written again, and what a crash leaves in its own partition isn't touched. A log that is read-only isn't changed at all.
 
 #### Packing
 
-Unpacked, 40 entries a day would fill the records' space in about 1.3 years. Packed, they take a little under half: two years fit beside 13 months of room history, and about three once room history gives up its older months.
+Unpacked, 40 entries a day would fill the records' space in a little over a year. Packed, they take a little under half: two years fit beside 13 months of room history, and about three once room history gives up its older months.
 
 - **Files:** `<number>.z` holds a header of 16 bytes (`CLVZ`, format, unpacked size, and a CRC-32 of those) and one raw deflate stream. The records inside have their own CRCs. The chip's ROM has the code, miniz. Tests and the simulator have [their own](../../firmware/sim/Miniz.cpp), which reads and writes the same format.
 - **How:** after removed text is dealt with, each full file that would save at least one block is packed in memory, unpacked again and compared. Then it's written as `.new`, read back and renamed, and only then is the `.log` removed. If both are there after a power cut, the `.log` counts and the `.z` goes.
 - **Not during a trial.** Nothing is packed until the running firmware has passed its trial, because the firmware before may come back and must be able to read the log. Packed files are read, and removed text in them is erased, all the same.
-- **Speed and memory:** about 5 seconds a file, most of it rest, and up to 240 KB of PSRAM. To erase text in a packed file takes 300 KB. The packing code in the chip's ROM takes 6.4 KB of stack, so the store task has 10 KB.
+- **Speed and memory:** by our sums about 5 seconds a file, most of it rest, and up to 240 KB of PSRAM. To erase text in a packed file takes 300 KB. The packing code in the chip's ROM takes 6.4 KB of stack, so the store task has 10 KB.
 - **Damage costs more.** One bad byte in a packed file can take every record after it, up to 64 KB of them. Clover then goes on as with any damage, and never uses their numbers again.
 - **Files with bad bytes** are never packed.
-- **Memory sets two more limits.** A file takes 64 KB of PSRAM, however small it's packed, so there can be 64: that's 4 MB of the board's 8. The index takes 1.5 MB for 65,536 entries and can only double, so there can be no more. Flash is full before that: in our trials, after 51,000 entries with a note each (56 files), or 60,000 with none (33 files). A log that packs smaller still gets to one of the others first, and that's the same kind of full: `used` is whichever is furthest along, flash, files or index. So the app warns at 80 %, new entries stop first, and edits and removals go on for a while. Room history keeps its months then, because more flash wouldn't help.
+- **Memory sets two more limits.** A file takes 64 KB of PSRAM, however small it's packed, so there can be 64: that's 4 MB of the board's 8. The index takes 1.5 MB for 65,536 entries and can only double, so there can be no more. Flash is full before that: in our trials, after 45,000 entries with a note each (55 files), or 56,000 with none (36 files). A log that packs smaller still gets to one of the others first, and that's the same kind of full: `used` is whichever is furthest along, flash, files or index. So the app warns at 80 %, new entries stop first, and edits and removals go on for a while. Room history keeps its months then, because more flash wouldn't help.
 
 #### Starting over
 
@@ -345,7 +345,7 @@ What a parent sees is in the [API](api.md#start-over). The order means a power c
 - **The main loop** runs in every rest. The LEDs hold their colour while a block is erased, and no LED frame or sensor message is cut. A moving scene goes in coarser steps until it's done.
 - **If flash refuses,** it tries again each minute and stays closed until it works.
 - **A planned restart** doesn't wait for it, and writes no old room history. The rest is erased after it.
-- Room readings from while it runs aren't kept.
+- The room is measured all the while, and those readings are kept.
 
 ### Web server
 
@@ -358,7 +358,7 @@ The [API](api.md) and the app's page. `tools/v2.py` puts the [app](../../app/REA
 
 ### Console
 
-A plain-text console runs over the XIAO's USB port. Plugging in a cable means opening the case, so the console needs no password.
+A plain-text console runs over the XIAO's USB port. Whoever can plug Clover into a computer could erase it anyway, so the console needs no password. A program that has the port open and stops reading, such as a terminal after Ctrl-S, holds the main loop for 0.4 s at most. What Clover says after that is dropped until the program reads again.
 
 | Command | Does |
 | --- | --- |
@@ -368,7 +368,8 @@ A plain-text console runs over the XIAO's USB port. Plugging in a cable means op
 | `lights` | What each plate shows, the estimated current, and the cap and night limit in force |
 | `lights test` / `lights off` / `lights night` | Light checks and the night light |
 | `lights colour <r> <g> <b> <w>` / `lights breathe <r> <g> <b> <w>` / `lights set <plate> <r> <g> <b> <w>` | A steady colour, slow breathing, or one plate, each channel 0–255 |
-| `power` | Supply voltage, LED cap and brownout history |
+| `power` | Supply voltage and its lowest, LED cap, what the flowers draw, and the last reset |
+| `button` | Whether the service button is down, and for how long |
 | `wifi` | State, network, signal, band, channel and address; the hotspot and its time left; the local name |
 | `wifi set <ssid> <password>` / `wifi forget` / `wifi scan` | Tries a network and saves it once it has joined, forgets it, or lists networks in range. Quote a name or password with spaces; a quoted password keeps them all. |
 | `time` | Current time and its source, local time, the zone, quiet hours, and how far the DS3231 is off |
@@ -387,9 +388,9 @@ A plain-text console runs over the XIAO's USB port. Plugging in a cable means op
 
 ```
 api wifi
-{"api":"wifi","reply":{"network":null,"try":null,"hotspot":null},"status":200}
+{"api":"wifi","reply":{"network":null,"try":null,"hotspot":{"held":false,"left":null}},"status":200}
 api wifi {"ssid":"Attic","password":"attic-password"}
-{"api":"wifi","reply":{"network":null,"try":{"ssid":"Attic","result":"joining"},"hotspot":null},"status":200}
+{"api":"wifi","reply":{"network":null,"try":{"ssid":"Attic","result":"joining"},"hotspot":{"held":false,"left":null}},"status":200}
 ```
 
 Each answer is one line that starts with `{"api":`, with the route it was asked for, what the route answers, and the HTTP status that would come with it. Other lines may come in between. A line holds up to 511 bytes.
@@ -408,11 +409,12 @@ Nobody is asked who they are: whoever holds the cable holds the board, and could
 
 The health report collects:
 
-- reset reason and the last crash;
+- why the board last started, such as after a crash;
 - uptime, free heap and PSRAM, and the slowest loop;
 - each part's state and error count;
-- Wi-Fi signal, band and channel;
-- supply voltage and the LED cap in force.
+- Wi-Fi signal and address, and on the console its band and channel;
+- supply voltage and the LED cap in force;
+- the state of the records, and how full their space is.
 
 The console, the status colours and [`GET health`](api.md#reading) read it.
 
@@ -441,11 +443,12 @@ A new optional file, `device.json`, joins the profile and theme in a family repo
 | --- | --- | --- |
 | `lights.plates` | `[1, 6, 1, 6]`: two flowers, each a centre LED and a ring of six | Up to 4 plates, 14 LEDs in all, or `[]` for a Clover without lights |
 | `lights.byteOrder` | `"GRBW"` | Any order of RGBW, or of RGB for a strip without white |
-| `lights.milliampsPerChannel` | 18 | 1–60, measured on the bench |
+| `lights.milliampsPerChannel` | 18 | 10–60, measured on the bench |
 | `lights.capMilliamps` | 150 | 20–150: the fuse holds 0.25 A in a cool room and less in a warm case |
 | `lights.nightLimitPercent` | 7 | 1–7 % of the cap |
-| `room.darkLux` / `room.lightLux` | 5 / 15 | Dark must be below light |
-| `time.timezone` | `"UTC0"` | A POSIX timezone, such as `"CST6CDT,M3.2.0,M11.1.0"` |
+| `room.darkLux` / `room.lightLux` | 5 / 15 | Above 0, up to 1000. Dark must be below light. |
+| `room.temperatureOffsetC` | 0 | −10 to 10 °C, added to what the sensor reads, and at once to the last reading. The humidity goes along. In the app it's under *Lights and quiet hours*. |
+| `time.timezone` | `"UTC0"` | A POSIX timezone of up to 60 characters, such as `"CST6CDT,M3.2.0,M11.1.0"` |
 | `time.quietHours` | `"19:00-07:00"` | Local `HH:MM-HH:MM`; the same start and end means none |
 | `network.hostname` | `"clover"` | The local name, as `clover.local`: 1–31 lowercase letters, digits and inner hyphens |
 | `network.hotspotName` | `"Clover setup"` | 1–32 characters |
@@ -464,7 +467,7 @@ The [install page](../../site/install/) puts the same image on every board: `pyt
 | Told over USB | Kept in | In force |
 | --- | --- | --- |
 | Plates, byte order, mA per channel, cap, local name, the hotspot's name and password | One value beside the saved network, so a power cut leaves the old ones or the new ones, never a mix | After a restart |
-| Time zone, quiet hours, dark and light, night limit | The settings a parent changes in the app | At once |
+| Time zone, quiet hours, dark and light, temperature offset, night limit | The settings a parent changes in the app | At once |
 
 - **Which counts:** what the board was told, then `device.json`, then the example. An update of either kind leaves it alone, and so does starting over. `api device {"lights":null}` forgets the lights it was told.
 - **Checks:** every value has to be within the limits above before it's stored, and again when it's read at the start. One that isn't costs only itself: the build's is used, and the console says so. Over USB, `milliampsPerChannel` can't be under 10, because the cap is worked out from it. Whatever is told, [the ceiling](#lights) holds.
@@ -510,6 +513,7 @@ firmware/Clover/
   src/console/  src/third_party/gas_index/  src/third_party/littlefs/
 firmware/app-stub/      the page served by firmware built without the app
 firmware/setup-page/    the setup hotspot's page
+firmware/BenchTest/     the bench test, a sketch of its own that can light every LED fully
 firmware/sim/           the simulated board
 tests/v2/               host tests, simulator scenarios and web server tests
 site/door/              the front page, with the app to try
@@ -519,7 +523,7 @@ site/test/              their tests, and the pretend board
 
 ## Build and test
 
-`tools/v2.py` uses only Python's standard library and works on Windows, macOS and Linux. The app inside the firmware needs Node 24, and `tools/v2.py` runs that itself. Only `upload` writes to a board.
+`tools/v2.py` uses only Python's standard library and works on Windows, macOS and Linux. The app inside the firmware needs Node 24, and `tools/v2.py` runs that itself. Only `upload` and `bench` write to a board.
 
 ```
 python3 tools/v2.py setup     # install the pinned ESP32 core (once)
@@ -534,6 +538,7 @@ python3 tools/v2.py upload    # build, flash over the XIAO's USB port, and store
 python3 tools/v2.py upload --erase   # the same, erasing the whole board first
 python3 tools/v2.py upload --wifi [--address http://clover.local]   # build and send over Wi-Fi
 python3 tools/v2.py monitor   # open the console
+python3 tools/v2.py bench     # flash the bench test instead, for the checks in the wiring guide (--build-only compiles it)
 ```
 
 The install page and the front page need Node 24 and `npm ci` in `app/`, whose tools they share:
@@ -565,6 +570,7 @@ The simulator compiles the **real** sketch and every module for the computer. On
 | `--app-dir DIR` | Serves that folder instead of `app/dist`. It's compiled in at the start, so restart to see a change. |
 | `--stub` | Serves a page that only says Clover is running, which needs no Node |
 | `--public` | Runs [the image for every Clover](#one-image-for-every-clover), which knows no lights until it's told |
+| `--build FOLDER` | Only compiles the simulator into that folder, for tests that start it themselves |
 
 **Commands:** type console commands exactly as on the device. Commands starting with `!` change the simulated hardware:
 
@@ -595,6 +601,8 @@ The simulator compiles the **real** sketch and every module for the computer. On
 | `!expect flower 1 255 0 0 0`, `!expect flowers off` | Stops unless a plate's LEDs show those PWM steps, or every LED is dark |
 | `!expect current below 150`, `!expect peak below 150` | Stops unless the strip draws less than that now, or drew less at its most since the last peak check. `above` works for `current` too. |
 | `!expect step below 30` | Stops if the strip's current rose by that much from one frame to the next since the last step check: a flash, not a fade |
+
+`!help` lists them all, with a few that mostly tests need: `!cut`, `!garble`, `!lookup`, `!packet`, `!http at hotspot` and `!expect head`.
 
 **Sensor parts:** each simulated part answers as its datasheet says. The Sensirion parts check the CRC on every argument, send a CRC with every word, and NACK while busy, so a driver that reads too soon fails as it would on the bench. The STCC4 refuses its product ID while measuring, reports 390 ppm for its first 20 s, and keeps the air pressure it was told until its power goes. That pressure doesn't change its simulated CO₂. The VEML7700 counts depend on its gain and integration time, and the DS3231 keeps BCD time and its oscillator-stop flag.
 
@@ -643,7 +651,7 @@ The simulator compiles the **real** sketch and every module for the computer. On
 
 | # | Milestone | Bench check |
 | ---: | --- | --- |
-| 1 | Skeleton: loop, console, health, status, button, supply sense, watchdog. **Built and simulated; bench check pending hardware.** | Button and colours work; `power` reads the supply |
+| 1 | Skeleton: loop, console, health, status, button, supply sense, watchdog. **Built and simulated; bench check pending hardware.** | Button and colours work; `power` reads the supply; a terminal that's stopped with Ctrl-S for 5 minutes doesn't restart the board |
 | 2 | Sensor bus and all four drivers. **Built and simulated; bench check pending hardware.** | `i2c scan`, `sensors`; unplugging the pod doesn't disturb the rest; briefly shorting SDA to ground is recovered |
 | 3 | Lights: pipeline, cap, fades, test scene. **Built and simulated; bench check pending hardware.** | `lights test`; the measured current stays under the cap |
 | 4 | Time: NTP, DS3231, timezone, quiet hours. **Built and simulated; bench check pending hardware.** SNTP starts with Wi-Fi in milestone 5. | `time` after a power cut, with and without the coin cell |
@@ -658,12 +666,12 @@ The simulator compiles the **real** sketch and every module for the computer. On
   - *Key over USB:* that `tools/v2.py upload` can store the key by piping `key set` into `arduino-cli monitor` on each platform. This is the least certain piece; if it fails, `tools/v2.py monitor` and typing `key set` by hand does the same.
   - *Trial and rollback:* that the sketch's `verifyRollbackLater()` keeps the core from marking a new image good at boot, that a crash during the trial rolls back, and that a good image is kept after 2 minutes.
   - *Bad images:* that `esp_ota_end` refuses an image for another chip, or a truncated one.
-  - *Speed:* how long a 1.25 MB upload takes over Wi-Fi, and that the main loop and lights carry on meanwhile.
+  - *Speed:* how long a 1.9 MB upload takes over Wi-Fi, and that the main loop and lights carry on meanwhile.
 - **Sensor details to check on the bench (milestone 2):**
   - *STCC4, latest reading:* the datasheet says the buffer empties on reading, but not whether a read every 10 s gets the newest of the ten samples or the oldest. The firmware assumes the newest.
-  - *STCC4 without its SHT41:* the datasheet doesn't say what temperature and humidity it reports then. The firmware treats anything outside −10 to 60 °C or 0 to 100 % as missing.
+  - *STCC4 without its SHT41:* the datasheet doesn't say what temperature and humidity it reports then. The firmware treats anything outside −10 to 60 °C or −2 to 102 % as missing.
   - *STCC4 status word:* only the testing-mode bit is documented. The firmware reads the word but doesn't act on it.
-  - *STCC4 bypass:* the datasheet ties the fixed 390 ppm to the first 20 s of continuous mode during initial operation. The firmware marks the first 21 s after every start as warming up, to be safe.
+  - *STCC4 bypass:* the datasheet ties the fixed 390 ppm to the first 20 s of continuous mode during initial operation. The firmware marks the first 21.5 s after every start as warming up, to be safe.
   - *STCC4 air pressure:* that it takes `0xE016` while measuring, with no new errors on the health page, and how far CO₂ moves in the same air when the altitude goes from 0 to 1,600 m. The datasheet doesn't say how much.
   - *SGP41 timings:* 50 ms for conditioning and measuring, and 10 s of conditioning, come from Sensirion's driver and datasheet. Check that reads 52 ms after the command succeed.
   - *VEML7700 scale:* the current datasheet (rev. 1.8) gives 0.0042 lx per count at gain 2 and 800 ms. Older revisions, and Adafruit's library, use 0.0036. Compare with a lux meter or a phone at about 5 and 15 lx, the thresholds that matter.

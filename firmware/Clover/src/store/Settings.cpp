@@ -67,6 +67,7 @@ Settings::Values Settings::defaults() {
   values[Setting::QuietEndMinute] = device::quietEndMinute;
   values[Setting::DarkLux] = llround(device::darkLux * 10);
   values[Setting::LightLux] = llround(device::lightLux * 10);
+  values[Setting::TemperatureOffsetC] = llround(device::temperatureOffsetC * 10);
   values[Setting::NightLimitPercent] = device::nightLimitPercent;
   values[Setting::NightLightLevel] = lights::Scenes::nightLevel;
   snprintf(values.zoneRule, sizeof values.zoneRule, "%s", device::posixTimezone);

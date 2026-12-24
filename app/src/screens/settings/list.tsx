@@ -3,6 +3,7 @@ import { Fragment, type ComponentChildren } from 'preact'
 import { useLayoutEffect, useRef, useState } from 'preact/hooks'
 import type { Outcome } from '../../core/index.ts'
 import { Icon } from '../../ui/icons.tsx'
+import { rest } from '../../ui/press.ts'
 import { putBack, removedSay, removeSay } from '../../words/settings.ts'
 import { Kept } from './line.tsx'
 import { includes, putBackAt, swapped } from './sums.ts'
@@ -28,7 +29,7 @@ function Row<T extends object>({ line, one, name, children, onChange, onRemove }
   return (
     <section class="removable" ref={box}>
       {children(change)}
-      <button class="shut" aria-label={removeSay(name)} onClick={() => onRemove(about.current)}><Icon name="close" /></button>
+      <button class="shut" aria-label={removeSay(name)} onClick={(e) => { rest(e.currentTarget); onRemove(about.current) }}><Icon name="close" /></button>
       <Kept of={line} />
     </section>
   )
@@ -38,7 +39,7 @@ function Row<T extends object>({ line, one, name, children, onChange, onRemove }
 function Removed({ name, onBack }: { name: string; onBack: () => void }) {
   const back = useRef<HTMLButtonElement>(null)
   useLayoutEffect(() => back.current!.focus(), [])
-  return <p class="went">{removedSay(name)} <button class="word" ref={back} onClick={onBack}>{putBack}</button></p>
+  return <p class="went">{removedSay(name)} <button class="word" ref={back} onClick={(e) => { rest(e.currentTarget); onBack() }}>{putBack}</button></p>
 }
 
 interface ListProps<T> {

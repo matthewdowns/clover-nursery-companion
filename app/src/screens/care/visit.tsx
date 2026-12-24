@@ -57,6 +57,7 @@ function ForDoctor() {
       <InView />
       <p class="whose">
         {name && <b>{name}</b>}{born && (name ? `, ${lower(born)}` : born)}
+        {facts.age && <><br />{facts.age}</>}
         {next && <><br />{words.nextOn(next, local.value)}</>}
       </p>
       <section class="ask">

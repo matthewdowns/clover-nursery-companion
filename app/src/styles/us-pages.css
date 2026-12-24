@@ -65,7 +65,7 @@
 .signed .blossom { flex: none; width: 48px; }
 .signed .blossom.closed { width: 64px; margin: -8px; }
 .signed span { min-width: 0; overflow-wrap: anywhere; }
-.signed small { display: block; text-wrap: pretty; font-weight: 500; font-size: calc(15 * var(--px)); line-height: calc(20 * var(--px)); letter-spacing: 0; color: var(--sheet-soft); }
+.signed small { display: block; text-wrap: balance; font-weight: 500; font-size: calc(15 * var(--px)); line-height: calc(20 * var(--px)); letter-spacing: 0; color: var(--sheet-soft); }
 
 /* What happened while somebody was away */
 .sheet.keepsake .spoken { padding: 0 10px; }
@@ -105,7 +105,9 @@
 .tale { padding: 0 10px; font-size: calc(19 * var(--px)); line-height: calc(27 * var(--px)); white-space: pre-wrap; overflow-wrap: anywhere; text-wrap: pretty; }
 textarea.tale { min-height: 44px; }
 textarea.tale::placeholder { color: var(--sheet-soft); opacity: .9; }
-.ending { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 0 0 0 10px; font-weight: 600; font-size: calc(17 * var(--px)); line-height: calc(22 * var(--px)); }
+.ending, .ending div { display: flex; gap: 8px; align-items: center; }
+.ending { flex-wrap: wrap; padding: 0 0 0 10px; font-weight: 600; font-size: calc(17 * var(--px)); line-height: calc(22 * var(--px)); }
+.ending div { animation: rest .4s !important; } /* The second of two quick taps on Keep it doesn't remove it. */
 .ending p { flex: 1; display: flex; align-items: center; gap: 10px; }
 .ending .blossom { flex: none; width: 34px; }
 .ending button { min-height: 48px; padding: 0 20px; border-radius: 24px; background: var(--line); font-weight: 600; font-size: calc(16 * var(--px)); }
@@ -123,5 +125,4 @@ textarea.tale::placeholder { color: var(--sheet-soft); opacity: .9; }
   .keepsake > .body > :is(.photo, .has:first-child) { grid-area: 1 / 1 / span 5; justify-self: center; max-width: 100%; height: calc(100vh - var(--top) - 110px); }
   .keepsake > .body > .has:first-child { width: 100%; height: calc(100vh - var(--top) - 176px); }
   .has:first-child img { height: 100%; object-fit: cover; }
-  .keepsake > .body:has(> .photo) .ending p { flex-basis: 100%; }
 }

@@ -90,7 +90,7 @@ export const book = {
 
   save: 'Save picture',
   printIt: 'Print',
-  hold: 'Or press and hold the picture to put it in your photos.',
+  hold: 'To put it in your photos, press and hold the picture.',
   nothing: 'Nothing was written down then.',
 
   keepDay: 'Keep a day',

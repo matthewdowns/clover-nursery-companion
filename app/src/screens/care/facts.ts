@@ -5,7 +5,7 @@ import { isDaily } from '../../day/log.ts'
 import { child, clover, entries, items, local, log, now } from '../../state.ts'
 import * as words from '../../words/care.ts'
 import { amountOf, details, titleInside, upper } from '../../words/entries.ts'
-import { shortDate } from '../../words/time.ts'
+import { fullAge, shortDate } from '../../words/time.ts'
 import { countDays, dosesOf, ways, type Counted } from './sums.ts'
 
 export interface Fact {
@@ -16,6 +16,7 @@ export interface Fact {
 export interface Facts {
   name: string
   born: number | undefined
+  age: string
   counted: Counted[]
   footnotes: string[]
   crying: Fact[]
@@ -47,7 +48,7 @@ function cryingSince(from: number): Fact[] {
 }
 
 export function factsSince(from: number): Facts {
-  const { born = null } = child.value ?? {}
+  const { born = null, due = null } = child.value ?? {}
   const [year = 0, month = 1, day = 1] = born?.split('-').map(Number) ?? []
   const { lately, counted, notes } = countDays(log.value, now.value, clover.zone.value, clover.dayStart.value, [3, 7])
   // In the first days, both columns would be about the same days.
@@ -55,6 +56,7 @@ export function factsSince(from: number): Facts {
   return {
     name: nameInView.value,
     born: born ? utcOf(local.value.zone, year, month, day, 43200) : undefined,
+    age: born ? fullAge({ born, due }, now.value, local.value) : '',
     counted: [...(lately ? [lately] : []), ...counted.filter((one, i) => one.days && (!i || wide))],
     footnotes: words.footnotes(notes),
     crying: cryingSince(from),

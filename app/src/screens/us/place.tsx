@@ -53,10 +53,7 @@ function Home() {
   const acts = !to ? [letterFirst] : expecting.value ? [letterFirst, { ...heart, name: us.heart }] : [heart, { name: us.turn, icon: 'switch', go: () => open('turn') } as const]
 
   const { folded, read } = lettersOf(entries.value, you, now.value)
-  const waiting = paused ? 0 : folded.length
-  const letters = folded.length + read.length > 0 && (
-    <button class="mail" aria-label={waiting ? letter.waiting(waiting) : letter.all} onClick={() => open('us/letters')}><Icon name="letter" size={20} />{waiting || ''}</button>
-  )
+  const letters = folded.length + read.length > 0 && <button class="mail" onClick={() => open('us/letters')}><Icon name="letter" size={20} />{letter.all}</button>
   const without = [writes && 'letter', (expecting.value || paused) && 'first']
   const keys = things.map(([sheet, name]) => !without.includes(sheet) && <button key={sheet} onClick={() => open(sheet)}>{name}</button>)
   const forYou = <button onClick={() => open('us/for-you')}>{us.help}</button>
@@ -68,7 +65,7 @@ function Home() {
       {look.value === 'blocks' ? (
         <>
           <section class="block kept"><h3 style={{ '--n': longest(names) }}>{names}{letters}</h3><div class="buttons">{keys}</div></section>
-          <section class="block you" data-flower={you?.colour}><h3>{you?.name}</h3><div class="buttons">{helping}{forYou}</div></section>
+          <section class="block you" data-flower={you?.colour}><h3 style={{ '--n': longest(you?.name ?? '') }}>{you?.name}</h3><div class="buttons">{helping}{forYou}</div></section>
         </>
       ) : (
         <div class="dock">
