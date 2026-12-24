@@ -105,10 +105,10 @@ The charger's 5 V comes in through the XIAO's own USB-C port. The firmware reads
 | --- | --- | --- |
 | ≥ 4.6 V | Good | Full LED cap. |
 | 4.4–4.6 V | Weak charger | Halve the LED cap and flag *power weak*. |
-| < 4.4 V while the LEDs are on | Sagging | Lower the cap in steps until the supply recovers. |
+| < 4.4 V while the LEDs are on | Sagging | Lower the cap by a tenth of the family cap each second, until the supply recovers or a tenth is left. |
 | < 1 V | The board couldn't run on this, so the divider isn't connected | Halve the LED cap, because the charger can't be judged. It isn't flagged as a fault. |
 
-If the last reset was a brownout, the board starts at half cap with *power weak* set. Both clear after an hour without a sag.
+If the last reset was a brownout, the board starts at half cap with *power weak* set. Both clear, as after any weak charger, once an hour has passed without a reading under 4.6 V.
 
 The reading is taken before the lights' fuse. If the fuse trips, the flowers go dark and nothing reports it.
 
@@ -125,7 +125,7 @@ status when asked, cue, scene or feeding glow → each plate's target colour (RG
 
 - **Fade:** every change fades over 500 ms, and never less than 300 ms. A new target mid-fade starts from what the plate shows, so nothing jumps.
 - **Gamma:** each channel's level becomes a PWM duty with gamma 2.2. On an RGB strip, white is mixed from red, green and blue.
-- **Night limit:** while the light sensor says the room is dark, the whole frame is scaled down to draw no more than **7 % of the cap** (10 mA by default). Quiet hours apply it by the clock. The limit has to stay under 8 %, because light readings stop counting above that. A higher limit would keep the flowers bright enough to hide the morning from the light sensor, so the generator refuses one. For the same reason, while the flowers are at 8 % or more, the room keeps its last dark or light decision.
+- **Night limit:** while the light sensor says the room is dark, the whole frame is scaled down to draw no more than **7 % of the cap** (10 mA by default). Quiet hours apply it by the clock. The limit has to stay under 8 %, because light readings stop counting there. A higher limit would keep the flowers bright enough to hide the morning from the light sensor, so the generator refuses one. For the same reason, while the flowers are at 8 % or more, the room keeps its last dark or light decision.
 - **Current cap:** the firmware estimates the current as each channel's PWM steps × 18 mA at full ÷ 255, summed. The 18 mA figure gets measured on the bench and set in the family build. If the frame is over the cap in force, the whole frame is scaled down, so colours keep their hue, and rounded down, so rounding can't lift it back over. The cap in force is the family cap (150 mA by default) times the power module's share. This is the last step before the LEDs, and it has a ceiling of 150 mA in the code (`ceilingMilliamps`), which nothing a board is told can lift. Every channel of 14 LEDs at full would be about 1000 mA.
 - **Budget changes:** a lower budget, from the room going dark or the supply sagging, applies at once. A higher one rises by the whole family cap over 2 s, so lifting the night limit or restoring the cap brightens the flowers smoothly, never in one frame.
 - **Output:** a frame is only sent when it changes, plus once a second, so a corrupted frame fixes itself. It's always as long as the longest strip's, and dark after the last LED. So LEDs that Clover was never told of stay dark, even after a restart that found them lit.
