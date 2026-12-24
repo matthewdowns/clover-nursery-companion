@@ -35,7 +35,7 @@ Every error has the same shape. `code` is for the app and never changes meaning.
 {"error": {"code": "not_joined", "say": "This phone hasn't joined Clover."}}
 ```
 
-[`POST log`](#post-log) and [`GET say`](#get-say) are for Siri and stickers. They answer in plain text (`text/plain; charset=utf-8`), and so do their refusals: the status is the same as anywhere else, and the reply is one or two sentences to show or to speak.
+[`POST log`](#post-log) and [`GET say`](#get-say) are for Siri and stickers. They answer in plain text (`text/plain; charset=utf-8`), and so do their refusals: the reply is one or two sentences to show or to speak. The status is the same as anywhere else, but a `log` that has no key always gets 401.
 
 | Status | Codes |
 | ---: | --- |
