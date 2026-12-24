@@ -263,7 +263,7 @@ export const whereWas = 'Measured'
 
 export const save = 'Save'
 // In a button that can't save yet
-export const wholeFirst = 'Type the whole number first'
+export const wholeFirst = 'Finish the number first'
 export const temperatureFirst = 'Type the temperature first'
 export const sizeFirst = 'Type a weight, length or head size first'
 export const anyFirst = 'Type or choose something first'

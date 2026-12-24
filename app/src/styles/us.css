@@ -199,7 +199,7 @@ textarea.hand { resize: none; caret-color: var(--fed); }
 .next { flex: 0 1 auto; min-height: 48px; padding: 0 16px; border-radius: 24px; background: var(--chief); color: var(--chief-ink); font-weight: 600; font-size: calc(15 * var(--px)); line-height: 1.2; text-wrap: balance; }
 .next .lacks { font-size: calc(14 * var(--px)); line-height: 1.1; }
 :root:not([data-size=large]) .next:has(.lacks), :root:not([data-size=large]) .next .lacks { padding-inline: 8px; font-size: min(calc(14 * var(--px)), 14px); } /* On two lines above the first line of the letter */
-@media (max-width: 374px) { :root:not([data-size=large]) .next:has(.lacks) { font-size: 0; } }
+@media (max-width: 374px) { :root:not([data-size=large]) .next:has(.lacks) > span { display: none; } }
 .next:has(.lacks) { line-height: 1.1; background: var(--line); color: color-mix(in srgb, var(--sheet-ink) 55%, transparent); opacity: 1; }
 .sheet.post > header:has(.next) .whom { flex: 1 0 auto; max-width: 45%; }
 /* With very large text the button has a line of its own, and the paper begins under it. */

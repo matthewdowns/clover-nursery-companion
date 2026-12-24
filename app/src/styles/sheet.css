@@ -46,6 +46,7 @@
 .wide { width: 100%; min-height: 58px; padding: 8px 20px; border-radius: 29px; background: var(--line); font-weight: 600; font-size: calc(17 * var(--px)); line-height: calc(22 * var(--px)); letter-spacing: -.2px; text-wrap: balance; }
 .foot p.wide { display: grid; place-content: center; padding: 0 10px; background: none; font-size: calc(15 * var(--px)); line-height: calc(20 * var(--px)); text-align: center; text-wrap: balance; } /* Why there's no button. It's as high as one. */
 :is(.wide, .quiet):has(> .lacks) { background: var(--line); color: color-mix(in srgb, var(--sheet-ink) 55%, transparent); opacity: 1; }
+.sheet:has(.digits-pad) .foot > .wide { min-height: calc(16px + 43 * var(--px)); } /* As with a reason in it, so that the keys stay where they are */
 .lacks { display: block; color: var(--sheet-ink); font-weight: 500; font-size: calc(15 * var(--px)); line-height: calc(19 * var(--px)); letter-spacing: 0; }
 .wide.chief { font-size: min(calc(19 * var(--px)), 10.5vw); line-height: calc(24 * var(--px)); }
 .wide.chief:not(:has(> .lacks)) { background: var(--chief); color: var(--chief-ink); }

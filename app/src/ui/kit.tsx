@@ -155,8 +155,10 @@ interface MainProps {
   children: ComponentChildren
   as?: string // Its classes, where it isn't the chief one
 }
+// It stays as tall as it was with the reason in it, so that nothing above it moves while someone types.
+const stay = (el: HTMLElement | null) => void (el && requestAnimationFrame(() => { if (el.querySelector('.lacks') && el.offsetHeight) el.style.minHeight = `${el.offsetHeight}px` }))
 export const Main = ({ lacks, onClick, children, as = 'wide chief' }: MainProps) => (
-  <button class={as} disabled={!!lacks} onClick={(e) => void onClick(e.currentTarget)}>{children}{lacks && <small class="lacks">{lacks}</small>}</button>
+  <button ref={stay} class={as} disabled={!!lacks} onClick={(e) => void onClick(e.currentTarget)}>{as === 'next' ? <span>{children}</span> : children}{lacks && <small class="lacks">{lacks}</small>}</button>
 )
 
 // An extension isn't part of the number. The phone waits a moment, and then dials it.
