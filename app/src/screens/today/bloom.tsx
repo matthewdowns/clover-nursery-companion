@@ -117,8 +117,9 @@ export function BloomToday() {
     if (r < 92 || r > 172) return
     const hour = (Math.atan2(y - one.y, x - one.x) / Math.PI) * 6 + 3
     const off = (t: number) => Math.abs(((((t - hour) % 12) + 18) % 12) - 6)
-    const feed = drawing.value.feeds.filter((two) => two.t <= atHours.value && atHours.value - two.t < around).sort((a, b) => off(a.t) - off(b.t))[0]
-    return feed && off(feed.t) < 0.6 ? feed.t : undefined
+    const { feeds, diapers } = drawing.value
+    const mark = [...feeds, ...diapers].filter((two) => two.t <= atHours.value && atHours.value - two.t < around).sort((a, b) => off(a.t) - off(b.t))[0]
+    return mark && off(mark.t) < 0.6 ? mark.t : undefined
   }
   return (
     <section aria-label={places.today} class={shelved.value ? 'page today shelved' : 'page today'}>

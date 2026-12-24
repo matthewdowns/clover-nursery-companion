@@ -36,6 +36,7 @@ describe('looking back', { concurrency: 6 }, () => {
       }
       assert.ok(found.has('Earlier today 9:58 am. Left then right, 20 min'), [...found].join('\n'))
       if (look === 'blocks') assert.ok([...found].every((one) => !/asleep|awake/i.test(one)), [...found].join('\n'))
+      if (look === 'bloom') assert.ok([...found].some((one) => /diaper/i.test(one)), [...found].join('\n')) // Bloom has a dot for each.
 
       // Whatever the time in view, what went on then can be read.
       for (let i = 0; i < 24; i++) {
