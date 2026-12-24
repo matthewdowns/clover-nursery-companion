@@ -1,7 +1,8 @@
 // A letter. It's written on paper with nothing around it. Folded, it waits in its writer's flower until it opens.
 import type { ComponentChildren } from 'preact'
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks'
-import type { Entry, Person } from '../../core/index.ts'
+import { several } from '../../children.ts'
+import type { Child, Entry, Person } from '../../core/index.ts'
 import { isFor, isOpen, oldest, opening, type Wish } from '../../day/letters.ts'
 import { isTheirs } from '../../day/log.ts'
 import { child, children, clover, family, keep, local, me, nameOf, now, personAt, quiet, recall } from '../../state.ts'
@@ -9,9 +10,13 @@ import { Choice, Field } from '../../ui/kit.tsx'
 import { rest } from '../../ui/press.ts'
 import { shut } from '../../ui/route.ts'
 import { Sheet } from '../../ui/sheet.tsx'
+import { monthTitle } from '../../words/book.ts'
+import { nameFor } from '../../words/children.ts'
 import { fullDate } from '../../words/time.ts'
 import { refused } from '../../words/trouble.ts'
-import { heart, kept, letter as say, opensWords, savedWords, turn, type Lines } from '../../words/us.ts'
+import { foundIn, heart, kept, letter as say, opensWords, savedWords, turn, type Lines } from '../../words/us.ts'
+import { monthsBy } from '../book/pages.ts'
+import { today } from '../days/model.ts'
 import { other } from '../today/acts.ts'
 import { useOnce } from './acts.ts'
 import { middleOf } from './flowers.tsx'
@@ -34,16 +39,21 @@ const place = (id: string) => `clover.letter${id && `.${id}`}`
 const dateOf = (utc: number) => new Date((utc + local.value.zone.offsetAt(utc)) * 1000).toISOString().slice(0, 10)
 function draftOf(one?: Entry<'letter'>): Draft {
   const opens = one && !isOpen(one, now.value) ? one.d.opens! : 0
+  const to = one?.d.to ?? child.value?.name ?? ''
   return {
-    text: one?.d.text ?? '', to: one?.d.to ?? child.value?.name ?? '', way: !one ? 'age' : opens ? 'date' : 'now', years: 18,
+    text: one ? one.d.text ?? '' : `${say.dear(to)}\n`, to, way: !one ? 'age' : opens ? 'date' : 'now', years: 18,
     date: dateOf(opens || now.value + 365 * 86_400), ...recall<Partial<Draft>>(place(one?.id ?? '')),
   }
 }
+// A new one begins with its greeting. With only that, nothing has been written yet.
+const isWritten = (text = '', to = '') => !['', say.dear(to)].includes(text.trim())
 // One that was closed before it was saved
 export function begun(): { to?: string | undefined } | undefined {
   const { text, to } = recall<Partial<Draft>>(place('')) ?? {}
-  return text?.trim() ? { to } : undefined
+  return isWritten(text, to) ? { to } : undefined
 }
+// The page of the baby book for what's written today. 0 is everything from before they came.
+const monthOf = ({ born }: Child) => (born && monthsBy(born, today.value)[0]?.n) || 0
 // Whoever has no name of their own yet, or changed it, is one of the children too.
 const childNamed = (name: string) => (others.value.some((one) => one.name === name) ? undefined : children.value.find((one) => one.name === name) ?? children.value[0])
 
@@ -88,16 +98,16 @@ export function Letter({ id: known }: { id: string }) {
         writer={personAt(me.value)} open={!!open} title={names.length > 1 ? say.toWhom : say.to(to)}
         tools={<>
           {names.length > 1 && (
-            <select class="whom" aria-label={say.toWhom} value={to} onChange={(e) => put({ to: e.currentTarget.value })}>
+            <select class="whom" aria-label={say.toWhom} value={to} onChange={(e) => put({ to: e.currentTarget.value, text: text.replace(say.dear(to), say.dear(e.currentTarget.value)) })}>
               {names.map((name) => <option key={name} value={name}>{name || say.baby}</option>)}
             </select>
           )}
-          {open && text.trim() && <button class="next" onClick={() => unfold(false)}>{say.next}</button>}
+          {open && <button class="next" disabled={!isWritten(text, to)} onClick={() => unfold(false)}>{say.next}</button>}
         </>}
         lines={{ ...opensWords({ ...wish, to, child, paused }, here), ...(wrong ? { small: wrong } : {}) }}
         ways={<Ways {...wish} date={draft.date} put={put} />}
         acts={[{ name: say.save, icon: 'check', go: (button) => once(() => save(button)) }, { name: say.unfold, icon: 'note', go: () => unfold(true) }]}
-      ><Paper value={text} hint={say.dear(to)} onType={(typed) => put({ text: typed })} /></Post>
+      ><Paper value={text} isSafe={isWritten(text, to) && recall<Partial<Draft>>(place(id))?.text === text} onType={(typed) => put({ text: typed })} /></Post>
     )
   }
   if (!one) return <Missing title={say.title} />
@@ -116,8 +126,9 @@ export function Letter({ id: known }: { id: string }) {
     : isKept ? [{ name: heart.done, icon: 'check', go: shut }, ...(canChange ? [change] : [])] // A second tap on Keep it changes nothing.
     : canChange ? [change, remove]
     : [{ name: waits || !forYou ? say.read : say.open, icon: 'letter', go: read }]
-  const lines = waits || !opens ? opensWords({ opens, to, child, paused }, here)
-    : mine && !forYou ? { big: say.canRead(to), small: turn.later(to) }
+  const found = isKept ? foundIn(child && !paused ? monthTitle(monthOf(child)) : undefined, several.value && child ? nameFor(child) : '') : undefined
+  const lines = waits || !opens ? opensWords({ opens, to, child, paused, found }, here)
+    : mine && !forYou ? { big: say.canRead(to), small: [turn.later(to), found].filter(Boolean).join('\n') }
     : { big: mine ? say.forName(to) : say.from(nameOf(one.by)), small: fullDate(one.at, local.value) }
   return (
     <Post
@@ -164,11 +175,16 @@ function Post({ writer, open, title, tools, lines, ways, acts, children }: PostP
   )
 }
 
-function Paper({ value, hint, onType }: { value: string; hint: string; onType: (text: string) => void }) {
+function Paper({ value, isSafe, onType }: { value: string; isSafe: boolean; onType: (text: string) => void }) {
   const box = useRef<HTMLTextAreaElement>(null)
-  // Whoever comes back to a letter goes on at its end.
-  useEffect(() => box.current!.setSelectionRange(value.length, value.length), [])
-  return <textarea class="hand" ref={box} autofocus aria-label={say.words} placeholder={hint} value={value} maxLength={most} onInput={(e) => onType(e.currentTarget.value)} />
+  // Whoever comes to a letter goes on at its end, from the first key on.
+  useLayoutEffect(() => box.current!.setSelectionRange(value.length, value.length), [])
+  return (
+    <>
+      <p class="draft" role="status">{isSafe && say.goOn[1]}</p>
+      <textarea class="hand" ref={box} autofocus aria-label={say.words} value={value} maxLength={most} onInput={(e) => onType(e.currentTarget.value)} />
+    </>
+  )
 }
 
 function Ways({ ways, way, years, least, date, put }: Omit<ReturnType<typeof opening>, 'opens'> & { date: string; put: Put }) {

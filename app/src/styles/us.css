@@ -175,12 +175,12 @@
 .earlier-hearts small { display: block; font-size: calc(14 * var(--px)); line-height: calc(18 * var(--px)); color: var(--soft); }
 
 /* A letter: paper, and nothing else. It grows out of its writer's flower, and folds back into it. */
-.folio { position: absolute; inset: 0; z-index: 1; padding-top: 72px; display: flex; background: var(--sheet); color: var(--sheet-ink); --middle: var(--x, 50%) clamp(0%, var(--y, 50%), 100%); clip-path: circle(0 at var(--middle)); visibility: hidden; transition: clip-path .6s cubic-bezier(.5, 0, .2, 1), visibility 0s .6s; }
+.folio { position: absolute; inset: 0; z-index: 1; padding-top: 72px; display: flex; flex-direction: column; background: var(--sheet); color: var(--sheet-ink); --middle: var(--x, 50%) clamp(0%, var(--y, 50%), 100%); clip-path: circle(0 at var(--middle)); visibility: hidden; transition: clip-path .6s cubic-bezier(.5, 0, .2, 1), visibility 0s .6s; }
 .open > .body > .folio { clip-path: circle(142% at var(--middle)); visibility: visible; transition: clip-path .8s .4s cubic-bezier(.4, 0, .3, 1); } /* From a corner, 142% reaches the opposite one. */
-.folio > * { flex: 1; min-width: 0; padding: 0 26px calc(28px + var(--bottom)); overflow: hidden auto; overscroll-behavior: contain; }
+.folio > * { flex: 1; min-height: 0; padding: 0 26px calc(28px + var(--bottom)); overflow: hidden auto; overscroll-behavior: contain; }
+.folio > .draft { flex: none; min-height: calc(20 * var(--px) + 8px); padding-bottom: 8px; font-size: calc(14 * var(--px)); line-height: calc(20 * var(--px)); color: var(--sheet-soft); }
 .hand { --ruled: calc(36 * var(--px)); font: 400 calc(26 * var(--px))/var(--ruled) var(--written, var(--font)); letter-spacing: 0; white-space: pre-wrap; overflow-wrap: anywhere; background: linear-gradient(transparent calc(100% - 1px), color-mix(in srgb, currentColor 13%, transparent) 0) 0 0 / 100% var(--ruled) local; }
 textarea.hand { resize: none; caret-color: var(--fed); }
-.hand::placeholder { color: var(--sheet-soft); opacity: .8; }
 [data-look=hills] .hand { --written: var(--serif); }
 [data-look=bloom] .hand { font-weight: 600; font-size: calc(20 * var(--px)); }
 [data-look=blocks] .hand { font-weight: 550; font-size: calc(21 * var(--px)); }

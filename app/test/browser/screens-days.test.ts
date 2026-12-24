@@ -95,6 +95,42 @@ describe('Days and Family', { concurrency: 4 }, () => {
     await sheet(page).getByRole('button', { name: /^Write a letter/ }).waitFor()
   }))
 
+  test('a letter from the month’s page begins with its greeting, says that the draft is kept, and is on that page once it’s saved', () => visit(phone, async (page) => {
+    await open(page, 'month/3')
+    await tap(page, 'Letter')
+    const paper = sheet(page).getByRole('textbox', { name: 'Letter' })
+    const next = sheet(page).getByRole('button', { name: 'Choose when it opens' })
+    assert.equal(await paper.inputValue(), 'Dear Wren,\n')
+    assert.ok(await next.isDisabled()) // A greeting isn't a letter yet.
+    await paper.pressSequentially('Today you laughed.')
+    await sheet(page).getByText('Draft saved on this phone').waitFor()
+    await next.tap()
+    await tap(page, 'Save letter')
+    await sheet(page).getByText(/In the baby book, month\s3, and under Family, All\sletters/).waitFor()
+    assert.equal((await kept(page, 'letter'))!.d.text, 'Dear Wren,\nToday you laughed.')
+    await tap(page, 'Done')
+    await sheet(page).getByRole('button', { name: /^Letter to Wren\s*From Robin, opens October\s5,\s2044$/ }).waitFor()
+    // An older month has no letter of today.
+    await go(page, 'month/2')
+    await sheet(page).getByRole('button', { name: 'Milestone', exact: true }).waitFor()
+    assert.equal(await sheet(page).getByRole('button', { name: 'Letter', exact: true }).count(), 0)
+  }))
+
+  test('with twins, the greeting follows whoever the letter is for, and the saved one says whose book it’s in', () => visit(phone, async (page) => {
+    await open(page, 'letter', 'twins')
+    const paper = sheet(page).getByRole('textbox', { name: 'Letter' })
+    await paper.waitFor()
+    for (const name of ['Wren', 'Lark', 'Ash']) {
+      await sheet(page).getByRole('combobox', { name: 'To' }).selectOption(name)
+      assert.equal(await paper.inputValue(), `Dear ${name},\n`)
+    }
+    await sheet(page).getByRole('combobox', { name: 'To' }).selectOption('Lark')
+    await paper.pressSequentially('Today you laughed.')
+    await tap(page, 'Choose when it opens')
+    await tap(page, 'Save letter')
+    await sheet(page).getByText(/In Lark’s baby book, month\s3, and under Family, All\sletters/).waitFor()
+  }))
+
   test('the baby book has a button to add at its top, and a day’s picture goes in and out with a word about it', () => visit(phone, async (page) => {
     await open(page, 'book')
     const book = page.getByRole('region', { name: 'Wren’s baby book' })

@@ -187,13 +187,14 @@ interface Opening {
   to: string
   child: Pick<Child, 'born' | 'due'> | undefined // Whoever it's for, unless that's a parent
   paused: boolean // Then nobody speaks of ages.
+  found?: string | undefined // Once it's saved, where it is
 }
 // "It opens when Wren is 18"
-export function opensWords({ way, opens, to, child, paused }: Opening, { local, now, quiet }: { local: Local; now: number; quiet: Quiet }): Lines {
+export function opensWords({ way, opens, to, child, paused, found }: Opening, { local, now, quiet }: { local: Local; now: number; quiet: Quiet }): Lines {
   if (way === 'date' && opens <= now) return { big: letter.past }
-  if (opens <= now) return { big: way ? 'Opens now' : letter.forName(to), small: to && !child ? us.seen(to) : 'Everyone in the family can read it' }
+  if (opens <= now) return { big: way ? 'Opens now' : letter.forName(to), small: [to && !child ? us.seen(to) : 'Everyone in the family can read it', found].filter(Boolean).join('\n') }
   const day = fullDate(opens, local).replace(' ', '\u00a0') // The day stays with its month.
-  const early = to && !child ? `Hidden from ${to} until then` : 'Your family can open it early'
+  const early = found ?? (to && !child ? `Hidden from ${to} until then` : 'Your family can open it early')
   const years = child && !paused ? yearsAt(child, opens, local.zone) : 0
   if (years) {
     const big = years > 1 ? `Opens when ${to || 'the baby'} turns ${years}` : `Opens on ${to ? `${to}’s` : 'the'} first birthday`
@@ -202,6 +203,9 @@ export function opensWords({ way, opens, to, child, paused }: Opening, { local, 
   if (opens - now < 86_400 && isQuiet(opens, local.zone, quiet)) return { big: 'Opens tonight', small: `After ${clockTime(opens, local)}\n${early}` }
   return { big: `Opens on ${shortDate(opens, local, true).replaceAll(' ', '\u00a0')}`, small: early } // In large letters, the long month would push the year into a line of its own.
 }
+
+// Where a letter is found again. What the parents write to each other isn't in the baby book, and nothing is while that's hidden.
+export const foundIn = (month?: string, whose = '') => `${month ? `In ${whose ? `${whose}\u2019s` : 'the'} baby book, ${tied(lower(month))}, and under` : 'Under'} Family, ${tied(letter.all)}`
 
 // Right after Save. Clover may not have it yet, and `late` is once it had time enough.
 export function savedWords(save: SaveState | undefined, late: boolean, { big, small }: Lines): Lines {

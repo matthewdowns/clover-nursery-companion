@@ -487,9 +487,9 @@ It begins with the last thing one parent said to the other, in the look's large 
 - While Clover is paused, the ages and *Add milestone* stay away here too.
 - **The page of a milestone or a photo** says who added it, beside *Edit* and *Delete*, and "Not synced" until Clover has it.
 
-**A letter** is written on paper with nothing else on the screen. *Choose when it opens* folds the paper into the writer's flower, petal by petal, and there it asks when it opens: "At an age", "On a date" or "Now", and "Tonight" for one to the other parent. *Save letter* says "Letter saved" once Clover has it, and when it opens. Whoever opens it later sees the petals turn back, and the paper comes out of the middle.
+**A letter** is written on paper with nothing else on the screen. It begins with its greeting, "Dear Wren,", as text of its own, which follows whoever the letter is for. *Choose when it opens*, once there's more than the greeting, folds the paper into the writer's flower, petal by petal, and there it asks when it opens: "At an age", "On a date" or "Now", and "Tonight" for one to the other parent. *Save letter* says "Letter saved" once Clover has it, when it opens, and where it is: "In the baby book, month 3, and under Family, All letters". Whoever opens it later sees the petals turn back, and the paper comes out of the middle.
 
-- A draft stays on the phone until the letter is saved, so a closed app loses nothing. Family then says *Continue letter*, "Draft saved on this phone", and the draft is the first of all letters.
+- A draft stays on the phone until the letter is saved, so a closed app loses nothing. The paper says so, "Draft saved on this phone", and Family then says *Continue letter*, "Draft saved on this phone", and the draft is the first of all letters.
 - A letter for a birthday opens at 8 am. Until the birth, ages count from the due date.
 - One for the next night feed is told in Today at night. All others wait for the morning.
 - A letter to Ash stays a surprise. Ash's phone doesn't list it before it opens.

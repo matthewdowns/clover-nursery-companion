@@ -11,7 +11,7 @@ import { between, readyOf, sinceThen } from '../../src/day/us.ts'
 import type { Local } from '../../src/words/time.ts'
 import type { Here } from '../../src/words/today.ts'
 import {
-  arrivedWords, away, betweenWords, factsOf, factsReady, firstsFor, heartFor, heartWords, letterRow, livedWith, opensWords, savedWords, sentSmall, sentWords, together, tookIn, turn, whoIsIn, writtenAt,
+  arrivedWords, away, betweenWords, factsOf, factsReady, foundIn, firstsFor, heartFor, heartWords, letterRow, livedWith, opensWords, savedWords, sentSmall, sentWords, together, tookIn, turn, whoIsIn, writtenAt,
 } from '../../src/words/us.ts'
 
 const [minute, hour, day] = [60, 3600, 86400]
@@ -263,6 +263,17 @@ test('and the words say it plainly', () => {
   // Until it opens, a letter to the other parent is hidden from them, and one to a child from nobody.
   assert.match(words('date', now + 9 * day, { to: 'Ash', child: undefined }).small ?? '', /^Hidden from Ash until then$/)
   assert.match(words('date', now + 9 * day).small ?? '', /^Your family can open it early$/)
+})
+
+test('a letter that was just saved says where it is', () => {
+  const words = (opens: number, to: string, found: string) => opensWords({ opens, to, child: to === 'Ash' ? undefined : wren, paused: false, found }, { local: us, now, quiet }).small
+  const [inBook, listed] = [foundIn('Month 3'), foundIn()].map((one) => one.replaceAll('\u00a0', ' '))
+  assert.equal(inBook, 'In the baby book, month 3, and under Family, All letters')
+  assert.equal(foundIn('Before birth', 'Lark').replaceAll('\u00a0', ' '), 'In Lark’s baby book, before birth, and under Family, All letters')
+  assert.equal(listed, 'Under Family, All letters') // What the parents write to each other never gets into the book.
+  assert.equal(words(birthdayAt(wren, 18, zone)!, 'Wren', inBook!), `October\u00a05, 2044\n${inBook}`)
+  assert.equal(words(0, 'Wren', inBook!), `Everyone in the family can read it\n${inBook}`)
+  assert.equal(words(now + 9 * day, 'Ash', listed!), listed)
 })
 
 test('a letter is only saved once Clover has it', () => {
