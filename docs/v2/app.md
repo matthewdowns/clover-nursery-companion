@@ -975,7 +975,9 @@ Clover is the record, and each phone holds a copy.
 | Several entries waiting | Said in one place, the slot: "The Clover box is offline. Last updated 2:14 pm. 3 entries are only on this phone." |
 | Clover comes back | The receipt changes to "Saved" quietly |
 | Clover restarting | "The Clover box is starting up. New entries sync after that." |
-| The app doesn't load | After 10 s: "Clover isn't loading", and which browsers it needs if this one is too old |
+| The app doesn't load | After 10 s: "Clover isn't loading", what to check, and which browsers it needs if this one is too old |
+| Clover offline, and nothing of it is on the phone | "Can't connect to the Clover box", what to check, and *Try again* |
+| Clover offline, and the page isn't on the phone yet | "Can't open this page offline. It isn't on this phone yet.", and what to check |
 | **Catch up** | On the first open after 3 h or more, if nobody logged anything for 3 h of the day: "Add past entries". The hours since the last entry are a table of quarters, with what's already there. Tap a time, then what happened: two taps an entry, three for a sleep. "Add at 1:30 pm" stands above the kinds, and after *Sleep* it's "Asleep from 1:30 pm. Choose the end time.". The same tap again removes it, and the sheet stays open. With more than one child, whose day it is stays in sight above the hours. *Add entry* in Days opens the same table for any earlier day |
 | App closed, away from home | It opens from what the phone keeps, with everything logged so far, and logging works. If the phone has cleared its browser's cache meanwhile, it can't open until it's home. `[UNTESTED]` |
 
