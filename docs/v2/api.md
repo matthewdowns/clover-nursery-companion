@@ -71,7 +71,7 @@ Answers anybody, so it says nothing about the family.
 
 - **`id`** names the board, and never changes. Clover [announces](firmware.md#network) the same one on the network.
 - **`storeId`** names this set of records. It's null while Clover is starting or being erased. If it changes, the phone is looking at a different or erased Clover and must start its copy again.
-- **`storeOrigin`** is `new`, or `erased` if a parent [reset Clover](#reset) before it. **`previousStoreId`** is then the ID of the set that was erased, and null otherwise. Both are null while `storeId` is.
+- **`storeOrigin`** is `new`, or `erased` if the set began with a [reset](#reset). **`previousStoreId`** is then the ID of the set that was erased, and null otherwise. Both are null while `storeId` is.
 - **`state`** is `starting` for a moment after a restart, then `ready`. `erasing` means Clover is being reset. `damaged` means the records can be read but not added to. If they can't be read at all, `hello` answers 503 `damaged` instead, so a damaged Clover never looks new.
 - **`claimed`** is true once the first phone has used its token or any entry exists, and null while Clover is starting.
 - **`utc`** is null until Clover knows the time. **`addresses`** is empty while it isn't on your Wi-Fi.
