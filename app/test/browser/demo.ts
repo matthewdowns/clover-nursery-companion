@@ -73,20 +73,26 @@ export async function open(wanted: string) {
   const [address, ...taps] = wanted.split(' > ') as [string, ...string[]]
   const { clover, ready } = window.demo as unknown as Demo
   await ready
+  const until = async (done: () => boolean) => { for (const end = performance.now() + 5000; !done() && performance.now() < end;) await new Promise((then) => setTimeout(then, 50)) }
   const newest = (kind: Kind) => [...clover.entries.value.values()].map((one) => one.entry).filter((one) => one.kind === kind && !one.removed).sort((a, b) => b.at - a.at)[0]
   let there = true
   if (taps.length && location.hash) { // The same page may be open, further on.
     location.hash = '#/'
     dispatchEvent(new PopStateEvent('popstate'))
     await new Promise((then) => setTimeout(then, 500))
+    await until(() => !document.querySelector('dialog[open]'))
   }
   location.hash = `#/${address.replace(/{(\w+)}/, (_, kind: Kind) => newest(kind)?.id ?? (there = false, ''))}`
   dispatchEvent(new PopStateEvent('popstate'))
   for (const name of taps) {
     await new Promise((then) => setTimeout(then, 150))
-    const top = [...document.querySelectorAll('dialog[open]')].at(-1) ?? document.querySelector('.app')!
-    const button = [...top.querySelectorAll<HTMLElement>('button')].find((one) => one.textContent.replaceAll('\u00a0', ' ').startsWith(name))
-    if (button) button.click()
+    const button = () => {
+      const top = [...document.querySelectorAll('dialog[open]')].at(-1) ?? document.querySelector('.app')!
+      return [...top.querySelectorAll<HTMLElement>('button')].find((one) => one.textContent.replaceAll('\u00a0', ' ').startsWith(name))
+    }
+    await until(() => !!button()) // On a busy machine a sheet takes longer to open.
+    const found = button()
+    if (found) found.click()
     else there = false
   }
   return there
