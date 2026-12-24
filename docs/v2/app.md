@@ -742,8 +742,8 @@ The last page of a notebook: small printed words, and what the family chose in l
 | **Family** | Names, birthdays, due date, country, units, day start, phone numbers, how we do things. Last: Pause Clover |
 | **People and phones** | Who is in, helper codes, what a helper may do and until when, remove, and [keys](connect.md#a-key-for-each-thing) for Siri, stickers and Home Assistant |
 | **What we track** | How the baby is fed, the two buttons below the feed button on Today, and what More shows. A dotted place is off: that hides its totals and keeps its entries. A family can add up to six things of its own |
-| **Look** | Hills, Bloom or Blocks, night colour, hand, text, clock, and your flower |
 | **Lights and quiet hours** | Night light, feeding glow, brightness, hours |
+| **Look** | Hills, Bloom or Blocks, night colour, hand, text, clock, and your flower |
 | **Clover itself** | "Everything is working", or the one most useful fix: "Clover's charger is weak. Try another one." Numbers sit behind "Look inside" |
 | **Your data** | Last copied to this phone, download everything, restore, start over |
 
