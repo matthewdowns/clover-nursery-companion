@@ -1,6 +1,7 @@
 // What has been given, and the one question that keeps a dose from being logged twice. Nothing here works out an
 // amount, or when anything may be given again.
 import { childrenOf, type Entry } from '../../core/index.ts'
+import { amountOf } from '../../words/entries.ts'
 
 export type Dose = Entry<'medicine'>
 
@@ -18,8 +19,6 @@ export function givenLately(mine: Iterable<Entry>, heard: readonly Entry[], gone
     .filter((one) => !one.removed && one.at > now - 24 * HOUR && childrenOf(one).includes(child))
     .sort((a, b) => b.at - a.at || (a.id < b.id ? 1 : -1))
 }
-
-export const amountOf = ({ d }: Dose) => [d.amount, d.unit].map((words) => words?.trim()).filter(Boolean).join(' ')
 
 const plain = (words: string) => words.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim()
 // "Tylenol" and "Infant Tylenol" may be the same bottle. Asking once too often does no harm.

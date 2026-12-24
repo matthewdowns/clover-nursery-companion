@@ -84,6 +84,8 @@ export const growth = 'Growth'
 export const sizeWords: Record<Measure, string> = { weight: 'Weight', length: 'Length', head: 'Head' }
 export const atVisit = 'At a visit'
 export const atHome = 'At home'
+// A weight from home stands apart, and this says why.
+export const apartFrom = (measure: Measure) => `${measure === 'weight' ? 'Scales' : 'Tapes'} differ, so the line joins the visits.`
 export const bornMark = 'Born'
 export const noneYet: Record<Measure, string> = { weight: 'No weight logged yet.', length: 'No length logged yet.', head: 'No head size logged yet.' }
 export const measurements = 'Measurements'

@@ -904,7 +904,7 @@ uint32_t Api::Talk::dayStart() const {
 // What the app's page about a day adds up, no more
 void Api::Talk::aboutDay(bool brief) {
   uint32_t fed = 0, fedUntil = 0, diapers = 0, milk = 0, longest = 0;
-  bool breast = false, bottles = false, unknown = false;
+  bool breast = false, bottles = false, tubes = false, unknown = false;
   // Oldest first
   for (uint32_t i = api.newestSince(feeds | sleeps | maskOf(kinds::kindDiaper), dayStart()); i--;) {
     const Record& entry = api.scratch_->found[i].record;
@@ -922,7 +922,7 @@ void Api::Talk::aboutDay(bool brief) {
       breast |= kind == kinds::kindBreast;
       if (kind == kinds::kindBreast || entry.running()) continue;
       Field ml;
-      bottles = true;
+      (kind == kinds::kindTube ? tubes : bottles) = true;
       unknown |= !entry.find(fieldMl, ml);
       milk += ml.value;
     }
@@ -936,9 +936,10 @@ void Api::Talk::aboutDay(bool brief) {
   is.count = fed;
   is.tenths = milk;
   // A sum that leaves some out would mislead.
-  const bool much = bottles && !unknown && !brief;
+  const bool much = (bottles || tubes) && !unknown && !brief;
   if (fed) tell(" ate {times}");
-  if (much) tell(breast ? ", {much} of it by bottle" : ", {much} in all");
+  const char* const by = !tubes ? ", {much} of it by bottle" : bottles ? ", {much} of it by bottle and tube" : ", {much} of it by tube";
+  if (much) tell(breast ? by : ", {much} in all");
   if (fed && diapers) tell(much ? ", and" : " and");
   is.count = diapers;
   if (diapers) tell(diapers == 1 ? " had one diaper" : " had {count} diapers");

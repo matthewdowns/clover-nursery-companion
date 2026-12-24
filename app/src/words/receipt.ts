@@ -1,7 +1,7 @@
 // What the receipt says about the entry that was just saved, and how to fix it with one more tap
 import { isFeed, stepVolume, type Entry, type SaveState } from '../core/index.ts'
 import { bothSides, sideOf } from '../day/log.ts'
-import { amount, diaperWords, lower, minutesOf, sideWords, title, titleInside } from './entries.ts'
+import { amount, amountOf, diaperWords, lower, minutesOf, sideWords, title, titleInside } from './entries.ts'
 import { clockTime, long, spanWords, type Local } from './time.ts'
 
 export type Did = 'diaper' | 'bottle' | 'started' | 'switched' | 'stopped' | 'asleep' | 'woke' | 'other'
@@ -76,12 +76,16 @@ function said({ did, entry, asleep, itemName }: Done, local: Local): ReceiptSay 
   if (did === 'asleep') return { title: 'Asleep', small: at, fixes: [earlier, undo] }
   if (did === 'woke') return { title: `Slept ${length}`, small: clockTime(entry.end ?? entry.at, local), fixes: [ended(minutes, 720), { act: 'stillAsleep', name: 'Still asleep', tiny: 'Undo' }] }
   if (entry.kind === 'temperature' && entry.d.value !== undefined) return { title: `${entry.d.value.toFixed(1)} °${entry.d.unit ?? ''}`, small: at, fixes: [undo] }
+  // A wrong dose should be seen at once. In front, nothing cuts it off.
+  const dose = entry.kind === 'medicine' ? amountOf(entry) : ''
+  if (dose) return { title: title(entry), small: `${dose.replaceAll(' ', '\u00a0')}, ${at}`, fixes: [undo] }
   return { title: entry.running && entry.kind === 'pump' ? 'Pumping' : title(entry, itemName), small: at, fixes: [undo] }
 }
 
 // With more than one child, whose it is comes first. It's the one thing that nobody may have to look for.
 function titleOf({ did, entry, itemName }: Done, name: string, plain: string, local: Local): string {
   if (/^(Asleep|Slept|Fed)\b/.test(plain)) return `${name} ${lower(plain)}`
+  if (entry.kind === 'temperature') return `${name}, ${lower(plain)}`
   if ((entry.kind === 'bottle' || entry.kind === 'tube') && entry.d.ml !== undefined) return `${name}, ${amount(entry.d.ml, local)} ${entry.kind === 'tube' ? 'by tube' : 'bottle'}`
   return `${name}, ${did === 'other' ? titleInside(entry, itemName) : lower(plain)}`
 }

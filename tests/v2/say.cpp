@@ -566,6 +566,18 @@ void aboutMedicineTests() {
   assert(clover.ask("medicine").find("Wren had medicine, half a spoon, just now, at 2:10. Before that, Gripe water at 2:09, and ") == 0);
 }
 
+// Milk by tube isn't called a bottle.
+void tubeDayTests() {
+  board::blank();
+  Nursery clover;
+  clover.put(-5 * 3600, R"("kind":"tube","d":{"ml":60})");
+  is(clover.ask("day"), "Today Wren ate once, 60 milliliters in all.");
+  clover.put(0, 600, breast(sideAt("left", noon, noon + 10 * minute)));
+  is(clover.ask("day"), "Today Wren ate twice, 60 milliliters of it by tube.");
+  clover.put(-3 * 3600, bottle90);
+  is(clover.ask("day"), "Today Wren ate 3 times, 150 milliliters of it by bottle and tube.");
+}
+
 void aboutDayTests() {
   board::blank();
   Nursery clover;
@@ -764,6 +776,7 @@ int main() {
   aboutSleepTests();
   aboutMedicineTests();
   aboutDayTests();
+  tubeDayTests();
   aboutRoomTests();
   countryTests();
   puts("Everything Clover says is as it was meant");

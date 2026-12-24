@@ -60,6 +60,9 @@ export const kindWords = (kind: Kind) => names[kind] ?? 'Entry'
 const typedName = (one: Entry, itemName: string) =>
   ((one.kind === 'medicine' ? one.d.name : one.kind === 'first' ? one.d.title : one.kind === 'custom' ? itemName : '') ?? '').trim()
 
+// "400 IU", as somebody typed it
+export const amountOf = ({ d }: { d: { amount?: string; unit?: string } }) => (d.amount?.trim() ? `${d.amount.trim()} ${d.unit?.trim() ?? ''}`.trim() : '')
+
 export function title(one: Entry, itemName = ''): string {
   if (one.kind === 'diaper') return diaperWords(one)
   if (one.kind === 'note' && one.d.question) return 'Question for the doctor'
@@ -107,8 +110,8 @@ export function details(one: Entry, now: number, local: Local, unit = ''): strin
     case 'diaper':
       return some(one.d.size !== 'unknown' && one.d.size, one.d.colour !== 'unknown' && one.d.colour, one.d.rash && 'a rash')
     case 'medicine': {
-      const [much, of, reason] = [one.d.amount, one.d.unit, one.d.reason].map((words) => words?.trim() ?? '')
-      return some(much && `${much} ${of}`, reason && `for ${lower(reason)}`)
+      const reason = one.d.reason?.trim()
+      return some(amountOf(one), reason && `for ${lower(reason)}`)
     }
     case 'temperature': {
       const { value, unit: scale, how = 'unknown' } = one.d

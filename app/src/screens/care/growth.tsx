@@ -47,7 +47,7 @@ function Shown() {
           {one.percentile && <p>{words.percentileSaid(one.percentile)}</p>}
         </div>
       ) : <p class="nothing">{words.noneYet[measure]}</p>}
-      {drawn && <div key={measure}><Graph points={points} measure={measure} chosen={one?.id} onChoose={setChosen} /><Signs points={points} /></div>}
+      {drawn && <div key={measure}><Graph points={points} measure={measure} chosen={one?.id} onChoose={setChosen} /><Signs measure={measure} points={points} /></div>}
       {early && points.length > 0 && <div class="early"><p>{early.lead}</p>{early.lines.map((line) => <p key={line}>{line}</p>)}<From from={early.from} /></div>}
       {drawn && <button class="quiet" aria-expanded={listed} onClick={() => setListed(!listed)}>{listed ? words.hideList : words.showList}</button>}
       {(listed || (!drawn && points.length > 0)) && (

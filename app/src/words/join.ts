@@ -95,7 +95,7 @@ export const thatsRight = 'That’s right'
 
 export const doctors = (name: string, two = false) => `Who do you call about ${them(name, two)}?`
 export const doctor = 'Doctor or midwife'
-export const closed = 'When they’re closed'
+export const closed = 'After-hours line'
 export const number = 'Number'
 export const keep = 'Keep them'
 

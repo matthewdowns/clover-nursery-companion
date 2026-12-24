@@ -483,6 +483,16 @@ test('a receipt says what was saved, and offers the likely fixes', () => {
   assert.deepEqual(receipt('other', entry('custom', now), { itemName: 'Vitamin K' }), ['Vitamin K', '3:00 pm', 'Undo'])
 })
 
+test('a receipt shows the dose and the temperature, so that a wrong one is seen at once', () => {
+  const drops = entry('medicine', now, { name: 'Vitamin D', amount: ' 400 ', unit: 'IU' })
+  assert.deepEqual(receipt('other', drops), ['Vitamin D', '400\u00a0IU, 3:00 pm', 'Undo'])
+  assert.deepEqual(receipt('other', drops, { name: 'Lark' }), ['Lark, Vitamin D', '400\u00a0IU, 3:00 pm', 'Undo'])
+  assert.deepEqual(receipt('other', entry('medicine', now, { name: 'Tylenol', unit: 'mL' })), ['Tylenol', '3:00 pm', 'Undo'])
+  const fever = entry('temperature', now, { value: 100.4, unit: 'F' })
+  assert.deepEqual(receipt('other', fever), ['100.4 °F', '3:00 pm', 'Undo'])
+  assert.deepEqual(receipt('other', fever, { name: 'Lark' }), ['Lark, 100.4 °F', '3:00 pm', 'Undo'])
+})
+
 test('what was logged later says how long and from when to when, as one tap would have', () => {
   const past = (minutes: number) => ({ end: now + minutes * minute })
   assert.deepEqual(receipt('other', breast(now, ['left', 12], ['right', 8])), ['Fed 20 min', '3:00 to 3:20 pm', 'Undo'])

@@ -4,9 +4,8 @@ import { dayAt, utcOf, type Entry, type Kind } from '../../core/index.ts'
 import { isDaily } from '../../day/log.ts'
 import { child, clover, entries, items, local, log, now } from '../../state.ts'
 import * as words from '../../words/care.ts'
-import { details, titleInside, upper } from '../../words/entries.ts'
+import { amountOf, details, titleInside, upper } from '../../words/entries.ts'
 import { shortDate } from '../../words/time.ts'
-import { amountOf } from './given.ts'
 import { countDays, dosesOf, ways, type Counted } from './sums.ts'
 
 export interface Fact {

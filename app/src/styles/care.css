@@ -130,6 +130,7 @@
 @media (prefers-reduced-motion: reduce) { .graph * { animation: none !important; } }
 .signs { display: flex; flex-wrap: wrap; gap: 4px 18px; margin-top: 10px; padding: 0 10px; font-size: calc(15 * var(--px)); line-height: calc(22 * var(--px)); color: var(--sheet-soft); }
 .signs span { display: flex; align-items: center; gap: 6px; }
+.signs small { flex: 1 0 100%; font-size: inherit; }
 
 [data-look=hills] :is(.graph, .graph-mark) { --panel: var(--sky, var(--page)); --panel-ink: #fff5e9; --land: var(--fed); --trace: #ffd6b0; --dot: #fff5e9; }
 [data-look=hills][data-time=night] :is(.graph, .graph-mark) { --panel-ink: var(--ink); --trace: var(--ink); --dot: var(--ink); --land-top: .34; }

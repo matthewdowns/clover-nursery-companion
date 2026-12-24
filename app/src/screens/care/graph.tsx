@@ -4,7 +4,7 @@ import { useId, useLayoutEffect, useRef, useState } from 'preact/hooks'
 import { utcOf } from '../../core/index.ts'
 import { child, local, look } from '../../state.ts'
 import type { LookName } from '../../ui/choices.ts'
-import { atHome, atVisit, bornMark, graphLabel, readPoint, sizeWords } from '../../words/care.ts'
+import { apartFrom, atHome, atVisit, bornMark, graphLabel, readPoint, sizeWords } from '../../words/care.ts'
 import { shortDate } from '../../words/time.ts'
 import { agesOf, scaleOf, type Measure, type Point } from './points.ts'
 
@@ -147,7 +147,13 @@ export function Graph({ points, measure, chosen, onChoose, width: given }: Props
 }
 
 // Which sign is which, once there are both
-export const Signs = ({ points }: { points: readonly Point[] }) =>
-  points.some((one) => one.home) && points.some((one) => !one.home)
-    ? <p class="signs"><span><Mark home={false} />{atVisit}</span><span><Mark home />{atHome}</span></p>
-    : null
+export function Signs({ measure, points }: { measure: Measure; points: readonly Point[] }) {
+  const visits = points.filter((one) => !one.home).length
+  if (!visits || visits === points.length) return null
+  return (
+    <p class="signs">
+      <span><Mark home={false} />{atVisit}</span><span><Mark home />{atHome}</span>
+      {visits > 1 && <small>{apartFrom(measure)}</small>}
+    </p>
+  )
+}

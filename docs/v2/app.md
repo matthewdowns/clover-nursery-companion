@@ -121,7 +121,7 @@ One question on each screen, a Back button, and progress as words ("2 of 9"). Th
 | B4 | "Who is Clover for?" A name, then *They're here* (today, yesterday or another day) or *Still waiting* (due date, or "Not sure") | A born baby also gets "Born early? Add the due date". A baby without a name yet is "the baby". "Twins? Add the other one" asks for [both at once](#more-than-one-child) |
 | B5 | "Who else looks after Wren?" The other parent's name, or "Just me" | Both answers are equal. Never say "missing" or "not joined". They get the other shape of petals |
 | B6 | "How is Wren fed?" Breast, bottle, both, tube, or "We'll see" | Sets what the feed button does |
-| B7 | "Is this home?" The country, and "You count in ounces, pounds, inches and °F." Then "Who do you call about Wren?": the doctor or midwife, and when they're closed | Country and units are guessed from the phone and shown to confirm, and a tap on a unit changes it. Phone numbers are never guessed, and "Not now" skips them |
+| B7 | "Is this home?" The country, and "You count in ounces, pounds, inches and °F." Then "Who do you call about Wren?": the doctor or midwife, and the after-hours line | Country and units are guessed from the phone and shown to confirm, and a tap on a unit changes it. Phone numbers are never guessed, and "Not now" skips them |
 | B8 | "Should the flowers glow while you feed?" *Yes, glow* or *Stay dark*, and "Show me" lights the real ones | Off at first. Left out on a Clover without lights |
 
 Last comes one screen with three plain truths:
