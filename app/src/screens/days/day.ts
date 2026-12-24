@@ -15,8 +15,10 @@ const minute = computed(() => Math.floor(now.value / 60) * 60)
 // What a family doesn't keep track of isn't added up, though its entries stay.
 export function summed(n: number): string[] {
   const { feeds, diapers, sleeps } = logOn(n).log
+  const had = (kind: Kind) => feeds.some((one) => one.kind === kind)
   return totals({
-    feeds: shown('breast') || shown('bottle') || shown('tube') ? countFeeds(feeds) : 0, milk: milkOf(feeds, local.value.units), mixed: feeds.some((one) => one.kind === 'breast'),
+    feeds: shown('breast') || shown('bottle') || shown('tube') ? countFeeds(feeds) : 0, milk: milkOf(feeds, local.value.units),
+    by: had('breast') ? (['bottle', 'tube'] as const).filter(had) : [],
     diapers: shown('diaper') ? diapers.length : 0, longest: shown('sleep') ? longestSleep(sleeps, minute.value) : 0,
   }, local.value)
 }

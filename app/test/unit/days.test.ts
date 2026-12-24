@@ -83,10 +83,11 @@ test('hours stand where they were, also when the clocks change', () => {
 // ---- Words ----
 
 test('a day in one line', () => {
-  const sums = { feeds: 9, milk: 103.5, mixed: true, diapers: 8, longest: 215 }
+  const sums = { feeds: 9, milk: 103.5, by: ['bottle'] as const, diapers: 8, longest: 215 }
   assert.deepEqual(totals(sums, us).map((one) => one.replaceAll('\u00a0', ' ')), ['9 feeds', '3½ oz by bottle', '8 diapers', 'longest sleep 3 h 35 min'])
-  assert.deepEqual(totals({ feeds: 1, milk: 105, mixed: false, diapers: 1, longest: 0 }, uk), ['1 feed', '105 ml', '1 diaper'])
-  assert.deepEqual(totals({ feeds: 0, milk: undefined, mixed: false, diapers: 0, longest: 0 }, us), [])
+  assert.equal(totals({ ...sums, by: ['bottle', 'tube'] }, us)[1]!.replaceAll('\u00a0', ' '), '3½ oz by bottle and tube')
+  assert.deepEqual(totals({ feeds: 1, milk: 105, by: [], diapers: 1, longest: 0 }, uk), ['1 feed', '105 ml', '1 diaper'])
+  assert.deepEqual(totals({ feeds: 0, milk: undefined, by: [], diapers: 0, longest: 0 }, us), [])
   assert.equal(dayLabel(now, 0, ['9 feeds'], 9, us), 'Today, December 22, 9 feeds')
   assert.equal(dayLabel(now - 3 * day, 3, [], 0, us), 'Saturday, December 19, nothing written')
   assert.equal(dayLabel(now - 3 * day, 3, [], 1, us), 'Saturday, December 19, 1 entry')

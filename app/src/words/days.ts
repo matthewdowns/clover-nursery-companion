@@ -41,10 +41,11 @@ export const weekdayLetters = (week: number[], local: Local) => week.map((utc) =
 // A length of time stays on one line.
 export const tied = (words: string) => words.replace(/(\d) (h|min)\b/g, '$1\u00a0$2').replace(/(\u00a0h) (?=\d)/g, '$1\u00a0')
 
-export interface Sums { feeds: number; milk: number | undefined; mixed: boolean; diapers: number; longest: number }
-export function totals({ feeds, milk, mixed, diapers, longest }: Sums, local: Local): string[] {
+// `by` is how the milk was given beside the breast.
+export interface Sums { feeds: number; milk: number | undefined; by: readonly ('bottle' | 'tube')[]; diapers: number; longest: number }
+export function totals({ feeds, milk, by, diapers, longest }: Sums, local: Local): string[] {
   return [
-    feeds && many(feeds, 'feed'), milk && amount(milk, local) + (mixed ? ' by bottle' : ''), diapers && many(diapers, 'diaper'),
+    feeds && many(feeds, 'feed'), milk && amount(milk, local) + (by.length ? ` by ${by.join(' and ')}` : ''), diapers && many(diapers, 'diaper'),
     longest && `longest sleep ${tied(long(longest))}`,
   ].filter((one) => typeof one === 'string')
 }

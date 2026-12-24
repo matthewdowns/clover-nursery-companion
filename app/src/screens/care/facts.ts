@@ -7,7 +7,7 @@ import * as words from '../../words/care.ts'
 import { details, titleInside, upper } from '../../words/entries.ts'
 import { shortDate } from '../../words/time.ts'
 import { amountOf } from './given.ts'
-import { countDays, dosesOf, type Counted } from './sums.ts'
+import { countDays, dosesOf, ways, type Counted } from './sums.ts'
 
 export interface Fact {
   id: string // The entry it opens
@@ -73,7 +73,7 @@ export function columns(counted: readonly Counted[]): { name: string; values: st
   }
   return [
     ...row(words.rows.feeds, (one) => (one.feeds === undefined ? undefined : words.tenths(one.feeds))),
-    ...row(words.byBottle(local.value), (one) => (one.milk === undefined ? undefined : words.milkADay(one.milk, local.value))),
+    ...ways.flatMap((way) => row(words.milkBy(way, local.value), (one) => (one[way] === undefined ? undefined : words.milkADay(one[way], local.value)))),
     ...row(words.rows.wet, (one) => (one.wet === undefined ? undefined : words.tenths(one.wet))),
     ...row(words.rows.dirty, (one) => (one.dirty === undefined ? undefined : words.tenths(one.dirty))),
     ...row(words.rows.longest, (one) => (one.longest === undefined ? undefined : words.tenths(one.longest / 3600))),
