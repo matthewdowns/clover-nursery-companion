@@ -35,7 +35,7 @@ Tap *Wet* and it's saved, with the time. Color, size and a note can come later, 
 
 - **Every phone shows the same day.** What one parent taps appears on the other's phone.
 - **It works at the park too.** The phone keeps what you log, and Clover gets it when you're home.
-- **At night it's dim amber on black,** and the buttons grow. Switch GitHub to its dark theme and this page shows you.
+- **At night it's dim amber on black,** and the buttons grow where there's room. Switch GitHub to its dark theme and this page shows you.
 - **It comes in three looks:** Hills, Bloom and Blocks. Each phone picks its own.
 
 ## Start with one board
