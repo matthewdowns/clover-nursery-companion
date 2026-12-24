@@ -9,19 +9,19 @@ import { open } from '../../ui/route.ts'
 import { Sheet } from '../../ui/sheet.tsx'
 import { InView } from '../../ui/whose.tsx'
 import * as words from '../../words/care.ts'
-import { lower } from '../../words/entries.ts'
+import { details, lower, title } from '../../words/entries.ts'
 import { shortDate } from '../../words/time.ts'
 import { other } from '../today/acts.ts'
 import { change } from './acts.ts'
 import { After } from './after.tsx'
-import { columns, factsSince, questionsNow, visits, type Facts } from './facts.ts'
+import { columns, dayOfVisit, factsSince, questionsNow, those, visits, type Facts } from './facts.ts'
 import { Paper } from './paper.tsx'
 
 const week = 7 * 86400
 
 export function Doctor({ id }: { id: string }) {
   const entry = clover.entries.value.get(id)?.entry
-  return id === 'after' ? <After /> : entry?.kind === 'visit' ? <After key={id} old={entry} /> : <ForDoctor />
+  return id === 'after' ? <After /> : entry?.kind === 'visit' ? <After key={id} old={entry} /> : words.isFootnote(id) ? <Those name={id} /> : <ForDoctor />
 }
 
 function ForDoctor() {
@@ -29,17 +29,19 @@ function ForDoctor() {
   const next = last?.d.next && last.d.next > now.value - 43200 ? last.d.next : undefined
   const [picked, setPicked] = useState<'visit' | 'week'>()
   const span = picked ?? (last ? 'visit' : 'week')
-  const from = span === 'visit' && last ? last.at : now.value - week
+  const weekAgo = now.value - week
+  const from = span === 'visit' && last ? dayOfVisit(last) : weekAgo
   useEffect(() => void clover.loadKinds('note', 'visit', 'growth', 'medicine', 'temperature'), [])
   useEffect(() => void clover.loadFrom(Math.min(from, now.value - week - 2 * 86400)), [from])
 
   const facts = factsSince(from)
   const name = !several.value && facts.name
   const born = facts.born !== undefined && words.bornOn(facts.born, local.value)
-  const lists = ([
-    [words.crying, facts.crying, 'entry'], [words.medicines, facts.medicines, 'medicine'],
-    [words.temperatures, facts.temperatures, 'temperature'], [words.sizes, facts.sizes, 'growth'],
+  const listsOf = ({ crying, medicines, temperatures, sizes }: typeof facts) => ([
+    [words.crying, crying, 'entry'], [words.medicines, medicines, 'medicine'], [words.temperatures, temperatures, 'temperature'], [words.sizes, sizes, 'growth'],
   ] as const).filter(([, all, sheet]) => all.length || sheet === 'growth') // There's always a way to add those.
+  const lists = listsOf(facts)
+  const nothing = lists.length < 2 && last && (span === 'week' ? words.noneThisWeek : words.noneSinceVisit(last.at, from > weekAgo && listsOf(factsSince(weekAgo)).length > 1, local.value))
   const unasked = questionsNow()
   const [asked, setAsked] = useState<readonly Entry<'note'>[]>([])
   const isAsked = (one: Entry) => !unasked.some((each) => each.id === one.id)
@@ -77,17 +79,18 @@ function ForDoctor() {
         )}
         <NewQuestion key={questions.length} />
       </section>
-      <Numbers {...facts} />
+      <Numbers {...facts} onTap={(key) => open(`doctor/${key}`)} />
       {(last || lists.length > 1) && (
         <Choice
           title={words.showSince} value={span} onChange={setPicked}
-          options={[...(last ? [{ value: 'visit' as const, name: words.lastVisit(last.at, local.value) }] : []), { value: 'week' as const, name: words.oneWeek }]}
+          options={[...(last ? [{ value: 'visit' as const, name: words.visitOn(last.at, local.value) }] : []), { value: 'week' as const, name: words.oneWeek }]}
         />
       )}
-      {last && lists.length < 2 && <p class="note">{words.nothingSince}</p>}
+      {nothing && <p class="note">{nothing}</p>}
       {lists.map(([title, all, sheet]) => (
         <Group key={sheet} title={title}>
           {all.map((one) => <Row key={one.id} name={one.what} note={one.when} onClick={() => open(`${sheet}/${one.id}`)} />)}
+          {sheet === 'growth' && <Row name={words.growth} note={words.allSizes} onClick={() => open('growth')} />}
           {sheet === 'growth' && <Row icon="plus" name={words.newSizes} onClick={() => open('growth/new')} />}
         </Group>
       ))}
@@ -108,17 +111,39 @@ function NewQuestion() {
   )
 }
 
-export function Numbers({ counted, footnotes }: Pick<Facts, 'counted' | 'footnotes'>) {
+// "3 h 32 min" breaks only between the two.
+const pairs = (value: string) => value.match(/\S+ \S+/g)?.map((pair) => [<span key={pair}>{pair}</span>, ' ']) ?? value
+
+// `onTap` on the screen, where the entries behind a footnote are only a tap away
+export function Numbers({ counted, footnotes, onTap }: Pick<Facts, 'counted' | 'footnotes'> & { onTap?: (key: string) => void }) {
   if (!counted.length) return <p class="note">{words.noAverage}</p>
   return (
     <section class="numbers">
       <table>
         <caption>{words.average}</caption>
         <thead><tr><td />{counted.map((one) => <th key={one.of} scope="col">{words.lastDays(one.of)}{one.of > one.days && <small>{words.overDays(one.days)}</small>}</th>)}</tr></thead>
-        <tbody>{columns(counted).map(({ name, values }) => <tr key={name}><th scope="row">{name}</th>{values.map((value, i) => <td key={i}>{value}</td>)}</tr>)}</tbody>
+        <tbody>{columns(counted).map(({ name, values }) => <tr key={name}><th scope="row">{name}</th>{values.map((value, i) => <td key={i}>{pairs(value)}</td>)}</tr>)}</tbody>
       </table>
-      {footnotes.length > 0 && <ul class="footnotes">{footnotes.map((one) => <li key={one}>{one}</li>)}</ul>}
+      {footnotes.length > 0 && (
+        <ul class="footnotes">
+          {footnotes.map(({ key, words, ids }) => <li key={key}>{onTap && ids.length ? <button onClick={() => onTap(key)}><span>{words}</span><Icon name="later" size={18} width={2.2} /></button> : words}</li>)}
+        </ul>
+      )}
     </section>
   )
 }
 
+// The entries behind a footnote. What's put right leaves the list.
+function Those({ name }: { name: string }) {
+  const all = those(name)
+  return (
+    <Sheet title={words.thoseTitle(name)} kind="care">
+      {all.length ? (
+        <>
+          <p class="note">{words.thoseHint(name)}</p>
+          <div class="rows">{all.map((one) => <Row key={one.id} name={title(one)} value={name === 'kind' ? undefined : details(one, now.value, local.value)} note={words.dayAndTime(one.at, local.value)} onClick={() => open(`entry/${one.id}`)} />)}</div>
+        </>
+      ) : <p class="nothing">{words.noneOfThose}</p>}
+    </Sheet>
+  )
+}

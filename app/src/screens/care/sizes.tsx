@@ -38,10 +38,10 @@ export function readSizes(typed: Typed, units: Units): Pick<Details, 'grams' | '
   return out
 }
 
-// `folded` until a number is tapped, where there's more to fill in than numbers
-export function Sizes({ typed, onType, folded = false }: { typed: Typed; onType: (typed: Typed) => void; folded?: boolean }) {
+// The pad is there from the start, because one that opened would push away what somebody is about to tap.
+export function Sizes({ typed, onType }: { typed: Typed; onType: (typed: Typed) => void }) {
   const { units } = clover
-  const [on, setOn] = useState<Part | undefined>(folded ? undefined : 'first')
+  const [on, setOn] = useState<Part>('first')
   // Digits may come faster than the page is drawn.
   const latest = useRef({ typed, on })
   latest.current = { typed, on }
@@ -51,12 +51,11 @@ export function Sizes({ typed, onType, folded = false }: { typed: Typed; onType:
     if (was === part) return
     latest.current.on = part
     setOn(part)
-    if (was && document.activeElement === buttons.current[was]) buttons.current[part]?.focus()
+    if (document.activeElement === buttons.current[was]) buttons.current[part]?.focus()
   }
   const pounds = units.value.weight === 'lb'
   const press = useCallback((key: string) => {
     const { typed: was, on: part } = latest.current
-    if (!part) return
     const put = (into: Part): boolean => {
       const had = was[into]
       const next = key === 'erase' ? had.slice(0, -1) : key === '.' && !had ? '0.' : had === '0' && key !== '.' ? key : had + key
@@ -87,7 +86,7 @@ export function Sizes({ typed, onType, folded = false }: { typed: Typed; onType:
         {across('length')}
         {across('head')}
       </div>
-      {on && <Pad press={press} point={on !== 'first' || !pounds} />}
+      <Pad press={press} point={on !== 'first' || !pounds} />
     </>
   )
 }

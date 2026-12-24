@@ -2,7 +2,7 @@
 import type { Entry } from '../core/index.ts'
 import type { Measure, Point } from '../screens/care/points.ts'
 import type { Notes } from '../screens/care/sums.ts'
-import { of } from './children.ts'
+import { of, together } from './children.ts'
 import { lengthWords, weight } from './entries.ts'
 import { more, openNames } from './more.ts'
 import { ageAt, clockTime, fullAge, fullDate, long, longDate, many, shortDate, spanWords, when, type Local } from './time.ts'
@@ -94,6 +94,7 @@ export const earlier = 'Logged in the last 7 days'
 // ---- Growth ----
 
 export const growth = 'Growth'
+export const allSizes = 'Every weight, length and head size, with a graph'
 export const sizeWords: Record<Measure, string> = { weight: 'Weight', length: 'Length', head: 'Head' }
 export const byAge: Record<Measure, string> = { weight: 'Weight by age', length: 'Length by age', head: 'Head size by age' }
 export const atVisit = 'At the doctor'
@@ -106,6 +107,7 @@ export const showList = 'Show list'
 export const hideList = 'Hide list'
 // A percentile is always of one of them.
 export const percentile = (of: Measure) => `${sizeWords[of]} percentile from your doctor`
+export const weightFirst = 'Enter the weight first' // In the field as long as there's nothing it could be of
 export const percentileSaid = (words: string) => `Percentile from your doctor: ${words}`
 
 export const sizeOf = (value: number, measure: Measure, local: Local) => (measure === 'weight' ? weight(value, local) : lengthWords(value, local))
@@ -144,32 +146,56 @@ export const average = 'Daily average' // And above each column, of which days
 export const lastDays = (days: number) => (days > 1 ? `Last ${days}\u00a0days` : 'Last 24\u00a0h')
 export const overDays = (days: number) => `${days}\u00a0logged`
 export const noAverage = 'Averages appear after the first full day'
-export const rows = { feeds: 'Feeds', wet: 'Wet diapers', dirty: 'Dirty diapers', longest: 'Longest sleep, h' } as const
+export const rows = { feeds: 'Feeds', wet: 'Wet diapers', dirty: 'Dirty diapers', longest: 'Longest sleep' } as const
 export const milkBy = (way: 'bottle' | 'tube', { units }: Local) => `By ${way}, ${units.volume}`
 export const tenths = (value: number) => String(Math.round(value * 10) / 10)
 // An average to the drop would only look exact.
 export const milkADay = (ml: number, { units }: Local) => String(units.volume === 'oz' ? Math.round((ml / 29.5735) * 2) / 2 : Math.round(ml / 10) * 10)
 
-// What the numbers can't say by themselves
-export function footnotes({ milk, noKind, joined, left }: Notes): string[] {
-  const was = (n: number, one: string, words: [string, string]) => (n ? [`${many(n, one)} ${words[n === 1 ? 0 : 1]}`] : [])
+// What the numbers can't say by themselves. A tap on one that has `ids` shows those entries.
+export interface Footnote {
+  key: string
+  words: string
+  ids: readonly string[]
+}
+export function footnotes({ milk, noKind, joined, left }: Notes, local: Local): Footnote[] {
+  const those = (key: string, ids: readonly string[], name: string, [one, more]: [string, string]) =>
+    (ids.length ? [{ key, ids, words: `${many(ids.length, name)} ${ids.length === 1 ? one : more}` }] : [])
   const lacks = { feeds: 'no feeds', diapers: 'no diapers', both: 'no feeds or diapers' }
   return [
     ...milk.flatMap(({ way, carried, noAmount }) => {
       const one = way === 'tube' ? 'tube feed' : way
       const no = 'logged without an amount'
       const from = `${no}, so the amount of the previous ${one} is used`
-      return [...was(carried, one, [`was ${from}`, `were ${from}`]), ...was(noAmount, one, [`was ${no} and isn’t in the total`, `were ${no} and aren’t in the total`])]
+      return [
+        ...those(`carried-${way}`, carried, one, [`was ${from}`, `were ${from}`]),
+        ...those(`none-${way}`, noAmount, one, [`was ${no} and isn’t in the total`, `were ${no} and aren’t in the total`]),
+      ]
     }),
-    ...was(noKind, 'diaper', ['wasn’t marked wet or dirty', 'weren’t marked wet or dirty']),
-    ...was(joined, 'feed', ['started within 30 minutes of the previous feed and counts as part of it', 'started within 30 minutes of the previous feed and count as part of it']),
-    ...left.flatMap(({ of, why }) => was(of, 'day', [`has ${lacks[why]} logged, so it isn’t counted`, `have ${lacks[why]} logged, so they aren’t counted`])),
+    ...those('kind', noKind, 'diaper', ['wasn’t marked wet or dirty', 'weren’t marked wet or dirty']),
+    ...those('joined', joined, 'feed', ['started within 30 minutes of the previous feed and counts as part of it', 'started within 30 minutes of the previous feed and count as part of it']),
+    ...left.map(({ days, why }) => {
+      const named = days.length > 3 ? many(days.length, 'day') : together(days.toReversed().map((day) => shortDate(day, local)))
+      return { key: why, ids: [], words: `${named} ${days.length > 1 ? 'have' : 'has'} ${lacks[why]} logged, so ${days.length > 1 ? 'they aren’t' : 'it isn’t'} counted` }
+    }),
   ]
 }
+const kindOf = (key: string) => key.split('-')[0] as 'carried' | 'none' | 'kind' | 'joined'
+export const isFootnote = (id: string) => /^(carried|none)-(bottle|tube)$|^(kind|joined)$/.test(id)
+export const thoseTitle = (key: string) => ({ carried: 'Logged without an amount', none: 'Logged without an amount', kind: 'Not marked wet or dirty', joined: 'Counted with the previous feed' })[kindOf(key)]
+// What a tap on one of them is for
+export function thoseHint(key: string): string {
+  const one = key.endsWith('tube') ? 'a tube feed' : 'a bottle'
+  return { carried: `Tap ${one} to change its amount`, none: `Tap ${one} to add its amount`, kind: 'Tap a diaper to mark it wet or dirty', joined: 'Tap a feed to see or edit it' }[kindOf(key)]
+}
+export const noneOfThose = 'Nothing left here'
 
 export const since = 'Since' // On paper
 export const showSince = 'Show entries since'
-export const nothingSince = 'No medicine or temperature logged since then'
+const none = 'No medicine or temperature logged'
+export const noneThisWeek = `${none} in the last 7 days`
+export const noneSinceVisit = (at: number, before: boolean, local: Local) =>
+  `${none} since the visit on ${shortDate(at, local)}${before ? `. “${oneWeek}” shows earlier entries.` : ''}`
 export const lastVisit = (at: number, local: Local) => `Last visit: ${shortDate(at, local)}`
 export const oneWeek = '7 days ago'
 export const crying = 'Crying'
@@ -186,21 +212,25 @@ export function givenTimes(times: readonly number[], local: Local): string {
   return [...days].map(([day, clocks]) => `${day}, ${clocks.join(', ')}`).join('. ')
 }
 export const dayAndTime = (at: number, local: Local) => `${shortDate(at, local)}, ${clockTime(at, local)}`
-// "10 lb 13 oz (percentile 38th), length 22.5 in, head 15.1 in"
+// As the doctor said it: "38th", or only "38"
+const ordinal = (n: number) => `${n}${{ one: 'st', two: 'nd', few: 'rd', other: 'th' }[new Intl.PluralRules('en', { type: 'ordinal' }).select(n) as 'one']}`
+const percentileIn = (said: string) => (/^\d{1,2}$/.test(said) ? `${ordinal(Number(said))}\u00a0percentile` : /^\d{1,2}(st|nd|rd|th)$/.test(said) ? `${said}\u00a0percentile` : /percentile/i.test(said) ? said : `percentile ${said}`)
+// "10 lb 13 oz (38th percentile), length 22.5 in, head 15.1 in"
 export function sizesLine({ grams, lengthMm, headMm, percentile: said }: Entry<'growth'>['d'], local: Local): string {
   const [first, ...rest] = [grams && whole(weight(grams, local)), lengthMm && whole(`length ${lengthWords(lengthMm, local)}`), headMm && whole(`head ${lengthWords(headMm, local)}`)].filter(Boolean)
-  return [first && said ? `${first} (percentile\u00a0${said})` : first, ...rest].filter(Boolean).join(', ')
+  return [first && said ? `${first} (${percentileIn(said)})` : first, ...rest].filter(Boolean).join(', ')
 }
 export const print = 'Print report'
 export const paperFoot = (at: number, local: Local) => `Logged by the family in Clover. ${fullDate(at, local)}, ${clockTime(at, local)}.`
 
 // ---- After the visit ----
 
-export const addVisit = 'Add a doctor’s visit'
+export const addVisit = 'Add visit results'
 export const visitOn = (at: number, local: Local) => `Visit on ${shortDate(at, local)}`
-export const saveVisit = 'Save visit'
+export const saveVisit = (names: readonly string[]) => (names.length ? `Save ${names.length > 1 ? 'visits' : 'visit'} for ${together(names)}` : 'Save visit')
+export const checkFirst = (name: string) => `Check the numbers for ${name} first`
 export const removeVisit = 'Delete visit'
-export const itsSizes = 'The weight and length stay in Growth'
+export const itsSizes = `The weight and length stay in “${forDoctor}”, under “${growth}”`
 export const whatTheySaid = 'Notes'
 export const nextVisit = 'Next visit'
 export const whoYouSaw = 'Doctor'

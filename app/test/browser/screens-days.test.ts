@@ -165,14 +165,123 @@ describe('Days and Family', { concurrency: 4 }, () => {
 
   test('a doctor’s visit says that the report begins there now, and Undo gives it back its old beginning', () => visit(phone, async (page) => {
     await open(page, 'doctor')
-    await sheet(page).getByText('Last visit: Dec 4').first().waitFor()
-    await tap(page, 'Add a doctor’s visit')
+    await sheet(page).getByText('Visit on Dec 4', { exact: true }).waitFor()
+    await tap(page, 'Add visit results')
     await sheet(page).getByRole('textbox', { name: 'Notes' }).fill('Growing well.')
     await tap(page, 'Save visit')
     await sheet(page).getByText('The report now starts on Dec 22').waitFor()
-    await sheet(page).getByText('Last visit: Dec 22').first().waitFor()
+    await sheet(page).getByText('Visit on Dec 22', { exact: true }).waitFor()
     await tap(page, 'Undo')
-    await sheet(page).getByText('Last visit: Dec 4').first().waitFor()
+    await sheet(page).getByText('Visit on Dec 4', { exact: true }).waitFor()
+  }))
+
+  test('saving today’s visit keeps the appointment that’s still to come, and emptying the field removes it', () => visit(phone, async (page) => {
+    await open(page, 'doctor')
+    const appointment = sheet(page).getByText('Next visit: Thursday, February 4')
+    await appointment.waitFor()
+    await tap(page, 'Add visit results')
+    assert.equal(await sheet(page).getByLabel('Next visit').inputValue(), '2027-02-04')
+    assert.ok(await sheet(page).getByRole('button', { name: 'Save visit' }).isDisabled()) // So far it only says what was there.
+    await tap(page, '9')
+    await tap(page, 'Save visit')
+    await sheet(page).getByText('Visit on Dec 22', { exact: true }).waitFor()
+    await appointment.waitFor()
+    await tap(page, 'Add visit results')
+    await sheet(page).getByLabel('Next visit').fill('')
+    await tap(page, 'Save visit')
+    await appointment.waitFor({ state: 'detached' })
+  }))
+
+  test('a fever from the day of the visit is still on the page once the visit is saved, and an empty page says since when', () => visit(phone, async (page) => {
+    await open(page, 'doctor')
+    const log = (hours: number) => page.evaluate((hours) => {
+      const { clover } = window.demo as Demo
+      return clover.log({ kind: 'temperature', at: clover.now() - hours * 3600, d: { value: 100.9, unit: 'F', how: 'rectal' } })
+    }, hours)
+    const remove = (kinds: readonly string[]) => page.evaluate(async (kinds) => {
+      const { clover } = window.demo as Demo
+      for (const { entry } of [...clover.entries.value.values()]) if (kinds.includes(entry.kind) && !entry.removed) await clover.remove(entry.id)
+    }, kinds)
+    await remove(['medicine', 'temperature', 'custom'])
+    await log(4)
+    await tap(page, 'Add visit results')
+    await tap(page, '9')
+    await tap(page, 'Save visit')
+    await sheet(page).getByText('Visit on Dec 22', { exact: true }).waitFor()
+    await sheet(page).getByRole('button', { name: /^100\.9/ }).waitFor()
+    // Only from the days before
+    await remove(['temperature'])
+    await sheet(page).getByText('No medicine or temperature logged since the visit on Dec 22', { exact: true }).waitFor()
+    await log(50)
+    await sheet(page).getByText('No medicine or temperature logged since the visit on Dec 22. “7 days ago” shows earlier entries.').waitFor()
+    await sheet(page).getByText('7 days ago', { exact: true }).tap()
+    await sheet(page).getByRole('button', { name: /^100\.9/ }).waitFor()
+  }))
+
+  test('nothing on the page after a visit moves when a number is tapped, so every digit lands where it was meant to', () => visit(phone, async (page) => {
+    await open(page, 'doctor/after')
+    await page.waitForFunction(() => document.getAnimations().every((one) => one.playState !== 'running')) // It slides in.
+    const all = await sheet(page).locator('button, textarea, input').elementHandles()
+    const spots = () => page.evaluate((all) => all.map((one) => (one.isConnected ? (one as Element).getBoundingClientRect().top : undefined)), all)
+    const before = await spots()
+    for (const name of [/^Weight, 0 oz/, '4', /^Length, 0/, '2', /^Weight, 0 lb/, '1']) {
+      await tap(page, name)
+      // A key gives way by a pixel while it's pressed, and whole pounds have no decimal point.
+      assert.ok((await spots()).every((top, i) => top === undefined || Math.abs(top - before[i]!) < 2), String(name))
+    }
+    for (const name of ['Weight, 1 lb', 'Weight, 4 oz', 'Length, 2 in']) await sheet(page).getByRole('button', { name }).waitFor()
+  }))
+
+  test('with twins each keeps what was typed for them, and one tap saves both visits', () => visit(phone, async (page) => {
+    await open(page, 'doctor/after', 'twins')
+    const turn = (name: string) => sheet(page).locator('.ofwhom label', { hasText: name }).tap()
+    const pounds = (n: number) => sheet(page).getByRole('button', { name: `Weight, ${n} lb` }).waitFor()
+    await turn('Wren')
+    await tap(page, '9')
+    await sheet(page).getByRole('textbox', { name: 'Notes' }).fill('Growing well.')
+    await turn('Lark')
+    await pounds(0)
+    assert.equal(await sheet(page).getByRole('textbox', { name: 'Notes' }).inputValue(), '')
+    await sheet(page).getByRole('button', { name: 'Save visit for Wren' }).waitFor()
+    await tap(page, '8')
+    await turn('Wren')
+    await pounds(9)
+    await tap(page, 'Save visits for Wren and Lark')
+    await page.waitForFunction(() => (window.demo as Demo).home.versions.filter((one) => one.kind === 'growth').at(-1)?.d.visit !== undefined)
+    await page.waitForTimeout(400)
+    const saved = await page.evaluate(() => {
+      const { versions } = (window.demo as Demo).home
+      const of = (kind: string) => versions.filter((one) => one.kind === kind).slice(-2) as unknown as { child?: number[]; id: string; d: { said?: string; grams?: number; visit?: string } }[]
+      return { visits: of('visit'), sizes: of('growth') }
+    })
+    const own = saved.visits.map((one) => ({ child: one.child, said: one.d.said, grams: Math.round(saved.sizes.find(({ d }) => d.visit === one.id)!.d.grams!) }))
+    assert.deepEqual(own.sort((a, b) => a.child![0]! - b.child![0]!), [{ child: [1], said: 'Growing well.', grams: 4082 }, { child: [2], said: undefined, grams: 3629 }])
+  }))
+
+  test('a footnote leads to the entries it’s about, and what was put right leaves the list', () => visit(phone, async (page) => {
+    await open(page, 'doctor')
+    const note = (count: number) => sheet(page).getByRole('button', { name: `${count} diapers weren’t marked wet or dirty` })
+    const rows = sheet(page).locator('.rows button')
+    const mine = rows.filter({ hasText: 'Dec 21, 8:10 am' })
+    await note(4).waitFor()
+    await page.evaluate(() => { const { clover } = window.demo as Demo; return clover.log({ kind: 'diaper', at: clover.now() - 30 * 3600, d: {} }) })
+    await note(5).tap()
+    await sheet(page).getByRole('heading', { name: 'Not marked wet or dirty' }).waitFor()
+    await mine.waitFor()
+    assert.equal(await rows.count(), 5)
+    await mine.tap()
+    await sheet(page).getByText('Wet', { exact: true }).tap()
+    await page.waitForTimeout(400)
+    await page.goBack()
+    await sheet(page).getByRole('heading', { name: 'Not marked wet or dirty' }).waitFor()
+    assert.deepEqual([await rows.count(), await mine.count()], [4, 0])
+  }))
+
+  test('every weight has a way to it: the page for the doctor leads to Growth', () => visit(phone, async (page) => {
+    await open(page, 'doctor')
+    await sheet(page).getByRole('button', { name: /^Growth/ }).tap()
+    await sheet(page).getByRole('heading', { name: 'Growth' }).waitFor()
+    await sheet(page).locator('.graph').waitFor()
   }))
 
   test('a page that changed something says so when it has closed, and Undo takes back only that', () => visit(phone, async (page) => {
