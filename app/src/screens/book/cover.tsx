@@ -8,7 +8,7 @@ import { drawWeave } from '../../look/weave.ts'
 import { child, family, local, look, time } from '../../state.ts'
 import { choices, type LookName } from '../../ui/choices.ts'
 import { open } from '../../ui/route.ts'
-import { book } from '../../words/book.ts'
+import { addTo, book } from '../../words/book.ts'
 import { fullDate } from '../../words/time.ts'
 import { dayOf } from '../days/model.ts'
 import { isNew, months } from './months.ts'
@@ -36,7 +36,7 @@ export function Cover({ day }: { day: PlateDay | undefined }) {
   const canvas = useRef<HTMLCanvasElement>(null)
   const { name = '' } = child.value ?? {}
   const { dedication } = family.value
-  const first = months.value.at(-1)
+  const [latest, first] = [months.value[0], months.value.at(-1)]
   useEffect(() => {
     const el = canvas.current!
     const sized = new ResizeObserver(() => {
@@ -67,8 +67,11 @@ export function Cover({ day }: { day: PlateDay | undefined }) {
         {first && <p>{book.born(fullDate(dayOf(first.from).from + 43200, local.value))}</p>}
         <p class="for">{dedication || book.dedicate}</p>
       </div>
-      {(day || isNew.value) && <p class="oncover">{isNew.value ? book.comes : book.shows}</p>}
-      <div class="chips"><button onClick={edit}>{first ? book.orPrint : book.editCover}</button></div>
+      {(day || isNew.value) && <p class="oncover">{isNew.value ? book.comes : book.shows(look.value)}</p>}
+      <div class="chips">
+        {latest && <button onClick={() => open(`month/${latest.n}`)}>{addTo(latest.n)}</button>}
+        <button onClick={edit}>{first ? book.orPrint : book.editCover}</button>
+      </div>
     </>
   )
 }

@@ -36,7 +36,7 @@ There are three places. Everything else is a sheet over one of them.
 | --- | --- | --- |
 | **Today** | What just happened, and what do I do now? | The picture of the day, one sentence, the dock |
 | **Days** | What happened then? | Every past day, drawn and listed, with search |
-| **Baby book** | What do we want to keep? | A page for each month, with milestones, letters, saved days and photos |
+| **Baby book** | What do we want to keep? | A page for each month, with milestones, letters, pictures of single days and photos |
 
 | Sheet | Opened from | Holds |
 | --- | --- | --- |
@@ -229,7 +229,7 @@ There are at most three notes in a day, and those about a handoff or a new phone
 | "Heart from Ash" | For two days |
 | "Wren is 3 months old today" | [On that day](#signature-moments). It opens the Book |
 | "Day 4: what to expect" | Days 0 to 13 |
-| "6 months ago: first laugh" | On this day: a milestone, a saved day or a letter to a child from 1, 2, 3 or 6 months ago, or from any number of years |
+| "6 months ago: first laugh" | On this day: a milestone, the picture of a day or a letter to a child from 1, 2, 3 or 6 months ago, or from any number of years |
 
 A note never comes within 10 seconds of a save. At night there are fewer: a handoff or who accepted it, "Avoid feeding on a couch or armchair when tired" while you breastfeed, a letter for the night feed, and one line about what the other parent logged since this phone was last open: "Ash logged a wet diaper at 12:40 am".
 
@@ -705,19 +705,19 @@ An insight is a fact from this family's own log, with how much it rests on.
 
 ## The Book
 
-A page for each month, newest first, in the large letters of the phone's look, with no controls until you touch a page. It's made like a printed book: one strong picture on each page, and quiet paper under it. Only parents see it.
+A page for each month, newest first, in the large letters of the phone's look. It's made like a printed book: one strong picture on each page, and quiet paper under it. A page has one button, at its end. Its name with the arrow leads to the same place, and so does a tap anywhere on it. Only a photo opens by itself. Only parents see it.
 
-**The cover** is cloth in the look's colour, with Wren's name, "Born October 5, 2026", and the dedication the parents wrote (up to 400 characters), or a quiet "Add dedication". Their first whole day is stamped into the cloth as a line, a flower or a strip.
+**The cover** is cloth in the look's colour, with Wren's name, "Born October 5, 2026", and the dedication the parents wrote (up to 400 characters), or a quiet "Add dedication". Their first whole day is stamped into the cloth as a line, a flower or a strip, and a line under the cover says so: "The cover shows the first full day you logged". Then there are two buttons, *Add to month 3* and *Edit cover or print book*.
 
 **A month's page,** starting on the day of the month Wren was born. It's called "Month 3", because a month of the calendar would be only a part of it. Where a month is too short, its last day stands for the rest. After a birth in the small hours, before the family's day begins, the first page also has what was saved on the day before.
 
-1. The picture: every day of the month in this phone's look, with the month's name and its dates
-2. The family's note for the month, up to 2,000 characters. Once the month is over, a blank ruled line stands there until they write one, and opens it. If both parents write one at the same time, both stay
+1. The picture: every day of the month in this phone's look, with the month's name, its dates and a key: "Each ridge is a day", with the marks for "Awake" and "Feed"
+2. The family's note for the month, up to 2,000 characters, and "Written by Robin" if there are two parents. Once the month is over, a ruled line stands there until they write one: "Add a note for month 3". If both parents write one at the same time, both stay
 3. Milestones, newest first
 4. Letters opened that month. A letter is in the Book of the child it names, also by a name they had before. What the parents write to each other never is, nor a letter to a name that nobody can place
-5. Saved days, each as its own small picture
-6. Up to 6 photos on this phone, first of all those with a caption, and "1 more photo on Robin's phone"
-7. "9 baths, 23 walks and 2 new foods: pear and oats". Counts of joyful things only, never feeds, sleep or diapers. A family can track anything, also something hard, so only what's surely a joy is counted: a walk, a story, a swim, the beach
+5. Pictures of single days, each with its date and hours: "December 18, 6 am to 6 am". Bloom writes "noon" and "midnight" on the flower, because it goes around once a day, and the one on Today twice
+6. Up to 6 photos on this phone, first of all those with a caption, and "1 more photo on Robin's phone". A photo that was added to a milestone stands for it, with its title
+7. "9 baths, 23 walks and 2 new foods in month 3: pear and oats". Counts of joyful things only, never feeds, sleep or diapers. A family can track anything, also something hard, so only what's surely a joy is counted: a walk, a story, a swim, the beach
 
 **The pictures** are drawn from what was really logged, as in Today and Days. Each has to be good enough to hang on a wall:
 
@@ -727,19 +727,19 @@ A page for each month, newest first, in the large letters of the phone's look, w
 | Bloom | A bouquet with a flower for each day. Each month has its own colour | A flower for each day, opening in rings from the first month out |
 | Blocks | A strip for each day, with the number of the month printed over them | 365 strips under a 1 |
 
-A day without a feed or a sleep is left out. At the end of the Book a line says how to read the picture, for whoever wasn't there.
+A day without a feed or a sleep is left out. The key is on each month and at the foot of each poster, for whoever wasn't there. A month without anything says "Nothing here yet" and has the button *Add to month 1*.
 
 | Keepsake | What it is |
 | --- | --- |
 | **Milestones** | A title (up to 6 chips that suit the age, or your own words), a date, a time if known, a note, one photo. Never a checklist: a chip that was used is gone, and nothing is ticked off |
 | **Letters** | [To Wren or to each other](#family), up to 2,000 characters. Opens on a date, at an age, tonight, or right away. Anyone in the family can open one for a child early. One for the other parent is hidden from them until it opens |
 | **Hearts** | One tap in Family, with an optional message of 80 characters. The other parent's flower warms. Old ones are never dropped: the sheet of a new one shows them |
-| **Saved days** | Any day's picture, saved in the Book with a caption of up to 100 characters, or without one |
-| **On this day** | At most one note a day, one, two, three or six months later and every year: a milestone, a saved day or a letter to a child. Never a care entry |
+| **Picture of a day** | Any day's picture, with a caption of up to 100 characters, or without one |
+| **On this day** | At most one note a day, one, two, three or six months later and every year: a milestone, the picture of a day or a letter to a child. Never a care entry |
 | **First year** | Every day of it on one sheet, to print and hang up. It has a page of its own once the year is over |
 | **Printed Book** | Cover, birth page, the months, growth, photos, blank lines, a page for signatures. A4 and US Letter, printed from the phone |
 
-**When a month closes,** the Book opens at its page, once on each phone and for up to 14 days: the ninth [signature moment](#signature-moments). The button is "Add a note for month 3". It doesn't happen at night or while Clover is paused. Each twin's month closes by itself. After *Not now* it isn't asked again, and the next time the page has its ruled line like any other.
+**When a month closes,** the Book opens at its page, once on each phone and for up to 14 days: the ninth [signature moment](#signature-moments). Under its picture it asks for one thing, "Add a note for month 3", with *Add note* and *Not now*. It doesn't happen at night or while Clover is paused. Each twin's month closes by itself. It isn't asked again, and the next time the page has its ruled line like any other.
 
 | When | What the Book shows |
 | --- | --- |
@@ -756,13 +756,13 @@ A day without a feed or a sleep is left out. At the end of the Book a line says 
 
 | Address | What it is |
 | --- | --- |
-| `cover` | The dedication, the way to the first year and the printed Book, and how to read the picture |
-| `month/3`, `month/3/line` | A page to work on, or straight to its note. `month/0` is the time before the birth |
+| `cover` | The dedication, and the way to the first year and the printed Book |
+| `month/3`, `month/3/line` | A page to work on, or straight to its note: the picture, the note, *Milestone*, *Photo* and *Picture of a day* under "Add to the baby book", and what's in it. A month without a picture says why: "No feeds or sleep were logged in month 2, so there's no picture". `month/0` is the time before the birth |
 | `poster/3`, `poster/year`, `poster/2026-12-18` | A month, the first year or a single day as a picture to save or print |
-| `keep/2026-12-18` | *Add to baby book*, or change its caption. From the end of the day's page in Days, or from a month's page |
+| `keep/2026-12-18` | *Add to the baby book* or *Remove from the baby book*, and the caption. From the end of the day's page in Days, *Add this day's picture to the baby book*, or from a month's page |
 | `printed` | The printed Book |
 
-**Saving and printing.** A poster is made at 300 dots to the inch for the paper of the family's country, always in the colours of the day.
+**Saving and printing.** A poster is made at 300 dots to the inch for the paper of the family's country, always in the colours of the day. It says whose it is, from when to when, and how to read it: "Wren, December 5 to December 22, 2026. Each row is a day. Long blocks are sleep, and short ones are feeds." A month that isn't over ends there with the last day in its picture.
 
 - A plain HTTP page has no share sheet. *Save picture* downloads the file. An app on an iPhone's Home Screen can't do that, so the button isn't there. On an iPhone the sheet also says "To save it to your photos, press and hold the picture".
 - *Print* opens the phone's own print dialog. For the printed Book, the iPhone's Home Screen app adds "If no printer is listed, open Clover in Safari and print from there".

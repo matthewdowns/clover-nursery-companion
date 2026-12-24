@@ -7,11 +7,12 @@ import { clamp } from '../../look/day.ts'
 import { allHere, wholly, type Come, type Drawing, type PlateDay } from '../../look/plate.ts'
 import { drawRange, skyOver } from '../../look/range.ts'
 import { drawWeave, numberFont, type WeaveInk } from '../../look/weave.ts'
-import { look, night, time, untouched } from '../../state.ts'
+import { local, look, night, time, untouched } from '../../state.ts'
 import { choices, type LookName } from '../../ui/choices.ts'
 import { Means } from '../../ui/means.tsx'
 import { open } from '../../ui/route.ts'
 import { book } from '../../words/book.ts'
+import { hourSay } from '../../words/time.ts'
 
 // The days in one picture, and what it says besides
 export interface Plated {
@@ -28,11 +29,23 @@ export interface Room {
   h: number
   words: number // How far down the words on the sky go
 }
-export interface Air { dusk: number; night: number; red: boolean; ground: string; ink: WeaveInk }
+export interface Air { dusk: number; night: number; red: boolean; ground: string; label: string; words: string; ink: WeaveInk } // `label` is the font of small words, and `words` is their colour.
+
+// A flower by itself says which way its day goes around. The one on Today goes around twice a day.
+function atPoles(ctx: Ctx, x: number, y: number, h: number, { label, words }: Air) {
+  Object.assign(ctx, { font: label, fillStyle: words, textAlign: 'center', textBaseline: 'top' })
+  ctx.fillText(hourSay(720, local.value), x, y + 2)
+  ctx.textBaseline = 'alphabetic'
+  ctx.fillText(hourSay(0, local.value), x, y + h - 4)
+}
 
 export const drawings: Record<LookName, (ctx: Ctx, of: Plated, at: Room, air: Air, come: Come) => Drawing> = {
   hills: (ctx, { days, month }, { w, h, words }, air, come) => drawRange(ctx, { w, h, words, top: Math.max(h * 0.35, words + w * 0.1), sky: skyOver(month), night: !!air.night, red: air.red, ground: air.ground, days, come }),
-  bloom: (ctx, { days, month }, { x, y, w, h }, light, come) => drawBouquet(ctx, { x: x + w / 2, y: y + h / 2, wide: Math.min(w, h), light, month, days, come }),
+  bloom: (ctx, { days, month }, { x, y, w, h }, light, come) => {
+    const alone = days.length === 1
+    if (alone) atPoles(ctx, x + w / 2, y, h, light)
+    return drawBouquet(ctx, { x: x + w / 2, y: y + h / 2, wide: Math.min(w, h - (alone ? 38 : 0)), light, month, days, come })
+  },
   blocks: (ctx, { days, number, rows }, at, { ink }, come) => drawWeave(ctx, { ...at, rows, number, ink, days, come }),
 }
 
@@ -69,6 +82,7 @@ export function airNow(canvas: Element): Air {
   const [ground, slept, fed, number] = ['--sheet', '--slept', '--fed', '--print'].map((name) => style.getPropertyValue(name).trim()) as [string, string, string, string]
   return {
     dusk: time.value === 'evening' ? 1 : 0, night: night.value ? 1 : 0, red: night.value && choices.value.night === 'red', ground,
+    label: `600 ${Math.max(13, parseFloat(style.fontSize) * 0.85)}px ${style.fontFamily}`, words: style.color,
     ink: { slept, fed, number, over: time.value === 'day' ? 'multiply' : 'screen' },
   }
 }
@@ -126,10 +140,10 @@ export function Plate({ of, near = true, comes = false }: PlateProps) {
 }
 
 // A picture on a sheet, with how to read it. A tap makes a poster of it.
-export const Proof = ({ of, what, each }: { of: Plated | undefined; what: string; each?: string }) => (
+export const Proof = ({ of, what, each, span }: { of: Plated | undefined; what: string; each?: string; span?: string }) => (
   <button class="proof" style={{ '--turn': turnOf(of?.month ?? 0) }} onClick={() => open(`poster/${what}`)}>
     <Plate of={of} />
-    <Means {...each && { each }} />
+    <Means {...each && { each }} {...span && { span }} />
     <span>{book.takeOut}</span>
   </button>
 )

@@ -9,6 +9,7 @@ export const monthTitle = (n: number) => (n ? `Month ${n}` : 'Before birth')
 // "October 5 to November 4, 2026", from the first moment to the last one
 export function dates(from: number, to: number | undefined, local: Local): string {
   if (to === undefined) return `Since ${fullDate(from, local)}`
+  if (fullDate(from, local) === fullDate(to, local)) return fullDate(to, local)
   const year = (utc: number) => fullDate(utc, local).slice(-4)
   return `${year(from) === year(to) ? monthDay(from, local) : fullDate(from, local)} to ${fullDate(to, local)}`
 }
@@ -36,7 +37,9 @@ export function gladly({ baths, own, foods }: Glad, month: number): string {
 
 export const photosElsewhere = (n: number, name: string) => `${n} more ${n > 1 ? 'photos' : 'photo'} on ${name ? `${name}\u2019s phone` : 'another phone'}`
 
-export const lineFor = (n: number) => (n ? `Note for month ${n}` : '')
+// `by` is somebody else, whose words these are.
+export const lineFor = (n: number, by = '') => (n ? `Note for month ${n}${by && `, by ${by}`}` : '')
+export const writtenBy = (name: string) => name && `Written by ${name}`
 export const closingLine = (n: number) => `Add a note for month ${n}`
 export const came = (name: string, day: string, time: string) => `${name ? `${name} was born` : 'Born'} on ${day}${time && ` at ${time}`}`
 export const drawing = (n: number, all: number) => `Preparing page ${n} of ${all}`
@@ -45,6 +48,9 @@ export const fileName = (name: string, title: string) => `${[name, lower(title)]
 export const dedicationHint = (name: string, from: string) => (name && from ? `For ${name}, from ${from}` : '')
 export const pictureOf = (what: string) => `Picture of ${what}`
 export const edit = (n: number) => (n ? `Edit or add to month ${n}` : 'Edit or add to this page')
+export const addTo = (n: number) => `Add to month ${n}`
+// Of a month by its number, or of a day
+export const noPicture = (of?: number | 'day') => `No feeds or sleep were logged${of === 'day' ? ' on this day' : of ? ` in month ${of}` : ''}, so there\u2019s\u00a0no\u00a0picture`
 
 export const book = {
   of: (name: string) => (name ? `${name}\u2019s baby book` : 'Baby book'),
@@ -59,7 +65,7 @@ export const book = {
   away: 'Clover is offline. Some entries may be missing.',
   letter: (by: string) => (by ? `Letter from ${by}` : 'Letter'),
   comes: 'Photos, letters and milestones you save appear here, with a picture of each month',
-  shows: 'The cover shows the first full day you logged',
+  shows: (look: LookName) => `The cover shows the first full day you logged${look === 'bloom' ? ', with noon at\u00a0the\u00a0top' : ''}`,
   born: (date: string) => `Born ${date}`,
   editCover: 'Edit cover',
   orPrint: 'Edit cover or print book',
@@ -79,34 +85,31 @@ export const book = {
   grown: 'Growth',
   signed: 'With love from',
 
-  another: 'Add another',
-  onIt: 'In baby book',
-  add: 'Add to baby book',
+  nothingYet: 'Nothing here yet',
+  onIt: 'In the baby book',
+  add: 'Add to the baby book',
   aFirst: 'Milestone',
   aPhoto: 'Photo',
-  aDay: 'Day',
+  aDay: 'Picture of a day',
   aLetter: 'Letter',
-  keptDay: 'Saved day',
   takeOut: 'Save or print picture',
 
   save: 'Save picture',
   printIt: 'Print picture',
   hold: 'To save it to your photos, press and hold the picture',
-  nothing: 'No entries',
 
-  keepIt: 'Add this day to baby book',
-  editIt: 'Edit this day in baby book',
-  keepDay: 'Add day to baby book',
-  keep: 'Add to baby book',
-  inIt: 'Day in baby book',
+  keepIt: 'Add this day\u2019s picture to the baby book',
+  editIt: 'Edit this day\u2019s picture in the baby book',
   oneLine: 'Caption',
-  takeAway: 'Remove from baby book',
+  takeAway: 'Remove from the baby book',
 }
 
 // How to read the pictures, for whoever wasn't there. On paper they always have the colors of the day.
 export const each: Record<LookName, string> = { hills: 'Each ridge is a day', bloom: 'Each flower is a day', blocks: 'Each row is a day' }
-export const key: Record<LookName, string> = {
+const key: Record<LookName, string> = {
   hills: 'Hills are time awake, and lights are feeds.',
   bloom: 'Petals are feeds, and blue is sleep.',
   blocks: 'Long blocks are sleep, and short ones are feeds.',
 }
+// `hours` are those of a single day, such as "6 am to 6 am".
+export const reads = (look: LookName, days: number, hours = '') => `${days > 1 ? `${each[look]}. ` : ''}${hours ? key[look].replace(/\.$/, `, from ${hours}.`) : key[look]}`

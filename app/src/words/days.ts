@@ -45,8 +45,9 @@ const hourAt = (utc: number, local: Local) => {
   const { hour, minute } = civil(utc, local.zone)
   return hourSay(hour * 60 + minute, local)
 }
-export const dateLine = ({ from, to }: From, now: number, local: Local) =>
-  dateName(from, now, local) + (civil(from, local.zone).hour ? `, ${hourAt(from, local)} to ${hourAt(to, local)}` : '')
+export const hoursOf = ({ from, to }: From, local: Local) => `${hourAt(from, local)} to ${hourAt(to, local)}`
+export const dateLine = (day: From, now: number, local: Local) =>
+  dateName(day.from, now, local) + (civil(day.from, local.zone).hour ? `, ${hoursOf(day, local)}` : '')
 // The list begins with the end of the night, which has the next day's date.
 export const isAfterMidnight = (utc: number, { from }: From, local: Local) => dateIn(utc, local) !== dateIn(from, local)
 export const halfName = (after: boolean, { from, to }: From, local: Local) =>

@@ -268,7 +268,7 @@ test('a letter in the list has a name while it waits, and its first words once i
 
 test('what a first could be called follows the age, and leaves out the ones they have', () => {
   const firsts = (child: Partial<Child>, used: string[] = []) => firstsFor({ ...wren, ...child }, used, now, us)
-  assert.deepEqual(firsts({}), ['First trip', 'First laugh', 'First smile', 'Met the grandparents', 'First walk', 'First bath'])
+  assert.deepEqual(firsts({}), ['First trip', 'First laugh', 'First smile', 'Met the grandparents', 'First walk outside', 'First bath'])
   assert.ok(!firsts({}, ['first laugh']).includes('First laugh'))
   assert.ok(!firsts({ born: '2026-12-20' }).some((one) => /smile|laugh|word|steps/.test(one)))
   // Born early, it's the due date that counts.

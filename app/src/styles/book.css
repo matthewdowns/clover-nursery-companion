@@ -44,6 +44,7 @@
 .plate canvas { display: block; }
 .spread h2 { font: var(--title); letter-spacing: var(--title-space); text-wrap: balance; }
 .spread h2 button { min-height: 44px; text-align: inherit; }
+.spread h2 .icon { display: inline-block; margin-left: .1em; vertical-align: -.02em; opacity: .7; }
 .spread header { padding: 0 var(--gutter); }
 .spread header p { margin-top: 4px; font-size: calc(17 * var(--px)); line-height: calc(23 * var(--px)); color: var(--sheet-soft); }
 
@@ -60,7 +61,10 @@
 .chronicle b { flex: 1 1 9em; }
 .specimens { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(138 * var(--px))), 1fr)); gap: 18px 14px; }
 .specimens canvas { display: block; width: 100%; }
-.keeps figcaption { margin-top: 9px; font-size: calc(15 * var(--px)); line-height: calc(20 * var(--px)); text-wrap: pretty; }
+.keeps small { display: block; margin-top: 6px; }
+.keeps figcaption { margin-top: 9px; }
+.keeps figcaption span { display: inline-block; } /* A date breaks only if it has to. */
+.keeps :is(small, figcaption) { font-size: calc(15 * var(--px)); line-height: calc(20 * var(--px)); text-wrap: pretty; }
 .shots { columns: 2; column-gap: 8px; margin-bottom: -8px; }
 .shots figure { break-inside: avoid; padding-bottom: 8px; }
 .shots figure:first-child:nth-last-child(odd) { column-span: all; }
@@ -103,6 +107,8 @@
 .proof { position: relative; display: block; width: 100%; padding: 0; overflow: clip; border-radius: var(--corner); background: var(--line); font-weight: 600; font-size: calc(16 * var(--px)); line-height: calc(21 * var(--px)); }
 .proof canvas { display: block; width: 100%; max-height: clamp(110px, 100dvh - 440px, 40vh); aspect-ratio: 4 / 3; } /* The words under it stay in view. */
 .proof .means { justify-content: center; padding: 12px 14px 0; }
+.proof .means .noon { display: none; } /* A flower by itself says it. */
+.proof .means .span { margin: 0; }
 .proof > span { display: block; padding: 8px 14px 13px; }
 .which-day span { width: min(calc(207 * var(--px)), 100% - 110px); } /* The longest date, so that the arrows keep their places */
 .sheet .shots button { display: block; width: 100%; margin-bottom: 8px; break-inside: avoid; }
@@ -163,7 +169,7 @@ body > .bound .front h1 { margin: 26mm 0 0; font-size: min(200pt, 1040pt / var(-
 .bound .few.of-2 img { width: auto; max-height: 42mm; }
 .bound :is(.few, .grown) { break-inside: avoid; }
 .bound .photo { border-radius: 0; max-height: 60mm; }
-.bound figcaption { margin-top: 1.5mm; font-size: 10.5pt; line-height: 1.35; }
+.bound :is(figcaption, small) { display: block; margin-top: 1.5mm; font-size: 10.5pt; line-height: 1.35; }
 .bound .grown { --px: 1.35px; }
 .bound .grown .graph { width: auto !important; }
 .bound .grown svg { width: 100%; height: auto; }

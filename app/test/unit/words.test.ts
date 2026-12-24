@@ -144,7 +144,7 @@ test('every kind has a name, and says nothing about what nobody noted', () => {
     breast: ['Breast feed', 'breast'], bottle: ['Bottle', ''], tube: ['Tube feed', ''], solids: ['Solids', ''], pump: ['Pump', ''],
     diaper: ['Diaper', ''], sleep: ['Sleep', ''], medicine: ['Medicine', ''], temperature: ['Temperature', ''], bath: ['Bath', ''],
     tummy: ['Tummy time', ''], note: ['Note', ''], custom: ['Other', ''], growth: ['Weight and length', ''], letter: ['Letter', ''],
-    first: ['Milestone', ''], heart: ['Heart', ''], pressed: ['Saved day', ''], month: ['Month note', ''], turn: ['Handoff', ''],
+    first: ['Milestone', ''], heart: ['Heart', ''], pressed: ['Picture of a day', ''], month: ['Month note', ''], turn: ['Handoff', ''],
     visit: ['Doctor’s visit', ''], photo: ['Photo', ''], milk: ['Milk', ''], item: ['Entry', ''], person: ['Entry', ''], child: ['Entry', ''],
     family: ['Entry', ''], units: ['Entry', ''], howTo: ['Entry', ''], contacts: ['Entry', ''], display: ['Entry', ''],
   }
@@ -189,7 +189,7 @@ test('with everything noted, each kind says it in one line', () => {
     [entry('visit', now, { said: 'All well', next: now, with: 'Dr. Osei' }), 'Doctor’s visit', 'Dr. Osei'],
     [entry('letter', now, { text: 'Dear Wren', opens: now, to: 'Wren', openedAt: now }), 'Letter', ''],
     [entry('heart', now, { text: 'Robin', on: id }), 'Heart', ''],
-    [entry('pressed', now, { text: 'Rain', on: id }), 'Saved day', ''],
+    [entry('pressed', now, { text: 'Rain', on: id }), 'Picture of a day', ''],
     [entry('month', now, { text: 'Snow', month: '2026-12' }), 'Month note', ''],
     [entry('turn', now, { text: 'Bins', takenAt: now, takenBy: 1 }), 'Handoff', ''],
     [entry('photo', now, { text: 'Snow', on: id, file: 'a.jpg' }), 'Photo', ''],
@@ -576,11 +576,11 @@ test('a removed entry can be put back, and keeps the name the family gave it', (
   assert.deepEqual(removed(entry('medicine', now)), ['Deleted', 'Medicine, 3:00 pm', 'Restore'])
   assert.deepEqual(removed(entry('first', now, { title: 'First smile' })), ['Deleted', 'First smile, 3:00 pm', 'Restore'])
   assert.deepEqual(removed(entry('custom', now), 'Vitamin K'), ['Deleted', 'Vitamin K, 3:00 pm', 'Restore'])
-  assert.deepEqual(removed(entry('pressed', now)), ['Deleted', 'Saved day', 'Restore'])
+  assert.deepEqual(removed(entry('pressed', now)), ['Deleted', 'Picture of a day', 'Restore'])
 })
 
 test('what was kept for a day has a receipt without an hour, for nobody gave one', () => {
-  assert.deepEqual(receipt('other', entry('pressed', now)), ['Saved day', 'Baby book', 'Undo'])
+  assert.deepEqual(receipt('other', entry('pressed', now)), ['Picture of a day', 'Baby book', 'Undo'])
   assert.deepEqual(receipt('other', entry('first', now, { title: 'First smile', timeUnknown: true })), ['First smile', 'Baby book', 'Undo'])
   assert.deepEqual(receipt('other', entry('first', now, { title: 'First smile' })), ['First smile', '3:00 pm', 'Undo'])
 })

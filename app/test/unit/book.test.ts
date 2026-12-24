@@ -10,7 +10,7 @@ import { paperFor, papers } from '../../src/screens/book/paper.ts'
 import { firstTastes, isDay, isEmpty, keptFor, keyOf, monthsBy, pageOf, photosOn, startOf, type Around, type Month, type Whom } from '../../src/screens/book/pages.ts'
 import { around, stretchOf, type Whose } from '../../src/screens/book/stretch.ts'
 import { dateOf, numberOf } from '../../src/screens/days/calendar.ts'
-import { book, came, dates, dedicationHint, each, fileName, gladly, key, monthTitle, photosElsewhere, pictureOf, posterOf } from '../../src/words/book.ts'
+import { book, came, dates, dedicationHint, each, fileName, gladly, lineFor, monthTitle, noPicture, photosElsewhere, pictureOf, posterOf, reads, writtenBy } from '../../src/words/book.ts'
 import type { Local } from '../../src/words/time.ts'
 
 const at = (text: string) => Date.parse(text) / 1000
@@ -263,6 +263,7 @@ test('from when to when', () => {
   assert.equal(dates(noon('2026-12-05'), noon('2027-01-04'), us), 'December 5, 2026 to January 4, 2027')
   assert.equal(dates(noon('2026-10-05'), noon('2026-11-04'), uk), '5 October to 4 November 2026')
   assert.equal(dates(noon('2026-12-05'), undefined, us), 'Since December 5, 2026')
+  assert.equal(dates(noon('2026-12-05'), noon('2026-12-05'), us), 'December 5, 2026', 'on paper, on the first day of a month')
 })
 
 test('one sentence counts the joyful things', () => {
@@ -295,12 +296,24 @@ test('the first page, the cover and the names of files', () => {
   assert.ok(fileName('Wren', 'long '.repeat(60)).length < 90)
 })
 
+test('a note says whose words it is, and a page without a picture says why', () => {
+  assert.equal(lineFor(3), 'Note for month 3')
+  assert.equal(lineFor(3, 'Ash'), 'Note for month 3, by Ash')
+  assert.equal(writtenBy('Ash'), 'Written by Ash')
+  assert.equal(writtenBy(''), '')
+  assert.equal(noPicture(2), 'No feeds or sleep were logged in month 2, so there’s\u00a0no\u00a0picture')
+  assert.equal(noPicture('day'), 'No feeds or sleep were logged on this day, so there’s\u00a0no\u00a0picture')
+  assert.equal(noPicture(), 'No feeds or sleep were logged, so there’s\u00a0no\u00a0picture')
+})
+
 test('every look says how to read its picture', () => {
   for (const words of Object.values(each)) assert.match(words, /^Each .* is a day$/)
-  for (const words of Object.values(key)) {
-    assert.match(words, /\bfeeds?\b/)
-    assert.match(words, /\bsleep\b|\bawake\b/)
+  for (const look of ['hills', 'bloom', 'blocks'] as const) {
+    assert.match(reads(look, 1), /\bfeeds?\b/)
+    assert.match(reads(look, 1), /\bsleep\b|\bawake\b/)
   }
+  assert.equal(reads('blocks', 18), 'Each row is a day. Long blocks are sleep, and short ones are feeds.')
+  assert.equal(reads('hills', 1, '6 am to 6 am'), 'Hills are time awake, and lights are feeds, from 6 am to 6 am.', 'a day by itself says its hours')
 })
 
 test('paper by country', () => {

@@ -232,7 +232,7 @@ export const first = {
 
 // Where a title can start, by the months from which it isn't strange to read. Nothing here is ever counted or ticked off.
 const firsts: readonly (readonly [number, string])[] = [
-  [0, 'First night at home'], [0, 'Held my finger'], [0, 'First bath'], [0, 'First walk'], [0, 'Met the grandparents'],
+  [0, 'First night at home'], [0, 'Held my finger'], [0, 'First bath'], [0, 'First walk outside'], [0, 'Met the grandparents'],
   [1, 'First smile'], [1, 'First laugh'], [2, 'First trip'], [4, 'First solid food'], [4, 'Rolled over'], [5, 'First tooth'],
   [6, 'First swim'], [8, 'First word'], [9, 'First steps'], [11, 'First haircut'],
 ]

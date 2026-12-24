@@ -6,7 +6,7 @@ import { skyOver } from '../../look/range.ts'
 import { allHere, type Drawing } from '../../look/plate.ts'
 import { numberFont } from '../../look/weave.ts'
 import type { LookName } from '../../ui/choices.ts'
-import { each, key } from '../../words/book.ts'
+import { reads } from '../../words/book.ts'
 import { drawings, fontsReady, type Air, type Plated } from './plate.tsx'
 
 export interface Poster extends Plated {
@@ -14,12 +14,14 @@ export interface Poster extends Plated {
   title: string
   name: string
   dates: string
+  hours: string
 }
 
 const [serif, round] = ['\'Instrument Serif\', serif', 'Nunito, sans-serif']
-const byDay: Air = { dusk: 0, night: 0, red: false, ground: '', ink: { slept: '#3d3a9e', fed: '#ff7f50', number: '#ffd24d', over: 'multiply' } }
+const byDay: Air = { dusk: 0, night: 0, red: false, ground: '', label: `600 12px ${round}`, words: '#6e6258', ink: { slept: '#3d3a9e', fed: '#ff7f50', number: '#ffd24d', over: 'multiply' } }
 
-const reads = (s: Poster) => `${s.rows > 1 ? `${each[s.look]}. ` : ''}${key[s.look]}`
+const howTo = (s: Poster) => reads(s.look, s.rows, s.hours)
+const whose = (s: Poster) => [s.name, s.dates].filter(Boolean).join(', ')
 
 // As few lines as fit, and smaller letters only if two aren't enough. Of two lines, neither is much shorter than the other.
 function setTitle(ctx: Ctx, words: string, font: (size: number) => string, size: number, width: number): { lines: string[]; size: number } {
@@ -58,7 +60,7 @@ const sheets: Record<LookName, Set> = {
     ctx.fillText(s.name, 27.5, foot + 24)
     ctx.fillText(s.dates, 27.5, foot + 41)
     ctx.font = `400 12px ${serif}`
-    ctx.fillText(reads(s), 27.5, high - 15, 336)
+    ctx.fillText(howTo(s), 27.5, high - 15, 336)
   },
   *bloom(ctx, s, high) {
     drawPaper(ctx, 390, high, 10, byDay)
@@ -71,9 +73,9 @@ const sheets: Record<LookName, Set> = {
     lines.forEach((one, i) => ctx.fillText(one, 195, top + i * size * 1.2))
     ctx.fillStyle = '#6e6258'
     ctx.font = `600 10.4px ${round}`
-    ctx.fillText([s.name, s.dates].filter(Boolean).join('   '), 195, high - 59)
+    ctx.fillText(whose(s), 195, high - 59)
     ctx.font = `600 9px ${round}`
-    ctx.fillText(reads(s), 195, high - 24, 350)
+    ctx.fillText(howTo(s), 195, high - 24, 350)
   },
   *blocks(ctx, s, high) {
     ctx.fillStyle = '#fffaf1'
@@ -85,8 +87,8 @@ const sheets: Record<LookName, Set> = {
     ctx.font = `700 ${size}px ${numberFont}`
     lines.forEach((one, i) => ctx.fillText(one, 21, top + i * size))
     ctx.font = `500 12px ${numberFont}`
-    ctx.fillText([s.name, s.dates].filter(Boolean).join('   '), 22, high - 38)
-    ctx.fillText(reads(s), 22, high - 20, 346)
+    ctx.fillText(whose(s), 22, high - 38)
+    ctx.fillText(howTo(s), 22, high - 20, 346)
   },
 }
 

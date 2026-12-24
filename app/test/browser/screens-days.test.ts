@@ -74,13 +74,38 @@ describe('Days and Family', { concurrency: 4 }, () => {
     await sheet(page).getByRole('button', { name: /^Write a letter/ }).waitFor()
   }))
 
+  test('the baby book has a button to add at its top, and a day’s picture goes in and out with a word about it', () => visit(phone, async (page) => {
+    await open(page, 'book')
+    const book = page.getByRole('region', { name: 'Wren’s baby book' })
+    await book.getByText('Nothing here yet').waitFor()
+    await book.getByRole('button', { name: 'Add to month 1', exact: true }).waitFor()
+    await book.getByRole('button', { name: 'Add to month 3', exact: true }).tap()
+    await tap(page, 'Picture of a day')
+    await sheet(page).getByRole('button', { name: 'Previous day' }).tap()
+    await sheet(page).getByRole('textbox', { name: 'Caption' }).fill('Snow')
+    await tap(page, 'Add to the baby book')
+    await page.waitForTimeout(400)
+    await sheet(page).getByText('Baby book · Saved').waitFor()
+    assert.equal((await kept(page, 'pressed'))!.d.text, 'Snow')
+    await sheet(page).getByRole('button', { name: /^Snow/ }).tap()
+    await tap(page, 'Remove from the baby book')
+    await page.waitForTimeout(400)
+    await tap(page, /Restore/)
+    await sheet(page).getByRole('button', { name: /^Snow/ }).waitFor()
+    await go(page, 'month/2')
+    await sheet(page).getByText('No feeds or sleep were logged in month 2').waitFor()
+    await go(page, 'book')
+    await book.locator('[data-photo]').first().tap()
+    await sheet(page).getByRole('heading', { name: 'Photo', exact: true }).waitFor()
+  }))
+
   test('with twins, the name stays beside the date, and an entry that was moved says where it went', () => visit(phone, async (page) => {
     await open(page, 'days', 'twins')
     const about = page.locator('.picked > header')
     const from = (await about.locator('b').textContent())!
     await page.locator('.log .fed button').first().tap()
     await page.waitForTimeout(400)
-    await sheet(page).getByRole('radio', { checked: false }).first().check({ force: true })
+    await sheet(page).getByRole('radio', { checked: false }).first().dispatchEvent('click') // The sheet may still move, and the words lie over it.
     const words = (await sheet(page).getByText(/^Moved to \w+ · Saved$/).textContent())!
     await tap(page, 'Close')
     const to = (await about.locator('b').textContent())!

@@ -1,16 +1,17 @@
-// A page of the Book: a picture, its name, and what the family put on it. Its only button stands at the end, and a tap
-// anywhere on the page does the same.
+// A page of the Book: a picture, its name, and what the family put on it. Its name leads to it, and so does the button at
+// the end. A tap anywhere on the page does the same, only a photo opens by itself.
 import type { ComponentChildren } from 'preact'
 import { useLayoutEffect, useMemo } from 'preact/hooks'
 import type { Entry } from '../../core/index.ts'
 import { turnOf } from '../../look/bouquet.ts'
 import { skyBehind } from '../../look/range.ts'
-import { clover, local, look, nameOf } from '../../state.ts'
+import { clover, local, look, nameOf, people } from '../../state.ts'
+import { Icon } from '../../ui/icons.tsx'
 import { Means } from '../../ui/means.tsx'
 import { holder, Photo } from '../../ui/photos.tsx'
 import { open } from '../../ui/route.ts'
 import * as words from '../../words/book.ts'
-import { monthDay, type Local } from '../../words/time.ts'
+import { monthDay, tied, type Local } from '../../words/time.ts'
 import { dateOf } from '../days/calendar.ts'
 import { dayNumber } from '../days/model.ts'
 import { Asks } from './closing.tsx'
@@ -26,7 +27,7 @@ const Title = ({ shown, month, near, comes = false, onClick }: { shown: Shown; m
   <div class="plate" style={{ '--behind': skyBehind(month), '--turn': turnOf(month) }}>
     {shown.plated?.days.length !== 0 && <Plate of={shown.plated} near={near} comes={comes} />}
     <header>
-      <h2><button onClick={onClick}>{shown.title}</button></h2>
+      <h2><button onClick={onClick}>{shown.title}<Icon name="later" size={24} /></button></h2>
       <p>{shown.dates}</p>
       {shown.plated?.days.length !== 0 && <Means each={words.each[look.value]} />}
     </header>
@@ -39,7 +40,7 @@ function KeptDay({ day, near }: { day: Entry<'pressed'>; near: boolean }) {
   return (
     <figure>
       {plated?.days.length !== 0 && <Plate of={plated} near={near} />}
-      <figcaption>{day.d.text && <b>{day.d.text}</b>} {onDay(day.at)}</figcaption>
+      <figcaption>{day.d.text && <b>{day.d.text}</b>} <span>{onDay(day.at)}{shown?.hours && !!plated?.days.length && `, ${tied(shown.hours)}`}</span></figcaption>
     </figure>
   )
 }
@@ -51,20 +52,32 @@ interface KeepsProps {
   near?: boolean
   glad?: string
   away?: boolean // Some of it is only on Clover.
+  bare?: boolean // Without a picture
   ruled?: boolean // With a line to write on, if there's none yet
 }
-function Keeps({ month, near = false, glad, away, ruled }: KeepsProps) {
+function Keeps({ month, near = false, glad, away, bare, ruled }: KeepsProps) {
   const inside = insideOf(month)
   const { lines, firsts, letters, days, photos } = inside
   const shots = chosenPhotos(inside)
   const told = firsts.filter((one) => !shots.some(({ first }) => first === one)).toReversed()
   const elsewhere = clover.photos.names.value ? photos.filter((one) => !isHere(one)) : []
-  const touch = (e: Event) => open(`month/${month.n}${(e.target as Element).matches('.ruled') ? '/line' : ''}`)
+  const empty = isEmpty(inside)
+  const nothing = empty && bare && !glad && !away
+  const touch = (e: Event) => {
+    const on = e.target as Element
+    const photo = on.closest<HTMLElement>('[data-photo]')
+    open(photo ? `photo/${photo.dataset.photo}` : `month/${month.n}${on.matches('.ruled') ? '/line' : ''}`)
+  }
   return (
     <div class="keeps" onClick={touch}>
       {away && <p>{words.book.away}</p>}
-      {lines.map((one) => <p key={one.id} class={`verse ${one.d.text!.length > 140 ? 'long' : ''}`}>{one.d.text}</p>)}
-      {ruled && !lines.length && <p class="ruled">{words.closingLine(month.n)}</p>}
+      {lines.map((one) => (
+        <div key={one.id}>
+          <p class={`verse ${one.d.text!.length > 140 ? 'long' : ''}`}>{one.d.text}</p>
+          {people.value.length > 1 && <small>{words.writtenBy(nameOf(one.by))}</small>}
+        </div>
+      ))}
+      {nothing ? <p>{words.book.nothingYet}</p> : ruled && !lines.length && <p class="ruled">{words.closingLine(month.n)}</p>}
       {told.length + letters.length > 0 && (
         <ul class="chronicle">
           {told.map((one) => <Line key={one.id} name={one.d.title} at={one.at} />)}
@@ -72,10 +85,10 @@ function Keeps({ month, near = false, glad, away, ruled }: KeepsProps) {
         </ul>
       )}
       {days.length > 0 && <div class="specimens">{days.map((one) => <KeptDay key={one.id} day={one} near={near} />)}</div>}
-      {shots.length > 0 && <div class="shots">{shots.map(({ photo, words: under, first }, i) => <figure key={photo.id}><Photo large={near && !i && shots.length % 2 > 0} name={photo.d.file!} by={photo.by} text={photo.d.text} /><figcaption>{under && <b>{under}</b>} {onDay((first ?? photo).at)}</figcaption></figure>)}</div>}
+      {shots.length > 0 && <div class="shots">{shots.map(({ photo, words: under, first }, i) => <figure key={photo.id} data-photo={photo.id}><Photo large={near && !i && shots.length % 2 > 0} name={photo.d.file!} by={photo.by} text={photo.d.text} /><figcaption>{under && <b>{under}</b>} <span>{onDay((first ?? photo).at)}</span></figcaption></figure>)}</div>}
       {elsewhere.length > 0 && <p>{words.photosElsewhere(elsewhere.length, holder(elsewhere[0]!.by))}</p>}
       {glad && <p>{glad}</p>}
-      <div class="chips"><button>{words.edit(month.n)}</button></div>
+      <div class="chips"><button>{empty ? words.addTo(month.n) : words.edit(month.n)}</button></div>
     </div>
   )
 }
@@ -90,7 +103,7 @@ export function MonthSpread({ month, closing }: { month: Month; closing: boolean
     <section class="spread" ref={box}>
       <Title shown={shown} month={month.n} near={near} comes={closing} onClick={() => open(`month/${month.n}`)} />
       {closing && <Asks month={month} />}
-      <Keeps month={month} near={near} glad={gladOf(month, stretch)} away={!shown.all} ruled={month.over && !closing} />
+      <Keeps month={month} near={near} glad={gladOf(month, stretch)} away={!shown.all} bare={shown.plated?.days.length === 0} ruled={month.over && !closing} />
     </section>
   )
 }
@@ -112,7 +125,7 @@ export function EarlySpread({ month }: { month: Month }) {
   if (isEmpty(insideOf(month))) return null
   return (
     <section class="spread">
-      <div class="plate"><header><h2><button onClick={() => open('month/0')}>{words.monthTitle(0)}</button></h2></header></div>
+      <div class="plate"><header><h2><button onClick={() => open('month/0')}>{words.monthTitle(0)}<Icon name="later" size={24} /></button></h2></header></div>
       <Keeps month={month} />
     </section>
   )
