@@ -95,7 +95,7 @@ export function LetIn({ id }: { id: string }) {
   // If Clover goes out of reach halfway, a second try doesn't add them twice.
   const added = useRef(new Map<string, number>())
   const someoneNew = async (name: string) => {
-    const number = added.current.get(name) ?? (await newPerson(name))
+    const number = added.current.get(name) ?? (await newPerson(name, helper || undefined))
     added.current.set(name, number)
     return number
   }
@@ -112,7 +112,7 @@ export function LetIn({ id }: { id: string }) {
     if (!access.value.requests.length) shut()
   })
   // Someone who came as a helper before comes as one again.
-  const helps = (one: Person) => phones.some((phone) => phone.person === one.number && phone.role === 'helper')
+  const helps = (one: Person) => one.helps || phones.some((phone) => phone.person === one.number && phone.role === 'helper')
   const pick = (one: Person) => {
     if (!helps(one)) return void letIn(one.name, one)
     setWho(one)

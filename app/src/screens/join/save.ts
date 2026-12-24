@@ -24,8 +24,8 @@ export const ownerOf = ({ colour, shape }: Pick) =>
   people.value.find((one) => one.id !== mine.value?.id && known(one.id).colour && one.colour === colour && one.shape === shape)
 
 // Someone new, by the number that Clover gives them. Throws ApiError if it doesn't in time.
-export async function newPerson(name: string): Promise<number> {
-  const kept = await clover.log({ kind: 'person', d: { json: JSON.stringify({ name: name.trim() }) } })
+export async function newPerson(name: string, helps?: true): Promise<number> {
+  const kept = await clover.log({ kind: 'person', d: { json: JSON.stringify({ name: name.trim(), helps }) } })
   const number = await new Promise<number>((tell) => {
     const timer = setTimeout(() => end(0), 8000)
     const stop = effect(() => {

@@ -100,6 +100,37 @@ check('a helper sees their page and nothing else, until a parent ends it', async
   jo.wrong.splice(0, Infinity, ...jo.wrong.filter((one) => !one.startsWith('401 '))) // Clover says so to every question.
 })
 
+check('a helper whose phone was taken off comes back as a helper', async (kit) => {
+  const { robin, api } = await family(kit)
+  await robin.page.evaluate(() => { location.hash = '#/join/helper'; dispatchEvent(new PopStateEvent('popstate')) })
+  await sees(robin, /They can log/)
+  await robin.page.getByRole('dialog').getByRole('textbox').fill('Jo')
+  await tap(robin, 'Make the code')
+  await sees(robin, /Jo’s code/)
+  const jo = await kit.phone()
+  await jo.page.goto(`${home}#join=${(await robin.page.locator('.letin .code').innerText()).replace(/\D/g, '')}`)
+  await sees(jo, /Hello, Jo\./)
+  await sees(robin, /Jo is in/)
+  await sees(robin, /^(?!.*Jo is in)/)
+  const helper = async () => (await api.access()).phones.find((one) => one.role === 'helper')
+  const { phone, person } = (await helper())!
+  await api.removePhone(phone)
+
+  await sees(jo, /isn’t on Clover anymore/)
+  await tap(jo, 'Ask to join')
+  await jo.page.getByRole('textbox').fill('Jo')
+  await jo.page.waitForTimeout(450)
+  await tap(jo, 'Ask to join')
+  await sees(robin, /Jo would like to join/)
+  await tap(robin, 'Look')
+  await tap(robin, 'Let Jo in')
+  await sees(robin, /They can log/) // It isn't a parent's phone that comes in with one tap.
+  await tap(robin, 'Let Jo in')
+  await sees(jo, /Hello, Jo\./)
+  assert.equal((await helper())?.person, person) // Jo is still the same person.
+  jo.wrong.length = 0 // Clover said that this phone was taken off.
+})
+
 check('when one parent answers at the door, the other one’s phone says so', async (kit) => {
   const { robin, ash } = await family(kit)
   const jo = await kit.phone()

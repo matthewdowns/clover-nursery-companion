@@ -15,7 +15,7 @@ test('two people never start with the same flower', () => {
   }
   assert.equal(seen.size, 6)
   assert.deepEqual(personOf(entry('person', { name: ' Ash ', colour: 'sage', shape: 'pointed' }, 2)), {
-    id: '5cc27a1f40d2be6a', number: 2, name: 'Ash', colour: 'sage', shape: 'pointed',
+    id: '5cc27a1f40d2be6a', number: 2, name: 'Ash', colour: 'sage', shape: 'pointed', helps: false,
   })
   assert.equal(personOf(entry('person', { colour: 'beige', shape: 7 }, 1)).colour, 'marigold')
 })
