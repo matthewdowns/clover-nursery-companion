@@ -159,6 +159,7 @@ export const solids = {
 
 export const note = {
   title: 'Note', hint: 'Add a note', doctor: 'Question for the doctor', pin: 'Pin to Today', pinned: 'Pinned to Today', save: 'Save note',
+  asks: 'Questions for the doctor are listed in More',
   seen: (names: readonly string[]) => names.length > 0 && `${together(names)} ${names.length > 1 ? 'see' : 'sees'} this too`,
 }
 

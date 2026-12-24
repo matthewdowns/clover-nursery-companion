@@ -135,7 +135,9 @@ export function graphLabel(measure: Measure, points: readonly Point[], local: Lo
 export const forDoctor = 'For the doctor'
 export const nextOn = (at: number, local: Local) => `Next visit: ${longDate(at, local)}`
 export const bornOn = (at: number, local: Local) => `Born ${whole(fullDate(at, local))}`
-export const questions = 'Questions'
+export const questions = 'Questions to ask'
+export const onceAsked = 'Tap a question once you’ve asked it. It leaves this list and stays in Days as a note.'
+export const asked = 'Asked. Tap again to put it back.'
 export const newQuestion = 'New question'
 export const addQuestion = 'Add question'
 export const average = 'Daily average' // And above each column, of which days

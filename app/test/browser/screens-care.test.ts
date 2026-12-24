@@ -39,6 +39,35 @@ describe('Health', { concurrency: 4 }, () => {
     assert.deepEqual([(await newest(page, 'visit')).day, (await newest(page, 'growth')).day], ['2026-12-22', '2026-12-22'])
   }))
 
+  test('a question says what a tap on it does, leaves the list once it’s asked, and can come back', () => visit(phone, async (page) => {
+    await open(page, 'doctor')
+    const [all, words] = [sheet(page).getByRole('checkbox'), 'When do we move up a bottle size?']
+    const one = all.filter({ hasText: words })
+    const is = async (asked: boolean) => assert.equal(await one.getAttribute('aria-checked'), String(asked))
+    await sheet(page).getByRole('heading', { name: 'Questions to ask' }).waitFor()
+    await sheet(page).getByText('Tap a question once you’ve asked it.').waitFor()
+    const before = await all.count()
+    await is(false)
+    await one.tap()
+    await one.getByText('Asked. Tap again to put it back.').waitFor()
+    await is(true)
+    await one.tap()
+    await one.getByText('Asked.').waitFor({ state: 'detached' })
+    await is(false)
+
+    // Closing the page takes it off the list, and it's still a note in Days.
+    await one.tap()
+    await one.getByText('Asked.').waitFor()
+    await go(page, 'days')
+    await go(page, 'doctor')
+    assert.deepEqual([await all.count(), await one.count()], [before - 1, 0])
+    const id = await page.evaluate((words) => [...(window.demo as Demo).clover.entries.value.values()].find((each) => each.entry.note === words)!.entry.id, words)
+    await go(page, `entry/${id}`)
+    await sheet(page).getByRole('button', { name: 'Question for the doctor' }).tap()
+    await go(page, 'doctor')
+    await is(false)
+  }))
+
   for (const look of tested) test(`where and when a weight is from need no scrolling on a small phone in ${look}`, () => visit({ look, width: 390, height: 664 }, async (page) => {
     await open(page, 'growth/new')
     assert.equal(await sheet(page).locator('.body').evaluate((el) => el.scrollHeight - el.clientHeight), 0)
