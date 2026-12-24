@@ -1,17 +1,32 @@
 // Whose phones are in. Only Clover knows, so the last it said is kept for when it's out of reach.
-import { computed, effect } from '@preact/signals'
+import { computed, effect, signal } from '@preact/signals'
 import type { PhoneInList } from '../../core/index.ts'
-import { clover, keep, me, people, recall } from '../../state.ts'
+import { clover, keep, me, now, people, recall } from '../../state.ts'
 import { access } from '../join/asking.ts'
 import { reached } from '../room/reading.ts'
 
 const kept = 'clover.phones'
 export const phones = computed(() => access.value?.phones ?? recall<PhoneInList[]>(kept) ?? [])
+
+// Clover says a helper's code once. The phone that made it keeps it until somebody used it, or for the week it lasts.
+export interface Code { phone: number; code: string; name: string; at: number; ends: number | null }
+const madeHere = 'clover.codes'
+export const codes = signal(recall<Code[]>(madeHere) ?? [])
+export function keepCodes(all: Code[]) {
+  codes.value = all
+  keep(madeHere, all.length ? all : null)
+}
 effect(() => {
   const mine = clover.state.value.access
   // Nothing of a family stays on a phone that's no longer in.
-  if (mine === 'removed' || mine === 'notJoined' || mine === 'ended') keep(kept, null)
-  else if (access.value) keep(kept, access.value.phones)
+  if (mine === 'removed' || mine === 'notJoined' || mine === 'ended') {
+    keep(kept, null)
+    keepCodes([])
+  } else if (access.value) {
+    const { phones: all } = access.value
+    keep(kept, all)
+    keepCodes(codes.peek().filter((one) => one.at + 7 * 86400 > now.peek() && !all.some((is) => is.phone === one.phone && !is.waiting)))
+  }
 })
 
 export const keys = computed(() => phones.value.filter((one) => one.role === 'key'))

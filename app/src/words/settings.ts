@@ -123,9 +123,10 @@ export const how = {
 export const people = {
   tap: 'Tap a person to change their name, phone or access', helpers: 'Helpers', noPhone: 'Without a phone', someone: 'Someone', name: 'Name', flower: 'Change flower',
   thisPhone: 'This phone', phone: 'Phone', many: (phones: number) => `${phones} phones`, mine: (phones: number) => (phones > 1 ? `This phone and ${phones - 1} more` : 'This phone'),
-  letIn: 'Add phone', code: 'Invite a helper', itsCode: 'Code', unused: 'Code not used yet', back: 'Cancel code',
+  letIn: 'Add phone', code: 'Invite a helper', itsCode: '8-digit code', unused: 'Code not used yet', back: 'Stop code', keepCode: 'Keep code', showCode: 'Show code', newCode: 'Create a new code',
   off: 'Remove phone', last: 'The last parent’s phone can’t be removed', away: 'The Clover box is offline. You can manage phones when it’s back online.',
-  helps: 'Helper', over: 'Access ended. Choose a new end below, or remove the phone.', expired: 'The code has expired. Cancel it, then invite them again.',
+  helps: 'Helper', over: 'Access ended. Choose a new end below, or remove the phone.', expired: 'The code has expired. Create a new one below.',
+  noPhoneNow: (name: string) => `${name} has no phone in Clover now. ${name}’s entries are kept.`,
 } as const
 
 export function seenSay({ role, waiting, ended, seen }: Pick<PhoneInList, 'role' | 'waiting' | 'ended' | 'seen'>): string {
@@ -140,7 +141,7 @@ export function seenSay({ role, waiting, ended, seen }: Pick<PhoneInList, 'role'
 export const untilSay = (ends: number | null | undefined, now: number, local: Local) => (ends ? `Access until ${when(ends, now, local)}` : 'Access has no end date')
 // What stays, and what goes, before it goes
 export function offSay({ role, waiting }: Pick<PhoneInList, 'role' | 'waiting'>, name: string, mine: boolean): string {
-  if (waiting) return 'The code stops working'
+  if (waiting) return `${name} can’t join with this code anymore`
   if (role === 'key') return `${name} loses access. Its entries are kept.`
   if (mine) return 'This phone loses access. Your entries stay on the Clover box.'
   return `The phone loses access${role === 'parent' ? ', but keeps the copy it already has' : ''}. Entries by ${name} are kept.`

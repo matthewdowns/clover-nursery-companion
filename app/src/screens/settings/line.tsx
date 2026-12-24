@@ -41,7 +41,7 @@ export function Kept({ of }: { of: string }) {
 }
 
 // What isn't done by one tap: the button first says what comes of it.
-export function Sure({ name, says, does = name, onDo, ...button }: { class: string; name: string; says: string; does?: string; onDo: () => void }) {
+export function Sure({ name, says, does = name, not = notThis, onDo, ...button }: { class: string; name: string; says: string; does?: string; not?: string; onDo: () => void }) {
   const [asks, setAsks] = useState<boolean>()
   const here = useRef<HTMLButtonElement & HTMLParagraphElement>(null)
   // The button and the step take each other's place, so the focus goes along.
@@ -54,7 +54,7 @@ export function Sure({ name, says, does = name, onDo, ...button }: { class: stri
   return (
     <div class="off">
       <p tabIndex={-1} ref={here}>{says}</p>
-      <div class="ways"><button class="wide chief" onClick={onDo}>{does}</button><button class="wide" onClick={() => setAsks(false)}>{notThis}</button></div>
+      <div class="ways"><button class="wide chief" onClick={onDo}>{does}</button><button class="wide" onClick={() => setAsks(false)}>{not}</button></div>
     </div>
   )
 }

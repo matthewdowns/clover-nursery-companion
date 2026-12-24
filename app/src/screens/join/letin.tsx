@@ -10,6 +10,7 @@ import { Choice, Field, Group, Row } from '../../ui/kit.tsx'
 import { drawn } from '../../ui/qr.ts'
 import { open as openSheet, place, shut } from '../../ui/route.ts'
 import { Sheet } from '../../ui/sheet.tsx'
+import { unbroken } from '../../words/clover.ts'
 import * as words from '../../words/join.ts'
 import { pages, people as peopleWords } from '../../words/settings.ts'
 import { Phrase } from './ask.tsx'
@@ -17,6 +18,7 @@ import { clockTime, when } from '../../words/time.ts'
 import { access, asking, followAsking, know } from './asking.ts'
 import { endOf, likely, mays, phoneName, sameName, type Length, type May } from './rules.ts'
 import { newPerson } from './save.ts'
+import { codes, keepCodes, type Code } from '../settings/who.ts'
 
 interface Wish {
   name: string
@@ -26,8 +28,8 @@ interface Wish {
 const lengthNames = Object.keys(words.lengths) as Length[]
 export const endsAt = (length: Length) => endOf(length, lineAt(now.value, clover.zone.value).utc, clover.dayStart.value)
 
-// `name` is whose they are, if that's known. Otherwise it's asked for first.
-export const Rights = ({ wish, onChange, name }: { wish: Wish; onChange: (wish: Wish) => void; name?: string | undefined }) => (
+// `name` is whose they are, if that's known. Otherwise it's asked for first. `isIn` when this changes what they have.
+export const Rights = ({ wish, onChange, name, isIn }: { wish: Wish; onChange: (wish: Wish) => void; name?: string | undefined; isIn?: boolean }) => (
   <>
     {!name && <Field name={words.theirName} value={wish.name} most={40} onType={(name) => onChange({ ...wish, name })} onSave={(name) => onChange({ ...wish, name })} first />}
     <fieldset class="choice">
@@ -41,8 +43,9 @@ export const Rights = ({ wish, onChange, name }: { wish: Wish; onChange: (wish: 
         ))}
       </div>
     </fieldset>
-    <p class="aside">{words.helperSees(name ?? wish.name.trim())}</p>
-    <Choice title={words.howLong(name ?? wish.name.trim())} options={lengthNames.map((value) => ({ value, name: words.lengths[value](clockTime(endsAt('day')!, local.value)) }))} value={wish.length} onChange={(length) => onChange({ ...wish, length })} />
+    <p class="aside">{words.helperSees(name ?? wish.name.trim())} <button class="word" onClick={() => openSheet('settings/how')}>{words.careNotes}</button></p>
+    <Choice title={isIn ? words.howLongNow(name!) : words.howLong(name ?? wish.name.trim())} options={lengthNames.map((value) => ({ value, name: words.lengths[value](clockTime(endsAt('day')!, local.value)) }))} value={wish.length} onChange={(length) => onChange({ ...wish, length })} />
+    <p class="aside">{words.everyDay(wish.length !== 'open')}</p>
   </>
 )
 
@@ -52,12 +55,14 @@ function QR({ text, name }: { text: string; name: string }) {
   return <svg class="qr" viewBox={`0 0 ${size} ${size}`} role="img" aria-label={name} shape-rendering="crispEdges"><path d={d} /></svg>
 }
 
+// Opened for someone who has no phone (`for2`), for the code of a phone (`7`), or for `helper`
 export function LetIn({ id }: { id: string }) {
-  const [wish, setWish] = useState<Wish>({ name: '', may: ['feeds', 'diapers', 'sleep'], length: 'day' })
+  const whose = people.value.find((one) => `for${one.number}` === id)
+  const [wish, setWish] = useState<Wish>({ name: whose?.name ?? '', may: ['feeds', 'diapers', 'sleep'], length: 'day' })
   const [helper, setHelper] = useState(id === 'helper')
   const [who, setWho] = useState<Person>() // The helper, if it's someone that Clover knows
   const [other, setOther] = useState(false) // The name isn't who it seems to be.
-  const [made, setMade] = useState<{ phone: number; code: string; name: string; at: number; ends: number | null }>()
+  const [made, setMade] = useState<Code | undefined>(() => codes.value.find((one) => String(one.phone) === id))
   const [came, setCame] = useState<{ name: string; is?: Person | undefined }>()
   const [busy, setBusy] = useState(false)
   const [note, setNote] = useState('')
@@ -130,7 +135,9 @@ export function LetIn({ id }: { id: string }) {
     }
     const is = people.value.find((one) => sameName(one.name, name) && helps(one))
     const has = rights()
-    setMade({ name, at: now.value, ends: has.ends, ...(await clover.invite({ name: phoneName(name), person: is?.number ?? (await someoneNew(name)), ...has })) })
+    const it = { name, at: now.value, ends: has.ends, ...(await clover.invite({ name: phoneName(name), person: is?.number ?? (await someoneNew(name)), ...has })) }
+    keepCodes([...codes.value, it])
+    setMade(it)
   })
 
   // Once the phone is in, there's nothing left to do here.
@@ -145,7 +152,7 @@ export function LetIn({ id }: { id: string }) {
   const show = (page: string, title: string, children: ComponentChildren, foot?: ComponentChildren) => {
     return <Sheet title={title} kind="letin" foot={foot}><Page key={page}>{children}</Page></Sheet>
   }
-  const say = (usual: string) => <p class="aside" role="status">{note || usual}</p>
+  const say = (usual: string) => <p class="aside" role="status">{note || unbroken(usual)}</p>
   const main = (name: string, onClick: () => void) => <button class="wide chief" aria-busy={busy} onClick={onClick}>{name}</button>
   const goBack = <button class="quiet" onClick={() => { setHelper(false); setWho(undefined); setOther(false) }}>{words.back}</button>
 
@@ -155,7 +162,7 @@ export function LetIn({ id }: { id: string }) {
   }
   if (made) {
     const link = `${address}/#join=${made.code}`
-    return show('code', words.codeFor(made.name), <><p class="code">{made.code.replace(/^(.{4})/, '$1 ')}</p><QR text={`http://${link}`} name={words.leadsTo(link)} />{say(words.howToUse(made.name, address))}<p class="aside">{words.codeEnds(when(Math.min(made.at + 7 * 86400, made.ends ?? Infinity), now.value, local.value))}</p><p class="aside">{words.accessEnds(made.name, made.ends ? when(made.ends, now.value, local.value) : '')}</p></>, main(words.done, shut))
+    return show('code', words.codeFor(made.name), <><p class="code">{made.code.replace(/^(.{4})/, '$1 ')}</p><QR text={`http://${link}`} name={words.leadsTo(link)} />{say(words.howToUse(made.name, address))}<p class="aside">{words.codeEnds(when(Math.min(made.at + 7 * 86400, made.ends ?? Infinity), now.value, local.value))}</p><p class="aside">{words.accessEnds(made.name, made.ends ? when(made.ends, now.value, local.value) : '')}</p>{id !== String(made.phone) && <p class="aside">{words.seeAgain(made.name)}</p>}</>, main(words.done, shut))
   }
   if (full) {
     const phonesOpen = place.value.over.at(-2) === 'settings/people'
@@ -167,9 +174,11 @@ export function LetIn({ id }: { id: string }) {
       <>{name ? main(words.letThemIn, () => void letIn(name, who, { role: 'helper', ...rights() })) : main(words.makeCode, () => void makeCode())}{id !== 'helper' && goBack}</>)
   }
   if (!request) {
-    if (clover.state.value.link === 'away') return show('door', words.letSomeoneIn, <p class="aside">{peopleWords.away}</p>)
-    return show('door', words.letSomeoneIn, <><QR text={`http://${address}`} name={words.leadsTo(address)} /><p class="code">{address}{also && <small>{words.orAddress(also)}</small>}</p><ol class="steps">{words.waysIn(!!also).map((one) => <li key={one}>{one}</li>)}</ol><p class="aside">{words.sameAddress}</p><p class="aside">{words.helperWhy}</p>{say('')}</>,
-      <button class="wide" onClick={() => setHelper(true)}>{words.helperNeeds}</button>)
+    const title = whose ? words.letInFor(whose.name) : words.letSomeoneIn
+    const helping = !whose || helps(whose)
+    if (clover.state.value.link === 'away') return show('door', title, <p class="aside">{peopleWords.away}</p>)
+    return show('door', title, <><QR text={`http://${address}`} name={words.leadsTo(address)} /><p class="code">{address}{also && <small>{words.orAddress(also)}</small>}</p><ol class="steps">{words.waysIn(!!also, whose?.name).map((one) => <li key={one}>{unbroken(one)}</li>)}</ol>{whose && <p class="aside">{words.staysTheirs(whose.name)}</p>}<p class="aside">{words.sameAddress(!!also)}</p>{helping && <p class="aside">{words.helperWhy}</p>}{say('')}</>,
+      helping && <button class="wide" onClick={() => setHelper(true)}>{words.helperNeeds}</button>)
   }
   const is = other ? undefined : likely(request.name, people.value, phones)
   const name = is?.name ?? request.name

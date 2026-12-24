@@ -108,7 +108,7 @@ test('a phone says when it was last here, and what stays when it goes', () => {
   assert.match(offSay({ role: 'helper' }, 'Jo', false), /loses access\. Entries by Jo are kept\.$/)
   assert.match(offSay({ role: 'parent' }, 'Ash', false), /keeps the copy it already has\. Entries by Ash are kept\.$/)
   assert.match(offSay({ role: 'parent' }, 'Robin', true), /^This phone loses access\. Your entries stay on the Clover box\./)
-  assert.equal(offSay({ role: 'helper', waiting: true }, 'Jo', false), 'The code stops working')
+  assert.equal(offSay({ role: 'helper', waiting: true }, 'Jo', false), 'Jo can’t join with this code anymore')
   assert.equal(offSay({ role: 'key' }, 'Home Assistant', false), 'Home Assistant loses access. Its entries are kept.')
 })
 

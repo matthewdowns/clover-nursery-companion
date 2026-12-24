@@ -6,6 +6,7 @@ import { ApiError } from '../../core/index.ts'
 import { clover, local, nameOf, people } from '../../state.ts'
 import { Flower, Icon } from '../../ui/icons.tsx'
 import { dial } from '../../ui/kit.tsx'
+import { unbroken } from '../../words/clover.ts'
 import * as words from '../../words/join.ts'
 import { dayOf } from '../../words/time.ts'
 import { Steps } from '../data/button.tsx'
@@ -39,7 +40,7 @@ function Code({ isNew, code, onType }: { isNew: boolean; code: string; onType: (
   useEffect(() => { if (wrong.value) document.querySelector<HTMLInputElement>('.naming input')!.select() }, [wrong.value])
   return (
     <Ask
-      title={words.typeCode} why={<span role="status">{wrong.value ? words.wrongCode(isNew) : isNew ? words.newCode : words.helperCode}</span>}
+      title={words.typeCode} why={<span role="status">{unbroken(wrong.value ? words.wrongCode(isNew) : isNew ? words.newCode : words.helperCode)}</span>}
       answers={
         <>
           <button class="main" aria-busy={busy.value} onClick={() => (code.length === 8 ? void sendCode(code) : startTyping(words.codeFirst))}>{words.goOn}</button>

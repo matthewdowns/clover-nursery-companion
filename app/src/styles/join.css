@@ -43,11 +43,11 @@
 .calendar input, :where(.asking, .birth, .letin) .picked select { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; font-size: 16px; }
 :is(.calendar, .picked):focus-within { outline: 3px solid var(--focus); outline-offset: 2px; }
 :where(.asking, .birth, .letin) .picked { display: block; }
-:where(.asking, .birth, .letin) .picked span, .asking .word { text-decoration: underline 1.5px color-mix(in srgb, currentColor 50%, transparent); text-underline-offset: .14em; }
+:where(.asking, .birth, .letin) .picked span, :is(.asking, .letin) .word { text-decoration: underline 1.5px color-mix(in srgb, currentColor 50%, transparent); text-underline-offset: .14em; }
 .asking .counting { font-size: calc(21 * var(--px)); line-height: calc(34 * var(--px)); text-wrap: balance; }
 .asking .counting > span { white-space: nowrap; }
 .asking .counting small { display: block; margin-top: 16px; font-weight: 600; font-size: calc(17 * var(--px)); line-height: calc(23 * var(--px)); }
-.asking .word { margin: -5px -12px; padding: 5px 12px; font-weight: 600; }
+:is(.asking, .letin) .word { margin: -5px -12px; padding: 5px 12px; font-weight: 600; }
 
 .asking .bed { display: grid; grid-template-columns: repeat(6, 1fr); gap: 2px; padding: 7px; border-radius: var(--large); background: var(--main); }
 .asking .bed button { min-height: 52px; display: grid; place-items: center; border-radius: 26px; }

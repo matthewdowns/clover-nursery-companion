@@ -6,18 +6,19 @@ import { Lamp } from '../../ui/flowers.tsx'
 import { open } from '../../ui/route.ts'
 import { Sheet } from '../../ui/sheet.tsx'
 import { lower, offSay, people as words, seenSay, untilSay } from '../../words/settings.ts'
+import { letInFor } from '../../words/join.ts'
 import { access } from '../join/asking.ts'
 import { endsAt, Rights } from '../join/letin.tsx'
 import { mays, sameName, type Length, type May } from '../join/rules.ts'
 import { reached } from '../room/reading.ts'
 import { ask, edit } from './keep.ts'
 import { Fitted, Kept, Sure, useLasting } from './line.tsx'
-import { isHere, isLast, isMine, phones, phonesOf } from './who.ts'
+import { codes, isHere, isLast, isMine, keepCodes, phones, phonesOf } from './who.ts'
 
 // Taking one off is a step of its own. It says what stays, and what goes.
-export function TakeOff({ phone, name, button = words.off }: { phone: PhoneInList; name: string; button?: string }) {
+export function TakeOff({ phone, name, button = phone.waiting ? words.back : words.off }: { phone: PhoneInList; name: string; button?: string }) {
   const off = () => ask(`phone${phone.phone}`, async () => { access.value = await clover.api.removePhone(phone.phone) })
-  return <Sure class="takes-off" name={button} says={offSay(phone, name, isMine(phone))} onDo={() => void off()} />
+  return <Sure class="takes-off" name={button} says={offSay(phone, name, isMine(phone))} {...(phone.waiting ? { not: words.keepCode } : {})} onDo={() => void off()} />
 }
 
 function HelperMay({ phone, name }: { phone: PhoneInList; name: string }) {
@@ -33,7 +34,20 @@ function HelperMay({ phone, name }: { phone: PhoneInList; name: string }) {
     }
     void change({ may: is.may.flatMap((one) => (may.includes(one) ? mays[one].filter((kind) => has.includes(kind)) : mays[one])) })
   }
-  return <section><Rights wish={{ name: '', may, ...(length ? { length } : {}) }} onChange={wish} name={name || words.someone} /><Kept of="rights" /></section>
+  return <section><Rights wish={{ name: '', may, ...(length ? { length } : {}) }} onChange={wish} name={name || words.someone} isIn /><Kept of="rights" /></section>
+}
+
+// The code this phone made. Without it, a new one with the same rights takes its place.
+function Code({ phone, name }: { phone: PhoneInList; name: string }) {
+  const has = codes.value.some((one) => one.phone === phone.phone)
+  const renew = () => ask(`phone${phone.phone}`, async () => {
+    const ends = phone.ends && phone.ends <= now.value ? endsAt('day') : phone.ends ?? null
+    const made = await clover.invite({ name: phone.name, person: phone.person!, may: phone.may ?? [], ends })
+    keepCodes([...codes.value, { ...made, name, ends, at: now.value }])
+    access.value = await clover.api.removePhone(phone.phone)
+    open(`join/${made.phone}`)
+  })
+  return <button class="quiet" onClick={() => (has && !phone.ended ? open(`join/${phone.phone}`) : void renew())}>{has && !phone.ended ? words.showCode : words.newCode}</button>
 }
 
 export function PersonPage({ of }: { of: string }) {
@@ -57,12 +71,18 @@ export function PersonPage({ of }: { of: string }) {
           {all.map((one) => (
             <div class="written" key={one.phone}>
               <small>{one.waiting ? words.itsCode : (!sameName(one.name, name) && one.name) || words.phone}</small> <b>{isMine(one) ? words.thisPhone : seenSay(one)}</b>
-              {isLast(one) ? <span class="why">{words.last}</span> : <TakeOff phone={one} name={name} {...(one.waiting ? { button: words.back } : {})} />}
+              {one.waiting ? <div class="codeways"><Code phone={one} name={name} /><TakeOff phone={one} name={name} /></div>
+              : isLast(one) ? <span class="why">{words.last}</span> : <TakeOff phone={one} name={name} />}
               <Kept of={`phone${one.phone}`} />
             </div>
           ))}
         </section>
-        {phones.value.length > 0 && !all.length && <button class="wide chief" onClick={() => open('join')}>{words.letIn}</button>}
+        {phones.value.length > 0 && !all.length && (
+          <>
+            <p class="aside" role="status">{words.noPhoneNow(name || words.someone)}</p>
+            <button class="wide chief" onClick={() => open(`join/for${number}`)}>{letInFor(name || words.someone)}</button>
+          </>
+        )}
       </fieldset>
     </Sheet>
   )

@@ -333,9 +333,47 @@ describe('Settings', { concurrency: 4 }, () => {
     await tap(page, 'Remove phone')
     await page.waitForTimeout(400)
     assert.deepEqual(await phones(), before.filter((one) => one !== 2))
+    // The page then says that there's none left, and adds one for this person.
+    await says(page, 'Ash has no phone in Clover now. Ash’s entries are kept.')
+    await tap(page, 'Add a phone for Ash')
+    await says(page, 'There, type “Ash” and tap “Ask for access”.')
+    await says(page, 'Ash’s entries stay. What’s logged on the new phone is added to them.')
+    assert.equal(await sheet(page).getByRole('heading').first().innerText(), 'Add a phone for Ash')
     await go(page, 'settings/person/1')
     await says(page, 'The last parent’s phone can’t be removed')
     assert.equal(await sheet(page).getByRole('button', { name: 'Remove phone' }).count(), 0)
+  }))
+
+  test('a helper’s code can be seen again until it’s used, and one from another phone can be made anew', () => visit(phone, async (page) => {
+    const code = () => sheet(page).locator('.code').innerText()
+    await open(page, 'settings/person/3')
+    assert.equal(await sheet(page).getByRole('button', { name: /code$/ }).count(), 0)
+    await go(page, 'join/helper')
+    await sheet(page).getByRole('textbox').fill('Jo')
+    await says(page, 'Access is for every day until it ends')
+    await tap(page, 'Create code')
+    await says(page, 'To see it again on this phone, open Jo under Settings, People and phones')
+    const first = await code()
+    await tap(page, 'Done')
+    await go(page, 'settings/person/3')
+    await tap(page, 'Show code')
+    assert.equal(await code(), first)
+    await tap(page, 'Done')
+    await tap(page, 'Stop code')
+    await says(page, 'Jo can’t join with this code anymore')
+    await tap(page, 'Keep code')
+    // One that the other parent made, on their own phone
+    await tap(page, 'Stop code')
+    await tap(page, 'Stop code')
+    const waiting = () => page.evaluate(() => (window.demo as Demo).home.phones.places.flatMap((one) => one.code?.digits ?? []))
+    await page.evaluate(() => {
+      const { home } = window.demo as Demo
+      home.phones.add({ phone: 40, person: 3, role: 'helper', in: false, name: 'Jo', may: ['diaper'], ends: null, seen: null, code: { digits: '11112222', until: home.utc + 86400 } })
+      home.tell('access')
+    })
+    await tap(page, 'Create a new code')
+    await sheet(page).locator('.code').waitFor()
+    assert.deepEqual(await waiting(), [(await code()).replace(' ', '')])
   }))
 
   for (const from of ['Today', 'People and phones']) {
