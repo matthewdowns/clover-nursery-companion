@@ -8,15 +8,15 @@ import { american, metric } from '../../src/core/units.ts'
 import { random } from '../../src/look/day.ts'
 import { firsts, foodsOf, joined, known } from '../../src/screens/entry/foods.ts'
 import {
-  again, repeats, between, flipped, knobsOf, minutesOn, moved, onSide, setOf, shifted, sideToo, spanOf, tidy, type Span,
+  again, repeats, between, flipped, knobsOf, lastTouch, minutesOn, moved, onSide, setOf, shifted, sideToo, spanOf, tidy, type Span,
 } from '../../src/screens/entry/spells.ts'
 import { hoursOf, hoursSince, putAt, sleptIn, startedIn } from '../../src/screens/entry/table.ts'
 import { endTyped, minutesTyped, startTyped, typedEnds } from '../../src/screens/entry/typed.ts'
-import { changeWords, diaper, endWords, factWords, foot, guessWords, headline, late, note, plain, pump, rest, sides, solids, times, told } from '../../src/words/entry.ts'
+import { anotherWords, changeWords, diaper, endWords, factWords, foot, guessWords, headline, late, note, otherBottle, plain, pump, rest, sides, solids, times, told } from '../../src/words/entry.ts'
 import { details } from '../../src/words/entries.ts'
 import { amountAsk, feedAsk } from '../../src/words/feed.ts'
 import { openNames, ownOpen, ownTap, tapNames } from '../../src/words/more.ts'
-import { begun, clockTime, saysNothing, type Local } from '../../src/words/time.ts'
+import { begun, clockTime, long, saysNothing, type Local } from '../../src/words/time.ts'
 
 const at = (text: string) => Date.parse(text) / 1000
 const [minute, hour] = [60, 3600]
@@ -194,6 +194,38 @@ test('a change reads as what it is now, and what it was', () => {
   assert.equal(facts('colour', entry('diaper', now, { colour: 'green' }), entry('diaper', now, { colour: 'unknown' })), 'Green, removed')
   assert.equal(facts('what', entry('diaper', now, { what: 'wet' }), entry('diaper', now, { what: 'both' })), 'Wet and dirty (was wet)')
   assert.equal(facts('when', entry('sleep', now - hour, {}, { end: now }), entry('sleep', now - 2 * hour, {}, { end: now })), '1:00 to 3:00 pm (was 2:00 to 3:00 pm)')
+  const named = (of: string, a: Entry, b: Entry) => changeWords(factWords(of, b, now, us), factWords(of, a, now, us), of)
+  assert.equal(named('start', entry('sleep', now - hour, {}, { end: now }), entry('sleep', now - 2 * hour, {}, { end: now })), 'Start 1:00 pm (was 2:00 pm)')
+  assert.equal(named('end', entry('sleep', now - hour, {}, { running: true }), entry('sleep', now - hour, {}, { end: now })), 'End 3:00 pm, added')
+  assert.equal(named('time', entry('bottle', now - hour, { ml: 90 }), entry('bottle', now, { ml: 90 })), 'Time 3:00 pm (was 2:00 pm)')
+})
+
+test('one more says what it logs, and the bottle beside it whose it is', () => {
+  const says = (one: Entry, item?: { name: string; unit?: string }) => plain([anotherWords(one, us, item)])
+  assert.equal(says(entry('bottle', now, { ml: 73.9 })), 'Log another 2½ oz bottle')
+  assert.equal(says(entry('bottle', now)), 'Log another bottle')
+  assert.equal(says(entry('tube', now, { ml: 59.1 })), 'Log another 2 oz tube feed')
+  assert.equal(says(entry('diaper', now, { what: 'wet' })), 'Log another wet diaper')
+  assert.equal(says(entry('solids', now, { foods: 'avocado, oats' })), 'Log the same meal again')
+  assert.equal(says(entry('bath', now)), 'Log another bath')
+  assert.equal(says(entry('tummy', now)), 'Log tummy time again')
+  assert.equal(says(entry('custom', now, { value: 2 }), { name: 'Vitamin D', unit: 'drops' }), 'Log Vitamin D again, 2 drops')
+  assert.equal(plain([otherBottle(entry('bottle', now, { ml: 88.7 }) as Entry<'bottle'>, 'Ash', us)]), 'Ash logged another 3 oz bottle at 3:00 pm')
+  assert.deepEqual(['wet', 'dirty', 'both', 'unknown', undefined].map(diaper.size), ['How much pee', 'How much poop', 'How much poop', 'How much', 'How much'])
+  assert.deepEqual([rest.latch('Wren'), rest.latch('')], ['How Wren latched on', 'How the baby latched on'])
+})
+
+test('ending is not an edit, unless somebody else ended it', () => {
+  const touched = (more: Partial<Entry>, d = {}) => lastTouch({ ...entry(d && 'sides' in d ? 'breast' : 'sleep', now - hour, d), loggedAt: now - hour, by: 1, editedBy: 1, ...more } as Entry)
+  assert.equal(touched({ rev: 1, running: true }), undefined)
+  assert.equal(touched({ rev: 2, end: now, editedAt: now }), undefined)
+  assert.equal(touched({ rev: 2, end: now - 15 * minute, editedAt: now }), undefined) // It ended 15 minutes ago.
+  assert.equal(touched({ rev: 4, end: now, editedAt: now + 5 }), undefined) // A place was noted while it ran.
+  assert.equal(touched({ rev: 3, end: now, editedAt: now + 600 }), 'edited')
+  assert.equal(touched({ rev: 2, end: now, editedAt: now, editedBy: 2 }), 'ended')
+  assert.equal(touched({ rev: 2, running: true, editedAt: now, editedBy: 2 }), 'edited')
+  assert.equal(touched({ rev: 3, end: now - 300, editedAt: now }, { sides: [{ side: 'left', at: now - hour }, { side: 'right', at: now - 600 }] }), undefined)
+  assert.equal(touched({ rev: 2, end: now - 2 * hour, editedAt: now }), 'edited') // Logged after it was over
 })
 
 test('the table shows the hours since the last entry, four at least and a day at most', () => {
@@ -249,23 +281,33 @@ test('what ends a timer names it, and what changes a side says which into which'
   const running = (kind: Kind, d = {}) => entry(kind, now - 600, d, { running: true })
   assert.deepEqual((['sleep', 'breast', 'pump', 'bath', 'tummy'] as const).map((kind) => endWords(running(kind))), ['End sleep', 'End feed', 'End pumping', 'End bath', 'End tummy time'])
   assert.equal(endWords(running('custom', { what: 'walk' }), 'Walk'), 'End walk\u00a0timer')
-  assert.deepEqual([sides.was('right'), sides.was('left')], ['Change left to right', 'Change right to left'])
-  assert.equal(rest.switch('right'), 'Switch to right')
+  assert.deepEqual([sides.was('right'), sides.wasAll('right'), sides.wasPart('left')], ['Correct side to right', 'It was the right side from the start', 'This part was on the left side'])
+  assert.deepEqual([sides.last('left', 1), sides.last('right', 5)], ['The last minute was on the left side', `The last ${long(5)} were on the right side`])
+  assert.equal(rest.switch('right'), 'Switch to right side')
 })
 
 test('a button that saves says how much, or what and when', () => {
   assert.deepEqual([amountAsk.save('4 oz'), amountAsk.save()], ['Save 4 oz', 'Save'])
   assert.deepEqual([amountAsk.change('4 oz'), amountAsk.fix('2:42 am', 'bottle')], ['Change 4 oz', 'Change the 2:42 am bottle'])
-  assert.equal(amountAsk.tooHigh('bottle'), 'This number is too high for one bottle. Check it.')
+  assert.equal(amountAsk.tooHigh('tube feed'), 'This number is too high for one tube feed. Check it.')
+  assert.deepEqual([amountAsk.most.oz, amountAsk.most.ml, amountAsk.log('4 oz')], ['Up to 12 oz. Type 2.5 for 2½ oz.', 'Up to 360 ml', 'Log 4 oz'])
   assert.deepEqual([pump.save('4¼ oz', true), pump.save('2 oz', false), pump.save('', false)], ['Save 4¼ oz in total', 'Save 2 oz', 'Save'])
   assert.equal(late.save(entry('breast', now, {}), '1:50 to 2:10 pm'), 'Save feed, 1:50 to 2:10 pm')
   assert.equal(late.save(entry('diaper', now, {}), '2:10 pm'), 'Save diaper, 2:10 pm')
+  // Before that the title doesn't say it as if it were logged.
+  const title = (kind: Kind, d: object, end?: number) => late.title(entry(kind, now - hour, d, end ? { end } : {}), now, us).replaceAll('\u00a0', ' ')
+  assert.deepEqual([title('sleep', {}, now), title('breast', { sides: [{ side: 'left', at: now - hour, end: now }] }, now - hour / 2)], ['New sleep: 1 h', 'New feed: 30 min, left side'])
+  assert.deepEqual([title('bottle', { ml: 90 }), title('tube', { ml: 90 }), title('bottle', {}), title('diaper', { what: 'both' })], ['New bottle: 3 oz', 'New tube feed: 3 oz', 'New bottle', 'New wet and dirty diaper'])
+  const sleeps = [entry('sleep', now - 2 * hour, {}, { end: now - hour }), entry('sleep', now - hour / 2, {}, { running: true })]
+  assert.equal(late.already(sleeps.slice(0, 1), us), 'A sleep from 1:00 to 2:00 pm is already logged')
+  assert.equal(late.already(sleeps, us), 'Sleeps from 1:00 to 2:00 pm and from 2:30 pm to now are already logged')
   for (const words of [feedAsk.left, feedAsk.right]) assert.match(words, /^Start (left|right) side$/)
   for (const words of [feedAsk.bottle, feedAsk.tube]) assert.match(words, /^Log /)
 })
 
-test('a note says who else sees it', () => {
-  assert.deepEqual([note.seen(['Ash']), note.seen(['Jo', 'Ash']), note.seen([])], ['Ash sees this too', 'Jo and Ash see this too', false])
+test('a note says who else sees it, and where', () => {
+  assert.deepEqual([note.seen(['Ash'], false), note.seen(['Jo', 'Ash'], false), note.seen([], true)], ['Ash can read this in Days', 'Jo and Ash can read this in Days', false])
+  assert.deepEqual([note.seen(['Ash'], true), note.seen(['Jo', 'Ash'], true)], ['Ash sees this on Today when they open Clover', 'Jo and Ash see this on Today when they open Clover'])
 })
 
 test('an hour and a half is short beside the other lengths', () => {
@@ -289,10 +331,10 @@ test('a choice is clear without the page around it', () => {
   assert.equal(details(entry('diaper', now, { what: 'dirty', size: 'large', colour: 'grey', rash: true }), now, us), 'a lot, gray, rash')
   assert.equal(details(entry('diaper', now), now, us), 'wet or dirty not noted')
   assert.equal(foot.again('wet diaper', '2:10 pm'), 'Added: wet diaper, 2:10 pm')
+  assert.deepEqual((['sleep', 'breast', 'pump'] as const).map((kind) => foot.resume(entry(kind, now))), ['Resume sleep', 'Resume feed', 'Resume timer'])
 })
 
 test('a first time names the new food, as long as something else was in the bowl', () => {
-  assert.equal(solids.first(['Banana'], 2), 'First time trying Banana')
-  assert.equal(solids.first(['Banana'], 1), 'First time trying this food')
-  assert.equal(solids.first(['Banana', 'Pear'], 2), 'First time trying these foods')
+  assert.equal(solids.first(['Banana'], 'Wren'), 'This is the first time Wren has had banana')
+  assert.equal(solids.first(['Banana', 'Pear'], ''), 'This is the first time the baby has had banana and pear')
 })

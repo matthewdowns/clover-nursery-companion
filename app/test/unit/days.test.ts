@@ -12,7 +12,7 @@ import {
   averageWords, countedWith, dateLine, dateName, dayLabel, dayName, gardenName, halfName, inList, isAfterMidnight, lately, marks, monthName, nightBefore, ridgeName,
   roomRanges, spanName, tied, topName, totals, weekStart,
 } from '../../src/words/days.ts'
-import type { Local } from '../../src/words/time.ts'
+import { clockTime, type Local } from '../../src/words/time.ts'
 
 const at = (text: string) => Date.parse(text) / 1000
 const [minute, hour, day] = [60, 3600, 86400]
@@ -145,6 +145,7 @@ test('every kind of entry is a line of its own', () => {
   assert.deepEqual(inList(entry('note', now, { question: true }), now, us), ['', 'Question for the doctor'])
   assert.deepEqual(inList(entry('diaper', now), now, us), ['Diaper', 'wet or dirty not noted'])
   assert.equal(inList(entry('sleep', now - 80 * minute, {}, { running: true }), now, us)[0], 'Asleep, 1 h 20 min so far')
+  assert.deepEqual(inList(entry('sleep', now - 80 * minute, { place: 'Crib' }, { end: now }), now, us), ['Slept 1 h 20 min', `until\u00a0${clockTime(now, us)}, Crib`])
   assert.deepEqual(inList(entry('bottle', now, { ml: 74, contents: 'formula' }), now, us).map((one) => one.replaceAll('\u00a0', ' ')), ['2½ oz bottle', 'formula'])
   assert.deepEqual((['bottle', 'breast', 'tube'] as const).map((kind) => countedWith(entry(kind, now - 73 * minute), us).replaceAll('\u00a0', ' ')),
     ['counted as one feed with the 1:47 pm bottle', 'counted as one feed with the 1:47 pm feed', 'counted as one feed with the 1:47 pm tube feed'])

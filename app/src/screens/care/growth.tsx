@@ -1,16 +1,20 @@
 // Growth: how much, how long, how round, and one plain graph for each
 import { useEffect, useState } from 'preact/hooks'
 import type { Entry } from '../../core/index.ts'
-import { child, clover, entries, family, local, now } from '../../state.ts'
+import { nameWith, several } from '../../children.ts'
+import { child, childIn, clover, entries, family, local, now } from '../../state.ts'
+import { ItsChild } from '../../ui/its.tsx'
 import { Choice, Field, Row } from '../../ui/kit.tsx'
 import { open, shut } from '../../ui/route.ts'
 import { Sheet } from '../../ui/sheet.tsx'
-import { InView, ItsChild } from '../../ui/whose.tsx'
+import { InView } from '../../ui/whose.tsx'
 import * as words from '../../words/care.ts'
+import { forOne } from '../../words/children.ts'
 import { earlyWeight } from '../../words/health.ts'
 import { ageAt } from '../../words/time.ts'
 import { other } from '../today/acts.ts'
 import { rewrite, takeAway } from './acts.ts'
+import { SaveEach, useEach } from './each.tsx'
 import { Graph, GraphKey } from './graph.tsx'
 import { percentileOf, pointsOf, type Measure } from './points.ts'
 import { nothing, OnDay, readSizes, Sizes, typedOf, type Typed } from './sizes.tsx'
@@ -65,24 +69,35 @@ function Shown() {
   )
 }
 
+interface Draft extends Pick<Entry<'growth'>['d'], 'where'> {
+  typed: Typed
+  percentile: string
+  at?: number | undefined
+}
+
 function Form({ old }: { old?: Entry<'growth'> }) {
   const { units } = local.value
-  const [first] = useState<Typed>(() => (old ? typedOf(old.d, units) : nothing))
-  const [typed, setTyped] = useState(first)
-  const [at, setAt] = useState(old?.at)
-  const [where, setWhere] = useState(old?.d.where)
-  const [percentile, setPercentile] = useState(old?.d.percentile ?? '')
+  const [first] = useState<Draft>(() => ({ typed: old ? typedOf(old.d, units) : nothing, percentile: old?.d.percentile ?? '', at: old?.at, where: old?.d.where }))
+  const { number, mine, set, all } = useEach(first, (was) => ({ ...was, typed: nothing, percentile: '' }), !!old)
+  const { typed, percentile, at, where } = mine
+  const put = (some: Partial<Draft>) => set((was) => ({ ...was, ...some }))
   const read = readSizes(typed, units)
-  const some = !!read && Object.keys(read).length > 0
+  const drafts = all.map(([number, one]) => ({ number, ...one, d: readSizes(one.typed, units) }))
+  const name = several.value ? nameWith(old) : ''
   const { born } = child.value ?? {}
   const hasBirth = entries.value.some((one) => one.kind === 'growth' && !!born && ageAt(born, one.at, local.value).days === 0)
 
+  const last = (measure: Measure) => {
+    const one = old ? undefined : pointsOf(entries.value, measure, child.value?.number).at(-1)
+    return one && words.lastOf(one, measure, now.value, local.value)
+  }
+
   const save = () => {
-    if (!read || !some) return
-    const said = percentile.trim()
     if (old) {
+      if (!read) return
+      const said = percentile.trim()
       // What wasn't touched stays as it was, to the gram.
-      const same = (...parts: (keyof Typed)[]) => parts.every((part) => typed[part] === first[part])
+      const same = (...parts: (keyof Typed)[]) => parts.every((part) => typed[part] === first.typed[part])
       void rewrite(old, {
         ...(at === undefined || at === old.at ? {} : { at }),
         d: {
@@ -90,17 +105,25 @@ function Form({ old }: { old?: Entry<'growth'> }) {
           ...(same('head') ? {} : { headMm: read.headMm ?? null }), where: where ?? null, percentile: said || null,
         },
       })
-    } else void other({ kind: 'growth', ...(at === undefined ? {} : { at }), d: { ...read, ...(where ? { where } : {}), ...(said ? { percentile: said } : {}) } })
+    } else for (const { number, d, at, where, percentile } of drafts) {
+      const said = percentile.trim()
+      if (d && Object.keys(d).length) void other({ kind: 'growth', ...childIn(number), ...(at === undefined ? {} : { at }), d: { ...d, ...(where ? { where } : {}), ...(said ? { percentile: said } : {}) } })
+    }
     shut()
   }
 
   return (
-    <Sheet title={old ? words.sizesOn(old.at, local.value) : words.sizes} kind="care growth" foot={<button class="wide chief" disabled={!some} onClick={save}>{words.save}</button>}>
+    <Sheet
+      title={old ? words.sizesOn(old.at, local.value) : forOne(words.sizes, name)} kind="care growth"
+      foot={<SaveEach all={drafts.map(({ number, d }) => ({ number, words: d && words.sizesLine(d, local.value) }))} name={name} onSave={save} />}
+    >
       {old ? <ItsChild entry={old} /> : <InView />}
-      <Sizes typed={typed} onType={setTyped} />
-      <Choice title={words.whereWas} value={where} options={[{ value: 'visit', name: words.atVisit }, { value: 'home', name: words.atHome }]} onChange={setWhere} none={() => setWhere(undefined)} />
-      <OnDay at={at} onChange={setAt} birth={!hasBirth} />
-      {(where === 'visit' || percentile) && <Field name={words.percentile(percentileOf(read ?? {}))} value={percentile} most={80} onType={setPercentile} onSave={setPercentile} />}
+      <Sizes key={number} typed={typed} onType={(typed) => put({ typed })} last={last} />
+      <Choice title={words.whereWas} value={where} options={[{ value: 'visit', name: words.atVisit }, { value: 'home', name: words.atHome }]} onChange={(where) => put({ where })} none={() => put({ where: undefined })} />
+      <OnDay key={`day ${number}`} at={at} onChange={(at) => put({ at })} birth={!hasBirth} />
+      {(where === 'visit' || percentile) && (
+        <Field key={`percentile ${number}`} name={words.percentile(percentileOf(read ?? {}))} value={percentile} most={80} onType={(percentile) => put({ percentile })} onSave={(percentile) => put({ percentile })} />
+      )}
       {old && <button class="quiet" onClick={() => { void takeAway(old); shut() }}>{words.remove}</button>}
     </Sheet>
   )

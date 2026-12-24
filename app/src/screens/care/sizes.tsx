@@ -6,6 +6,7 @@ import { Choice, Field } from '../../ui/kit.tsx'
 import { Pad } from '../../ui/pad.tsx'
 import * as words from '../../words/care.ts'
 import { shortDate } from '../../words/time.ts'
+import type { Measure } from './points.ts'
 
 type Details = Entry<'growth'>['d']
 type Part = 'first' | 'ounces' | 'length' | 'head'
@@ -38,8 +39,8 @@ export function readSizes(typed: Typed, units: Units): Pick<Details, 'grams' | '
   return out
 }
 
-// `folded` until a number is tapped, where there's more to fill in than numbers
-export function Sizes({ typed, onType, folded = false }: { typed: Typed; onType: (typed: Typed) => void; folded?: boolean }) {
+// `folded` until a number is tapped, where there's more to fill in than numbers. `last` is what it was the last time.
+export function Sizes({ typed, onType, folded = false, last }: { typed: Typed; onType: (typed: Typed) => void; folded?: boolean; last?: (of: Measure) => string | undefined }) {
   const { units } = clover
   const [on, setOn] = useState<Part | undefined>(folded ? undefined : 'first')
   // Digits may come faster than the page is drawn.
@@ -78,12 +79,13 @@ export function Sizes({ typed, onType, folded = false }: { typed: Typed; onType:
   // A point that was left out makes 225 inches, and Save waits.
   const across = (which: 'length' | 'head') => {
     const read = readLength(typed[which], units.value, most[which])
-    return <div><span>{words.sizeWords[which]}{'why' in read && read.why === 'too big' && <small role="status">{words.upTo(most[which], local.value)}</small>}</span>{part(which, length, words.sizeWords[which])}</div>
+    const over = 'why' in read && read.why === 'too big'
+    return <div><span>{words.sizeWords[which]}{over ? <small role="status">{words.upTo(most[which], local.value)}</small> : <small>{last?.(which)}</small>}</span>{part(which, length, words.sizeWords[which])}</div>
   }
   return (
     <>
       <div class="sizes">
-        <div><span>{words.sizeWords.weight}</span>{part('first', weight, words.sizeWords.weight)}{pounds && part('ounces', 'oz', words.sizeWords.weight)}</div>
+        <div><span>{words.sizeWords.weight}<small>{last?.('weight')}</small></span>{part('first', weight, words.sizeWords.weight)}{pounds && part('ounces', 'oz', words.sizeWords.weight)}</div>
         {across('length')}
         {across('head')}
       </div>

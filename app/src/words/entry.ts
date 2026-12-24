@@ -1,9 +1,9 @@
 // What the sheet of one entry says, and the forms for what takes more than a tap
 import { addVolumes, isFeed, showTemperature, sideMinutes, type Entry, type Side } from '../core/index.ts'
-import { bothSides, sideOf } from '../day/log.ts'
-import { amount, contentsWords, details, diaperWords, kindWords, lengthWords, lower, minutesOf, muchWords, title, upper, weight } from './entries.ts'
+import { bothSides, otherSide, sideOf } from '../day/log.ts'
+import { amount, contentsWords, details, diaperWords, kindWords, lengthWords, lower, minutesOf, muchWords, title, titleInside, upper, weight } from './entries.ts'
 import { endNames, ownTap } from './more.ts'
-import { together } from './children.ts'
+import { forOne, together } from './children.ts'
 import { ago, clockTime, long, longDate, since, spanWords, tied, when, type Local } from './time.ts'
 import { daysBetween } from '../day/line.ts'
 
@@ -14,7 +14,8 @@ export type Part = string | { of: string; words: string }
 
 // Numbers stay with their units, and a short name stays in one line.
 const named = (words: string) => (words.length < 19 ? tied(words) : words)
-export const plain = (parts: Part[]) => parts.map((one) => (typeof one === 'string' ? one : one.words)).join('').replaceAll('\u00a0', ' ')
+const whole = (parts: Part[]) => parts.map((one) => (typeof one === 'string' ? one : one.words)).join('')
+export const plain = (parts: Part[]) => whole(parts).replaceAll('\u00a0', ' ')
 
 export interface Item {
   name: string
@@ -78,18 +79,29 @@ export function agoWords(utc: number, now: number, local: Local): string {
 }
 
 export const times = {
-  now: 'now', start: 'Started', end: 'Ended',
-  changed: (to: Side) => `Switched to ${to}`,
+  now: 'now', start: 'Start', end: 'End',
+  still: ({ kind }: Entry) => (kind === 'sleep' ? 'Still asleep' : isFeed(kind) ? 'Still feeding' : kind === 'pump' ? 'Still pumping' : 'Still running'),
+  changed: (to: Side) => `Switched to ${to} side`,
+  drag: 'Drag to change the times',
   to: 'to',
-  was: 'Change time to', ago: (minutes: number) => `${long(minutes)} ago`, sooner: 'Move start earlier by', took: 'How long it lasted',
+  was: 'Change time to', ago: (minutes: number) => `${long(minutes)} ago`, sooner: 'Move start earlier by', ended: 'Ended earlier', took: 'How long it lasted',
   when: 'Time', whenStart: 'Start time', whenEnd: 'End time',
-  howLong: 'Duration', long: 'Duration', save: (time = '') => `Save ${time}`.trim(), done: 'Done',
+  long: 'How long', save: (time = '') => `Save ${time}`.trim(), saveStart: (time: string) => `Save start time ${time}`, saveEnd: (time: string) => `Save end time ${time}`, done: 'Done',
   length: (minutes: number) => (minutes === 90 ? '1½ h' : long(minutes)),
   toCome: 'This time is in the future', tooEarly: 'This is before the start time',
 }
 
+// ---- Whose it is ----
+
+// Each had a feed or a sleep going, and they had been mixed up.
+export const theyTraded = (one: string, other: string, asleep: boolean) => `Swapped ${asleep ? 'sleeps' : 'feeds'}: ${one} and ${other}`
+export const movedTo = (names: readonly string[]) => `${names.length > 1 ? 'Now for' : 'Moved to'} ${together(names)}`
+export const andSaved = (words: string) => `${words} · Saved`
+export const eachHad = (amount: string) => `${amount} each`
+
 // ---- One that already happened ----
 
+const simply = ({ kind }: Entry) => (kind === 'breast' ? 'feed' : lower(kindWords(kind)))
 export const late = {
   what: 'Add past entry',
   whats: {
@@ -97,8 +109,19 @@ export const late = {
     wet: 'Wet diaper', dirty: 'Dirty diaper', mixed: 'Wet and dirty\u00a0diaper', sleep: 'Sleep',
   },
   short: { left: 'Left side', right: 'Right side', both: 'Both sides', bottle: 'Bottle', tube: 'Tube', wet: 'Wet', dirty: 'Dirty', mixed: 'Wet and dirty', sleep: 'Sleep' },
-  drag: 'Drag to set the time',
-  save: ({ kind }: Entry, time: string) => `Save ${kind === 'breast' ? 'feed' : lower(kindWords(kind))}, ${time}`,
+  drag: 'Drag to set the time', marks: { fed: 'Feed', changed: 'Diaper', slept: 'Sleep' },
+  // Nothing is logged yet, so the title doesn't say it as if it were.
+  title: (one: Entry, now: number, local: Local) => {
+    if (one.kind === 'diaper') return `New ${lower(diaperWords(one))}`
+    const much = one.kind === 'bottle' || one.kind === 'tube' ? tied(amount(one.d.ml, local)) : whole(headline(one, now, local)).replace(/^(Fed|Slept) /, '')
+    return much ? `New\u00a0${simply(one)}: ${much}` : `New ${simply(one)}`
+  },
+  save: (one: Entry, time: string, name = '') => `Save ${forOne(simply(one), name)}, ${time}`,
+  // It can be logged all the same: only the family knows which one is right.
+  already: (all: readonly Entry[], local: Local) => {
+    const [what, more] = [upper(simply(all[0]!)), all.length > 1]
+    return `${more ? `${what}s` : `A ${lower(what)}`} from ${all.map((one) => (one.end === undefined ? `${clockTime(one.at, local)} to now` : spanWords(one.at, one.end, local))).join(' and from ')} ${more ? 'are' : 'is'} already logged`
+  },
   lengths: { feed: [5, 10, 20, 30], sleep: [30, 60, 90, 120] },
 }
 
@@ -109,8 +132,10 @@ export const sides = {
   short: { left: 'Left', right: 'Right' } as Record<Side, string>,
   too: (side: Side) => `Add ${side} side`,
   again: (side: Side) => `Add ${side} side again`,
-  was: (side: Side) => (side === 'left' ? 'Change right to left' : 'Change left to right'),
-  swap: 'Swap left and right',
+  // What puts a wrong one right also says when that's the case. "Switch to left side" is for what happens now.
+  was: (side: Side) => `Correct side to ${side}`, wasAll: (side: Side) => `It was the ${side} side from the start`, wasPart: (side: Side) => `This part was on the ${side} side`,
+  swap: 'Swap left and right', swapped: 'They were mixed up',
+  last: (side: Side, minutes: number) => `The last ${minutes === 1 ? 'minute was' : `${long(minutes)} were`} on the ${side} side`,
   minutes: (side: Side, minutes: number) => `${sideName[side]}, ${long(minutes)}`,
   which: 'Choose a side', less: '1 minute less', more: '1 minute more', unit: 'min',
 }
@@ -122,7 +147,7 @@ export const milk = {
 
 // ---- After pumping ----
 
-export const pump = { title: 'Amount pumped', oneBottle: 'If both sides went into one bottle, enter the total for one side.', save: (much: string, both: boolean) => ['Save', much, both && 'in total'].filter(Boolean).join(' ') }
+export const pump = { title: 'Amount pumped', oneBottle: 'If the milk from both sides is in one bottle, enter all of it under Left and leave Right empty.', save: (much: string, both: boolean) => ['Save', much, both && 'in total'].filter(Boolean).join(' ') }
 
 // ---- A diaper ----
 
@@ -131,15 +156,15 @@ export const diaper = {
   colour: 'Poop color', colours: [
     ['yellow', 'Yellow'], ['brown', 'Brown'], ['green', 'Green'], ['orange', 'Orange'], ['black', 'Black'], ['red', 'Red'], ['white', 'White'], ['grey', 'Gray'],
   ] as const,
-  size: 'How much', sizes: [['small', 'A little'], ['medium', 'Medium'], ['large', 'A lot']] as const,
+  size: (what?: string) => (what === 'wet' ? 'How much pee' : what === 'dirty' || what === 'both' ? 'How much poop' : 'How much'), sizes: [['small', 'A little'], ['medium', 'Medium'], ['large', 'A lot']] as const,
   rash: 'Rash or red skin',
 }
 
 // ---- What else there is to say ----
 
 export const rest = {
-  note: 'Note', latch: 'Latch', place: 'Place',
-  otherPlace: 'Other place', switch: (to: Side) => `Switch to ${to}`, change: 'Edit', kept: 'Milk stored for later', noAmount: 'Add amount', given: (by: string) => `Given by ${by}`,
+  note: 'Note', latch: (name: string) => `How ${name || 'the baby'} latched on`, latchHint: 'For example, slowly', place: 'Place', places: ['Crib', 'Stroller', 'Bassinet'],
+  otherPlace: 'Other place', switch: (to: Side) => `Switch to ${to} side`, change: 'Edit', kept: 'Milk stored for later', noAmount: 'Add amount', given: (by: string) => `Given by ${by}`,
 }
 
 // What ends the one that's running. `name` is what the family calls it.
@@ -151,22 +176,23 @@ export const endWords = ({ kind }: Entry, name = '') =>
 export const solids = {
   title: (name?: string) => (name ? `Solids for ${name}` : 'Solids'), lately: 'Log a food again', foods: 'Foods', food: 'Food', other: 'Other food', save: 'Save solids',
   how: 'Preference', liked: [['liked', 'Liked it'], ['unsure', 'Not sure'], ['not today', 'Didn’t want\u00a0it']] as const,
-  first: (foods: string[], all: number) => `First time trying ${foods.length < all ? foods.join(', ') : all > 1 ? 'these foods' : 'this food'}`,
-  reaction: 'Reaction to this food', more: 'Add food',
+  first: (foods: readonly string[], name: string) => `This is the first time ${name || 'the baby'} has had ${together(foods.map(lower))}`,
+  reaction: 'Rash or problem after eating', more: 'Add food',
 }
 
 // ---- A note, and a number of one's own ----
 
 export const note = {
-  title: 'Note', hint: 'Add a note', doctor: 'Question for the doctor', pin: 'Pin to Today', pinned: 'Pinned to Today', save: 'Save note',
-  asks: 'Questions for the doctor are listed in More',
-  seen: (names: readonly string[]) => names.length > 0 && `${together(names)} ${names.length > 1 ? 'see' : 'sees'} this too`,
+  title: 'Note', hint: 'Add a note', save: 'Save note',
+  doctor: 'Question for the doctor', asks: 'Listed under More, For the doctor', pin: 'Pin to the Today screen', unpin: 'Unpin from the Today screen', stays: 'Stays there until you unpin it',
+  // Days has every note, and Today the pinned ones.
+  seen: (names: readonly string[], pinned: boolean) => names.length > 0 && `${together(names)} ${pinned ? `${names.length > 1 ? 'see' : 'sees'} this on Today when they open Clover` : 'can read this in Days'}`,
 }
 
 // ---- Several at once ----
 
 export const catchUp = {
-  title: 'Add several entries', to: (date: string) => `Add to ${date}`, earlier: 'Show earlier hours', when: 'Choose a time', at: (time: string) => `Add at ${time}`, until: (from: string) => `Asleep from ${from}. Choose the end time.`, still: 'Still asleep', back: 'Cancel',
+  title: 'Add several entries', to: (date: string) => `Add to ${date}`, earlier: 'Show earlier hours', when: 'Choose a time', at: (time: string) => `Add at ${time}`, has: (time: string) => `At ${time}:`, now: (time: string) => `Added at ${time}:`, until: (from: string) => `Asleep from ${from}. Choose the end time.`, still: 'Still asleep', back: 'Cancel',
   put: { left: 'Left side', right: 'Right side', bottle: 'Bottle', tube: 'Tube', sleep: 'Sleep', wet: 'Wet', dirty: 'Dirty', both: 'Wet + dirty' },
   sides: 'L + R', done: 'Done', added: (n: number) => (n === 1 ? '1 added' : `${n} added`),
 }
@@ -192,13 +218,32 @@ export function guessWords(one: Entry, local: Local): { words: string; yes: stri
 
 // ---- Who, when, and what they changed ----
 
+// ---- Once more ----
+
+const milkIn = (one: Entry<'bottle' | 'tube'>, local: Local) => [tied(amount(one.d.ml, local)), one.kind === 'tube' ? 'tube feed' : 'bottle'].filter(Boolean).join(' ')
+// What one more tap logs, now
+export function anotherWords(one: Entry, local: Local, item?: Item): string {
+  switch (one.kind) {
+    case 'bottle':
+    case 'tube': return `Log another ${milkIn(one, local)}`
+    case 'solids': return 'Log the same meal again'
+    case 'tummy': return 'Log tummy time again'
+    case 'custom': return `Log ${item?.name || lower(kindWords('custom'))} again${one.d.value === undefined ? '' : `, ${tied(`${one.d.value} ${item?.unit ?? ''}`.trim())}`}`
+    default: return `Log another ${titleInside(one)}`
+  }
+}
+// It may be the same one, logged by somebody else.
+export const otherBottle = (one: Entry<'bottle'>, by: string, local: Local) => `${by || 'Somebody'} logged another ${milkIn(one, local)} at ${clockTime(one.at, local)}`
+
 export const foot = {
   logged: (by: string, time: string) => (by ? `Logged by ${by}, ${time}` : `Logged ${time}`),
   changed: (by: string, time: string) => (by ? `Edited by ${by}, ${time}` : `Edited ${time}`),
-  another: 'Log again now', again: (what: string, time: string) => `Added: ${what}, ${time}`, remove: 'Delete', done: 'Done', saved: 'Changes saved', removed: 'Deleted', putBack: 'Restore',
+  ended: (by: string, time: string) => (by ? `Ended by ${by}, ${time}` : `Ended ${time}`),
+  again: (what: string, time: string) => `Added: ${what}, ${time}`, remove: 'Delete', done: 'Done', saved: 'Changes saved', removed: 'Deleted', putBack: 'Restore',
   kept: 'You can restore it for 30 days: open Days, scroll down and tap “Show deleted entries”.',
   here: 'Not synced',
-  history: 'Edit history', noHistory: 'Changes can’t be shown while the Clover box is offline', undo: 'Undo',
+  history: 'Edit history', noHistory: 'Changes can’t be shown while the Clover box is offline', undo: 'Undo', undoChange: 'Undo change',
+  resume: ({ kind }: Entry) => `Resume ${kind === 'sleep' ? 'sleep' : isFeed(kind) ? 'feed' : 'timer'}`,
 }
 
 const how: Record<string, string> = { underarm: 'underarm', ear: 'ear', forehead: 'forehead', rectal: 'rectal', mouth: 'oral' }
@@ -211,11 +256,17 @@ export function factWords(of: string, one: Entry, now: number, local: Local): st
   const known = words === 'unknown' ? '' : words
   switch (of) {
     case 'when': {
-      const time = one.end === undefined ? clockTime(one.at, local) : spanWords(one.at, one.end, local)
-      if (one.kind !== 'breast' || !one.d.sides?.length) return time
-      const { left, right } = sideMinutes(one, now)
-      const on = [left && `left ${long(left)}`, right && `right ${long(right)}`].filter(Boolean).join(', ')
-      return `${time}, ${on}`
+      const sides = factWords('sides', one, now, local)
+      return `${one.end === undefined ? clockTime(one.at, local) : spanWords(one.at, one.end, local)}${sides && `, ${sides}`}`
+    }
+    case 'time':
+    case 'start': return when(one.at, now, local)
+    case 'end': return one.end === undefined ? '' : when(one.end, now, local)
+    case 'sides': {
+      if (one.kind !== 'breast' || !one.d.sides?.length) return ''
+      const minutes = sideMinutes(one, now)
+      const { side } = one.d.sides[0]!
+      return [side, otherSide(side)].flatMap((on) => (minutes[on] ? `${on} ${long(minutes[on])}` : [])).join(', ') // The first side first, so that a swap shows
     }
     case 'note': return one.note ? quoted(one.note) : ''
     case 'ml': return typeof d.ml === 'number' ? amount(d.ml, local) : ''
@@ -237,10 +288,12 @@ export function factWords(of: string, one: Entry, now: number, local: Local): st
   }
 }
 export const nothing = 'none'
-export const changeWords = (is: string, was: string) => upper(was && is ? `${is} (was ${was})` : is ? `${is}, added` : `${was}, removed`)
+// Two times in one entry need their names. `of` is the field.
+export const changeWords = (is: string, was: string, of = '') =>
+  upper((['time', 'start', 'end'].includes(of) ? `${of} ` : '') + (was && is ? `${is} (was ${was})` : is ? `${is}, added` : `${was}, removed`))
 
 export const versions = {
-  logged: 'Logged', removed: 'Deleted', putBack: 'Restored', stopped: 'Ended',
+  logged: 'Logged', removed: 'Deleted', putBack: 'Restored', stopped: 'Ended', resumed: 'Resumed',
   for: (name: string) => (name ? `For ${name}` : 'For everyone'),
 }
 

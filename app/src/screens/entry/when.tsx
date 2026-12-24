@@ -67,6 +67,7 @@ function Digits({ entry, first, fresh }: { entry: Entry; first: Which; fresh: bo
   const day = (days: number) => set({ at: beside(at, days), end: end && beside(end, days) })
   const later = Math.max(beside(at, 1), end ? beside(end, 1) : 0)
 
+  const nothing = !fresh && on !== 'at' && end === undefined && at === entry.at // Still on its way, and no end is typed
   const why = Math.max(at, end ?? 0) > time + 59 ? times.toCome : end !== undefined && end - at < 60 ? times.tooEarly : ''
   const done = async () => {
     if (fresh) draft.value = timed(entry, at, end)
@@ -86,14 +87,14 @@ function Digits({ entry, first, fresh }: { entry: Entry; first: Which; fresh: bo
   const lengths = isFeed(entry.kind) || entry.kind === 'pump' ? [10, 15, 20, 30] : [30, 60, 90, 120]
   return (
     <Sheet
-      kind="clock" title={on === 'long' ? times.howLong : !two ? times.when : on === 'at' ? times.whenStart : times.whenEnd}
-      foot={<button class="wide chief" disabled={!!why || !read} onClick={() => void done()}>{fresh ? times.done : !read ? times.save() : times.save(end !== undefined ? spanWords(at, end, local.value) : clockTime(at, local.value) + (two ? ` ${times.to} ${times.now}` : ''))}</button>}
+      kind="clock" title={on === 'long' ? times.took : !two ? times.when : on === 'at' ? times.whenStart : times.whenEnd}
+      foot={<button class="wide chief" disabled={!!why || !read || nothing} onClick={() => void done()}>{fresh ? times.done : !read || nothing ? times.save() : end !== undefined ? entry.running && at === entry.at ? times.saveEnd(clockTime(end, local.value)) : times.save(spanWords(at, end, local.value)) : (two ? times.saveStart : times.save)(clockTime(at, local.value))}</button>}
     >
       {two && (
         <Tabs
           on={on} turn={turn} all={[
             { key: 'at', name: times.start, value: clockTime(at, local.value) },
-            { key: 'end', name: times.end, value: end === undefined ? times.now : clockTime(end, local.value) },
+            { key: 'end', name: times.end, value: end === undefined ? times.still(entry) : clockTime(end, local.value) },
             { key: 'long', name: times.long, value: long(minutes) },
           ]}
         />
@@ -101,7 +102,7 @@ function Digits({ entry, first, fresh }: { entry: Entry; first: Which; fresh: bo
       <p class="typed" aria-live="polite">
         {!read || part ? digits : piece
           ? <>{piece.n}{piece.unit && <button class="half" aria-label={`${piece.unit}. ${piece.unit === 'am' ? controls.toPm : controls.toAm}`} onClick={flip}>{piece.unit}<Icon name="switch" size={16} width={2.2} /></button>}</>
-          : on === 'end' ? times.now : lengthPieces(minutes).map((one) => <span key={one.unit}>{one.n}<small> {one.unit}</small></span>)}
+          : on === 'end' ? <span class="none">0:00</span> : lengthPieces(minutes).map((one) => <span key={one.unit}>{one.n}<small> {one.unit}</small></span>)}
       </p>
       <p class="aside" role="status">{wrong || why}</p>
       {on === 'at' && (

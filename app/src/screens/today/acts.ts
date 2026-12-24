@@ -1,6 +1,6 @@
 // What the buttons do: each writes one entry at once, and the receipt can fix it.
 import type { Details, Entry, Kind, NewEntry, Outcome, Side } from '../../core/index.ts'
-import { endFor, nextSideFor, numberInView } from '../../children.ts'
+import { asChosen, endFor, nextSideFor, numberInView } from '../../children.ts'
 import { lastMilk, ofUsAll, otherSide, sideOf } from '../../day/log.ts'
 import { asleep, back, clover, family, feeding, items, log, night, theChild, tick } from '../../state.ts'
 import { crying } from '../../words/more.ts'
@@ -118,5 +118,5 @@ export async function cry(): Promise<void> {
     const made = await clover.log({ kind: 'item', d: { name: crying, symbol: 'crying', timed: true } })
     if (made.ok) what = made.id
   }
-  if (what) void other({ kind: 'custom', running: true, d: { what } })
+  if (what) void other({ kind: 'custom', running: true, d: { what }, ...asChosen('custom') })
 }

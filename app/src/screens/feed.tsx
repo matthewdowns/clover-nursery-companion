@@ -1,16 +1,18 @@
 // The two small questions about a feed: how it went, the first time, and how much it was
-import { nameInView, several } from '../children.ts'
-import { isFeed, readVolume } from '../core/index.ts'
+import { nameInView, several, whose } from '../children.ts'
+import { readVolume } from '../core/index.ts'
 import { child, clover, family, local, log, now } from '../state.ts'
 import { Pad, useTyped } from '../ui/pad.tsx'
 import { shut } from '../ui/route.ts'
 import { Sheet } from '../ui/sheet.tsx'
+import { forOne } from '../words/children.ts'
 import { amount, kindWords, lower } from '../words/entries.ts'
 import { amountAsk, feedAsk } from '../words/feed.ts'
 import { when } from '../words/time.ts'
 import { feed, setAmount } from './today/acts.ts'
 
 const ways = ['left', 'right', 'bottle', 'tube'] as const
+export const mostIn = { oz: 12, ml: 360 } // One bottle. More than that is a point that was left out.
 
 export const FirstFeed = () => (
   <Sheet title={feedAsk.how(nameInView.value)}>
@@ -36,11 +38,12 @@ function lately(): { ml: number; words: string }[] {
 export function Amount({ id }: { id: string }) {
   const units = clover.units.value
   const entry = id ? clover.entries.value.get(id)?.entry : undefined
-  const kind = entry && isFeed(entry.kind) && entry.kind !== 'breast' ? entry.kind : family.value.feeds === 'tube' ? 'tube' : 'bottle'
+  const kind = entry?.kind === 'bottle' || entry?.kind === 'tube' ? entry.kind : family.value.feeds === 'tube' ? 'tube' : 'bottle'
   const ounces = units.volume === 'oz'
   const [typed, press] = useTyped(ounces ? /^\d{0,3}(\.\d{0,2})?$/ : /^\d{0,3}(\.\d?)?$/)
   const read = typed ? readVolume(typed, units) : undefined
-  const ml = read && 'value' in read ? read.value : undefined
+  const over = kind === 'bottle' && Number(typed) > mostIn[units.volume]
+  const ml = read && 'value' in read && !over ? read.value : undefined
   const before = lately()
 
   const save = (much: number) => {
@@ -50,17 +53,20 @@ export function Amount({ id }: { id: string }) {
 
   const what = lower(kindWords(kind))
   const why = read && 'why' in read && read.why
+  const wrong = over ? amountAsk.most[units.volume] : why === 'too big' ? amountAsk.tooHigh(what) : why === 'too fine' ? amountAsk.tooFine : ''
+  const is = entry?.kind === 'bottle' || entry?.kind === 'tube' ? amount(entry.d.ml, local.value).split(' ')[0] : ''
   return (
     <Sheet
-      title={entry ? amountAsk.fix(when(entry.at, now.value, local.value), what) : amountAsk[kind](nameInView.value || child.value?.name, several.value)}
-      foot={why === 'too big' || why === 'too fine' ? <p class="wide" role="alert">{why === 'too big' ? amountAsk.tooHigh(what) : amountAsk.tooFine}</p>
+      title={entry ? forOne(amountAsk.fix(when(entry.at, now.value, local.value), what), whose(entry)) : amountAsk[kind](nameInView.value || child.value?.name, several.value)}
+      foot={wrong ? <p class="wide" role="alert">{wrong}</p>
         : <button class="wide chief" disabled={ml === undefined} onClick={() => save(ml!)}>{amountAsk.save(ml === undefined ? '' : amount(ml, local.value))}</button>}
     >
-      <p class="typed" aria-live="polite">{typed || <span class="none">0</span>} <small>{units.volume}</small></p>
+      <p class="typed" aria-live="polite">{typed || <span class="none">{is || '0'}</span>} <small>{units.volume}</small></p>
       {before.length > 0 && (
-        <div class={typed ? 'chips gone' : 'chips'} role="group" aria-label={amountAsk.lately}>
-          {before.map((one) => <button key={one.words} onClick={() => save(one.ml)}>{amountAsk.save(one.words)}</button>)}
-        </div>
+        <fieldset class={typed ? 'lately gone' : 'lately'}>
+          <legend>{amountAsk.lately}</legend>
+          <div class="chips">{before.map((one) => <button key={one.words} onClick={() => save(one.ml)}>{(entry ? amountAsk.save : amountAsk.log)(one.words)}</button>)}</div>
+        </fieldset>
       )}
       <Pad press={press} point />
     </Sheet>

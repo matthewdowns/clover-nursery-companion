@@ -1,7 +1,6 @@
 // When it was, as a line of words with times to touch, and the line of whatever lasted
 import type { ComponentChildren } from 'preact'
 import { useLayoutEffect, useRef, useState } from 'preact/hooks'
-import { logWith } from '../../children.ts'
 import { canRun, type Entry, type EntrySet } from '../../core/index.ts'
 import { otherSide } from '../../day/log.ts'
 import { local, now } from '../../state.ts'
@@ -22,7 +21,7 @@ const fresh = 15 * 60 // How long the quick ways stay, in seconds
 interface Props {
   entry: Entry
   edit: (set: EntrySet) => void
-  stop: (end: number) => void
+  stop: (e: Event, end: number) => void
 }
 
 export function When({ entry, edit }: Omit<Props, 'stop'>) {
@@ -53,13 +52,16 @@ export function When({ entry, edit }: Omit<Props, 'stop'>) {
 }
 
 const soon = [5, 10, 15]
-// The timer was started too late, or left running.
-export const Late = ({ entry: { at }, ends, edit, stop }: Props & { ends: string }) => (
-  <>
-    <Ways name={times.sooner}>{soon.map((one) => <button key={one} onClick={() => edit({ at: at - one * 60 })}>{long(one)}</button>)}</Ways>
-    <Ways name={ends}>{soon.map((one) => <button key={one} disabled={now.value - one * 60 < at + 60} onClick={() => stop(now.value - one * 60)}>{times.ago(one)}</button>)}</Ways>
-  </>
-)
+// The timer was left running, or started too late.
+export function Late({ entry: { at }, edit, stop }: Props) {
+  const [able] = useState(() => soon.filter((one) => now.value - one * 60 >= at + 60)) // Those there are when the page opens. None comes later, under the thumb.
+  return (
+    <>
+      {able.length > 0 && <Ways name={times.ended}>{able.map((one) => <button key={one} onClick={(e) => stop(e, now.value - one * 60)}>{times.ago(one)}</button>)}</Ways>}
+      <Ways name={times.sooner}>{soon.map((one) => <button key={one} onClick={() => edit({ at: at - one * 60 })}>{long(one)}</button>)}</Ways>
+    </>
+  )
+}
 
 // So long, from when it was noted. If that would end later than now, it began earlier.
 function lasting(one: Entry, long: number, now: number): EntrySet {
@@ -99,8 +101,6 @@ export function Timeline({ entry, base, span, draft, keep }: Line) {
     }
   })
   const whole: Knob | undefined = running ? undefined : { value: at, min: scale[0], max: time - end + at, name: '', text: '' }
-  const { feeds, sleeps, diapers } = logWith(entry)
-  const beside = [...feeds, ...sleeps, ...diapers].filter((one) => one.id !== entry.id && (one.end ?? one.at) > scale[0] && one.at < scale[1])
   const pick = (i: number) => choose(i < 0 || i === chosen ? undefined : i)
 
   return (
@@ -112,10 +112,9 @@ export function Timeline({ entry, base, span, draft, keep }: Line) {
         {(place) => (
           <>
             <i class="axis" />
-            {beside.map((one) => <i key={one.id} class={`mark ${one.kind === 'sleep' ? 'slept' : one.kind === 'diaper' ? 'changed' : 'fed'}`} style={place(one.at, one.end ?? one.at)} />)}
             {sides.length ? sides.map((one, i) => (
               <Spell key={i} class={`spell ${one.side}`} style={place(one.at, one.end)} aria-hidden={tight} aria-pressed={chosen === i} aria-label={says(i)} onClick={() => pick(i)}>
-                <span>{words.short[one.side]} </span><b>{minutes[i]}<small> {words.unit}</small></b>
+                <span>{words.short[one.side]} </span><b style={{ '--digits': `${minutes[i]}`.length }}>{minutes[i]}<small> {words.unit}</small></b>
               </Spell>
             )) : <i class="spell" style={place(at, end)} />}
           </>
@@ -123,7 +122,7 @@ export function Timeline({ entry, base, span, draft, keep }: Line) {
       </Hold>
       {tight && (
         <div class="each">
-          {sides.map((one, i) => <button key={i} aria-pressed={chosen === i} aria-label={says(i)} onClick={() => pick(i)}>{words.short[one.side]} <b>{minutes[i]}</b></button>)}
+          {sides.map((one, i) => <button key={i} aria-pressed={chosen === i} aria-label={says(i)} onClick={() => pick(i)}>{words.short[one.side]} <b>{minutes[i]}<small> {words.unit}</small></b></button>)}
         </div>
       )}
       {entry.kind === 'breast' && <Sides span={span} which={chosen !== undefined && chosen < sides.length ? chosen : undefined} choose={choose} keep={keep} />}
@@ -135,12 +134,13 @@ export function Timeline({ entry, base, span, draft, keep }: Line) {
 function Sides({ span, which, choose, keep }: { span: Span; which: number | undefined; choose: (i?: number) => void; keep: (span: Span) => void }) {
   const last = span.sides.at(-1)
   if (!last) return <Ways name={words.which}>{(['left', 'right'] as const).map((side) => <button key={side} onClick={() => keep(onSide(span, side))}>{words.short[side]}</button>)}</Ways>
+  const other = otherSide(last.side)
   const single = span.sides.length === 1
   const more = !span.running && sideToo(span)
   if (which === undefined) return (
-    <div class="sides">
-      <button onClick={() => keep(flipped(span))}><Icon name="switch" size={20} />{single ? words.was(otherSide(last.side)) : words.swap}</button>
-      {more && <button onClick={() => { choose(more.sides.length - 1); keep(more) }}>{single ? words.too(otherSide(last.side)) : words.again(otherSide(last.side))}</button>}
+    <div class="sides tall">
+      <button onClick={() => keep(flipped(span))}><Icon name="switch" size={20} /><span>{single ? words.was(other) : words.swap}<small>{single ? words.wasAll(other) : words.swapped}</small></span></button>
+      {more && <button onClick={() => { choose(more.sides.length - 1); keep(more) }}><span>{(single ? words.too : words.again)(other)}<small>{words.last(other, minutesOn(more).at(-1)!)}</small></span></button>}
     </div>
   )
   const one = span.sides[which]!
@@ -148,7 +148,7 @@ function Sides({ span, which, choose, keep }: { span: Span; which: number | unde
   const isLast = which === span.sides.length - 1
   const step = (by: number) => keep(moved(span, which + 1, knobsOf(span)[which + 1]! + by * 60, now.value))
   return (
-    <div class="sides">
+    <div class="sides tall">
       {!(span.running && isLast) && (
         <div class="stepper" role="group" aria-label={words.minutes(one.side, minutes)}>
           <button aria-label={words.less} disabled={minutes < 2} onClick={() => step(-1)}>−</button>
@@ -156,7 +156,7 @@ function Sides({ span, which, choose, keep }: { span: Span; which: number | unde
           <button aria-label={words.more} disabled={isLast && span.end + 60 > now.value} onClick={() => step(1)}>+</button>
         </div>
       )}
-      <button onClick={() => { choose(undefined); keep(flipped(span, which)) }}>{words.was(otherSide(one.side))}</button>
+      <button onClick={() => { choose(undefined); keep(flipped(span, which)) }}><span>{words.was(otherSide(one.side))}<small>{words.wasPart(otherSide(one.side))}</small></span></button>
     </div>
   )
 }

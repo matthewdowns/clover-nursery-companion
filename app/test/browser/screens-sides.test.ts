@@ -27,7 +27,7 @@ describe('the sides of a long feed', { concurrency: 6 }, () => {
       assert.equal(await sides.count(), 7)
       assert.deepEqual([...await misfits(page), ...await unfair(page)], [])
       await sides.nth(3).click()
-      await page.getByRole('button', { name: 'Change right to left' }).click()
+      await page.getByRole('button', { name: /^Correct side to left/ }).click()
       // The three that touch are one now.
       await page.getByRole('button', { name: 'Left 24 min' }).waitFor()
     }))

@@ -1,6 +1,6 @@
 // What they ate. The first tap on a food logs it, and everything else about it can wait.
 import { useEffect, useState } from 'preact/hooks'
-import { nameInView, numberInView } from '../../children.ts'
+import { asChosen, nameChosen, nameOfChild, numberInView } from '../../children.ts'
 import { childrenOf, type Entry, type EntrySet } from '../../core/index.ts'
 import { clover } from '../../state.ts'
 import { Field } from '../../ui/kit.tsx'
@@ -49,12 +49,12 @@ export function SolidsSheet() {
   const lately = known(meals, 12)
   const foods = foodsOf(typed)
   const log = async (foods: string[]) => {
-    const done = await other({ kind: 'solids', d: { foods: joined(foods) } })
+    const done = await other({ kind: 'solids', d: { foods: joined(foods) }, ...asChosen('solids') })
     if (done.ok) swap(`entry/${done.id}`)
   }
   return (
-    <Sheet kind="entry fed" title={solids.title(nameInView.value)} foot={<button class="wide chief" disabled={!foods.length} onClick={() => void log(foods)}>{solids.save}</button>}>
-      <InView />
+    <Sheet kind="entry fed" title={solids.title(nameChosen('solids'))} foot={<button class="wide chief" disabled={!foods.length} onClick={() => void log(foods)}>{solids.save}</button>}>
+      <InView both />
       {lately.length > 0 && (
         <fieldset class="choice"><legend>{solids.lately}</legend><div class="chips foods">{lately.map((food) => <button key={food} onClick={() => void log([food])}>{upper(food)}</button>)}</div></fieldset>
       )}
@@ -69,7 +69,7 @@ export function Meal({ entry, edit, more }: { entry: Entry<'solids'>; edit: (set
   const fresh = all ? firsts(entry, meals) : []
   return (
     <>
-      {fresh.length > 0 && <p class="first">{solids.first(fresh, foods.length)}</p>}
+      {fresh.length > 0 && <p class="first">{solids.first(fresh, nameOfChild(childrenOf(entry)[0]!))}</p>}
       <div class="three" role="group" aria-label={solids.how}>
         {solids.liked.map(([one, words]) => <button key={one} aria-pressed={entry.d.liked === one} onClick={() => edit({ d: { liked: entry.d.liked === one ? null : one } })}>{words}</button>)}
       </div>

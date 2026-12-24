@@ -1,15 +1,17 @@
 // What each kind of entry holds besides its time
 import { useState } from 'preact/hooks'
+import { logWith, nameWith } from '../../children.ts'
 import { stepVolume, type Entry, type EntrySet, type Kind } from '../../core/index.ts'
-import { entries, family, local, may, nameOf } from '../../state.ts'
+import { entries, family, local, nameOf } from '../../state.ts'
 import { Icon } from '../../ui/icons.tsx'
 import { Field } from '../../ui/kit.tsx'
 import { rest as pause } from '../../ui/press.ts'
 import { open } from '../../ui/route.ts'
 import { amount } from '../../words/entries.ts'
-import { diaper, milk, note, rest, sideName, solids, told } from '../../words/entry.ts'
+import { diaper, milk, otherBottle, rest, sideName, solids, told } from '../../words/entry.ts'
 import { coloursWorthACall, diaperCard, reaction, worthACall } from '../../words/health.ts'
 import { HealthCard, HealthLine } from '../care/told.tsx'
+import { mostIn } from '../feed.tsx'
 import { Hold } from './hold.tsx'
 import { Marks, paper } from './note.tsx'
 import { Meal } from './solids.tsx'
@@ -52,12 +54,12 @@ export function Details({ entry, edit, draft }: Its) {
     return !!there || wants(name)
   }
   // A tap notes these at once. The others open a field.
-  const facts: [string, string, boolean | undefined][] = entry.kind === 'diaper' ? [['rash', diaper.rash, entry.d.rash]] : entry.kind === 'pump' ? [['kept', rest.kept, entry.d.kept]] : []
+  const fact = (name: string, words: string, on = false) => <button aria-pressed={on} onClick={() => edit({ d: { [name]: on ? null : true } })}>{!on && <Plus />}{words}</button>
   const places = entry.kind === 'sleep' ? placesOf(entry) : []
-  const otherPlace = places.length ? rest.otherPlace : rest.place
   return (
     <>
       {(entry.kind === 'bottle' || entry.kind === 'tube') && <Milk entry={entry} edit={edit} draft={draft} />}
+      {entry.kind === 'bottle' && <Twice entry={entry} />}
       {entry.kind === 'diaper' && (
         <>
           <fieldset class="choice">
@@ -66,13 +68,14 @@ export function Details({ entry, edit, draft }: Its) {
               {diaper.kinds.map(([one, words]) => <button key={one} aria-pressed={one === entry.d.what} onClick={(e) => { pause(e.currentTarget); edit({ d: { what: one === entry.d.what ? 'unknown' : one } }) }}>{words}</button>)}
             </div>
           </fieldset>
+          <div class="adds">{fact('rash', diaper.rash, entry.d.rash)}</div>
           {/* A wet one has none, unless somebody picked one before it was wet. */}
           {(dirty || coloured || entry.d.what !== 'wet') && shows('colour', diaper.colour, dirty || coloured) && <Colours entry={entry} edit={edit} draft={draft} />}
-          {shows('size', diaper.size, dirty || (entry.d.size && entry.d.size !== 'unknown')) && <Chips name={diaper.size} all={diaper.sizes} value={entry.d.size} onChange={(size) => edit({ d: { size } })} />}
+          {shows('size', diaper.size(entry.d.what), dirty || (entry.d.size && entry.d.size !== 'unknown')) && <Chips name={diaper.size(entry.d.what)} all={diaper.sizes} value={entry.d.size} onChange={(size) => edit({ d: { size } })} />}
         </>
       )}
       {places.length > 0 && <Chips name={rest.place} all={places.map((one) => [one, one] as const)} value={entry.kind === 'sleep' ? entry.d.place : ''} onChange={(place) => edit({ d: { place } })} />}
-      {entry.kind === 'sleep' && shows('place', otherPlace, false) && <Field name={otherPlace} value="" most={40} first onSave={(words) => { ask(asked.filter((one) => one !== 'place')); if (words) edit({ d: { place: words } }) }} />}
+      {entry.kind === 'sleep' && shows('place', rest.otherPlace, false) && <Field name={rest.otherPlace} value="" most={40} first onSave={(words) => { ask(asked.filter((one) => one !== 'place')); if (words) edit({ d: { place: words } }) }} />}
       {entry.kind === 'solids' && <Meal entry={entry} edit={edit} more={shows('food', solids.more, !entry.d.foods)} />}
       {entry.kind === 'solids' && shows('reaction', solids.reaction, entry.d.reaction) && (
         <>
@@ -82,11 +85,11 @@ export function Details({ entry, edit, draft }: Its) {
       )}
       {entry.kind === 'pump' && <Pump entry={entry} />}
       <Told entry={entry} />
-      {entry.kind === 'breast' && shows('latch', rest.latch, entry.d.latch) && <Field name={rest.latch} value={entry.d.latch ?? ''} first={wants('latch')} onSave={(words) => edit({ d: { latch: words || null } })} />}
+      {entry.kind === 'breast' && shows('latch', rest.latch(nameWith(entry)), entry.d.latch) && <Field name={rest.latch(nameWith(entry))} hint={rest.latchHint} value={entry.d.latch ?? ''} first={wants('latch')} onSave={(words) => edit({ d: { latch: words || null } })} />}
       {entry.kind === 'note' ? <Words entry={entry} edit={edit} draft={draft} /> : shows('note', rest.note, entry.note) && <Field name={rest.note} value={entry.note ?? ''} long first={wants('note')} onSave={(words) => edit({ note: words || null })} />}
-      {facts.length + adds.length > 0 && (
+      {(adds.length > 0 || entry.kind === 'pump') && (
         <div class="adds">
-          {facts.map(([name, words, on]) => <button key={name} aria-pressed={!!on} onClick={() => edit({ d: { [name]: on ? null : true } })}>{!on && <Plus />}{words}</button>)}
+          {entry.kind === 'pump' && fact('kept', rest.kept, entry.d.kept)}
           {adds.map(([name, words]) => <button key={name} onClick={() => ask([...asked, name])}><Plus />{words}</button>)}
         </div>
       )}
@@ -103,6 +106,9 @@ export function Milk({ entry, edit, draft }: Its<'bottle' | 'tube'>) {
   const [one, step] = ounces ? [29.5735295625, 29.5735295625 / 2] : [30, 5]
   const [full, setFull] = useState(8 * one)
   const wants = Math.max(8, Math.ceil(ml * 1.25 / (2 * one)) * 2) * one
+  // One that was saved with more than a bottle holds stays as it is.
+  const most = entry.kind === 'bottle' ? Math.max(ounces ? mostIn.oz * one : mostIn.ml, ml) : Infinity
+  const top = Math.min(most, Math.max(full, wants))
   const near = (value: number) => Math.round(Math.max(step, Math.round(value / step) * step) * 10) / 10
   const set = (value: number) => edit({ d: { ml: value } })
   const stepped = (by: number) => edit((now) => ({ d: { ml: stepVolume((now as typeof entry).d.ml ?? 0, by, its) } }))
@@ -111,7 +117,7 @@ export function Milk({ entry, edit, draft }: Its<'bottle' | 'tube'>) {
       <div class="measure">
         <button class="round" aria-label={milk.less} onClick={() => stepped(-1)}>−</button>
         <Hold
-          scale={[0, Math.max(full, wants)]} step={step} knobs={[{ value: ml, min: step, max: Math.max(full, wants), name: milk.level, text: amount(ml, local.value) }]}
+          scale={[0, top]} step={step} knobs={[{ value: ml, min: step, max: top, name: milk.level, text: amount(ml, local.value) }]}
           onMove={(_, value) => { setFull(Math.max(full, wants)); draft({ ...entry, d: { ...entry.d, ml: near(value) } }) }}
           onDone={(good) => (good ? set(ml) : draft(undefined))} onTap={(value) => set(near(value))}
         >
@@ -119,15 +125,22 @@ export function Milk({ entry, edit, draft }: Its<'bottle' | 'tube'>) {
             <>
               <i class="spell" style={place(0, ml)} />
               {/* A number that the handle would cover is left out. */}
-              {Array.from({ length: Math.round(Math.max(full, wants) / one) - 1 }, (_, i) => i + 1).map((i) => <i key={i} class={`grade ${i * one < ml ? 'in' : ''}`} style={place(i * one)}>{i % 2 || Math.abs(i * one - ml) < one / 3 ? '' : <span>{ounces ? i : i * one}</span>}</i>)}
+              {Array.from({ length: Math.round(top / one) - 1 }, (_, i) => i + 1).map((i) => <i key={i} class={`grade ${i * one < ml ? 'in' : ''}`} style={place(i * one)}>{i % 2 || Math.abs(i * one - ml) < one / 3 ? '' : <span>{ounces ? i : i * one}</span>}</i>)}
             </>
           )}
         </Hold>
-        <button class="round" aria-label={milk.more} onClick={() => stepped(1)}>+</button>
+        <button class="round" aria-label={milk.more} disabled={ml >= most - 0.1} onClick={() => stepped(1)}>+</button>
       </div>
       <Chips two name={milk.what} all={milk.contents} value={contents} onChange={(value) => edit({ d: { contents: value } })} />
     </>
   )
+}
+
+// The nearest one within an hour. Two parents may have logged the same one.
+function Twice({ entry }: { entry: Entry<'bottle'> }) {
+  const away = (one: { at: number }) => Math.abs(one.at - entry.at)
+  const [other] = logWith(entry).feeds.filter((one) => one.kind === 'bottle' && one.id !== entry.id && away(one) <= 3600).sort((a, b) => away(a) - away(b))
+  return other?.kind === 'bottle' ? <p class="said">{otherBottle(other, nameOf(other.by), local.value)}</p> : null
 }
 
 // A note is all words. Pressed, it's also a question for the doctor or something the other parent sees.
@@ -136,8 +149,7 @@ function Words({ entry, edit }: Its<'note'>) {
   return (
     <>
       <div class={paper(entry.note ?? '')}><Field name={rest.note} value={entry.note ?? ''} long onSave={(words) => edit({ note: words || null })} /></div>
-      <Marks question={question} pinned={pinned} set={(mark, on) => edit({ d: { [mark]: on || null } })} />
-      {!may.value && <p class="note">{note.asks}</p>}
+      <Marks question={question} pinned={pinned} kept set={(mark, on) => edit({ d: { [mark]: on || null } })} />
     </>
   )
 }
@@ -158,11 +170,13 @@ function Colours({ entry: { d }, edit }: Its<'diaper'>) {
   )
 }
 
-// Where they slept lately, in the family's own words
+// Where they slept lately, in the family's own words. A helper's phone, or a new family's, knows of few, so the usual ones join them.
 function placesOf({ d: { place } }: Entry<'sleep'>): string[] {
   const all = new Set(entries.value.flatMap((one) => (one.kind === 'sleep' && one.d.place ? [one.d.place] : [])).slice(0, 40))
   if (place) all.add(place)
-  return [...all].slice(0, 8).sort()
+  const own = [...all].slice(0, 8).sort()
+  const [crib, ...others] = rest.places.map((usual) => own.find((one) => one.toLowerCase() === usual.toLowerCase()) ?? usual)
+  return [...new Set([crib!, ...own, ...others.slice(0, Math.max(0, 3 - new Set([crib, ...own]).size))])]
 }
 
 function Pump({ entry }: { entry: Entry<'pump'> }) {

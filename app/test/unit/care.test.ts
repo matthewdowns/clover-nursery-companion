@@ -30,7 +30,7 @@ const dose = (name: string, ago: number, more: Partial<Entry> = {}, amount = '2.
 
 const countries = ['US', 'GB', 'FR', null]
 const ways = ['breast', 'bottle', 'both', 'tube', 'see', undefined] as const
-const lines = (told: health.Told) => [told.lead, ...told.signs ?? [], ...told.lines]
+const lines = (told: health.Told) => [told.lead, ...(told.then ? [told.then] : []), ...told.signs ?? [], ...told.lines]
 const cards = (country: string | null): health.Told[] => [
   ...[0, 3, 6, 7].flatMap((months) => (['C', 'F'] as const).map((unit) => health.temperatureCard(country, months, 'Wren', unit))),
   health.medicineFoot(country, 'Wren'), health.diaperCard(country), health.coloursWorthACall(country), health.reaction(country),
@@ -76,7 +76,8 @@ test('no health text has a hole in it, shouts, or promises that a baby is well',
 })
 
 test('the lines beside a diaper name each sign, say that one is enough, and open for each colour they name', () => {
-  assert.equal(plain(health.diaperCard('US').lead), 'When to call the doctor now: one of these signs of dehydration is enough')
+  assert.deepEqual([health.diaperCard('US').lead, health.diaperCard('US').then], ['Signs of dehydration', 'Call the doctor now if you see one of these:'])
+  assert.equal(plain(health.diaperCard('GB').lead), 'If there’s been no pee in the past 12 hours, call 999 or go to A&E')
   assert.deepEqual(health.diaperCard('US').signs, ['No pee for more than 8 hours', 'Dark pee', 'A very dry mouth', 'No tears when crying'])
   for (const country of ['US', 'GB']) assert.match(health.coloursWorthACall(country).signs!.join(' '), country === 'US' ? /White or light gray.*Red poop, or black/ : /Pale or creamy.*red or black/)
   assert.deepEqual(['white', 'grey', 'red', 'black', 'yellow', 'brown', 'green', 'orange'].map((one) => health.worthACall.has(one)), [true, true, true, true, false, false, false, false])

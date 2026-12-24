@@ -1,8 +1,10 @@
 // What was removed in the last 30 days, to put back. This phone may not have heard of all of it, so Clover is asked.
 import { useEffect, useState } from 'preact/hooks'
+import { whose } from '../../children.ts'
 import type { Entry } from '../../core/index.ts'
 import { clover, items, local, nameOf, now } from '../../state.ts'
 import { Sheet } from '../../ui/sheet.tsx'
+import { forOne } from '../../words/children.ts'
 import { foot, gone, headline, plain } from '../../words/entry.ts'
 import { when } from '../../words/time.ts'
 import { refused } from '../../words/trouble.ts'
@@ -42,7 +44,7 @@ export function Removed() {
         {all?.map((one) => (
           <li key={one.id}>
             {/* What was still going when it was deleted has no length. */}
-            <span><b>{plain(headline({ ...one, running: false }, now.value, local.value, one.kind === 'custom' ? items.value.find((item) => item.id === one.d.what) : undefined))}</b>{one.running ? gone.started(when(one.at, now.value, local.value)) : when(one.at, now.value, local.value)}<small>{gone.removed(nameOf(one.editedBy))}</small></span>
+            <span><b>{forOne(plain(headline({ ...one, running: false }, now.value, local.value, one.kind === 'custom' ? items.value.find((item) => item.id === one.d.what) : undefined)), whose(one))}</b>{one.running ? gone.started(when(one.at, now.value, local.value)) : when(one.at, now.value, local.value)}<small>{gone.removed(nameOf(one.editedBy))}</small></span>
             {back.has(one.id) ? <em>{gone.back}</em> : <button onClick={() => void putBack(one)}>{foot.putBack}</button>}
           </li>
         ))}

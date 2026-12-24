@@ -5,14 +5,16 @@ import { Icon } from './icons.tsx'
 
 const digits = ['1', '2', '3', '4', '5', '6', '7', '8', '9']
 
-// What was typed, as long as `fits` takes it
+// What stands there after a key, as long as `fits` takes it
+export function after(was: string, key: string, fits: RegExp): string {
+  if (key === 'erase') return was.slice(0, -1)
+  const next = key === '.' && !was ? '0.' : was === '0' && key !== '.' ? key : was + key
+  return fits.test(next) ? next : was
+}
+
 export function useTyped(fits: RegExp, first = '') {
   const [typed, setTyped] = useState(first)
-  const press = (key: string) => setTyped((was) => {
-    if (key === 'erase') return was.slice(0, -1)
-    const next = key === '.' && !was ? '0.' : was === '0' && key !== '.' ? key : was + key
-    return fits.test(next) ? next : was
-  })
+  const press = (key: string) => setTyped((was) => after(was, key, fits))
   return [typed, press, setTyped] as const
 }
 

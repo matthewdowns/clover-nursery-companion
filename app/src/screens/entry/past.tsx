@@ -1,7 +1,7 @@
 // A feed, a diaper or a sleep that nobody logged while it happened. It's an entry that's made here, and kept when it's right.
 import { signal } from '@preact/signals'
 import { useEffect } from 'preact/hooks'
-import { nextSideFor, numberInView } from '../../children.ts'
+import { asChosen, canBeBoth, nameChosen, nextSideFor, numberInView, several } from '../../children.ts'
 import type { Entry, EntrySet, NewEntry, Side } from '../../core/index.ts'
 import { otherSide } from '../../day/log.ts'
 import { family, local, log, now, off } from '../../state.ts'
@@ -9,11 +9,10 @@ import { rest } from '../../ui/press.ts'
 import { shut, swap } from '../../ui/route.ts'
 import { Sheet } from '../../ui/sheet.tsx'
 import { InView } from '../../ui/whose.tsx'
-import { catchUp, diaper, headline, late, times } from '../../words/entry.ts'
+import { catchUp, diaper, late, times } from '../../words/entry.ts'
 import { clockTime, spanWords } from '../../words/time.ts'
 import { other } from '../today/acts.ts'
 import { Hold } from './hold.tsx'
-import { Headline } from './page.tsx'
 import { Milk } from './parts.tsx'
 import { likeLast } from './table.ts'
 import { Ways, When } from './times.tsx'
@@ -65,7 +64,7 @@ export function Past() {
   ]
   if (!one) return (
     <Sheet kind="entry" title={late.what}>
-      <InView />
+      <InView both />
       <div class="ways">{whats.map((what) => <button key={what} class={`wide tint ${toneOf(what)}`} onClick={(e) => { rest(e.currentTarget); draft.value = make(what) }}>{late.whats[what]}</button>)}</div>
       <button class="quiet" onClick={() => swap('catchup')}>{catchUp.title}</button>
     </Sheet>
@@ -78,18 +77,19 @@ export function Past() {
   const { at, end } = one
   const tone = toneOf(whatIs(one))
   const same = whats.filter((what) => toneOf(what) === tone)
+  const twice = end === undefined ? [] : [...log.value.sleeps, ...log.value.feeds].filter((each) => each.kind === one.kind && each.at < end && (each.end ?? now.value) > at)
   const save = async () => {
     const { kind, d, assumed } = one
-    const done = await other({ kind, at, ...(end === undefined ? {} : { end }), d, ...(assumed?.length ? { assumed } : {}) } as NewEntry)
+    const done = await other({ kind, at, ...(end === undefined ? {} : { end }), d, ...(assumed?.length ? { assumed } : {}), ...asChosen(kind) } as NewEntry)
     if (done.ok) shut()
   }
   return (
     <Sheet
-      kind={`entry ${tone}`} title={<Headline parts={headline(one, now.value, local.value)} />}
-      foot={<button class="wide chief" onClick={() => void save()}>{late.save(one, end === undefined ? clockTime(at, local.value) : spanWords(at, end, local.value))}</button>}
+      kind={`entry ${tone}`} title={late.title(one, now.value, local.value)}
+      foot={<button class="wide chief" onClick={() => void save()}>{late.save(one, end === undefined ? clockTime(at, local.value) : spanWords(at, end, local.value), several.value ? nameChosen(one.kind) : '')}</button>}
     >
       <div class="its">
-        <InView />
+        <InView both={canBeBoth(one)} />
         {same.length > 1 && (
           <fieldset class="choice">
             <legend>{diaper.what}</legend>
@@ -100,6 +100,7 @@ export function Past() {
         <div>
           <h3>{late.drag}</h3>
           <Hours one={one} move={(to) => (draft.value = timed(one, to, end && end + to - at))} />
+          {twice.length > 0 && <p class="said" role="status">{late.already(twice, local.value)}</p>}
         </div>
         {end !== undefined && (
           <Ways name={times.took}>
@@ -131,19 +132,23 @@ function Hours({ one, move }: { one: Entry; move: (at: number) => void }) {
   const first = Math.ceil((low + zone.offsetAt(low)) / hour) * hour - zone.offsetAt(low)
   const every = one.kind === 'sleep' ? 3 : 1
   const hours = Array.from({ length: Math.floor((high - first) / hour) + 1 }, (_, i) => first + i * hour).filter((utc) => ((utc + zone.offsetAt(utc)) / hour) % every === 0)
-  const near = [...log.value.sleeps, ...log.value.feeds, ...log.value.diapers].filter((each) => (each.end ?? each.at) > low && each.at < high)
+  const { sleeps, feeds, diapers } = log.value
+  const near = ([['fed', feeds], ['changed', diapers], ['slept', sleeps]] as const).map(([as, all]) => [as, all.filter((each) => (each.end ?? each.at) > low && each.at < high)] as const).filter(([, all]) => all.length)
   return (
-    <Hold
-      scale={[low, high]} step={300} knobs={[{ value: one.at + half, min: low, max: time - half, name: times.when, text: one.end ? spanWords(one.at, last, local.value) : clockTime(one.at, local.value) }]}
-      onMove={(_, value) => put(value)} onDone={() => {}} onTap={put}
-    >
-      {(place) => (
-        <>
-          {hours.map((utc, i) => <i key={utc} class="hour" style={place(utc)}><span>{hourWords(utc, !i)}</span></i>)}
-          {near.map((each) => <i key={each.id} class={`was ${each.kind === 'sleep' ? 'slept' : each.kind === 'diaper' ? 'changed' : 'fed'}`} style={place(each.at, each.end ?? each.at)} />)}
-          <i class={`spell put ${one.end ? '' : 'dot'}`} style={place(one.at, last)} />
-        </>
-      )}
-    </Hold>
+    <>
+      <Hold
+        scale={[low, high]} step={300} knobs={[{ value: one.at + half, min: low, max: time - half, name: times.when, text: one.end ? spanWords(one.at, last, local.value) : clockTime(one.at, local.value) }]}
+        onMove={(_, value) => put(value)} onDone={() => {}} onTap={put}
+      >
+        {(place) => (
+          <>
+            {hours.map((utc, i) => <i key={utc} class="hour" style={place(utc)}><span>{hourWords(utc, !i)}</span></i>)}
+            {near.flatMap(([as, all]) => all.map((each) => <i key={each.id} class={`was ${as}`} style={place(each.at, each.end ?? each.at)} />))}
+            <i class={`spell put ${one.end ? '' : 'dot'}`} style={place(one.at, last)} />
+          </>
+        )}
+      </Hold>
+      {near.length > 0 && <p class="logged" aria-hidden="true">{near.map(([as]) => <span key={as}><i class={`was ${as}`} />{late.marks[as]}</span>)}</p>}
+    </>
   )
 }

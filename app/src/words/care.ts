@@ -2,7 +2,7 @@
 import type { Entry } from '../core/index.ts'
 import type { Measure, Point } from '../screens/care/points.ts'
 import type { Notes } from '../screens/care/sums.ts'
-import { of } from './children.ts'
+import { of, together } from './children.ts'
 import { lengthWords, lower, weight } from './entries.ts'
 import { more, openNames } from './more.ts'
 import { ageAt, clockTime, fullAge, fullDate, long, longDate, many, shortDate, spanWords, when, type Local } from './time.ts'
@@ -54,7 +54,7 @@ export const unnamed = 'Medicine'
 export const logDose = 'Log a dose'
 export const another = 'Other medicine'
 export const whatItWas = 'Medicine name'
-export const howMuch = 'Dose'
+export const howMuch = 'Dose and unit', muchHint = 'mL or mg' // Never an example: somebody could take it for the dose.
 export const reason = 'Reason'
 export const whoGave = 'Given by'
 export const moreAboutIt = (several: boolean) => (several ? 'Add reason and who gave it' : 'Add reason')
@@ -86,10 +86,10 @@ export const mayMiss = (heardAt: number | null, now: number, local: Local) =>
 
 export const temperature = 'Temperature'
 export const howTaken = 'How it was measured'
-export const ways = [['underarm', 'Underarm'], ['ear', 'Ear'], ['forehead', 'Forehead'], ['rectal', 'Rectal'], ['mouth', 'Oral']] as const
+export const ways = [['underarm', 'Underarm'], ['ear', 'Ear'], ['forehead', 'Forehead'], ['rectal', 'Bottom (rectal)'], ['mouth', 'Mouth (oral)']] as const
 export const otherScale = (unit: 'C' | 'F') => `°${unit}. Change to °${unit === 'C' ? 'F' : 'C'}`
-export const range = (low: number, high: number, unit: 'C' | 'F') => `From ${low} to ${high} °${unit}`
-export const changeDigits = 'Edit temperature'
+export const reading = (value: number, unit: 'C' | 'F') => `${value.toFixed(1)}\u00a0°${unit}`
+export const range = (low: number, high: number, unit: 'C' | 'F') => `Enter a temperature from ${low} to ${high}\u00a0°${unit}` // In place of Save
 export const earlier = 'Logged in the last 7 days'
 
 // ---- Growth ----
@@ -111,6 +111,7 @@ export const percentileSaid = (words: string) => `Percentile from your doctor: $
 
 export const sizeOf = (value: number, measure: Measure, local: Local) => (measure === 'weight' ? weight(value, local) : lengthWords(value, local))
 export const upTo = (mm: number, local: Local) => `Up to ${lengthWords(mm, local)}`
+export const lastOf = ({ value, at }: Point, measure: Measure, now: number, local: Local) => `Last: ${whole(sizeOf(value, measure, local))}, ${whole(dateNear(at, now, local))}`
 type Whose = { born: string | null; due: string | null } | undefined
 function oldAt(whose: Whose, at: number, local: Local): string {
   if (!whose?.born) return ''
@@ -219,4 +220,7 @@ export const whereWas = 'Measured'
 // ---- Saving ----
 
 export const save = 'Save'
+// "Save 9 lb 4 oz for Wren and 8 lb 14 oz for Lark"
+export const saveEach = (all: readonly string[]) => `${save} ${together(all)}`
+export const check = (name: string) => `Check what you entered for ${name}` // In place of Save
 export const remove = 'Delete'

@@ -1,12 +1,9 @@
 // Whose it is: a button for each child, and one for both where something can be both's. With one child there's nothing to ask.
-import { useId, useState } from 'preact/hooks'
-import { canBeBoth, giveTo, markOf, nameOfChild, numberInView, several, turnTo } from '../children.ts'
-import { childrenOf, type Child, type Entry } from '../core/index.ts'
-import { isFamilys } from '../day/log.ts'
-import { children, clover, local } from '../state.ts'
-import { andSaved, eachHad, forAll, movedTo, theyTraded, whomToSee, whoseIsIt } from '../words/children.ts'
-import { amount } from '../words/entries.ts'
-import { refused } from '../words/trouble.ts'
+import { useId } from 'preact/hooks'
+import { forAllOfThem, markOf, nameOfChild, numberInView, several, turnTo } from '../children.ts'
+import type { Child } from '../core/index.ts'
+import { children } from '../state.ts'
+import { forAll, whomToSee, whoseIsIt } from '../words/children.ts'
 
 interface WhoseProps {
   value: readonly number[]
@@ -35,27 +32,10 @@ export function Whose({ value, onChange, both = false, title = whoseIsIt, among 
   )
 }
 
-// Turns everything on the page to one of them
-export const InView = ({ among }: { among?: readonly Child[] }) =>
-  <Whose value={[numberInView.value]} onChange={([one]) => turnTo(one!)} title={whomToSee} {...(among ? { among } : {})} />
-
-// In an entry that's there: a tap puts it right, wherever it had gone wrong.
-export function ItsChild({ entry }: { entry: Entry }) {
-  const [words, say] = useState('')
-  const [moved, setMoved] = useState(false)
-  if (!several.value || entry.kind === 'pump') return null
-  const has = isFamilys(entry) ? children.value.map((one) => one.number) : childrenOf(entry)
-  const give = async (child: number[]) => {
-    const { done, traded } = await giveTo(entry, child)
-    const names = child.map(nameOfChild)
-    setMoved(done.ok)
-    say(!done.ok ? refused(done) : traded ? theyTraded(names[0]!, nameOfChild(has[0]!), entry.kind === 'sleep') : movedTo(names))
-  }
-  const each = has.length > 1 && (entry.kind === 'bottle' || entry.kind === 'tube') && entry.d.ml !== undefined ? eachHad(amount(entry.d.ml, local.value)) : ''
-  return (
-    <>
-      <Whose value={has} onChange={(child) => void give(child)} both={canBeBoth(entry)} />
-      <p class="gave" role="status">{moved && clover.entries.value.get(entry.id)?.save === 'saved' ? andSaved(words) : words || each}</p>
-    </>
-  )
-}
+// Turns everything on the page to one of them. With `both`, what's logged there can be both's.
+export const InView = ({ among = children.value, both = false }: { among?: readonly Child[]; both?: boolean }) => (
+  <Whose
+    value={both && forAllOfThem.value ? among.map((one) => one.number) : [numberInView.value]} title={whomToSee} among={among} both={both}
+    onChange={(those) => { forAllOfThem.value = those.length > 1; if (those.length === 1) turnTo(those[0]!) }}
+  />
+)

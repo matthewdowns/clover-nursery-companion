@@ -2,14 +2,15 @@
 import { useEffect, useRef, useState } from 'preact/hooks'
 import { isFeed, type ApiError, type Entry, type Kind, type Outcome, type Receipt } from '../../core/index.ts'
 import { otherSide, sideOf } from '../../day/log.ts'
-import { clover, items, local, may, now } from '../../state.ts'
+import { clover, items, local, may, me, now } from '../../state.ts'
 import { Icon } from '../../ui/icons.tsx'
+import { ItsChild } from '../../ui/its.tsx'
+import { rest as pause } from '../../ui/press.ts'
 import { rest as everything } from '../../ui/rest.ts'
 import { open, shut, swap } from '../../ui/route.ts'
 import { Sheet } from '../../ui/sheet.tsx'
-import { ItsChild } from '../../ui/whose.tsx'
 import { titleInside } from '../../words/entries.ts'
-import { endWords, foot, guessWords, headline, lost, plain, rest, type Part } from '../../words/entry.ts'
+import { endWords, foot, guessWords, headline, lost, plain, rest, times, type Part } from '../../words/entry.ts'
 import { amountAsk } from '../../words/feed.ts'
 import { clockTime } from '../../words/time.ts'
 import { refused } from '../../words/trouble.ts'
@@ -70,6 +71,8 @@ function General({ id, known: { seen, entry: is, why } }: { id: string; known: R
   const [last, setLast] = useState<Receipt>() // The last change made here, to take back
   const [first] = useState(copied.value?.id === id ? copied.value : undefined) // If this one is its copy
   useEffect(() => { copied.value = undefined }, [])
+  const was = useRef<number>(undefined) // As the page found it
+  if (is) was.current ??= Math.max(1, is.rev)
   if (!is) return <Sheet kind="entry" title={lost.title}>{why && <p class="aside">{why}</p>}</Sheet>
 
   const time = now.value
@@ -88,9 +91,14 @@ function General({ id, known: { seen, entry: is, why } }: { id: string; known: R
     return done
   }
   const undo = !seen?.held && last?.before && !last.before.removed && !last.after.removed
-    ? () => void act(clover.undo(last)).then(() => setLast(undefined))
+    ? { does: last.before.running && !last.after.running ? foot.resume(is) : foot.undoChange, act: () => void act(clover.undo(last)).then(() => setLast(undefined)) }
     : undefined
   const edit = (set: Parameters<typeof clover.edit>[1]) => void act(clover.edit(id, set))
+  // What's below moves up, or the button becomes its opposite. A second quick tap would meet that.
+  const once = (e: Event, work: Promise<Outcome>) => {
+    pause(e.currentTarget as Element)
+    void act(work)
+  }
   // A running one that was pulled back has stopped there.
   const keep = (next: Span | undefined) => {
     if (!next) return setDraft(undefined)
@@ -99,38 +107,47 @@ function General({ id, known: { seen, entry: is, why } }: { id: string; known: R
     void act(is.running && !good.running ? clover.stop(id, good.end) : clover.edit(id, setOf(good)))
   }
 
-  const ends = endWords(is, item?.name)
   const guess = guessWords(is, local.value)
   const flows = is.kind === 'bottle' || is.kind === 'tube' // Its line is for how much, not for how long.
   const side = is.kind === 'breast' && is.running ? sideOf(is) : undefined
+  const saved = seen?.save === 'saved' && (last || (is.rev > was.current! && is.editedBy === me.value)) // Also on a page above this one
   return (
     <Sheet
       kind={`entry ${isFeed(is.kind) ? 'fed' : tones[is.kind] ?? ''} ${removed ? 'gone' : ''} ${plain(parts).length > 40 ? 'long' : ''}`}
       title={<Headline parts={parts} type={(of) => (typed[of] && !removed ? () => open(`${typed[of]}/${id}`) : undefined)} />}
-      foot={!is.running || removed ? <button class="wide chief call" onClick={shut}><span>{foot.done}{last && seen?.save === 'saved' && <small>{foot.saved}</small>}</span></button> : (
-        <div class={side ? 'both' : ''}>
-          <button class="wide chief" onClick={() => void act(clover.stop(id))}>{ends}</button>
-          {side && <button class="wide" onClick={() => void act(clover.switchSide(id, otherSide(side)))}>{rest.switch(otherSide(side))}</button>}
-        </div>
+      foot={(
+        <>
+          {wrong && <p class="wrong" role="alert"><Icon name="warning" size={22} />{wrong}</p>}
+          {removed ? (
+            <>
+              <p class="deleted" role="status">{foot.removed}</p>
+              <div class="both"><button class="wide" onClick={() => void act(clover.putBack(id))}>{foot.putBack}</button><button class="wide chief" onClick={shut}>{foot.done}</button></div>
+            </>
+          ) : <button class="wide chief call" onClick={shut}><span>{foot.done}{saved && <small>{foot.saved}</small>}</span></button>}
+        </>
       )}
     >
       {seen?.held && <Apart seen={seen} />}
-      {wrong && <p class="wrong" role="alert"><Icon name="warning" size={22} />{wrong}</p>}
       {first && !removed && (
         <div class="sure" role="status">
           <p>{foot.again(titleInside(is, item?.name), clockTime(is.at, local.value))}</p>
           <button onClick={() => void act(clover.undo(first.receipt)).then((done) => done.ok && swap(`entry/${first.of}`))}>{foot.undo}</button>
         </div>
       )}
-      {removed && <div class="sure" role="status"><p>{foot.removed}</p><button onClick={() => void act(clover.putBack(id))}>{foot.putBack}</button></div>}
       {!removed && guess && (
         <div class="sure"><p>{guess.words}</p><button onClick={() => edit({ assumed: null })}><Icon name="check" size={20} width={2.4} />{guess.yes}</button></div>
       )}
       <div class="its" inert={removed}>
         <ItsChild entry={is} />
         <When entry={entry} edit={edit} />
-        {span && !flows && <Timeline base={spanOf(is, time)!} span={span} entry={is} draft={(next) => setDraft(shown(is, next))} keep={keep} />}
-        {is.running && <Late entry={is} ends={ends} edit={edit} stop={(end) => void act(clover.stop(id, end))} />}
+        {is.running && (
+          <div class="ends">
+            <button class="wide" onClick={(e) => once(e, clover.stop(id))}>{endWords(is, item?.name)}</button>
+            {side && <button class="wide" onClick={(e) => once(e, clover.switchSide(id, otherSide(side)))}>{rest.switch(otherSide(side))}</button>}
+          </div>
+        )}
+        {span && !flows && <div><h3>{times.drag}</h3><Timeline base={spanOf(is, time)!} span={span} entry={is} draft={(next) => setDraft(shown(is, next))} keep={keep} /></div>}
+        {is.running && <Late entry={is} edit={edit} stop={(e, end) => once(e, clover.stop(id, end))} />}
         <Details entry={entry} edit={edit} draft={setDraft} />
       </div>
       <Foot entry={is} seen={seen} act={act} undo={undo} />

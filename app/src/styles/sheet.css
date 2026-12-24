@@ -64,7 +64,7 @@
 .sheet > *, .foot .quiet { animation: rest .4s !important; } /* The second of two quick taps doesn't take what has just come under the finger. */
 @keyframes rest { from, to { pointer-events: none; } }
 .foot > .quiet:only-child { min-height: 58px; } /* As tall as the main button that takes its place */
-@media (min-height: 750px) { [data-time=night] :is(.foot .wide, .foot > .quiet:only-child) { min-height: 70px; } }
+@media (min-height: 750px) { [data-time=night] :is(.foot .wide, .foot > .quiet:only-child, .ends .wide) { min-height: 70px; } }
 
 /* Digits, without the phone's own keyboard, which is bright at night and slow to come */
 .typed { padding: 6px 10px 0; display: flex; align-items: baseline; justify-content: center; gap: .12em; font: var(--figure); letter-spacing: var(--figure-space); font-variant-numeric: proportional-nums; min-height: 1.1em; }
@@ -76,10 +76,13 @@
 /* In rows of about the same length, so that no answer is left alone in the last one */
 .sheet:is(.settings, .letin) .chips { display: block; margin: -4px; text-wrap: balance; }
 .sheet:is(.settings, .letin) .chips > * { margin: 4px; vertical-align: top; }
-.chips.gone { visibility: hidden; } /* Its place stays, so that the number keys below don't move under the thumb. */
-.body > .typed + .chips { gap: 6px; }
-.body > .typed + .chips button { padding-inline: min(12px, 2.2vw); } /* Three amounts stand in one row. */
-@media (max-width: 350px) { .body > .typed + .chips button { padding-inline: 5px; font-size: calc(15 * var(--px)); } }
+@media (max-height: 700px) { .sheet:has(> .body > .lately) > header h2 { font-size: min(calc(27 * var(--px)), 7.6vw); line-height: 1.1; } } /* Two lines at most, so that all the keys stand above Save */
+.lately.gone { visibility: hidden; } /* Its place stays, so that the number keys below don't move under the thumb. */
+.lately legend { padding-bottom: 6px; text-align: center; }
+@media (max-height: 340px) { .lately legend { position: absolute; clip-path: inset(50%); } }
+.lately .chips { gap: 6px; }
+.lately .chips button { padding-inline: min(12px, 2.2vw); } /* Three amounts stand in one row. */
+@media (max-width: 350px) { .lately .chips button { padding-inline: 5px; font-size: calc(15 * var(--px)); } }
 .chips button, .chips label { min-height: 44px; min-width: 56px; padding: 0 16px; display: inline-flex; align-items: center; justify-content: center; border-radius: 22px; background: var(--line); font-weight: 600; font-size: calc(16 * var(--px)); line-height: calc(20 * var(--px)); }
 .sheet .body > .digits-pad { margin-top: 14px; }
 .digits-pad { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--between, 7px); }
