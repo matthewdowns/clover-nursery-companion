@@ -75,7 +75,7 @@ export function CustomSheet({ id }: { id: string }) {
   return (
     <Sheet kind="clock" title={forOne(item.name, several.value ? nameWith(is) : '')} foot={<button class="wide chief" disabled={value === undefined} onClick={() => void save(value!)}>{value === undefined ? note.save : times.save(`${value} ${item.unit ?? ''}`.trim())}</button>}>
       <p class="typed" aria-live="polite">{typed || <span class="none">{is?.d.value ?? before[0] ?? 0}</span>} <small>{item.unit}</small></p>
-      {!typed && before.length > 0 && <div class="chips">{before.map((one) => <button key={one} onClick={() => void save(one)}>{one} {item.unit}</button>)}</div>}
+      {before.length > 0 && <div class={typed ? 'chips gone' : 'chips'}>{before.map((one) => <button key={one} onClick={() => void save(one)}>{one} {item.unit}</button>)}</div>}
       <Pad press={press} point />
     </Sheet>
   )

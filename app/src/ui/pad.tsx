@@ -27,19 +27,22 @@ export function Pad({ press, point = false }: { press: (key: string) => void; po
     window.addEventListener('keydown', down)
     return () => window.removeEventListener('keydown', down)
   }, [press])
-  // A key counts as the thumb lands. Two thumbs that overlap would lose their clicks. A screen reader or a keyboard only clicks.
-  const landed = useRef({ key: '', at: 0 })
+  // A key counts as the thumb lands. Two thumbs that overlap would lose their clicks. A screen reader or a keyboard only
+  // clicks. The click that ends a touch writes nothing, and it can come from another key if the page moved under the thumb.
+  const touched = useRef(-Infinity)
+  useEffect(() => {
+    const up = () => { if (touched.current === Infinity) touched.current = performance.now() }
+    const ends = ['pointerup', 'pointercancel'] as const
+    for (const one of ends) window.addEventListener(one, up)
+    return () => { for (const one of ends) window.removeEventListener(one, up) }
+  }, [])
   const on = (key: string) => ({
     onPointerDown: (e: PointerEvent) => {
       if (e.button) return
-      landed.current = { key, at: performance.now() }
+      touched.current = Infinity
       press(key)
     },
-    onClick: () => {
-      const { key: was, at } = landed.current
-      landed.current = { key: '', at: 0 }
-      if (was !== key || performance.now() - at > 1000) press(key)
-    },
+    onClick: () => { if (performance.now() - touched.current > 400) press(key) },
   })
   return (
     <div class="digits-pad">
