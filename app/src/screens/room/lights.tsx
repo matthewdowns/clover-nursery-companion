@@ -13,7 +13,7 @@ import { usePicture, type Paint } from '../../ui/picture.ts'
 import { open } from '../../ui/route.ts'
 import {
   brightness, flowerName, lampAway, lampFailed, lampSay, levelSay, lightColor, lightsTitle, limitSay, litByFeed, noLights, offIn,
-  offTimes, scene, sceneWords, shortAway, timeSay, waitingFor, warmWords, which, whichWords, type Which,
+  offTimes, scene, sceneWords, shortAway, showThem, timeSay, waitingFor, warmWords, which, whichWords, type Which,
 } from '../../words/room.ts'
 import { breathes } from '../today/picture.tsx'
 import { drawLamp, type Lit } from './glow.ts'
@@ -173,7 +173,7 @@ export const Strip = () => (
 const asked = signal<number | undefined>(undefined)
 
 export function Lamp() {
-  if (!lights.value) return <p class="more" role="status">{flowers.value.length ? note : ''}</p>
+  if (!lights.value) return <p class="more" role="status">{flowers.value.length ? note : showThem}</p>
   const one = shown()
   const to = target()
   const set = (wish: Wish) => wishFor(to, { ...lit(one), ...wish })

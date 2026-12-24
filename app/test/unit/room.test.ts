@@ -9,7 +9,7 @@ import { amber, candle, flowerLight, foreseen, holds, onScreen, warm } from '../
 import { bands, changeIn, marksIn, partsOf, scaleOf, spanAt, valueAt, type Past } from '../../src/screens/room/sums.ts'
 import { feelForWarmth } from '../../src/words/health.ts'
 import {
-  airNow, airSay, bandSay, changedAt, figure, lampSay, limitSay, markSay, neither, readingSay, sinceSay, stretchSay, timeSay,
+  airNow, airSay, bandSay, changedAt, figure, graphSay, lampSay, limitSay, markSay, neither, readingSay, silentSay, sinceSay, stretchSay, timeSay,
 } from '../../src/words/room.ts'
 import type { Local } from '../../src/words/time.ts'
 
@@ -53,11 +53,13 @@ test('it never says that the air is fresh without knowing', () => {
 
 test('a sensor that wakes up, stops or was never there each has its own sentence', () => {
   assert.equal(say({ temperatureC: warming, co2Ppm: warming }).big, 'Air sensor warming up')
-  assert.equal(say({ temperatureC: good(21.6, 500) }).big, '71 °F at 2:51 pm')
-  assert.deepEqual(say({ temperatureC: good(21.6, 3600) }), { big: 'Air sensor not responding' })
+  assert.deepEqual(say({ temperatureC: good(21.6, 500) }), { big: '71 °F at 2:51 pm', more: 'No newer reading yet' })
+  const restart = 'Restart Clover in Settings, under Clover device'
+  assert.deepEqual(say({ temperatureC: good(21.6, 3600) }), { big: 'Air sensor not responding', more: `Last reading 2:00 pm. ${restart}.` })
+  assert.equal(silentSay(-Infinity, now, us).more, restart)
   assert.equal(airNow(heard({ temperatureC: missing, co2Ppm: missing }), now).is, 'never')
   assert.equal(airNow(null, now).is, 'never')
-  assert.equal(neither.big, 'No air sensor or lights connected')
+  assert.deepEqual(neither, { big: 'No air sensor or lights connected', more: 'If your Clover has them, check their plugs inside it' })
 })
 
 test('what Clover said keeps getting older while it can’t be reached', () => {
@@ -75,6 +77,7 @@ test('figures are as exact as their sensor', () => {
 })
 
 test('words around the picture', () => {
+  assert.deepEqual([graphSay('temperatureC', 'day'), graphSay('co2Ppm', 'week')], ['Temperature, last 24 hours', 'CO₂, last 7 days'])
   assert.equal(bandSay('temperatureC', band, us), 'Your range: 68 to 72\u00a0°F')
   assert.equal(bandSay('temperatureC', band, uk), 'Your range: 20 to 22.2\u00a0°C')
   assert.equal(bandSay('temperatureC', band, us, false), 'Suggested: 68 to 72\u00a0°F')
@@ -165,22 +168,22 @@ const lights = (left: Flower, right?: Flower, limitedBy: Lights['limitedBy'] = n
 
 test('the title is what the flowers are set to', () => {
   assert.equal(lampSay({ left: off, right: off }), 'Both off')
-  assert.equal(lampSay({ left: flower(), right: flower() }), 'Both at 40%')
-  assert.equal(lampSay({ left: flower({ scene: 'night', level: 16 }), right: flower({ scene: 'night', level: 16 }) }), 'Night light at 16%')
-  assert.equal(lampSay({ left: flower(), right: off }), 'Left 40%, right off')
-  assert.deepEqual([lampSay({ left: off }), lampSay({ left: flower() })], ['Off', 'On at 40%'])
+  assert.equal(lampSay({ left: flower(), right: flower() }), 'Both at 40% brightness')
+  assert.equal(lampSay({ left: flower({ scene: 'night', level: 16 }), right: flower({ scene: 'night', level: 16 }) }), 'Night light at 16% brightness')
+  assert.equal(lampSay({ left: flower(), right: off }), 'Left at 40% brightness, right off')
+  assert.deepEqual([lampSay({ left: off }), lampSay({ left: flower() })], ['Off', 'On at 40% brightness'])
   assert.deepEqual([15, 60].map(timeSay), ['15 min', '1 h'])
 })
 
 test('it says why a flower shows less than it’s set to, and nothing when it doesn’t', () => {
   assert.equal(limitSay(lights(flower(), flower())), '')
-  assert.equal(limitSay(lights(flower({ showing: 18 }), off, 'night')), 'Dimmed to 18% for quiet hours')
-  assert.equal(limitSay(lights(flower({ level: 100, showing: 73 }), undefined, 'cap')), 'Maximum brightness')
-  assert.equal(limitSay(lights(flower({ level: 100, showing: 60 }), undefined, 'supply')), 'Limited by the charger')
+  assert.equal(limitSay(lights(flower({ showing: 18 }), off, 'night')), 'Dimmed to 18% for a dark room or quiet hours')
+  assert.equal(limitSay(lights(flower({ level: 100, showing: 73 }), undefined, 'cap')), 'Kept at 73% by Clover’s power limit')
+  assert.equal(limitSay(lights(flower({ level: 100, showing: 60 }), undefined, 'supply')), 'Dimmed to 60%, because the charger is weak')
   assert.equal(limitSay(lights(off, off, 'night')), '')
-  assert.equal(limitSay(lights(flower({ why: 'feeding', showing: 5 }), off)), 'Left on during the feed')
-  assert.equal(limitSay(lights(off, flower({ why: 'feeding', showing: 5 }))), 'Right on during the feed')
-  assert.equal(limitSay(lights(flower({ why: 'feeding' }), flower({ why: 'feeding' }))), 'Both on during the feed')
+  assert.equal(limitSay(lights(flower({ why: 'feeding', showing: 5 }), off)), 'The left light is on for this feed')
+  assert.equal(limitSay(lights(off, flower({ why: 'feeding', showing: 5 }))), 'The right light is on for this feed')
+  assert.equal(limitSay(lights(flower({ why: 'feeding' }), flower({ why: 'feeding' }))), 'Both lights are on for this feed')
 })
 
 test('the screen shows a wish as Clover will', () => {

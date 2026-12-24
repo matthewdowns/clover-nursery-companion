@@ -51,12 +51,13 @@
 [data-look=blocks] .aircurve { color: var(--receipt-ink); }
 [data-time=night] .aircurve { color: var(--sheet-soft); }
 
-.below { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; margin-top: 6px; }
-.below p { flex: 1 1 calc(96 * var(--px)); text-wrap: balance; padding: 4px 0 4px 10px; font-size: calc(15 * var(--px)); line-height: calc(20 * var(--px)); color: var(--sheet-soft); }
+.below { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; margin-top: 6px; }
+.graphname { padding: 10px 10px 4px; font-size: calc(15 * var(--px)); line-height: calc(20 * var(--px)); color: var(--sheet-soft); }
+.graphname b { display: block; font-weight: 600; color: var(--sheet-ink); }
 .below .quiet, .below .chips label { margin: 0; padding: 6px 12px; min-width: 44px; background: none; font-size: calc(15 * var(--px)); line-height: calc(20 * var(--px)); color: var(--sheet-ink); }
 .below .chips { gap: 0; }
 .below .chips label:has(:checked) { background: var(--line); }
-.always { padding: 8px 10px 0; font-size: calc(15 * var(--px)); line-height: calc(21 * var(--px)); color: var(--sheet-soft); text-wrap: balance; }
+:is(.sheet, .aired) .always { padding: 8px 10px 0; font-size: calc(15 * var(--px)); line-height: calc(21 * var(--px)); color: var(--sheet-soft); text-wrap: balance; }
 
 /* The same as a list */
 .sheet.airlist > .body { container-type: inline-size; font-size: calc(17 * var(--px)); line-height: calc(23 * var(--px)); }
@@ -92,10 +93,11 @@
 .sheet.lights { height: calc(100% - var(--top) - 16px); max-height: 820px; overflow: clip; color: var(--sheet-ink); }
 [data-time=evening] > .over .sheet.lights .shut { background: rgb(255 255 255 / .13); }
 .sheet.lights:not(:has(.hung)) { height: auto; }
+.sheet.lights .more { padding: 0 10px 10px; text-wrap: balance; }
 .sheet.lights > .body { flex: 1; display: flex; padding-top: 0; }
 [data-time=night] .lamps { --knob: var(--sheet-ink); }
 .lamps { --focus: var(--sheet-ink); flex: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column; }
-.lamps .note { flex: none; min-height: calc(26 * var(--px)); padding: 0 10px 6px; font-size: calc(15 * var(--px)); line-height: calc(20 * var(--px)); color: var(--sheet-ink); }
+.lamps .note { text-wrap: balance; flex: none; min-height: calc(26 * var(--px)); padding: 0 10px 6px; font-size: calc(15 * var(--px)); line-height: calc(20 * var(--px)); color: var(--sheet-ink); }
 .hung { flex: 1 0 150px; display: flex; gap: 5px; margin: 0 -9px; }
 .hung canvas { position: absolute; left: 0; top: 0; width: 100%; height: 100%; z-index: -1; }
 .bud { flex: 1; touch-action: none; border-radius: 34px; }
@@ -125,7 +127,7 @@
 @container (width < 340px) {
   .lamps .scenes .chips { gap: 0; }
   .lamps .scenes label { padding: 0 6px; min-width: 44px; font-size: calc(15 * var(--px)); }
-  .lamps .hues label { min-width: 48px; }
+  .lamps .hues label { min-width: 48px; max-width: 54px; text-align: center; }
   .lamps .offin label { padding: 0 9px; }
 }
 .offin { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px; }

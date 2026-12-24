@@ -1,10 +1,9 @@
 // The air: one sentence, three figures, and the last day of whichever is picked
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks'
 import { children, expecting, family, local, now } from '../../state.ts'
-import { Icon } from '../../ui/icons.tsx'
 import { Choice } from '../../ui/kit.tsx'
 import { open } from '../../ui/route.ts'
-import { asList, bandSay, longer, measures, measureWords, noHistory, noReading, notDetected, ranges, rangeWords, waking } from '../../words/room.ts'
+import { asList, bandSay, graphSay, longer, measures, measureWords, noHistory, noReading, notDetected, ranges, rangeWords, waking } from '../../words/room.ts'
 import { feelForWarmth } from '../../words/health.ts'
 import { Graph } from './graph.tsx'
 import { ask, failed, pasts } from './history.ts'
@@ -43,10 +42,14 @@ export function Air() {
           )
         })}
       </fieldset>
-      {gone ? <p class="always">{noHistory(reached.value)}</p> : <Graph />}
+      {gone ? <p class="always">{noHistory(reached.value)}</p> : (
+        <>
+          <p class="graphname"><b>{graphSay(picked.value, range.value)}</b> {bandSay(picked.value, bands(family.value.room)[picked.value], local.value, family.value.own)}</p>
+          <Graph />
+        </>
+      )}
       <div class="below" ref={row}>
-        {!gone && <p>{bandSay(picked.value, bands(family.value.room)[picked.value], local.value, family.value.own)}</p>}
-        {!gone && <button class="quiet" aria-label={asList} onClick={() => open('air')}><Icon name="days" size={22} /></button>}
+        {!gone && <button class="quiet" onClick={() => open('air')}>{asList}</button>}
         {isLong ? (
           <Choice
             options={ranges.map((value) => ({ value, name: rangeWords[value] }))} value={range.value}

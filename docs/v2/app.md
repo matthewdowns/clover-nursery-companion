@@ -597,16 +597,16 @@ In the last half hour the slot says "Access ends at 6:00 pm". They can't see the
    | Sure of the temperature, but not of the CO₂ | "71 °F". It never says "fresh" without knowing | |
    | `reduced` | "Fresh air / About 71 °F" | "Readings may be less accurate right now" |
    | `warming` | "Air sensor warming up" | "This takes less than a minute" |
-   | Older than 2 minutes | "71 °F at 2:51 pm" | |
-   | No reading for 30 minutes | "Air sensor not responding" | |
+   | Older than 2 minutes | "71 °F at 2:51 pm" | "No newer reading yet" |
+   | No reading for 30 minutes | "Air sensor not responding" | "Last reading 1:09 pm. Restart Clover in Settings, under Clover device." |
    | Clover is offline | "Clover is offline" | "Last reading: 71 °F at 1:25 pm" |
-   | Built without the sensor | The sheet is the lights. Without those either, it's "No air sensor or lights connected" | |
+   | Built without the sensor | The sheet is the lights. Without those either, it's "No air sensor or lights connected" | "If your Clover has them, check their plugs inside it" |
 
 2. **Now:** temperature, humidity and CO₂ as three figures.
-3. **The last day:** one graph at a time, 180 px tall, chosen by those three figures. It opens with the temperature, or with the CO₂ when the room is stuffy. The family's band is a quiet tint. Missing data is a gap, never a line drawn across. On a short screen the graph gives way before the words do.
+3. **The last day:** one graph at a time, 180 px tall, chosen by those three figures, with its name and what it's compared with above it: "Temperature, last 24 hours" and "Your range: 68 to 72 °F". It opens with the temperature, or with the CO₂ when the room is stuffy. The family's band is a quiet tint. Missing data is a gap, never a line drawn across. On a short screen the graph gives way before the words do.
    - **Each look draws it as its own thing,** from the same numbers at the same places. Hills has a land under the sky of every hour, with the three days before as the ridges behind it. Bloom has an edge cut into the sheet's own paper, with the wall in that hour's light behind it. Blocks has a block for each hour, from its lowest to its highest. At night, all of them are embers.
    - **A finger reads along it,** and so do a mouse and the arrow keys. The time stands above the finger, the three figures show what was read then, and the title steps back. When the finger lifts, the marker goes home to now.
-   - **Week and year** sit behind *More time*. The year starts with Clover's first day, but at least four weeks ago, so it's never an empty picture. All three have a list behind one button.
+   - **Week and year** sit behind *Show week*. The year starts with Clover's first day, but at least four weeks ago, so it's never an empty picture. *Show list* has the same as a table, for each of the three.
 4. **The lights,** always in sight at the foot: both flowers as they are now. A tap or a drag works there too, and the rest of the strip opens their own sheet.
 5. Always there: "Clover doesn't detect smoke, carbon monoxide or gas". It's in sight on a 390×664 screen in every state above, and a short scroll away at 320×568. Without the sensor there's nothing about the air here, so this isn't here either. [Setup](#setup-and-joining) has said it.
 
@@ -618,18 +618,18 @@ In the last half hour the slot says "Access ends at 6:00 pm". They can't see the
 
 ### Light controls
 
-The lights have a sheet of their own, because a drag on a flower and a sheet that scrolls would fight. Below its title is what they're set to: "Both at 40%", "Left 40%, right off", "Night light at 16%". It's dusk around them at any hour, so their light can be seen, and dark at night.
+The lights have a sheet of their own, because a drag on a flower and a sheet that scrolls would fight. Below its title is what they're set to: "Both at 40% brightness", "Left at 40% brightness, right off", "Night light at 16% brightness". It's dusk around them at any hour, so their light can be seen, and dark at night.
 
 - Two flowers drawn large, in the colour and at the brightness of the real ones. While one is off, it's in its parent's own colour. Drag up and down on one for brightness, or tap to switch it. A slider beneath does the same for keyboards and screen readers. *Both* is the default, unless they're set differently already. A build with one plate shows one flower.
 - **Each look lights them as its own thing.** In Hills they're lanterns above a dark ridge, and the brighter they are, the fewer stars there are. In Bloom they're lit paper in front of the wall. In Blocks they fill with light from the bottom, up to their level.
-- "Mode" is the scene: *Off*, *Night light* (`night`), *Steady* or *Breathing*. While they breathe on the wall they breathe on screen too, except at night. Colour is candle, honey or amber, or a parent's own, each with its name. No colour wheel.
+- "Mode" is the scene: *Off*, *Night light* (`night`), *Steady* or *Slow fade* (`breathing`), which isn't called breathing because that means something else beside a baby. While they fade on the wall they fade on screen too, except at night. Colour is candle, honey or amber, or a parent's own, each with its name. No colour wheel.
 - "Turn off in" has *15 min*, *30 min* and *1 hour*. The chosen one counts down, and a second tap cancels it.
-- When `limitedBy` is `night`, it says "Dimmed to 18% for quiet hours", with the level the flower really comes to (`showing`). For `cap` it's "Maximum brightness", and for `supply` "Limited by the charger". When a feed turned a flower on, it's "Right on during the feed".
+- When `limitedBy` is `night`, it says "Dimmed to 18% for a dark room or quiet hours", with the level the flower really comes to (`showing`). For `cap` it's "Kept at 73% by Clover's power limit", and for `supply` "Dimmed to 60%, because the charger is weak". When a feed turned a flower on, it's "The right light is on for this feed".
 - The screen changes at once, then settles on what Clover reports. If they differ, Clover is right.
   - While a finger is on a flower, only the finger moves it. What the other phone does shows when it lifts.
   - One request at a time, with 150 ms of rest after each answer, and only the newest wish is sent. What Clover pushed in the meantime may be from before, so it's asked again once everything is quiet.
-  - After 1.5 s it says "Connecting to Clover…". If it fails, the flower goes back and "Couldn't change the lights" shows for 6 s. A light isn't an entry, so nothing waits to be sent later.
-  - While Clover is offline, the controls are off and it says "Clover is offline".
+  - After 1.5 s it says "Connecting to Clover…". If it fails, the flower goes back and "The lights didn't change. Try again." shows for 6 s. A light isn't an entry, so nothing waits to be sent later.
+  - While Clover is offline, the controls are off and it says "Clover is offline. You can change the lights when it's back online."
 
 **What the flowers do by themselves:**
 
