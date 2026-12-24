@@ -1,15 +1,17 @@
 // Quiet hours, and what the flowers do by themselves
 import { useState } from 'preact/hooks'
 import { civil } from '../../core/index.ts'
-import { clover, family, flowers, local, now, quiet } from '../../state.ts'
+import { breastfeeds, clover, family, flowers, local, now, quiet } from '../../state.ts'
 import { Toggle } from '../../ui/kit.tsx'
 import { rest } from '../../ui/press.ts'
 import { open } from '../../ui/route.ts'
 import { Sheet } from '../../ui/sheet.tsx'
 import { Strip } from '../../ui/strip.tsx'
+import { glowWhy } from '../../words/join.ts'
 import { itself, lights as words, needsClover, pages, quietWhy } from '../../words/settings.ts'
 import { lampSay } from '../../words/room.ts'
 import { hourSay } from '../../words/time.ts'
+import { allAsSeen } from '../room/light.ts'
 import { reached } from '../room/reading.ts'
 import { set, settings, share } from './keep.ts'
 import { Blank, Kept, Line } from './line.tsx'
@@ -63,9 +65,9 @@ export function Lights() {
             {from !== to && <Toggle name={words.night} note={words.nightWhy} on={nightLight === 'on'} onChange={(on) => void set('night', { nightLight: on ? 'on' : 'off' })} />}
             {from !== to && nightLight === 'on' && <Level value={nightLightLevel} />}
             <Kept of="night" />
-            <Toggle name={words.glow} note={words.glowWhy} on={feedingGlow === 'on'} onChange={(on) => void set('glow', { feedingGlow: on ? 'on' : 'off' })} />
+            {(breastfeeds.value || feedingGlow === 'on') && <Toggle name={words.glow} note={glowWhy} on={feedingGlow === 'on'} onChange={(on) => void set('glow', { feedingGlow: on ? 'on' : 'off' })} />}
             <Kept of="glow" />
-            {heard?.lights && reached.value && <Line name={words.now} note={words.nowWhy} onClick={() => open('lights')}>{lampSay(heard.lights.flowers)}</Line>}
+            {heard?.lights && reached.value && <Line name={words.now} note={words.nowWhy} onClick={() => open('lights')}>{lampSay(allAsSeen(heard.lights.flowers))}</Line>}
           </section>
         )}
       </fieldset>

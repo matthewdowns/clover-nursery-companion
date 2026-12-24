@@ -117,11 +117,12 @@ export const number = 'Phone number'
 export const keep = 'Save'
 
 export const shouldGlow = 'Light during feeds'
-export const glowWhy = 'When you feed on the left, the left light turns on, dim and orange. For a bottle, both do.'
+export const glowWhy = 'While you breastfeed, the light on that side is on, dim and orange. It goes off when the feed ends.'
 export const glowFailed = 'Not saved. The Clover box didn’t respond. Try again.'
 export const yesGlow = 'Use the light'
 export const stayDark = 'Not now'
 export const showMe = 'Show it on the box'
+export const wasShown = 'The lights on the box turned on for 5 seconds'
 
 export const truths = 'Before you start'
 export const theTruths: [truth: string, more: string][] = [

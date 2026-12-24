@@ -3,10 +3,10 @@ import { useState } from 'preact/hooks'
 import { ApiError } from '../../core/index.ts'
 import { clover } from '../../state.ts'
 import { Lamp } from '../../ui/flowers.tsx'
-import { begin, glowFailed, glowWhy, shouldGlow, showMe, stayDark, theTruths, truths, yesGlow } from '../../words/join.ts'
+import { begin, glowFailed, glowWhy, shouldGlow, showMe, stayDark, theTruths, truths, wasShown, yesGlow } from '../../words/join.ts'
 import { Ask } from './ask.tsx'
 import type { Step } from './me.tsx'
-import { light } from './save.ts'
+import { light, lit } from './save.ts'
 
 export function Glow({ done }: Step) {
   const [shown, setShown] = useState(0)
@@ -27,16 +27,17 @@ export function Glow({ done }: Step) {
   }
   const show = () => {
     setShown(shown + 1)
-    light('amber', { flower: 'both', level: 25, seconds: 5, after: 0 })
+    lit.value = false
+    light('amber', { flower: 'both', level: 25, seconds: 5, after: 0, atNight: true })
   }
   return (
     <Ask
       title={shouldGlow} why={glowWhy}
-      answers={<div class="pick"><button class="main" aria-busy={busy} onClick={() => void save('on')}>{yesGlow}</button><button class="main" onClick={done}>{stayDark}</button></div>}
+      answers={<div class="pick"><button class="main" aria-busy={busy} onClick={() => void save('on')}>{yesGlow}</button><button class="main" onClick={() => (clover.state.value.settings?.feedingGlow === 'on' ? void save('off') : done())}>{stayDark}</button></div>}
     >
       <div class="body">
         <button class="wall" onClick={show} data-flower="amber" key={shown} data-shown={shown > 0}><Lamp shape="round" /><Lamp shape="pointed" /><span class="other">{showMe}</span></button>
-        <p class="aside" role="status">{failed && glowFailed}</p>
+        <p class="aside" role="status">{failed ? glowFailed : shown > 0 && lit.value && wasShown}</p>
       </div>
     </Ask>
   )

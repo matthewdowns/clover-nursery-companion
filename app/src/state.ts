@@ -114,6 +114,8 @@ export const lampless = computed(() => {
   return !!has && !Object.keys(has).length
 })
 export const wall = computed(() => family.value.flowers && !lampless.value)
+// A bottle or a tube feed is one tap here, so it has no light.
+export const breastfeeds = computed(() => family.value.feeds !== 'bottle' && family.value.feeds !== 'tube')
 
 // This Clover was built without its air sensor.
 export const unmeasured = computed(() => {

@@ -1,5 +1,5 @@
 // What the room's sheets say: the air, its history, and the lights
-import { civil, type Flower, type FlowerName, type Lights, type Now } from '../core/index.ts'
+import { civil, type Flower, type FlowerColour, type FlowerName, type Lights, type Now } from '../core/index.ts'
 import { of } from './children.ts'
 import { upper } from './entries.ts'
 import { clockTime, hourSay, inWords, long, shortDate, weekday, when, type Local, type Piece } from './time.ts'
@@ -49,6 +49,7 @@ const restart = 'Restart the box in Settings, under Clover box'
 export const silentSay = (at: number, now: number, local: Local): AirSay =>
   ({ big: 'Air sensor not responding', more: at > 0 ? `Last reading ${when(at, now, local)}. ${restart}.` : restart })
 export const neither: AirSay = { big: 'No air sensor or lights connected', more: 'If your Clover box has them, check their plugs inside it' }
+export const noSensor: AirSay = { big: 'No air sensor connected', more: 'If your Clover box has one, check its plug inside it' }
 const unreached = 'The Clover box is offline'
 
 // The one sentence that answers how the room is. `reached` is whether this phone can hear Clover at all.
@@ -109,9 +110,12 @@ export function markSay(utc: number, range: Range, local: Local): string {
   return hourSay(hour * 60 + minute, local)
 }
 // Which hour, day or four weeks a line of the list is about
-export const stretchSay = (from: number, to: number, range: Range, local: Local) =>
-  (markSay(from, range, local) + (range === 'day' ? '' : range === 'week' ? ` ${civil(from, local.zone).day}` : ` to ${shortDate(to - 1, local)}`))
+// A day is named by its middle. Where the clocks change in between, it doesn't start at midnight here.
+export function stretchSay(from: number, to: number, range: Range, local: Local): string {
+  const [first, last] = range === 'day' ? [from, to] : [from + 43200, to - 43200]
+  return (markSay(first, range, local) + (range === 'day' ? '' : range === 'week' ? ` ${civil(first, local.zone).day}` : ` to ${shortDate(last, local)}`))
     .replace(/ (?!to)/g, '\u00a0') // It breaks before "to", and nowhere else.
+}
 export const onAverage: Record<Range, string> = { day: 'Hourly average', week: 'Daily average', year: '4-week average' }
 export const noneYet = 'No readings yet'
 export const lastHeard = (utc: number, now: number, local: Local) => `Last reading ${when(utc, now, local)}`
@@ -122,17 +126,19 @@ export const readingSay = (at: string, value: Piece | undefined) => `${value ? i
 
 export const noLights = 'No lights connected'
 export const showThem = 'If your Clover box has lights, show them in Settings, under Quiet hours'
-export const lightsTitle = 'Lights'
+export const lightsTitle = 'Clover box lights'
+export const lightsHere = 'Lights' // Below what the room is like
 export type Which = FlowerName | 'both'
 export const whichWords: Record<Which, string> = { left: 'Left', both: 'Both', right: 'Right' }
 export const flowerName = (name: FlowerName, only: boolean) => (only ? 'Light' : `${whichWords[name]} light`)
-export const which = 'Light'
+export const which = 'Change'
 export const brightness = 'Brightness'
 export const scene = 'Mode'
-export const sceneWords: Record<Flower['scene'], string> = { off: 'Off', night: 'Night light', steady: 'Steady', breathing: 'Slow fade' }
+export const sceneWords: Record<Flower['scene'], string> = { off: 'Off', steady: 'On', night: 'Night light', breathing: 'Fade in and out' }
 export const lightColor = 'Color'
 export const warmWords = { candle: 'Warm white', honey: 'Light amber', amber: 'Amber' }
 export const theirColor = (name: string) => `${of(name)} color`
+export const plainColor: Record<FlowerColour, string> = { marigold: 'Orange', peony: 'Pink', iris: 'Purple', cornflower: 'Blue', buttercup: 'Yellow', sage: 'Green' }
 export const offIn = 'Turn off in'
 export const offTimes = [15, 30, 60] as const
 export const timeSay = (minutes: number) => (minutes === 60 ? '1 h' : long(minutes))
@@ -146,10 +152,12 @@ const isAt = (one: Flower) => (one.scene === 'off' ? 'off' : `at ${percent(one.s
 export function lampSay({ left, right }: Lights['flowers']): string {
   if (right && (left.scene !== right.scene || levelSay(left) !== levelSay(right))) return `Left ${isAt(left)}, right ${isAt(right)}`
   if (left.scene === 'off') return right ? 'Both off' : sceneWords.off
-  return `${left.scene === 'steady' ? (right ? 'Both' : 'On') : sceneWords[left.scene]} ${isAt(left)}`
+  return left.scene === 'breathing' ? `${right ? 'Both fading' : 'Fading'} in and out, up to ${isAt(left).slice(3)}` : `${left.scene === 'steady' ? (right ? 'Both on' : 'On') : sceneWords[left.scene]} ${isAt(left)}`
 }
 
-// What a feed has put on. It's set to something else, such as off.
+export const untilOff = (two: boolean) => (two ? 'until you turn them off' : 'until you turn it off')
+
+// What a feed has put on. It's set to off.
 export function litByFeed({ left, right }: Lights['flowers']): string {
   const [isLeft, isRight] = [left.why === 'feeding', right?.why === 'feeding']
   if (!isLeft && !isRight) return ''
@@ -164,10 +172,12 @@ export function limitSay({ flowers, limitedBy }: Lights, ends?: string): string 
   const [left, right = left] = [flowers.left, flowers.right]
   if (!limitedBy || ![left, right].some((one) => one.scene !== 'off' && one.showing && one.showing < one.level)) return ''
   const set = left.scene === right.scene && left.level === right.level ? percent(left.level) : 'brighter'
-  if (limitedBy === 'night') return ends ? `${set} after quiet hours end at ${ends}` : `${set} when the room isn’t dark`
+  if (limitedBy === 'night') return ends ? `${set} after quiet hours end at ${ends}, if the room isn’t dark then` : `${set} when the room isn’t dark`
   return `not ${set}, because ${limitedBy === 'cap' ? 'of the Clover box’s power limit' : 'the charger is weak'}`
 }
-export const everyNight = 'Settings can turn it on every night'
+export const byItself = (two: boolean) => (two ? 'They turn on by themselves during feeds.' : 'It turns on by itself during feeds.')
+export const duringFeeds = { off: 'for this feed', once: 'Turn off for this feed', always: 'Turn off for all feeds', isOff: 'Turned off for all feeds. You can turn it on again in Settings.' }
+export const everyNight = 'To have it on every night, go to Settings'
 export const waitingFor = 'Connecting to the Clover box…'
 export const lampAway = 'The Clover box is offline. You can change the lights when it’s back online.'
 export const shortAway = 'Offline'

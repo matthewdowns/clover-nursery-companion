@@ -173,8 +173,8 @@ export const buttonWords = {
   title: 'Connect the box to new Wi-Fi', why: 'After a move, or when the name or password of your Wi-Fi has changed, the box can’t connect by itself. Your entries stay on it. Plug it in, then:',
   steps: [
     'Loosen the small screw underneath, left of the cable. The base slides down.',
-    'Hold the BOOT pad for 10\u00a0seconds.',
-    'Release it when the light turns blue.',
+    'Hold the BOOT pad for 10\u00a0seconds. One light turns blue first: keep holding.',
+    'Release it when both lights are blue.',
   ],
   then: 'On this phone, open the Wi-Fi settings and connect to Clover’s own network. Its name and password are on the printed setup card. If you don’t have it, ask the person who built the box. The setup page opens by itself. If\u00a0it\u00a0doesn’t:',
   same: 'Then connect your phones to the same Wi-Fi as the box',

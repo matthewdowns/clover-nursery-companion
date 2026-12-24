@@ -1,5 +1,5 @@
 // The light of the real flowers: its colours, how they look on a screen, and what Clover makes of a wish
-import type { Flower, FlowerColour, LightsWish } from '../../core/index.ts'
+import type { Flower, FlowerColour, Lights, LightsWish } from '../../core/index.ts'
 
 type Light = Flower['colour'] // Red, green, blue, and a warm white
 
@@ -46,6 +46,13 @@ export function foreseen(flower: Flower, { scene = flower.scene, colour, level, 
   if (offInMinutes !== undefined) next.offInSeconds = offInMinutes === null ? null : offInMinutes * 60
   return scene === 'off' ? { ...next, offInSeconds: null, showing: 0 } : { ...next, showing: Math.min(next.level, most) }
 }
+
+// Clover lights a flower for a feed whenever it's off. So one that stays dark for this feed has a light that's too weak to
+// see. As the night light, it keeps the flower's own colour. The app calls it off, which it is for everyone in the room.
+export const unseen = { scene: 'night', colour: [1, 0, 0, 0], level: 10 } as const satisfies Wish
+export const isUnseen = ({ scene, colour }: Flower) => scene === unseen.scene && sameLight(colour, unseen.colour)
+export const asSeen = (flower: Flower, own: Look = { colour: amber, level: 40 }): Flower => (isUnseen(flower) ? { ...flower, ...own, scene: 'off', offInSeconds: null, showing: 0 } : flower)
+export const allAsSeen = ({ left, right }: Lights['flowers']): Lights['flowers'] => ({ left: asSeen(left), ...(right && { right: asSeen(right) }) })
 
 // Whether it's like that already, as far as this phone can tell. A finger asks for the same thing many times.
 export const holds = (flower: Flower | undefined, { scene, colour, level, offInMinutes }: Wish) =>

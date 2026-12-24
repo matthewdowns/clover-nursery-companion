@@ -7,10 +7,10 @@ import { demo, visit } from './demo.ts'
 
 const phone = { look: 'hills', width: 390, height: 844 } as const
 
-async function open(page: Page, at: string) {
+async function open(page: Page, at: string, state = 'usual') {
   page.setDefaultTimeout(5000)
   await page.goto('about:blank')
-  await page.goto(`${demo}?at=${at}`)
+  await page.goto(`${demo}?at=${at}&state=${state}`)
   await page.waitForFunction(() => document.querySelector('.app')?.firstElementChild)
   await page.evaluate(() => (window.demo as Demo).ready)
 }
@@ -79,7 +79,44 @@ describe('Room', { concurrency: 4 }, () => {
     await sheet.getByRole('button', { name: 'Left light' }).tap()
     await sheet.getByText(/^Night light at \d+% brightness/).waitFor()
     assert.deepEqual([before.replace(/\s/, ' '), await marked()], ['Warm white', before])
-    await sheet.getByText('Slow fade', { exact: true }).tap()
-    await sheet.getByText(/^Slow fade at 2\d% brightness, 40% after quiet hours end at 6:30\sam$/).waitFor()
+    await sheet.getByText('Fade in and out', { exact: true }).tap()
+    await sheet.getByText(/^Both fading in and out, up to 2\d% brightness, 40% after quiet hours end at 6:30\sam, if the room isn’t dark then$/).waitFor()
+  }))
+
+  test('a light that a feed turned on can be turned off, for this feed or for all of them, and the next feed has it again', () => visit(phone, async (page) => {
+    await open(page, '2026-12-22T14:20', 'feeding')
+    await page.evaluate(() => { location.hash = '#/lights' })
+    const sheet = page.locator('dialog[open]').last()
+    const says = (words: string | RegExp) => sheet.locator('.note').filter({ hasText: words }).waitFor()
+    // `unseen` is one that's too weak to be seen.
+    const are = (what: 'on' | 'unseen' | 'off') => page.waitForFunction(async (what) => {
+      const { left, right } = (await (window.demo as Demo).clover.api.lights()).flowers
+      return [left, right!].every(({ scene, showing }) => (showing ? 'on' : scene === 'off' ? 'off' : 'unseen') === what)
+    }, what)
+    await says('The left light is on for this feed. It turns on by itself during feeds.')
+    // Also the switch that says Off turns it off, and it doesn't come back as the light for the feed.
+    for (const off of [() => sheet.getByRole('button', { name: 'Turn off for this feed' }).tap(), () => sheet.getByText('Off', { exact: true }).tap()]) {
+      await off()
+      await says(/^Both off for this feed$/)
+      await are('unseen')
+      await sheet.getByText('On', { exact: true }).tap()
+      await says(/^Both on at 40% brightness until you turn them off$/)
+      await are('on')
+    }
+    await sheet.getByRole('button', { name: 'Left light' }).tap()
+    await says(/^Both off for this feed$/)
+    await page.evaluate(async () => {
+      const { clover } = window.demo as Demo
+      await clover.stop(clover.running.value[0]!.entry.id)
+    })
+    await says(/^Both off$/)
+    await page.waitForTimeout(3000)
+    await are('off')
+
+    await open(page, '2026-12-22T14:20', 'feeding')
+    await page.evaluate(() => { location.hash = '#/lights' })
+    await sheet.getByRole('button', { name: 'Turn off for all feeds' }).tap()
+    await says('Turned off for all feeds. You can turn it on again in Settings.')
+    await are('off')
   }))
 })

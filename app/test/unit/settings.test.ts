@@ -90,9 +90,9 @@ test('an hour is short when it can be', () => {
   assert.equal(quietSay(1140, 420, uk), 'Quiet hours 19:00 to 07:00')
   assert.equal(quietSay(1140, 1140, us), 'Quiet hours off')
   assert.deepEqual([[true, true], [true, false], [false, true], [false, false]].map(([flowers, sees]) => quietWhy(flowers!, sees!)), [
-    'During these hours, the lights are dimmed but not turned off, and the app is in night mode once the room is dark',
-    'During these hours, the lights are dimmed but not turned off, and the app is in night mode',
-    'During these hours, the app is in night mode once the room is dark', 'During these hours, the app is in night mode',
+    'During these hours, lights that are on get dimmer, but don’t go off. The app goes into night mode when the room is dark.',
+    'During these hours, lights that are on get dimmer, but don’t go off. The app goes into night mode.',
+    'During these hours, the app goes into night mode when the room is dark', 'During these hours, the app goes into night mode',
   ])
 })
 

@@ -180,12 +180,12 @@ export function nightWhy(from: number, to: number, sees: boolean, local: Pick<Lo
 
 // ---- Lights and quiet hours ----
 
-export const quietWhy = (flowers: boolean, sees: boolean) => `During these hours, ${flowers ? 'the lights are dimmed but not turned off, and ' : ''}the app is in night mode${sees ? ' once the room is dark' : ''}`
+export const quietWhy = (flowers: boolean, sees: boolean) => `During these hours, ${flowers ? 'lights that are on get dimmer, but don’t go off. The' : 'the'} app goes into night mode${sees ? ' when the room is dark' : ''}${flowers ? '.' : ''}`
 export const lights = {
   hours: 'Quiet hours', from: 'From', to: 'to', none: 'Off', off: 'Turn off quiet hours', on: 'Turn on quiet hours',
   night: 'Night light', nightWhy: 'Turns the lights on, dim, when quiet hours start, and off when they end', level: 'Night light brightness',
-  glow: 'Light during feeds', glowWhy: 'When you feed on the left, the left light turns on, dim and orange. For a bottle, both do.',
-  now: 'Lights now', nowWhy: 'Turn them on or off. To do that at the same time every day, use Home Assistant.', mark: 'Now',
+  glow: 'Light during feeds',
+  now: 'Lights now', nowWhy: 'Turn them on or off. To do that at the same time every day, you need a separate smart home app, such as Home Assistant.', mark: 'Now',
   without: 'I don’t use the lights', with: 'Show the lights in the app', withoutWhy: 'Hides everything about the lights in the app, on all phones', withWhy: 'On all phones',
 } as const
 

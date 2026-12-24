@@ -109,8 +109,13 @@ test('the marks stay on the hour through the night the clocks change', () => {
 
 test('a line of the list says what it’s about', () => {
   assert.equal(stretchSay(now, now + hour, 'day', us), '3\u00a0pm')
-  assert.equal(stretchSay(now, now + day, 'week', us), 'Tue\u00a022')
-  assert.equal(stretchSay(now - 28 * day, now, 'year', us), 'Nov\u00a024 to\u00a0Dec\u00a022')
+  const midnight = at('2026-12-22T00:00-05:00')
+  assert.equal(stretchSay(midnight, midnight + day, 'week', us), 'Tue\u00a022')
+  assert.equal(stretchSay(midnight - 27 * day, midnight + day, 'year', us), 'Nov\u00a025 to\u00a0Dec\u00a022')
+  // A week in which the clocks go forward: counted back from tonight, the days before it start an hour early.
+  const tonight = at('2027-03-18T00:00-04:00')
+  assert.deepEqual([1, 2, 3, 4, 5, 6, 7].map((n) => stretchSay(tonight - n * day, tonight - (n - 1) * day, 'week', us).replace('\u00a0', ' ')),
+    ['Wed 17', 'Tue 16', 'Mon 15', 'Sun 14', 'Sat 13', 'Fri 12', 'Thu 11'])
 })
 
 test('every picture ends now, on a whole step', () => {
@@ -170,19 +175,19 @@ const lights = (left: Flower, right?: Flower, limitedBy: Lights['limitedBy'] = n
 
 test('the title is how bright the flowers are', () => {
   assert.equal(lampSay({ left: off, right: off }), 'Both off')
-  assert.equal(lampSay({ left: flower(), right: flower() }), 'Both at 40% brightness')
+  assert.equal(lampSay({ left: flower(), right: flower() }), 'Both on at 40% brightness')
   assert.equal(lampSay({ left: flower({ scene: 'night', level: 16 }), right: flower({ scene: 'night', level: 16 }) }), 'Night light at 16% brightness')
   assert.equal(lampSay({ left: flower(), right: off }), 'Left at 40% brightness, right off')
   assert.deepEqual([lampSay({ left: off }), lampSay({ left: flower() })], ['Off', 'On at 40% brightness'])
-  assert.equal(lampSay({ left: flower({ scene: 'breathing', showing: 22 }), right: flower({ scene: 'breathing', showing: 22 }) }), 'Slow fade at 22% brightness')
+  assert.equal(lampSay({ left: flower({ scene: 'breathing', showing: 22 }), right: flower({ scene: 'breathing', showing: 22 }) }), 'Both fading in and out, up to 22% brightness')
   assert.deepEqual([15, 60].map(timeSay), ['15 min', '1 h'])
 })
 
 test('it says when a flower gets as bright as it’s set to, or why it doesn’t', () => {
   assert.equal(limitSay(lights(flower(), flower())), '')
   const held = flower({ showing: 22 })
-  assert.equal(limitSay(lights(held, held, 'night'), '6:30 am'), '40% after quiet hours end at 6:30 am')
-  assert.equal(limitSay(lights(held, off, 'night'), '6:30 am'), 'brighter after quiet hours end at 6:30 am')
+  assert.equal(limitSay(lights(held, held, 'night'), '6:30 am'), '40% after quiet hours end at 6:30 am, if the room isn’t dark then')
+  assert.equal(limitSay(lights(held, off, 'night'), '6:30 am'), 'brighter after quiet hours end at 6:30 am, if the room isn’t dark then')
   assert.equal(limitSay(lights(held, held, 'night')), '40% when the room isn’t dark')
   assert.equal(limitSay(lights(flower({ level: 100, showing: 73 }), undefined, 'cap')), 'not 100%, because of the Clover box’s power limit')
   assert.equal(limitSay(lights(flower({ level: 100, showing: 60 }), undefined, 'supply')), 'not 100%, because the charger is weak')
