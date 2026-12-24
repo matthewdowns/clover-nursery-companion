@@ -73,19 +73,18 @@
   .band :is(.nap, .diaper, .thing) { position: relative; padding: 4px; }
   .band :is(.nap, .diaper, .thing) .buttons { flex: 1; margin: 0; gap: 4px; }
   .band :is(.nap, .diaper, .thing) .buttons button { padding: calc(23 * var(--px)) 4px 3px; border-radius: 23px; line-height: calc(20 * var(--px)); }
-  .factual { position: absolute; z-index: 1; inset: 8px 6px auto; pointer-events: none; }
-  .factual b { font-size: calc(24 * var(--px)); }
-  .fewer .factual b { font-size: calc(24 * var(--px)); }
+  .factual { position: absolute; z-index: 3; inset: 8px 6px auto; margin: 0 6px; pointer-events: none; } /* Over the buttons, and "Diaper" keeps to the first of them. */
+  .band .factual h2 { font-size: min(calc(16 * var(--px)), 5.2cqi); }
+  .factual b, .fewer .factual b { font-size: min(calc(22 * var(--px)), 7.2cqi); }
   .nap .factual { color: var(--main-ink); --number: var(--main-ink); }
   .factual .opens { display: none; }
 }
 /* A block that's too narrow for a number beside its name has it below. */
-@container band (max-width: 18.5em) {
+@container band (max-width: 18.5em) and (min-height: 15.5em) {
   .factual { flex-direction: column; align-items: flex-start; justify-content: center; gap: 0; }
   .band .factual h2 { line-height: calc(20 * var(--px)); }
   .factual b { font-size: calc(24 * var(--px)); line-height: .92; }
 }
-@container band (max-width: 18.5em) and (max-height: 15.5em) { .band :is(.nap, .diaper, .thing) .buttons button { padding-top: calc(43 * var(--px)); } }
 /* With even less height, as for three children on a small phone, the feed's number stands beside its name too. */
 @container band (max-height: 12.5em) {
   .band .block.fed { display: grid; grid-template: 'lead look' calc(28 * var(--px)) 'detail detail' minmax(0, 1fr) 'buttons buttons' auto / auto minmax(0, 1fr); }
@@ -101,11 +100,10 @@
 }
 /* Two on a small phone, at night or in larger text: everything stays on its button with smaller names. */
 @container band (max-width: 18.5em) and (max-height: 12.5em) {
-  .factual { flex-direction: row; justify-content: space-between; margin: 0 4px; }
-  .band .block h2 { font-size: clamp(13px, 6.4cqi, calc(15 * var(--px))); }
-  .factual b { font-size: min(calc(19 * var(--px)), 8cqi); }
+  .factual { margin: 0 4px; }
+  .band .block h2 { font-size: clamp(13px, 5.2cqi, calc(15 * var(--px))); }
+  .factual b { font-size: min(calc(19 * var(--px)), 7.2cqi); }
   .band .fed .digits small { font-size: max(13px, calc(11 * var(--px))); margin: 0 .3em 0 .2em; }
-  .band :is(.nap, .diaper, .thing) .buttons button { padding-top: calc(23 * var(--px)); }
 }
 /* And then the page scrolls. What was just written down stays in sight. */
 @media (max-height: 640px) {
