@@ -171,7 +171,7 @@ describe('Days and Family', { concurrency: 4 }, () => {
     await page.waitForTimeout(400)
     await go(page, `letter/${id}`)
     await tap(page, /^Change when it opens/)
-    await sheet(page).getByRole('radio', { name: 'Now' }).check()
+    await sheet(page).getByRole('radio', { name: 'Now' }).locator('xpath=..').tap()
     await tap(page, 'Save letter')
     await sheet(page).getByText('Letter saved').waitFor()
     assert.ok(!(await kept(page, 'letter'))!.d.opens)
