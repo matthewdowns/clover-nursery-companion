@@ -50,7 +50,7 @@ These hold for every module.
    - Every I²C transaction times out within 20 ms.
    - The main loop never waits longer than one message to a part takes, 1.7 ms at most by our sums.
    - Anything slower is a state machine that comes back later.
-   - *Two exceptions.* Erasing a flash block stops all code on the chip, usually for about 45 ms and at worst for 400 ms. A lock, the flash gate, keeps that out of a sensor transaction or an LED frame, so the only effect is a short pause. And starting the setup hotspot waits for the radio, for up to a second.
+   - *Two exceptions.* Erasing a flash block stops all code on the chip, usually for about 45 ms and at worst for 400 ms. A lock, the flash gate, keeps that out of a sensor transaction or an LED frame, so the only effect is a short pause. And starting the setup hotspot or changing the band waits for the radio, for up to a second.
 2. **Missing is normal.**
    - Every part is in one of four states: *absent*, *starting*, *ok* or *faulty*.
    - Parts are probed at boot, and re-probed every 30 s until they're ok.
@@ -209,8 +209,8 @@ A better source always replaces a worse one, and a worse one never replaces a be
 - **Phones on it can't reach the home network.** The core's network code (lwIP) passes packets on between the two sides, and that can't be switched off. So Clover looks at each packet from the hotspot first. It drops every IPv4 packet that isn't for Clover's address there, for everyone on the hotspot, or multicast. lwIP passes on no other kind. Each start of the hotspot takes this check off, and Clover puts it back straight after, or on the next pass of the loop if the Wi-Fi code restarted it.
 - **Name lookups:** while it's on, Clover answers every name with its own address there. A phone's sign-in check then reaches Clover, which sends it to `/setup`, and the phone opens the page by itself. This covers the checks of iPhones, Macs, Android and Windows.
 - **Which side a request came in on** is read from the connection's own two addresses. Both must be in the hotspot's own network, which home Wi-Fi mustn't share. Nothing the phone sends counts.
-- **The page** is in [firmware/setup-page](../../firmware/setup-page/), about 10 KB compressed, and 17 KB for its lettering. It has no storage and loads nothing from elsewhere. A phone's time and zone go along with the network. A zone whose rule it can't work out goes as today's offset, with no name, and the app puts that right later.
-- **Scanning** listens to each channel for 120 ms and goes back between them, about 5 s in all. Live streams stay open: data waits for a fraction of a second and nothing is lost. The board scans only when someone asks, at most every 15 s, and never during a try.
+- **The page** is in [firmware/setup-page](../../firmware/setup-page/), about 11 KB compressed, and 17 KB for its lettering. It has no storage and loads nothing from elsewhere. A phone's time and zone go along with the network. A zone whose rule it can't work out goes as today's offset, with no name, and the app puts that right later.
+- **Scanning** listens to each channel for 120 ms and goes back between them, about 5 s in all by our sums. Live streams stay open: data waits for a fraction of a second and nothing is lost. The board scans only when someone asks, at most every 15 s, and never during a try.
 
 **Who may do what:** with only the hotspot's password, someone at a Clover with a family gets nothing. The password may be on a card on the wall. They need the button too, and so to be in the room.
 
@@ -268,7 +268,7 @@ POST /api/update   the raw image, with X-Update-Size, X-Update-SHA256 and X-Upda
 
    Because the bootloader does roll back, the fallback the first design had, the app counting three failed trial boots itself, isn't built.
 
-**Replies:** 200 when the image is in (the board saves its room history and restarts within a few seconds), 403 for no key or a wrong proof, 409 during a trial or without a fresh nonce, 413 for a size that doesn't fit, 422 for an image that doesn't match its promise or isn't an app, and 500 if flash fails. Each reply says why in plain words. A sender without the key gets its reply at once and the connection closes, without the board reading its body, so nobody on the network can hold the server. A sender that goes quiet for three receive timeouts in a row (about 15 s) is given up on, and so is one that keeps sending but slower than about 8 KB a second overall.
+**Replies:** 200 when the image is in (the board saves its room history and restarts within a few seconds), 400 without the three headers, 403 for no key or a wrong proof, 409 during a trial or without a fresh nonce, 413 for a size that doesn't fit, 422 for an image that doesn't match its promise or isn't an app, and 500 if flash fails. Each reply says why in plain words. A sender without the key gets its reply at once and the connection closes, without the board reading its body, so nobody on the network can hold the server. A sender that goes quiet for three receive timeouts in a row (about 15 s) is given up on, and so is one that keeps sending but slower than about 8 KB a second overall.
 
 **The key:** v2 has its **own** update key, beside v1's in the per-user Clover folder, named `<family>.v2.update-key` (`clover.v2.update-key` outside a family repo). The tooling creates it on first use, readable only by you, and never overwrites it or touches v1's. `tools/v2.py upload` stores it on the board over USB with the console's `key set`, so the key is never inside an image sent over Wi-Fi. On the board it lives in its own NVS namespace. It is never printed.
 
