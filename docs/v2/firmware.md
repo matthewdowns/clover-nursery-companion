@@ -358,7 +358,7 @@ The [API](api.md) and the app's page. `tools/v2.py` puts the [app](../../app/REA
 
 ### Console
 
-A plain-text console runs over the XIAO's USB port. Whoever can plug Clover into a computer could erase it anyway, so the console needs no password.
+A plain-text console runs over the XIAO's USB port. Whoever can plug Clover into a computer could erase it anyway, so the console needs no password. A program that has the port open and stops reading, such as a terminal after Ctrl-S, holds the main loop for 0.4 s at most. What Clover says after that is dropped until the program reads again.
 
 | Command | Does |
 | --- | --- |
@@ -443,7 +443,7 @@ A new optional file, `device.json`, joins the profile and theme in a family repo
 | --- | --- | --- |
 | `lights.plates` | `[1, 6, 1, 6]`: two flowers, each a centre LED and a ring of six | Up to 4 plates, 14 LEDs in all, or `[]` for a Clover without lights |
 | `lights.byteOrder` | `"GRBW"` | Any order of RGBW, or of RGB for a strip without white |
-| `lights.milliampsPerChannel` | 18 | 1–60, measured on the bench |
+| `lights.milliampsPerChannel` | 18 | 10–60, measured on the bench |
 | `lights.capMilliamps` | 150 | 20–150: the fuse holds 0.25 A in a cool room and less in a warm case |
 | `lights.nightLimitPercent` | 7 | 1–7 % of the cap |
 | `room.darkLux` / `room.lightLux` | 5 / 15 | Above 0, up to 1000. Dark must be below light. |
@@ -651,7 +651,7 @@ The simulator compiles the **real** sketch and every module for the computer. On
 
 | # | Milestone | Bench check |
 | ---: | --- | --- |
-| 1 | Skeleton: loop, console, health, status, button, supply sense, watchdog. **Built and simulated; bench check pending hardware.** | Button and colours work; `power` reads the supply |
+| 1 | Skeleton: loop, console, health, status, button, supply sense, watchdog. **Built and simulated; bench check pending hardware.** | Button and colours work; `power` reads the supply; a terminal that's stopped with Ctrl-S for 5 minutes doesn't restart the board |
 | 2 | Sensor bus and all four drivers. **Built and simulated; bench check pending hardware.** | `i2c scan`, `sensors`; unplugging the pod doesn't disturb the rest; briefly shorting SDA to ground is recovered |
 | 3 | Lights: pipeline, cap, fades, test scene. **Built and simulated; bench check pending hardware.** | `lights test`; the measured current stays under the cap |
 | 4 | Time: NTP, DS3231, timezone, quiet hours. **Built and simulated; bench check pending hardware.** SNTP starts with Wi-Fi in milestone 5. | `time` after a power cut, with and without the coin cell |

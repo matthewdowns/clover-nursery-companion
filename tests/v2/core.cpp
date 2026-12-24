@@ -3,6 +3,7 @@
 //     firmware/Clover/src/status/Button.cpp firmware/Clover/src/status/StatusLight.cpp -o v2-core-test
 #include <assert.h>
 #include <stdio.h>
+#include "console/Cable.h"
 #include "core/Events.h"
 #include "power/SupplyMonitor.h"
 #include "status/Button.h"
@@ -160,10 +161,54 @@ static void eventTests() {
   assert(q.push(Event::ShowStatus) && q.size() == 1);
 }
 
+// The core's port with a computer that may stop reading: 256 bytes fit, and a line that doesn't is tried 20 times.
+struct Port {
+  size_t held = 0;
+  bool reads = true;
+  uint32_t timeout = 100, waitedMs = 0;
+
+  void setRxBufferSize(size_t) {}
+  void setTxTimeoutMs(uint32_t ms) { timeout = ms; }
+  void begin(unsigned long) {}
+  int available() { return 0; }
+  int read() { return -1; }
+  int peek() { return -1; }
+  void flush() {}
+  int availableForWrite() { return int(256 - held); }
+  size_t write(const uint8_t*, size_t size) {
+    if (reads) held = 0;
+    if (held + size > 256) {
+      waitedMs += 20 * timeout;
+      return 0;
+    }
+    held += size;
+    return size;
+  }
+};
+
+static void cableTests() {
+  Port port;
+  Cable<Port> usb(port);
+  usb.begin();
+  for (int i = 0; i < 1000; ++i) assert(usb.println("The room is 21.6 degrees."));
+  assert(port.waitedMs == 0);
+
+  // Somebody presses Ctrl-S, and Clover goes on talking. All of it together may not take as long as the watchdog waits.
+  port.reads = false;
+  for (int i = 0; i < 1000; ++i) usb.println("The room is 21.6 degrees.");
+  assert(port.waitedMs <= 500);
+
+  port.reads = true;
+  port.held = 0;
+  assert(usb.println("The room is 21.6 degrees."));
+  assert(usb.println("The room is 21.6 degrees."));
+}
+
 int main() {
   supplyTests();
   buttonTests();
   statusTests();
   eventTests();
+  cableTests();
   puts("v2 core tests passed");
 }
