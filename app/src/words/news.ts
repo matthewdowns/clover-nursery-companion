@@ -55,6 +55,7 @@ export function newsWords(news: News, { nameOf, itemOf = () => '', baby, whose =
   const by = (one: Entry) => nameOf(one.by) || 'Someone'
   switch (news.is) {
     case 'turn': return { words: news.turn.d.text ? `${by(news.turn)}: “${news.turn.d.text}”` : `${by(news.turn)} handed off to you`, open: `turn/${news.turn.id}` }
+    case 'newPhone': return { words: `New phone added${nameOf(news.person) && ` for ${nameOf(news.person)}`}`, open: 'settings/people' }
     // The sheet behind it says the rest, and who says so: `sleepyFeed` in words/health.ts.
     case 'sleepy': return { words: `Avoid feeding on a ${country === 'GB' ? 'sofa' : 'couch'} or armchair when tired`, open: 'sleepy' }
     case 'latest': return { words: meanwhile(news.entry, by(news.entry), local, itemOf(news.entry), whose(news.entry)), open: `entry/${news.entry.id}` }

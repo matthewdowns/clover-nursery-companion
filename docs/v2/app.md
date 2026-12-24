@@ -212,12 +212,13 @@ One place between the picture and the buttons, for one thing at a time. The firs
 8. **A note,** opened with a tap.
 9. **Nothing.** Hills writes the times of the feeds there, and Blocks gives the room the whole row.
 
-There are at most three notes in a day, and those about a handoff come on top of them. The first match wins:
+There are at most three notes in a day, and those about a handoff or a new phone come on top of them. The first match wins:
 
 | Note | When |
 | --- | --- |
 | "Ash handed off to you" | Until someone accepts, for up to a day |
 | "Ash accepted the handoff" | For 2 hours |
+| "New phone added for Ash" | When a parent's phone has joined and this phone didn't approve it, until it's opened. It opens *People and phones* |
 | The words of a note that the other parent pinned | Since this phone was last open |
 | "Last night: 2 feeds and 1 diaper" | [After quiet hours](#signature-moments) |
 | "Ash logged 2 feeds and 1 diaper" | After 3 hours or more away |

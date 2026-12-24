@@ -26,6 +26,7 @@ For a real Clover, or another port: `npm run dev -- 8090 http://192.168.1.20`.
 | `npm run size` | Shows the built size, and fails if it's over the limit |
 
 - `FUZZ_SEED=12 npm run test:sim` tries other random failures.
+- `CHANCE_SEED=12 CHANCE_RUNS=500 npm run test:browser chance` tries other random evenings. Somebody taps whatever is there, while the other parent logs, hours go by, and the Wi-Fi comes and goes. Nothing may throw, hang or go blank, and in the end a tap still logs.
 - Once, before the browser tests: `npx playwright-core install chromium webkit`.
 - `CLOVER_SIM` names a simulator that's already compiled: `python3 ../tools/v2.py sim --build FOLDER`.
 - `python3 tools/v2.py build` and `upload`, from the folder above, put the app in the firmware. They build it first if it has changed.

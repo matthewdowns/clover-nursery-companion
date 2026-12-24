@@ -177,6 +177,32 @@ check('when one parent answers at the door, the other one’s phone says so', as
   assert.deepEqual(jo.wrong.splice(0), ['403 /api/v2/join']) // How Clover says no
 })
 
+check('a parent’s phone that somebody else let in is news on the other ones, until it’s opened', async (kit) => {
+  const { robin, ash } = await family(kit)
+  const jo = await kit.phone()
+  await jo.page.goto(home)
+  await sees(jo, /Join Clover/)
+  await jo.page.getByRole('textbox').first().fill('Jo')
+  await tap(jo, 'Ask to join')
+  await sees(ash, /Jo wants to join/)
+  await tap(ash, 'Review')
+  await tap(ash, /^Parent/)
+  await sees(ash, /Jo joined/)
+  await tap(ash, 'Close')
+  await sees(robin, /New phone added for Jo/)
+  assert.doesNotMatch(await words(ash), /New phone/)
+  assert.doesNotMatch(await words(jo), /New phone/)
+  await tap(robin, 'New phone added for Jo')
+  await sees(robin, /People and phones/)
+  await tap(robin, 'Close')
+  await robin.page.waitForTimeout(600)
+  assert.doesNotMatch(await words(robin), /New phone/)
+  await robin.page.reload()
+  await sees(robin, /Wren/)
+  await robin.page.waitForTimeout(1500)
+  assert.doesNotMatch(await words(robin), /New phone/)
+})
+
 check('a page whose files get lost on the way opens all the same', async (kit) => {
   await tellTime(kit.board)
   for (const [file, times] of [['app', 2], ['chunk', 1], ['style', 2]] as const) {

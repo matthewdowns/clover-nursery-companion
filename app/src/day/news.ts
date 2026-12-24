@@ -6,6 +6,7 @@ import { isQuiet, type Quiet } from './night.ts'
 
 export type News = { id: string } & (
   | { is: 'turn'; turn: Entry<'turn'> }
+  | { is: 'newPhone'; phone: number; person: number | undefined } // A parent's, and this phone didn't let it in.
   | { is: 'sleepy'; feed: string } // In a feed of yours at night, and where to fall asleep matters
   | { is: 'latest'; entry: Entry } // At night, only the last thing someone else did
   | { is: 'slept'; entries: Entry[]; from: number; to: number; by?: number | undefined } // `by` was the only one up, and it wasn't you.
@@ -40,6 +41,7 @@ export interface Facts {
   child: Child | undefined
   paused: boolean // The family asked for no ages or memories.
   filled: number // How much of Clover's storage is, from 0 to 1
+  newPhone?: { phone: number; person?: number | null | undefined } | undefined
 }
 type Rule = (facts: Facts) => News | undefined
 
@@ -136,6 +138,9 @@ const out: Rule = ({ entries, visit, zone, quiet }) => {
 
 export const nearly = 0.8
 // Said again with each twentieth, which takes a month or more
+// Until somebody opens it
+const newPhone: Rule = ({ newPhone: one }) => one && { is: 'newPhone', id: `phone:${one.phone}`, phone: one.phone, person: one.person ?? undefined }
+
 const filling: Rule = ({ filled }) => (filled >= nearly && filled < 1 ? { is: 'filling', id: `filled:${Math.floor(filled * 20)}`, filled } : undefined)
 
 // It's there every day until it's no longer pinned.
@@ -188,7 +193,7 @@ const thisDay: Rule = ({ entries, people, now, zone }) => {
 }
 
 const byNight: readonly Rule[] = [turn, sleepy, letter, latest]
-const byDay: readonly Rule[] = [turn, written, (facts) => slept(facts) ?? away(facts), (facts) => (written(facts) ? undefined : pinned(facts)), out, filling, letter, heart, month, firstDay, thisDay]
+const byDay: readonly Rule[] = [turn, newPhone, written, (facts) => slept(facts) ?? away(facts), (facts) => (written(facts) ? undefined : pinned(facts)), out, filling, letter, heart, month, firstDay, thisDay]
 const cheerful = new Set<Rule>([letter, month, thisDay])
 
 export function newsOf(given: Facts): News[] {
@@ -200,8 +205,8 @@ export function newsOf(given: Facts): News[] {
 }
 
 const mostInDay = 3
-// A turn, and that somebody has it, can't wait for another day, so they come on top of the three.
-export const isCounted = ({ is }: News) => is !== 'turn' && is !== 'taken'
+// A turn, that somebody has it, and a new phone can't wait for another day, so they come on top of the three.
+export const isCounted = ({ is }: News) => is !== 'turn' && is !== 'taken' && is !== 'newPhone'
 export const noteOf = (news: readonly News[], gone: readonly string[], shown: readonly string[], night: boolean): News | undefined =>
   news.find((one) => !gone.includes(one.id) && (night || !isCounted(one) || shown.includes(one.id) || shown.length < mostInDay))
 

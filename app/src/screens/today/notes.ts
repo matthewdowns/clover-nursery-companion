@@ -9,6 +9,7 @@ import { whenIdle } from '../../ui/rest.ts'
 import { visit } from '../../visit.ts'
 import { nameFor, together } from '../../words/children.ts'
 import { newsWords, type NewsWords } from '../../words/news.ts'
+import { access, know, newPhone } from '../join/asking.ts'
 import { receipt } from './acts.ts'
 
 // ---- What this phone told already ----
@@ -39,7 +40,7 @@ const news = computed((): News | undefined => {
   const { used = 0, total = 0 } = clover.state.value.now?.storage ?? {}
   const all = newsOf({
     entries: entries.value, visit: visit.value, now: now.value, me: me.value, people: people.value, night: night.value, quiet: quiet.value,
-    zone: clover.zone.value, child: child.value, paused: !!family.value.paused, filled: total && used / total,
+    zone: clover.zone.value, child: child.value, paused: !!family.value.paused, filled: total && used / total, newPhone: newPhone.value,
   })
   const { gone, day, shown, named, sleepy } = told.value
   const again = (one: News) => one.is === 'sleepy' && one.id === sleepy?.id && one.feed !== sleepy.feed
@@ -63,7 +64,10 @@ export const note = computed((): Note | undefined => {
   return { id: one.id, ...newsWords(one, { nameOf, itemOf, baby: nameInView.value || 'the baby', whose, ...(sameDay.value ? { both: sameDay.value } : {}), local: local.value, country: family.value.country }) }
 })
 // A turn stays until somebody has it.
-export const opened = (one: Note) => { if (!one.id.startsWith('turn:')) leave(one.id) }
+export function opened(one: Note) {
+  if (one.id.startsWith('phone:')) know(access.value?.phones ?? [])
+  else if (!one.id.startsWith('turn:')) leave(one.id)
+}
 
 // What notes can be about, and may be older than the days that Today needs
 const older = ['first', 'letter', 'heart', 'turn', 'pressed', 'month', 'photo', 'growth', 'note'] as const

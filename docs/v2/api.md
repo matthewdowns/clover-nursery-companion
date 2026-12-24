@@ -106,7 +106,7 @@ Up to four phones can wait at once. After five wrong codes, Clover waits a minut
 
 A Clover that has entries but can't read its list of phones stays closed too. Nobody becomes a parent because a list is empty.
 
-**If every parent's phone is lost,** someone holds Clover's button for 10 seconds and joins its hotspot. That lets one new parent's phone join, and deletes nothing. The new phone joins as person 1, so the app should ask who it is and correct that with [`access/change`](#post-access). It can then remove the lost phones. A 17th place is kept for this, so 409 `full` comes only if that is taken too.
+**If every parent's phone is lost,** someone holds Clover's button for 10 seconds and joins its hotspot. That lets one new parent's phone join, and deletes nothing. The app tells the other parents about it. The new phone joins as person 1, so the app should ask who it is and correct that with [`access/change`](#post-access). It can then remove the lost phones. A 17th place is kept for this, so 409 `full` comes only if that is taken too.
 
 ## Phones
 
@@ -307,7 +307,7 @@ A field that isn't known is left out.
 | `turn` | `text`, `takenAt`, `takenBy` (a person) |
 | `visit` | `said`, `next`, `with` |
 | `photo` | `on` (an entry), `text`, `file`. The picture itself stays on the phone. |
-| `person`, `child` | `json`, and `number`, which Clover assigns and never uses again. A child's `json` can hold `name`, `born` (a date), `bornAt` (minutes after midnight), `due` (a date) and `mark`, how a family tells two children apart (24 letters) |
+| `person`, `child` | `json`, and `number`, which Clover assigns and never uses again. A person's `json` can hold `name`, `colour` (`marigold peony iris cornflower buttercup sage`), `shape` (`round pointed`) and `helps`, which is true for a helper. A child's can hold `name`, `born` (a date), `bornAt` (minutes after midnight), `due` (a date) and `mark`, how a family tells two children apart (24 letters) |
 | `family`, `units`, `howTo`, `contacts`, `display` | `json`. There's one of each, so its ID is fixed: its kind number, `0000000000000022`, `24`, `25`, `26` and `27` in hex. |
 
 The limits are in [Kinds.h](../../firmware/Clover/src/store/Kinds.h), the one table behind storing, checking and sending.

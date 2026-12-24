@@ -13,7 +13,7 @@ import { Sheet } from '../../ui/sheet.tsx'
 import * as words from '../../words/join.ts'
 import { pages } from '../../words/settings.ts'
 import { Phrase } from './ask.tsx'
-import { access, asking, followAsking } from './asking.ts'
+import { access, asking, followAsking, know } from './asking.ts'
 import { endOf, likely, mays, phoneName, sameName, type Length, type May } from './rules.ts'
 import { newPerson } from './save.ts'
 
@@ -72,8 +72,10 @@ export function LetIn({ id }: { id: string }) {
       if (request.request !== last?.request) setNote('')
       open.current = { ...request, phones: phones.map((one) => one.phone) }
     } else if (last && !came) {
-      if (phones.some((one) => !last.phones.includes(one.phone))) setCame({ name: last.name })
-      else setNote(words.gaveUp)
+      if (phones.some((one) => !last.phones.includes(one.phone))) {
+        know(phones)
+        setCame({ name: last.name })
+      } else setNote(words.gaveUp)
     }
   }, [access.value])
   const act = async (work: () => Promise<void>) => {
@@ -101,6 +103,7 @@ export function LetIn({ id }: { id: string }) {
     // Nobody new comes into the family for a phone that gave up meanwhile.
     if (!is) access.value = await clover.api.access()
     if (!asking.value.some((one) => one.request === request!.request)) throw new ApiError('not_found', 404, '')
+    know(phones, Date.now() + 600_000)
     access.value = await clover.api.allow(request!.request, is?.number ?? (await someoneNew(name)), more)
     setCame({ name, is })
   })

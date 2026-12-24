@@ -162,6 +162,16 @@ test('whoever passed a turn on hears for two hours that somebody has it, also at
   assert.deepEqual(kinds({ visit, entries, night: true, now: at('22T05:06') }), [])
 })
 
+test('a parent’s phone that somebody else let in is news by day, before everything but a handoff', () => {
+  const newPhone = { phone: 7, person: ash }
+  assert.deepEqual(words({ newPhone })[0], { words: 'New phone added for Ash', open: 'settings/people' })
+  assert.equal(words({ newPhone: { phone: 7, person: null } })[0]!.words, 'New phone added')
+  assert.equal(kinds({ newPhone, filled: 0.9, entries: [entry('note', at('21T12:00'), { pinned: true }, { note: 'Call the midwife' })] })[0], 'newPhone')
+  assert.deepEqual(kinds({ newPhone, entries: [entry('turn', at('22T13:50'))] }).slice(0, 2), ['turn', 'newPhone'])
+  assert.deepEqual(kinds({ newPhone, night: true }), [])
+  assert.equal(noteOf(newsOf(facts({ newPhone })), [], ['a', 'b', 'c'], false)?.is, 'newPhone')
+})
+
 test('three notes come in a day, and a turn, or who has it, comes on top of those', () => {
   const [gone, shown]: [string[], string[]] = [[], []]
   // Each one is read and opened before the next one.
