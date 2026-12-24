@@ -38,7 +38,8 @@ textarea.hand:focus { box-shadow: inset 0 3px; }
 :is([data-look=hills], [data-look=bloom])[data-time=night] .blossom { --near: color-mix(in srgb, var(--ink) 50%, #000); --mid: color-mix(in srgb, var(--ink) 31%, #000); --far: color-mix(in srgb, var(--ink) 15%, #000); --rim: color-mix(in srgb, var(--ink) 45%, #000); --core: color-mix(in srgb, var(--ink) 80%, #000); filter: none; }
 
 .sheet.us { height: 100%; overflow: clip; background: var(--ground); color: var(--ink); }
-.sheet.us > header { position: absolute; inset: 0 0 auto; z-index: 2; }
+.sheet.us > header { position: absolute; inset: 0 0 auto; z-index: 2; pointer-events: none; } /* On its side, a phone has a button under it. */
+.sheet.us > header > :not(h2) { pointer-events: auto; }
 .sheet.us > header :is(h2, .whom) { font: 600 calc(17 * var(--px))/calc(22 * var(--px)) var(--font); letter-spacing: -.2px; }
 .sheet.us > header h2 { transition: opacity .15s; }
 .sheet.us[data-moved] > header h2 { opacity: 0; } /* Large words that scroll take its place. */
