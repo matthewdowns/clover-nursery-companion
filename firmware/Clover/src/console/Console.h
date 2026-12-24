@@ -1,4 +1,4 @@
-// A plain-text console on the XIAO's own USB port. Opening the case is the only way to reach it.
+// A plain-text console on the XIAO's own USB port. Whoever reaches that could erase the board, so there's no password.
 #pragma once
 #include <Arduino.h>
 

@@ -358,7 +358,7 @@ The [API](api.md) and the app's page. `tools/v2.py` puts the [app](../../app/REA
 
 ### Console
 
-A plain-text console runs over the XIAO's USB port. Plugging in a cable means opening the case, so the console needs no password.
+A plain-text console runs over the XIAO's USB port. Whoever can plug Clover into a computer could erase it anyway, so the console needs no password.
 
 | Command | Does |
 | --- | --- |
