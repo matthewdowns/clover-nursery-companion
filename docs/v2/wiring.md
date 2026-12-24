@@ -507,7 +507,7 @@ Three of them use a separate program, the **bench test**. It can force the light
 
 **To light the flowers with the normal firmware,** type `lights colour 255 255 255 255` from a computer, or use [`POST lights`](api.md#lights) on the wall charger. Do it in a lit room, outside quiet hours, or the night limit holds them down.
 
-**If the supply falls below 4.75 V,** try a better charger or a shorter cable. Then use 2.4 GHz Wi-Fi only, or lower `capMilliamps`, build and flash the bench test again, and repeat the check. (`band 2.4` tests 2.4 GHz.) The XIAO's power chip may let go of the 5 V at up to about 4.7 V, and Clover would restart.
+**If the supply falls below 4.75 V,** try a better charger or a shorter cable. Then use 2.4 GHz only (in the app: Settings, Clover itself, Wi-Fi), or lower `capMilliamps`, build and flash the bench test again, and repeat the check. (`band 2.4` tests 2.4 GHz.) The XIAO's power chip may let go of the 5 V at up to about 4.7 V, and Clover would restart.
 
 **What the fuse can't catch.** If a fault leaves only one colour fully on, that takes about 0.25 A, and the fuse may never trip. That is about 1.2 W, shared between the flowers. `red`, `green`, `blue` and `white` in the bench test show how warm that gets.
 
