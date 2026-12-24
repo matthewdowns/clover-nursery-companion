@@ -124,7 +124,7 @@ export function numbersInside({ upSeconds, restartReason, slowestLoopMicros, wif
   return [
     { name: 'Address', value: address, ...(wifi.address ? { note: wifi.address } : {}) },
     { name: 'Uptime', value: on < 2880 ? long(on) : many(Math.floor(on / 1440), 'day'), note: `Since ${on < 1440 ? when(now - upSeconds, now, local) : fullDate(now - upSeconds, local)}${started && `, ${started}`}` },
-    { name: 'Log', value: `${size(storage.used)} of ${size(storage.total)}`, note: `${number(storage.entries, local)} entries` },
+    { name: 'Log', value: `${size(storage.used)} of ${size(storage.total)}`, note: `${number(storage.entries, local)} entries, including names and settings` },
     ...(missing || badBytes || lostFiles ? [{ name: 'Damaged', value: missing ? `About ${number(missing, local)}` : size(badBytes), note: `${number(badBytes, local)} bytes, ${many(lostFiles, 'file')}` }] : []),
     { name: 'Flash', value: `${size(storage.flashUsed)} of ${size(storage.flashTotal)}` },
     { name: 'Memory free', value: size(memory.free), note: `Plus ${size(memory.freePsram)} of PSRAM` },
