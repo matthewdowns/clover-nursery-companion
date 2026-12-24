@@ -160,8 +160,7 @@
 @media (max-height: 340px) { .care .sizes span small:not([role]) { display: none; } }
 /* In large text it has a line of its own. */
 [data-size^=large] .care .sizes span { display: contents; }
-[data-size^=large] .care .sizes span small { order: 1; flex-basis: 100%; margin-top: 6px; }
-[data-size^=large] .care .sizes span small:empty { margin: 0; }
+[data-size^=large] .care .sizes span small:not(:empty) { order: 1; flex-basis: 100%; margin-top: 6px; }
 [data-size^=large] .care .sizes span + button { margin-left: auto; }
 .care .sizes button { min-width: 64px; min-height: 60px; padding: 0 10px; text-align: right; border-radius: 14px; white-space: nowrap; }
 .care .sizes b { font: var(--title); font-size: calc(38 * var(--px)); line-height: 1; letter-spacing: var(--title-space); font-variant-numeric: proportional-nums; border-bottom: 3px solid transparent; }

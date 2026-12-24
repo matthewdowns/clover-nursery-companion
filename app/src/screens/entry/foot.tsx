@@ -82,7 +82,7 @@ function History({ id, rev }: { id: string; rev: number }) {
     const before = versions[i - 1]
     if (!before) return says.logged
     if (one.removed !== before.removed) return one.removed ? says.removed : says.putBack
-    if (before.running !== one.running) return one.running ? says.resumed : says.stopped
+    if (!!before.running !== !!one.running) return one.running ? says.resumed : says.stopped
     if (before.running && sidesOf(one).length > sidesOf(before).length) return times.changed(sidesOf(one).at(-1)!.side)
     const [time, here] = [now.value, local.value]
     const given = childrenOf(before).join() === childrenOf(one).join() ? [] : [says.for(whose(one))]

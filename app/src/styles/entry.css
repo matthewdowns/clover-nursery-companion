@@ -96,7 +96,7 @@
 .each [aria-pressed=true] { background: var(--chief); color: var(--chief-ink); }
 .sides, .adds { display: flex; flex-wrap: wrap; gap: 8px; }
 .sides, .timeline .choice { margin-top: 14px; }
-.sides > button { min-height: 44px; padding: 0 16px; display: flex; align-items: center; gap: 8px; border-radius: 22px; background: var(--line); font-weight: 600; font-size: calc(16 * var(--px)); }
+.sides > button { display: flex; align-items: center; background: var(--line); font-weight: 600; font-size: calc(16 * var(--px)); }
 .stepper { display: flex; align-items: center; border-radius: 22px; background: var(--line); font-weight: 600; font-size: calc(16 * var(--px)); }
 .stepper button { width: 44px; height: 44px; font-size: calc(22 * var(--px)); }
 .adds button { min-height: 44px; padding: 0 12px 0 9px; display: flex; align-items: center; gap: 3px; border-radius: 22px; box-shadow: inset 0 0 0 1.5px var(--hair); color: var(--sheet-soft); font-weight: 600; font-size: calc(16 * var(--px)); }
@@ -284,7 +284,6 @@
   .pumped button { padding-inline: 14px; }
   .pumped span { font-size: calc(15 * var(--px)); }
   .fact { min-width: 44px; padding: 0 9px; font-size: calc(17 * var(--px)); }
-  .sides > button { padding: 0 12px; gap: 6px; }
 }
 @media (max-height: 600px) {
   .sheet.clock > header h2 { font-size: min(calc(28 * var(--px)), 9vw); }
@@ -307,6 +306,7 @@
 @media (max-height: 340px) and (min-width: 540px) {
   .sheet.clock > .body { padding-top: 2px; }
   .sheet.clock > .body > * + * { margin-top: 2px; }
+  .clock .typed { padding-top: 0; font-size: calc(42 * var(--px)); }
   .clock .chips button { padding-inline: 6px; }
   .clock :is(.chips button, .trio b) { font-size: calc(15 * var(--px)); }
 }

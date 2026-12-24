@@ -163,7 +163,7 @@ export const diaper = {
 // ---- What else there is to say ----
 
 export const rest = {
-  note: 'Note', latch: (name: string) => `How ${name || 'the baby'} latched on`, latchHint: 'For example, after a few tries', place: 'Place', places: ['Crib', 'Stroller', 'Bassinet'],
+  note: 'Note', latch: (name: string) => `How ${name || 'the baby'} latched on`, latchHint: 'For example, slowly', place: 'Place', places: ['Crib', 'Stroller', 'Bassinet'],
   otherPlace: 'Other place', switch: (to: Side) => `Switch to ${to} side`, change: 'Edit', kept: 'Milk stored for later', noAmount: 'Add amount', given: (by: string) => `Given by ${by}`,
 }
 
