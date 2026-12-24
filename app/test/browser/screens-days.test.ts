@@ -47,6 +47,25 @@ describe('Days and Family', { concurrency: 4 }, () => {
     assert.equal(await words().inputValue(), '', 'and then no longer')
   }))
 
+  test('a note that follows a handoff waits for its button too', () => visit(phone, async (page) => {
+    await open(page, 'turn')
+    const note = () => sheet(page).getByRole('textbox', { name: 'Note' })
+    await tap(page, 'Hand off to Ash')
+    await tap(page, 'Done')
+    const { id } = (await kept(page, 'turn'))!
+    await go(page, `turn/${id}`)
+    await note().fill('Bottle at 5')
+    await sheet(page).getByText('Your note isn’t sent yet').waitFor()
+    await tap(page, 'Close')
+    await page.waitForTimeout(400)
+    assert.ok(!(await kept(page, 'turn'))!.d.text)
+    await go(page, `turn/${id}`)
+    await note().fill('Bottle at 5')
+    await tap(page, 'Send note')
+    await sheet(page).getByRole('button', { name: 'Done' }).waitFor()
+    assert.equal((await kept(page, 'turn'))!.d.text, 'Bottle at 5')
+  }))
+
   test('last night is found from the end of today’s list, under the date it had', () => visit(phone, async (page) => {
     await open(page, 'days')
     const days = page.getByRole('region', { name: 'Days' })

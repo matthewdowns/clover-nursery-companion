@@ -105,6 +105,7 @@ export const turn = {
   known: 'Summary', words: 'Note', hint: 'Add a note', gotIt: 'Accept handoff', passed: 'Done', more: 'Send note', back: 'Cancel handoff',
   tell: handOff,
   told: (to: string) => (to ? `Handed off to ${to}` : 'Handed off'),
+  unsent: 'Your note isn’t sent yet', // Only its button sends it.
   // Before that tap, and after it. `here`: somebody has the app open.
   gets: (to: string, here: boolean) => `${to} will see it ${here ? 'right away' : 'when they open the app'}, with the last feed, diaper and sleep`,
   waits: (to: string, here: boolean) => `Not accepted yet${here ? '' : `. ${to} will see it when they open the app.`}`,
