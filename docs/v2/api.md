@@ -119,7 +119,7 @@ Clover knows up to 16 phones and keys. Each has a role:
 
 **`may`** lists what a helper or a key is allowed: the names of [kinds](#kinds) from `breast` to `custom`, `lights`, and for a key also `room` and `care`. A helper always has those two. `lights` is for the [flowers](#lights).
 
-**`ends`** is when a helper's time is up, or null. It then gets 401 `ended`. A parent can still give it more time, for as long as nobody else needs its place.
+**`ends`** is when a helper's time is up, or null. It then gets 401 `ended`. A parent can still give it more time, for as long as nobody else needs its place. Without the clock chip, Clover doesn't know the time for a moment after a power cut. Whoever was out before stays out then, and nobody else's time ends.
 
 ### `GET access`
 

@@ -172,7 +172,7 @@ Access::State Access::state(bool hasEntries) const {
 }
 
 bool Access::over(const Place& place, uint32_t utc) {
-  if (!utc) return false;
+  if (!utc) return place.grant.may & mayNoMore;
   return (place.grant.ends && utc >= place.grant.ends) || (!isSet(place.token) && place.codeEnds && utc >= place.codeEnds);
 }
 
@@ -191,11 +191,13 @@ Who Access::who(const char* token, uint32_t now, uint32_t utc) {
   Hash hash;
   hashOf(token, hash);
   Who who;
-  bool first = false;
+  bool first = false, ended = false;
   {
     std::lock_guard<std::mutex> hold(lock_);
     for (Place& place : places_) {
-      if (place.grant.role == Role::None || !isSet(place.token) || !same(place.token, hash)) continue;
+      if (place.grant.role == Role::None) continue;
+      ended |= over(place, utc) && !(place.grant.may & mayNoMore);
+      if (!isSet(place.token) || !same(place.token, hash)) continue;
       if (over(place, utc)) {
         who.ended = true;
         continue;
@@ -209,6 +211,7 @@ Who Access::who(const char* token, uint32_t now, uint32_t utc) {
     }
   }
   if (first) firstUse(who.phone);
+  if (ended) noteEnds(utc);
   return who;
 }
 
@@ -234,6 +237,18 @@ void Access::firstUse(uint32_t phone) {
     flash.end();
   }
   ++version_;
+}
+
+// With any phone's request, not only the one whose time is up. If it can't be saved, it holds until a restart.
+void Access::noteEnds(uint32_t utc) {
+  std::lock_guard<std::mutex> burst(flashGate());
+  std::lock_guard<std::mutex> hold(lock_);
+  for (uint8_t i = 0; i < maxPlaces; ++i) {
+    Place& place = places_[i];
+    if (place.grant.role == Role::None || !over(place, utc) || (place.grant.may & mayNoMore)) continue;
+    place.grant.may |= mayNoMore;
+    savePlace(i, place);
+  }
 }
 
 bool Access::stillIn(uint32_t phone, uint32_t utc) const {
@@ -497,6 +512,7 @@ Access::Outcome Access::change(uint32_t phone, const Grant& grant) {
   const Role role = place.grant.role;
   place.grant = grant;
   place.grant.role = role;
+  place.grant.may &= ~mayNoMore;
   if (!savePlace(uint8_t(i), place)) return Outcome::NotSaved;
   places_[i] = place;
   ++version_;

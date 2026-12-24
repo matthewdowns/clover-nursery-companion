@@ -25,6 +25,8 @@ enum class Role : uint8_t { None, Helper, Parent, Key };
 constexpr uint32_t mayRoom = 1u << 28;    // See the room. Every helper may.
 constexpr uint32_t mayCare = 1u << 29;    // See the last feed, diaper and sleep. Every helper may.
 constexpr uint32_t mayLights = 1u << 30;
+// Its time was up once, by a time that Clover knew. That's all there is to go by after a power cut without the clock chip.
+constexpr uint32_t mayNoMore = 1u << 31;
 
 struct Who {
   Role role = Role::None;
@@ -103,7 +105,7 @@ class Access {
   void begin();
   // hasEntries: the family log holds something, or something unreadable.
   State state(bool hasEntries) const;
-  // utc: now, or 0 if it isn't known. A helper's end then can't be judged, and it stays in.
+  // utc: now, or 0 if it isn't known. A helper's end then can't be judged, and it stays in unless it was out before.
   Who who(const char* token, uint32_t now, uint32_t utc);
   // Whether this phone is still let in, for a stream that began earlier.
   bool stillIn(uint32_t phone, uint32_t utc) const;
@@ -182,6 +184,7 @@ class Access {
   State stateLocked(bool hasEntries) const;
   Request* requestLocked(uint32_t id, uint32_t now);
   void firstUse(uint32_t phone);
+  void noteEnds(uint32_t utc);
 
   mutable std::mutex lock_;
   Place places_[maxPlaces];

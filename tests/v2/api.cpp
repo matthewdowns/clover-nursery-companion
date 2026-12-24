@@ -131,7 +131,7 @@ void phoneTests() {
     board::nvsWritesLeft = -1;
     assert(access.stillIn(301, 0));
     // The longest name there is, and what it may do, come back after a restart. Its role never changes.
-    Access::Grant longest = grantOf(Role::Parent, maxPeople, UINT32_MAX, UINT32_MAX);
+    Access::Grant longest = grantOf(Role::Parent, maxPeople, ~mayNoMore, UINT32_MAX);
     memset(longest.name, 'x', Access::nameBytes);
     longest.name[Access::nameBytes] = '\0';
     assert(access.change(301, longest) == Outcome::Done);
@@ -139,7 +139,7 @@ void phoneTests() {
     again.begin();
     Access::Phone phone;
     assert(again.find(301, 0, phone) && phone.grant.role == Role::Helper && phone.grant.person == maxPeople);
-    assert(phone.grant.may == UINT32_MAX && phone.grant.ends == UINT32_MAX && strlen(phone.grant.name) == Access::nameBytes);
+    assert(phone.grant.may == ~mayNoMore && phone.grant.ends == UINT32_MAX && strlen(phone.grant.name) == Access::nameBytes);
   }
   // A list that can't be read is not an empty one.
   Access::Code code;
@@ -387,6 +387,13 @@ void endingTests() {
   const string token = clover.token;
   assert(jo.role == Role::Helper && clover.access.stillIn(jo.phone, 1798039999) && !clover.access.stillIn(jo.phone, 1798040000));
   clover.setTime(1798040000, TimeQuality::Clock);
+  // After a power cut without the clock chip, Clover doesn't know the time. Whoever was out by then stays out, even if it
+  // never asked since. Another phone's request is enough.
+  clover.known("0123456789abcdef0123456789abcdef");
+  Access cut;
+  cut.begin();
+  assert(cut.who(token.c_str(), 0, 0).ended && !cut.stillIn(jo.phone, 0));
+  assert(cut.who(token.c_str(), 0, 1798039999).role == Role::Helper);  // Unless the time it had was wrong
   const Who over = clover.known(token.c_str());
   assert(over.role == Role::None && over.ended && clover.get("now", over) == 401 && clover.says("\"ended\""));
   assert(clover.get("hello", over) == 200 && clover.says("\"you\":null,\"ended\":true"));
