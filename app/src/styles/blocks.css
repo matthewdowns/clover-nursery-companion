@@ -89,8 +89,10 @@
 [data-look=blocks] .receipt { border-radius: 34px; padding: 0 12px 0 18px; }
 [data-look=blocks] .line { text-wrap: balance; display: flex; align-items: center; padding: 6px 18px; border-radius: 34px; background: var(--receipt); color: var(--receipt-ink); text-align: left; font-weight: 650; font-size: calc(20 * var(--px)); line-height: calc(25 * var(--px)); letter-spacing: -.3px; }
 [data-look=blocks] .line.long { font-size: calc(15 * var(--px)); line-height: calc(19 * var(--px)); letter-spacing: -.1px; }
-.slot .room { display: flex; align-items: baseline; align-content: center; flex-wrap: wrap; gap: 0 10px; padding: 0 20px; border-radius: 34px; background: var(--air); color: var(--air-ink); text-align: left; font-size: calc(17 * var(--px)); line-height: calc(22 * var(--px)); }
+.slot .room { position: relative; display: flex; align-items: baseline; align-content: center; flex-wrap: wrap; gap: 0 10px; padding: 0 20px; border-radius: 34px; background: var(--air); color: var(--air-ink); text-align: left; font-size: calc(17 * var(--px)); line-height: calc(22 * var(--px)); }
 [data-look=blocks] .slot .line + .room { flex: none; width: 104px; padding: 0 16px; }
 @container pane (max-width: 345px) { [data-look=blocks] .slot .line + .room { display: none; } }
 .slot .room b { font-weight: 700; font-size: calc(34 * var(--px)); line-height: calc(38 * var(--px)); letter-spacing: -.03em; }
+.slot .room .flower { position: absolute; right: 14px; top: 14px; width: calc(16 * var(--px)); margin: 0; }
+[data-look=blocks]:not([data-time=night]) .room .flower { --lit: #e2571e; }
 

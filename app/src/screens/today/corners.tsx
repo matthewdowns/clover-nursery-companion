@@ -1,19 +1,25 @@
 // Who this is about, the room, and whatever else Today says. Each opens its sheet.
+import type { ComponentChildren } from 'preact'
 import { useRef } from 'preact/hooks'
 import { nameInView, shelved } from '../../children.ts'
 import type { Entry } from '../../core/index.ts'
-import { baby, back, local, now, roomNow, say } from '../../state.ts'
+import { baby, back, lit, local, now, roomNow, say } from '../../state.ts'
+import { Flower } from '../../ui/icons.tsx'
 import { open } from '../../ui/route.ts'
 import { title } from '../../words/entries.ts'
 import { when } from '../../words/time.ts'
 import { afterName } from '../../words/shelf.ts'
-import type { Corner } from '../../words/today.ts'
+import { flowersOn, type Corner } from '../../words/today.ts'
 import { inPicture } from './picture.tsx'
 
-const Words = ({ bold, rest }: Corner) => <>{bold && <b>{bold}</b>} <span>{rest}</span></>
+const Words = ({ bold, rest, sign }: Corner & { sign?: ComponentChildren }) => <>{(bold || sign) && <b>{sign}{bold}</b>} <span>{rest}</span></>
 
 export const Baby = () => <button class="baby" aria-haspopup="dialog" onClick={() => open('us')}><Words {...baby.value} /></button>
-export const Room = () => roomNow.value && <button class="room" aria-haspopup="dialog" onClick={() => open('room')}><Words {...roomNow.value} /></button>
+export const Room = () => roomNow.value && (
+  <button class="room" aria-haspopup="dialog" onClick={() => open('room')}>
+    <Words {...roomNow.value} sign={lit.value && <Flower shape="round" />} />{lit.value && <span class="unseen">, {flowersOn}</span>}
+  </button>
+)
 export const Corners = () => <header><Baby /><Room /></header>
 
 // "Fed", or "Wren fed" over the shelves

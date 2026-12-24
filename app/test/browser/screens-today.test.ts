@@ -1,7 +1,8 @@
-// Today in a browser: looking back on the picture
+// Today in a browser: looking back on the picture, and the flower beside the room
 import assert from 'node:assert/strict'
 import { describe, test } from 'node:test'
 import type { Page } from 'playwright-core'
+import type { Demo } from '../../demo/open.ts'
 import { demo, tested, visit } from './demo.ts'
 import { patience } from './phone.ts'
 
@@ -48,6 +49,29 @@ describe('looking back', { concurrency: 6 }, () => {
       await page.getByRole('button', { name: 'Wet', exact: true }).click()
       await page.locator('.receipt', { hasText: '2:10 pm' }).waitFor()
       assert.equal(await slider(page).getAttribute('aria-valuenow'), '0')
+    }))
+  }
+})
+
+// Whoever turned the flowers on: they're part of the app, so Today says that they give light.
+const light = (scene: 'steady' | 'off') => (window.demo as unknown as Demo).clover.api.setLights({ scene })
+
+describe('the flowers on the wall', { concurrency: 6 }, () => {
+  for (const look of tested) for (const at of ['2026-12-22T14:10', '2026-12-22T19:40']) {
+    test(`${look} at ${at.slice(11)}`, { timeout: 60_000 * patience }, () => visit({ look, width: 390, height: 844 }, async (page) => {
+      await page.goto(`${demo}?at=${at}`)
+      const room = page.getByRole('button', { name: /^71° Fresh/ })
+      await room.waitFor()
+      assert.equal(await room.locator('svg').count(), 0)
+      await page.evaluate(light, 'steady' as const)
+      await page.getByRole('button', { name: /flowers on$/ }).locator('svg').waitFor()
+      await page.evaluate(light, 'off' as const)
+      await room.locator('svg').waitFor({ state: 'detached' })
+      // Out of reach, nobody knows.
+      await page.evaluate(light, 'steady' as const)
+      await room.locator('svg').waitFor()
+      await page.evaluate(() => (window.demo as unknown as Demo).away(true))
+      await room.locator('svg').waitFor({ state: 'detached' })
     }))
   }
 })
