@@ -35,7 +35,7 @@ You need Home Assistant 2026.10 or later, and Clover v2 on the same home network
 
 1. Copy the address of this repository from your browser.
 2. In Home Assistant, open **Settings**, then **Marketplace**. In the upper right corner, choose **Add from link**, paste the address and choose **Add**. The first time, it asks you to connect a free GitHub account.
-3. Open **Clover** in the list and choose **Install**.
+3. Open **Clover** in the list and choose **Install**. If it needs a restart, Home Assistant says so.
 
 **Home Assistant 2026.10, with [HACS](https://www.hacs.xyz)**
 
@@ -227,7 +227,7 @@ Home Assistant can pass Clover on to them.
 
 **Apple Home** is free and stays at home. In Home Assistant, open **Settings**, then **Devices & services**. Choose **Add integration**, then **HomeKit Bridge**, and pick lights, sensors, binary sensors and buttons. A code appears under **Notifications**. In the Home app on the iPhone, tap **+**, then **Add Accessory**, and scan it. You get the flowers, the temperature, humidity and light, and the buttons as switches. Asleep or awake shows as a sensor for someone in the room. In the bridge's options, leave carbon dioxide out: Apple Home would turn it into a warning, and [Clover isn't an alarm](README.md).
 
-**Google Home and Alexa** go through their clouds. The easy way is Home Assistant Link, a paid service: open **Settings**, then **Home Assistant Link**, connect one of them, and choose what it may see. Both get the flowers, the temperature and the buttons, which appear as scenes: "Alexa, turn on Wet diaper". Google Home also gets humidity and carbon dioxide.
+**Google Home and Alexa** go through their clouds. The easy way is Home Assistant Link, a paid service that was called Home Assistant Cloud before: open **Settings**, then **Home Assistant Link**, connect one of them, and choose what it may see. Both get the flowers, the temperature and the buttons, which appear as scenes: "Alexa, turn on Wet diaper". Google Home also gets humidity and carbon dioxide.
 
 ## Good to know
 
