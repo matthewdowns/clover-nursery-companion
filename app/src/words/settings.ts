@@ -173,7 +173,7 @@ export const lookWord = {
   atNight: 'Night mode color',
   hand: 'Hand you tap with', hands: { left: 'Left hand', right: 'Right hand' }, handWhy: '“Left hand” swaps the sides of the buttons on the Today screen',
   text: 'Text size', texts: { phone: 'Same as phone', larger: 'Larger', largest: 'Largest' }, clock: 'Time format', asPhone: 'Same as phone',
-  flower: 'Your flower', taken: 'Pale flowers belong to somebody else.', flowerWhy: 'Stands for you on Family and beside the milestones you add, on all phones', glows: 'The lights glow in its color when somebody sends you a heart.',
+  flower: 'Your flower', taken: 'Faded flowers belong to somebody else.', flowerWhy: 'Stands for you on Family and beside the milestones you add, on all phones', glows: 'The lights glow in its color when somebody sends you a heart.',
 } as const
 export function nightWhy(from: number, to: number, sees: boolean, local: Pick<Local, 'twelve'>): string {
   const is = 'Night mode is a black screen with dim text.'

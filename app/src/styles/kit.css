@@ -92,7 +92,7 @@ legend { padding: 0; }
 [data-look=bloom]:is([data-time=evening], [data-time=night]) .lamp { filter: drop-shadow(0 0 3px var(--petal)) drop-shadow(0 0 14px var(--petal)); }
 /* At night all of them have one colour. Then half of them are only an outline, and each three differ in how bright they are, so that two with one shape are still two. */
 [data-time=night] :is([data-flower=peony], [data-flower=iris], [data-flower=sage]):not(.asking *, .bed *, .mine) > .flower { fill: none; stroke: currentColor; stroke-width: 2; }
-[data-time=night] :is([data-flower=peony], [data-flower=iris], [data-flower=sage]):not(.asking *, .mine) > .lamp :is(g, circle) { fill: none; stroke: color-mix(in srgb, var(--chief) 72%, #000); stroke-width: 1; }
+[data-time=night] :is([data-flower=peony], [data-flower=iris], [data-flower=sage]):not(.asking *, .mine) > .lamp :is(g, circle) { fill: none; stroke: var(--chief); stroke-width: 1; }
 [data-time=night] :is([data-flower=cornflower], [data-flower=iris]):not(.asking *, .bed *, .mine) > .flower { opacity: .7; }
 [data-time=night] :is([data-flower=buttercup], [data-flower=sage]):not(.asking *, .bed *, .mine) > .flower { opacity: .45; }
 .clover { width: 64px; height: 64px; border-radius: 15px; background: linear-gradient(#17123a, #2c1f55); }

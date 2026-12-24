@@ -317,7 +317,7 @@ describe('Settings', { concurrency: 4 }, () => {
   test('Change flower goes to the flowers, and says why a pale one can’t be chosen', () => visit({ width: 390, height: 700 }, async (page) => {
     await open(page, 'settings/person/1')
     await tap(page, 'Change flower')
-    const said = sheet(page).getByText('Pale flowers belong to somebody else')
+    const said = sheet(page).getByText('Faded flowers belong to somebody else')
     await said.waitFor()
     await page.waitForFunction(() => { const { top, bottom } = document.querySelector('dialog[open]:last-of-type .bed')!.getBoundingClientRect(); return top > 0 && bottom < innerHeight })
   }))
