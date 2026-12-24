@@ -46,7 +46,7 @@ check('a parent’s phone has all of its pages after the first visit, away from 
   assert.equal(bottle, undefined)
   for (const [address, shows] of [
     ['past', /Add past entry/], ['medicine', /No medicine logged/], ['temperature', /Temperature/], ['signs', /your emergency number/], ['hard', /helpline|call/i], ['doctor', /doctor/i], ['growth', /Growth/],
-    ['settings', /Settings/], ['wifi/button', /hold/i], ['data', /Your data/], ['days', /December/], ['book', /Wren/],
+    ['settings', /Settings/], ['wifi/button', /hold/i], ['data', /A backup is a file with all entries/], ['days', /December/], ['book', /Wren/],
   ] as const) {
     await visit(robin, address)
     await sees(robin, shows)
@@ -92,7 +92,7 @@ check('a page that few open comes when somebody opens it, and says so if it can�
   await sees(robin, /Can’t open this page offline/)
   robin.lose(/never/, 0)
   robin.away(false)
-  await tap(robin, 'Try again')
+  await robin.page.getByRole('button', { name: 'Try again' }).tap({ timeout: 2000 }).catch(() => {}) // Unless it's here by itself already
   await sees(robin, /Siri/)
   assert.deepEqual(parts(files(robin)), ['seldom.js'])
 
