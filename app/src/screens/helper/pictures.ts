@@ -9,7 +9,7 @@ import type { Fact } from '../../words/helper.ts'
 import { breathAt, breathes } from '../today/picture.tsx'
 import { drawClover, type Leaf } from './clover.ts'
 import { facts } from './hero.tsx'
-import { drawRidges, type Ridge } from './ridges.ts'
+import { drawRidges, type Line, type Ridge } from './ridges.ts'
 
 // How many hours ago each of them was
 function agoOf(is: Fact['is']): number | undefined {
@@ -22,6 +22,16 @@ const hourNow = () => {
   return hour + minute / 60
 }
 
+// Each line of the title and the facts, as it's written now. A box of letters is higher than they are.
+function linesIn(hero: HTMLElement): Line[] {
+  const top = hero.getBoundingClientRect().top, left = hero.getBoundingClientRect().left
+  return [...hero.querySelectorAll('h1 > span, .lead, .big')].filter((one) => getComputedStyle(one.closest('h1') ?? one).clipPath === 'none').flatMap((one) => {
+    const range = document.createRange()
+    range.selectNodeContents(one)
+    return [...range.getClientRects()].map((box) => ({ right: box.right - left, top: box.top - top + box.height * 0.15, bottom: box.bottom - top - box.height * 0.15 }))
+  })
+}
+
 export function ridges(canvas: HTMLCanvasElement): Paint {
   const hero = canvas.parentElement!
   const [title, list] = ['h1', '.glance'].map((one) => hero.querySelector<HTMLElement>(one)!) as [HTMLElement, HTMLElement]
@@ -31,7 +41,7 @@ export function ridges(canvas: HTMLCanvasElement): Paint {
   return (ctx, w, h, time) => {
     const breathing = !!feeding.value && breathes()
     drawRidges(ctx, {
-      w, h, words: { right: title.offsetLeft + words.offsetLeft + words.offsetWidth, bottom: title.offsetTop + title.offsetHeight }, ground: list.offsetTop + list.offsetHeight, hour: hourNow(),
+      w, h, words: { right: title.offsetLeft + words.offsetLeft + words.offsetWidth, bottom: title.offsetTop + title.offsetHeight }, ground: list.offsetTop + list.offsetHeight, hour: hourNow(), said: linesIn(hero),
       night: moves.follow('night', night.value ? 1 : 0, time, fading.value), red: choices.value.night === 'red', rise: moves.at('rise', time, 1),
       ridges: facts.value.map(({ is }, i): Ridge => {
         const ago = agoOf(is)

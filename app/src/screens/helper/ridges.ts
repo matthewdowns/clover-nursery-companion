@@ -11,6 +11,7 @@ export interface Ridge {
   high: number // 0 to 1. The land lies flat while the baby sleeps.
   breath: number
 }
+export interface Line { right: number; top: number; bottom: number }
 interface RidgesScene {
   w: number
   h: number
@@ -22,7 +23,8 @@ interface RidgesScene {
   rise: number
   ridges: readonly Ridge[]
   full?: boolean // Names and buttons stand on these hills too, so they're deeper, and so is the sky.
-  sun?: boolean // With `full`, whether no word stands where the sun would
+  sun?: number // With `full`, how much of its light there's room for beside the words: none if one stands where it would be
+  said?: readonly Line[] // Each line of the words, which no light may touch
 }
 
 const sunUp = 7.2
@@ -44,7 +46,21 @@ const crestOf = (s: RidgesScene, i: number) => {
   const k = Math.min(most, clamp((s.ridges[1]?.y ?? s.ground) - s.ridges[0]!.y, 60, 170) / 100) * smooth(s.rise * 1.5 - i * 0.2) * one.high
   return (x: number) => one.y - lands[i % 3]!.reduce((all, [middle, wide, high]) => all + high * Math.exp(-0.5 * ((x / s.w - middle) / wide) ** 2), 0) * k
 }
-const across = (s: RidgesScene, hours: number) => s.w * (here - 0.24 * (1 - Math.exp(-Math.max(0, hours) / 2)))
+const reach = 0.24 // As far as a light goes to the left of now
+const shine = 24 // Around a light, it's too bright for words.
+
+// Where the lights of a hill may be: from here to now, none of them touches a word. Undefined if there's no such place.
+function room(s: RidgesScene, i: number): number | undefined {
+  const crest = crestOf(s, i)
+  const isClear = (x: number) => (s.said ?? []).every(({ right, top, bottom }) => Math.hypot(Math.max(0, x - right), Math.max(0, top - crest(x), crest(x) - bottom)) >= shine)
+  let from: number | undefined
+  for (let x = s.w * here; x >= s.w * (here - reach) && isClear(x); x -= 1) from = x
+  return from
+}
+function across(s: RidgesScene, i: number): number | undefined {
+  const from = room(s, i), { ago } = s.ridges[i]!
+  return from === undefined || ago === undefined ? undefined : s.w * here - (s.w * here - from) * (1 - Math.exp(-Math.max(0, ago) / 2))
+}
 
 const light = (hex: string) => {
   const n = parseInt(hex.slice(1), 16)
@@ -72,9 +88,8 @@ function body(ctx: Ctx, s: RidgesScene, bottom: number) {
 
 // From the light to now, along the crest
 function since(ctx: Ctx, s: RidgesScene, i: number, colour: string, wide: number) {
-  const { ago } = s.ridges[i]!
-  if (ago === undefined) return
-  const [from, to] = [across(s, ago), s.w * here]
+  const [from, to] = [across(s, i), s.w * here]
+  if (from === undefined) return
   trace(ctx, s, i, from, to)
   const along = ctx.createLinearGradient(from, 0, to + 1, 0)
   along.addColorStop(0, colour)
@@ -85,9 +100,9 @@ function since(ctx: Ctx, s: RidgesScene, i: number, colour: string, wide: number
   ctx.stroke()
 }
 function lights(ctx: Ctx, s: RidgesScene, i: number, bright: string, core: string) {
-  const { ago, breath } = s.ridges[i]!
-  if (ago === undefined) return
-  const x = across(s, ago)
+  const { breath } = s.ridges[i]!
+  const x = across(s, i)
+  if (x === undefined) return
   lamp(ctx, { t: 0, open: 1, last: 1, breath }, x, crestOf(s, i)(x), clamp(s.rise * 2.4 - 1.4), bright, core)
   ctx.globalAlpha = 1
 }
@@ -116,7 +131,7 @@ function byDay(ctx: Ctx, s: RidgesScene) {
   if (s.full ? !s.sun : !clear && first - s.words.bottom < r) {
     // There's no room for a sun beside the words, or under them.
   } else if (up > -0.1 && up < 1.1) {
-    glow(ctx, x, y, 150, fall(p.halo, 0.6))
+    glow(ctx, x, y, 150, fall(p.halo, 0.6 * (s.full ? s.sun ?? 0 : 1)))
     disc(ctx, x, y, r, p.disc)
   } else {
     moon(ctx, s, '#fff0d6', 0.3)

@@ -107,7 +107,8 @@ function hills(canvas: HTMLCanvasElement): Paint {
     // The room is a short word, and leaves the sun its place. What else can be said there doesn't.
     const said = hero.querySelectorAll(`h1 > span, ${hero.querySelector('.resting') && !sayings.value.length ? '.resting > span' : '.slot'}`)
     const middle = canvas.getBoundingClientRect().left + w * besides
-    const sun = [...said].map((one) => one.getBoundingClientRect()).every((one) => one.right < middle - 34 || one.left > middle + 34)
+    const beside = Math.min(...[...said].map((one) => one.getBoundingClientRect()).map((one) => Math.max(middle - one.right, one.left - middle))) - 34
+    const sun = beside > 0 ? Math.min(1, 0.3 + beside / 40) : 0
     drawRidges(ctx, {
       w, h, words: { right, bottom }, full: true, sun, ground: h + 60, hour: hours.value % 24, night: night.value ? 1 : 0, red: choices.value.night === 'red', rise: 1,
       ridges: [...hero.querySelectorAll<HTMLElement>('.kid')].map((one) => ({ y: one.offsetTop, ago: undefined, high: 0.62, breath: 0 })),
