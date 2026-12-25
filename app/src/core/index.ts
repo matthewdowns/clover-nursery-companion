@@ -61,7 +61,7 @@ export type { End, Pausing, Row } from './shelf.ts'
 export type { Clover, CopyState, LinkJoin, Outcome, Receipt, Refusal, StartedOver } from './store.ts'
 export type { Access, Link, Records, SyncState } from './sync.ts'
 export { unzip, zip, type Packed } from './zip.ts'
-export { civil, dayAt, dayBeside, dayNamed, fixedZone, phoneZoneSetting, typedTime, utcOf, type Day, type Zone } from './time.ts'
+export { civil, dayAt, dayBeside, dayNamed, fixedZone, phoneZoneSetting, typedTime, utcNear, utcOf, type Day, type Zone } from './time.ts'
 export { maybeForgotten, minutesBetween, minutesFrom, sideMinutes } from './timers.ts'
 export type * from './types.ts'
 export {

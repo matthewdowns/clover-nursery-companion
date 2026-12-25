@@ -45,6 +45,14 @@ export function utcOf(zone: Zone, year: number, month: number, day: number, seco
   return wall - before
 }
 
+// The same, but of a time that comes twice, the one nearer to `near`
+export function utcNear(zone: Zone, near: number, year: number, month: number, day: number, seconds = 0): number {
+  const first = utcOf(zone, year, month, day, seconds)
+  const back = zone.offsetAt(first) - zone.offsetAt(first + DAY)
+  const again = first + back
+  return back > 0 && zone.offsetAt(again) === zone.offsetAt(first) - back && Math.abs(again - near) < Math.abs(first - near) ? again : first
+}
+
 // What an entry's `zone` holds: minutes from UTC, to the nearest quarter of an hour.
 export const zoneMinutes = (zone: Zone, utc: number) => Math.round(zone.offsetAt(utc) / 900) * 15
 

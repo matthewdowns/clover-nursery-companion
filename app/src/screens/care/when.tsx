@@ -17,7 +17,7 @@ export function At({ at, onChange, old = false, sure = true }: Props) {
   const say = (to: Moment) => {
     const next = { ...is, ...to }
     set(next)
-    const time = old || !sure ? timeIn(next.time ?? '') ?? form.noTime : momentOf(next)
+    const time = old || !sure ? timeIn(next.time ?? '', at || undefined) ?? form.noTime : momentOf(next)
     const said = typeof time === 'string' ? time : time > clover.now() + 60 && sure ? form.future : ''
     setWrong(said)
     onChange(said ? NaN : (next.when ?? '0') === '0' && !old && sure ? undefined : time as number)

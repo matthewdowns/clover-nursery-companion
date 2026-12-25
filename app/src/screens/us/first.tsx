@@ -25,6 +25,7 @@ interface Draft {
   note: string
   date: string
   time: string // Empty if nobody knows
+  timed?: boolean // Somebody said it. Otherwise it's the time the form was opened, which is right only for that day.
 }
 const two = (n: number) => String(n).padStart(2, '0')
 const dayOf = (utc: number) => {
@@ -107,13 +108,13 @@ export function First({ id: known }: { id: string }) {
       {!draft.title && (
         <div class="chips">{firstsFor(child, used, now.value, local.value).map((title) => <button key={title} onClick={() => put({ title })}>{title}</button>)}</div>
       )}
-      <label class="field"><span>{say.day}</span><input type="date" value={draft.date} max={dayOf(now.value)} onInput={(e) => { const date = e.currentTarget.value; if (date) put({ date, time: date === draft.date ? draft.time : '' }) }} /></label>
+      <label class="field"><span>{say.day}</span><input type="date" value={draft.date} max={dayOf(now.value)} onInput={(e) => { const date = e.currentTarget.value; if (date) put({ date, ...(was || draft.timed ? {} : { time: date === dayOf(now.value) ? timeOf(now.value) : '' }) }) }} /></label>
       <Chosen file={file} choose={choose} on={id} />
       <div class="extras">
         <button class="opener" aria-expanded={adds} onClick={() => setAdds(!adds)}><Icon name={adds ? 'minus' : 'plus'} size={20} />{say.details}</button>
         {adds && (
           <div class="its">
-            <label class="field"><span>{say.time}</span><input type="time" value={draft.time} onInput={(e) => put({ time: e.currentTarget.value })} /></label>
+            <label class="field"><span>{say.time}</span><input type="time" value={draft.time} onInput={(e) => put({ time: e.currentTarget.value, timed: true })} /></label>
             <Field name={say.note} value={draft.note} long most={mostNote} onType={(note) => put({ note })} />
           </div>
         )}

@@ -2,13 +2,13 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { kinds, wrongField } from '../../src/core/kinds.ts'
-import { civil, dayNamed, posixZone } from '../../src/core/time.ts'
-import type { Details, Entry, Kind, Side, SideSpell } from '../../src/core/types.ts'
+import { civil, dayNamed, posixZone, utcNear, utcOf } from '../../src/core/time.ts'
+import type { Details, Entry, EntrySet, Kind, Side, SideSpell } from '../../src/core/types.ts'
 import { american, metric } from '../../src/core/units.ts'
 import { random } from '../../src/look/day.ts'
 import { firsts, foodsOf, joined, known } from '../../src/screens/entry/foods.ts'
 import {
-  between, flipped, knobsOf, lastTouch, minutesOn, moved, onSide, setOf, shifted, sideToo, spanOf, tidy, type Span,
+  between, flipped, knobsOf, lastTouch, minutesOn, moved, onSide, setOf, shifted, sidesFor, sideToo, spanOf, tidy, type Span,
 } from '../../src/screens/entry/spells.ts'
 import { hoursOf, hoursSince, putAt, sleptIn, startedIn } from '../../src/screens/entry/table.ts'
 import { changeWords, editing, diaper, endWords, factWords, guessWords, headline, late, note, otherBottle, plain, pump, rest, solids, told } from '../../src/words/entry.ts'
@@ -285,4 +285,27 @@ test('a choice is clear without the page around it', () => {
 test('a first time names the new food, as long as something else was in the bowl', () => {
   assert.equal(solids.first(['Banana'], 'Wren'), 'This is the first time Wren has had banana')
   assert.equal(solids.first(['Banana', 'Pear'], ''), 'This is the first time the baby has had banana and pear')
+})
+
+const sidesOf = (set: EntrySet) => (set as EntrySet<'breast'>).d!.sides!
+test('new times leave the sides of a feed as they were', () => {
+  const start = at('2026-12-22T00:10:23-05:00')
+  const sides: SideSpell[] = [{ side: 'left', at: start, end: start + 7 * minute + 11 }, { side: 'right', at: start + 9 * minute + 31, end: start + 15 * minute }, { side: 'left', at: start + 15 * minute + 8, end: start + 18 * minute + 2 }]
+  const feed = entry('breast', start, { sides }, { end: start + 18 * minute + 2 })
+  assert.deepEqual(sidesFor(feed, feed.at, feed.end!, false, now), { d: { sides } }, 'the same times change nothing')
+  const by = -40 * minute // To the day before
+  assert.deepEqual(sidesOf(sidesFor(feed, feed.at + by, feed.end! + by, false, now)), sides.map((one) => ({ ...one, at: one.at + by, end: one.end! + by })), 'moved, it keeps its pauses and seconds')
+  assert.deepEqual(sidesFor(entry('sleep', start), start - 60, start, false, now), {})
+  const later = sidesOf(sidesFor(feed, feed.at, feed.end! + 5 * minute, false, now))
+  assert.deepEqual(later.map((one) => one.side), ['left', 'right', 'left'])
+  assert.equal(later.at(-1)!.end, feed.end! + 5 * minute)
+})
+
+test('of an hour that comes twice, a time is the one nearer to where it was', () => {
+  const [first, second] = [at('2026-11-01T01:30:00-04:00'), at('2026-11-01T01:30:00-05:00')]
+  const said = (near: number) => utcNear(us.zone, near, 2026, 11, 1, 90 * minute)
+  assert.deepEqual([said(first), said(second), said(second + 20 * minute), said(first - 5 * hour)], [first, second, second, first])
+  assert.equal(utcNear(us.zone, 0, 2026, 12, 22, 90 * minute), at('2026-12-22T01:30:00-05:00'))
+  assert.equal(utcNear(us.zone, now, 2026, 3, 8, 150 * minute), utcOf(us.zone, 2026, 3, 8, 150 * minute), 'an hour that is left out')
+  assert.equal(utcNear(uk.zone, at('2026-10-25T01:30:00Z'), 2026, 10, 25, 90 * minute), at('2026-10-25T01:30:00Z'))
 })

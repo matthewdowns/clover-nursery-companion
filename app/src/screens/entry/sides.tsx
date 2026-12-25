@@ -1,4 +1,5 @@
 // Which side a feed was on, and for how long each: the same choice as when it was logged
+import { useRef } from 'preact/hooks'
 import type { Entry, EntrySet, Side } from '../../core/index.ts'
 import { now } from '../../state.ts'
 import { Choice } from '../../ui/kit.tsx'
@@ -6,19 +7,23 @@ import { sideName, sides as words } from '../../words/entry.ts'
 import { form } from '../../words/log.ts'
 import { long } from '../../words/time.ts'
 import { Stepper } from '../log.tsx'
-import { flipped, knobsOf, minutesOn, moved, onSide, setOf, sideToo, spanOf, tidy, type Span } from './spells.ts'
+import { between, flipped, knobsOf, minutesOn, moved, onSide, setOf, sideToo, spanOf, tidy, type Span } from './spells.ts'
 
 export function Sides({ entry, edit, minutes = false }: { entry: Entry<'breast'>; edit: (set: EntrySet) => void; minutes?: boolean }) {
   const span = spanOf(entry, now.value)
+  const had = useRef<Span | undefined>(undefined)
   if (!span) return null
   const { sides, running } = span
   const keep = (next: Span) => edit({ d: { sides: setOf(tidy(next)).d!.sides! } })
   const both = new Set(sides.map(({ side }) => side)).size > 1
+  // Its minutes on each side, for whoever taps on one side by mistake and goes back to both
+  if (both) had.current = span
   if (!minutes) {
     const more = !running && sideToo(sides.length ? span : onSide(span, 'left'))
     const choose = (to: Side | 'both') => {
       if (to !== 'both') return keep(onSide(span, to))
-      if (!both && more) keep(more)
+      const again = had.current && tidy(between(had.current, span.at, span.end, running))
+      if (!both) keep(again && new Set(again.sides.map(({ side }) => side)).size > 1 ? again : more as Span)
     }
     return <Choice title={form.side} options={(['left', 'right', ...(both || more ? ['both' as const] : [])] as const).map((value) => ({ value, name: form.sides[value] }))} value={both ? 'both' : sides[0]?.side} onChange={choose} />
   }

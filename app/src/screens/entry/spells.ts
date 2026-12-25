@@ -82,6 +82,15 @@ export function between(span: Span, at: number, end: number, running = false): S
   return { at, end, running, sides: within(from.sides, at, end) }
 }
 
+// The sides of a feed with new times. One that's only moved keeps its sides to the second, with every pause.
+export function sidesFor(one: Entry, at: number, end: number, running: boolean, now: number): EntrySet {
+  const sides = one.kind === 'breast' ? one.d.sides : undefined
+  if (!sides?.length) return {}
+  const by = at - one.at
+  if (!running && one.end !== undefined && end - one.end === by) return { d: { sides: sides.map((each) => ({ ...each, at: each.at + by, ...(each.end === undefined ? {} : { end: each.end + by }) })) } }
+  return { d: setOf(tidy(between(spanOf(one.end === undefined ? { ...one, running: true } : one, now)!, at, end, running))).d! }
+}
+
 // A spell that was squeezed to nothing goes, and two on the same side that now touch are one.
 export function tidy(span: Span): Span {
   const sides: Spell[] = []

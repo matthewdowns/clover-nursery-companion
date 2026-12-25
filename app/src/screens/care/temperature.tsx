@@ -67,6 +67,8 @@ export function Temperature({ id }: { id: string }) {
       if (value === undefined) continue
       const { unit, how = 'unknown' as const, at } = one
       const its = { ...(at === undefined ? {} : { at }), d: { value, unit, how } }
+      // What wasn't touched stays as it was. Something else than this app may have measured finer.
+      if (was && one.typed === first.typed && unit === first.unit) its.d.value = was.d.value ?? value
       void (old ? rewrite(was!, its) : other({ kind: 'temperature', ...childIn(number), ...its }))
     }
     shut()

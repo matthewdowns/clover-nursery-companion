@@ -1,7 +1,7 @@
 // What forms and lists are made of. Every sheet uses the same ones.
 import type { ComponentChildren } from 'preact'
 import { useId, useLayoutEffect, useRef, useState } from 'preact/hooks'
-import { civil, utcOf } from '../core/index.ts'
+import { civil, utcNear } from '../core/index.ts'
 import { clover, now } from '../state.ts'
 import { controls } from '../words/controls.ts'
 import { form as words } from '../words/log.ts'
@@ -119,9 +119,10 @@ export function fieldOf(utc: number): string {
   const { year, month, day, hour, minute } = civil(utc, clover.zone.value)
   return `${year}-${two(month)}-${two(day)}T${two(hour)}:${two(minute)}`
 }
-export function timeIn(field: string): number | undefined {
+// The hour that comes twice when the clocks go back is the one nearer to `near`.
+export function timeIn(field: string, near = clover.now()): number | undefined {
   const [year, month, day, hour, minute] = /^(\d{4})-(\d\d)-(\d\d)T(\d\d):(\d\d)/.exec(field)?.slice(1).map(Number) ?? []
-  return year === undefined ? undefined : utcOf(clover.zone.value, year, month!, day!, hour! * 3600 + minute! * 60)
+  return year === undefined ? undefined : utcNear(clover.zone.value, near, year, month!, day!, hour! * 3600 + minute! * 60)
 }
 // Asked for as something is saved, so "Now" is that moment. In words, what's wrong with it.
 export function momentOf({ when, time }: Moment): number | string {
