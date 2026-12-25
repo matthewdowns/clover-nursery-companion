@@ -19,13 +19,13 @@ const here = (...entries: Entry[]) => ({ log: logOf(entries, 1), now, local })
 
 test('the flower says how long ago the last feed was, and what it was', () => {
   assert.deepEqual(feedTold(here()), { lead: '', time: 'No feeds yet', more: '' })
-  assert.deepEqual(feedTold(here(entry('bottle', 77, { ml: 88.7 }))), { lead: 'Last feed', time: '1 h 17 min ago', more: 'Bottle, 3 oz, 1:03 pm' })
+  assert.deepEqual(feedTold(here(entry('bottle', 77, { ml: 88.7 }))), { lead: 'Last feed', time: '1 h 17 min ago', more: 'Bottle, 3\u00a0oz, 1:03 pm' })
   const breast = entry('breast', 60, { sides: [{ side: 'left', at: now - 60 * minute, end: now - 50 * minute }] }, { end: now - 50 * minute })
   assert.deepEqual(feedTold(here(breast)), { lead: 'Last feed started', time: '1 h ago', more: 'Breast, left side, 1:20 pm' })
   const running = entry('breast', 12, { sides: [{ side: 'left', at: now - 12 * minute, end: now - 5 * minute }, { side: 'right', at: now - 5 * minute }] }, { running: true })
   assert.deepEqual(feedTold(here(running)), { lead: 'Breastfeeding now', time: '12 min', more: 'Right side, since 2:15 pm' })
   assert.deepEqual([fedShort(here()), fedShort(here(breast)), fedShort(here(running))], ['No feeds yet', 'Fed 1 h ago', 'Feeding now'])
-  assert.deepEqual(feedTold(here(entry('bottle', 2 * 1440, { ml: 88.7 }))), { lead: 'Last feed', time: 'Sun 2:20 pm', more: 'Bottle, 3 oz' }) // The day, once it's another one
+  assert.deepEqual(feedTold(here(entry('bottle', 2 * 1440, { ml: 88.7 }))), { lead: 'Last feed', time: 'Sun 2:20 pm', more: 'Bottle, 3\u00a0oz' }) // The day, once it's another one
 })
 
 test('the cards say what was last, or that there’s nothing yet', () => {

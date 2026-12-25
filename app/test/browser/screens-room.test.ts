@@ -3,9 +3,9 @@ import assert from 'node:assert/strict'
 import { describe, test } from 'node:test'
 import type { Page } from 'playwright-core'
 import type { Demo } from '../../demo/open.ts'
-import { demo, visit } from './demo.ts'
+import { demo, tested, visit } from './demo.ts'
 
-const phone = { look: 'hills', width: 390, height: 844 } as const
+const phone = { width: 390, height: 844 } as const
 
 async function open(page: Page, at: string, state = 'usual') {
   page.setDefaultTimeout(5000)
@@ -16,12 +16,12 @@ async function open(page: Page, at: string, state = 'usual') {
 }
 
 describe('Room', { concurrency: 4 }, () => {
-  for (const look of ['bloom', 'blocks'] as const) test(`Today doesn't mention stuffy air at night in ${look}`, () => visit({ ...phone, look }, async (page) => {
-    for (const [at, words] of [['2026-12-22T14:20', /^Room\s+71°\s+stuffy$/], ['2026-12-23T02:40', /^Room\s+71°$/]] as const) {
+  for (const look of tested) test(`Today doesn't mention stuffy air at night in ${look}`, () => visit({ ...phone, look }, async (page) => {
+    for (const [at, words] of [['2026-12-22T14:20', /^Room\s+71\s°F\s+stuffy$/i], ['2026-12-23T02:40', /^Room\s+71\s°F$/]] as const) {
       await open(page, at)
       await page.evaluate(() => (window.demo as Demo).reading({ co2Ppm: 1400, stuffy: true }))
       await page.waitForTimeout(300)
-      assert.match(await page.locator('.app .room').innerText(), words)
+      assert.match(await page.locator('.front .room').innerText(), words)
     }
   }))
 
@@ -57,7 +57,8 @@ describe('Room', { concurrency: 4 }, () => {
     await page.evaluate(() => { location.hash = '#/room' })
     const name = page.locator('dialog[open]').last().locator('.graphname')
     await name.getByText(/^Lowest \d+ °F, highest \d+ °F$/).waitFor()
-    await name.getByText('Behind it: the 3 days before').waitFor()
+    // Only Hills drew the days before behind it.
+    assert.equal(await name.getByText('Behind it').count(), 0)
     await page.evaluate(() => {
       const { home } = window.demo as Demo
       home.since = home.utc - 20 * 86400

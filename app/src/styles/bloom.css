@@ -72,4 +72,6 @@
 [data-look=bloom] .pair button { border-radius: 22px; }
 [data-look=bloom] .text b { letter-spacing: -.15px; }
 
-/* On clay all the tabs are brown, so the chosen one lies on a pale pill. */
+/* At night the buttons are dim. What's chosen is lighter, in 3:1 with the others. */
+[data-look=bloom][data-time=night] :is([aria-pressed=true], [aria-checked=true], :checked, :has(> :checked)) { --chief: #985826; --chief-ink: #fff0df; }
+[data-look=bloom][data-time=night][data-amber=red] :is([aria-pressed=true], [aria-checked=true], :checked, :has(> :checked)) { --chief: #a00000; --chief-ink: #ffd0c8; }

@@ -8,9 +8,9 @@ const numbers = { amount: ['2', '5', '1'], temperature: ['1', '0', '0'] } as con
 
 describe('the number keys', { concurrency: 4 }, () => {
   for (const [width, height] of [[390, 844], [320, 568]] as const) for (const text of ['phone', 'largest'] as const) for (const [sheet, keys] of Object.entries(numbers)) {
-    test(`${sheet} at ${width} by ${height}, text ${text}`, { timeout: 60_000 * patience }, () => visit({ look: 'hills', width, height, text }, async (page) => {
+    test(`${sheet} at ${width} by ${height}, text ${text}`, { timeout: 60_000 * patience }, () => visit({ width, height, text }, async (page) => {
       await page.goto(`${demo}?at=2026-12-22T14:20`)
-      await page.waitForSelector('.page.today .slot', { state: 'attached' })
+      await page.waitForSelector('.front')
       await page.evaluate((to) => { location.hash = `#/${to}` }, sheet)
       const pad = page.locator('dialog[open] .digits-pad button')
       await pad.first().waitFor()

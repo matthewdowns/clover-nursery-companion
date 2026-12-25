@@ -3,7 +3,6 @@
 import assert from 'node:assert/strict'
 import { describe, test } from 'node:test'
 import type { Page } from 'playwright-core'
-import type { Demo } from '../../demo/open.ts'
 import { demo, opened, screens, tested, times, visit } from './demo.ts'
 import { edgeless, tab, unmarked, unnamed, unseen } from './faults.ts'
 import { patience } from './phone.ts'
@@ -62,7 +61,7 @@ const arrows = async (page: Page, known: Set<string>) => {
 }
 
 describe('the focus', { concurrency: 3 }, () => {
-  test('stays with what the arrow keys change', { timeout: 300_000 * patience }, () => everywhere({ look: 'hills', width: 390, height: 844 }, 'day', arrows))
+  test('stays with what the arrow keys change', { timeout: 300_000 * patience }, () => everywhere({ width: 390, height: 844 }, 'day', arrows))
 
   for (const look of tested) {
     for (const time of ['day', 'night'] as const) {
@@ -76,17 +75,21 @@ describe('the focus', { concurrency: 3 }, () => {
 
   // What's pressed one after the other, and what has the focus then. Each of these takes away what had it.
   const ways: { state?: string; address?: string; keys: (string | RegExp)[]; then: string | RegExp }[] = [
-    { keys: [/left( side)?$/i], then: /^Switch/ },
-    { keys: ['Start sleep', 'End sleep'], then: 'Start sleep' },
-    { keys: ['Wet', 'Undo'], then: 'Restore' },
-    { state: 'feeding', keys: [/^(Stop|End feed)/], then: /right/i },
-    { keys: ['More', 'Add medicine', 'Escape'], then: 'More' },
-    { keys: ['More', /^Settings/, /^Family/, 'Escape'], then: /^Family/ },
-    { keys: ['More', /^Settings/, /^Family/, 'Escape', 'Escape'], then: 'More' },
-    { keys: ['More', 'Add past entry', 'Bottle'], then: /^New bottle/ },
-    { keys: ['More', 'Add past entry', 'Wet diaper', /^Save/], then: 'More' },
-    { keys: ['More', /^Family/, /^Ask Ash/, /^Ask Ash/], then: 'Done' },
-    { keys: ['More', /^Family/, /^Ask Ash/, /^Ask Ash/, 'Cancel handoff'], then: /^Ask Ash/ },
+    { keys: ['Log feed', /^Start feed/], then: 'Switch to left side' }, // The first of the two that came in its place
+    { keys: ['Log feed', 'Escape'], then: 'Log feed' },
+    { state: 'feeding', keys: ['Switch to right side'], then: 'Switch to left side' },
+    { state: 'feeding', keys: ['End feed'], then: 'Log feed' },
+    { state: 'asleep', keys: ['End sleep'], then: 'Start sleep' },
+    { keys: ['Start sleep', 'Start sleep'], then: 'End sleep' },
+    { keys: ['Log diaper', 'Save wet diaper'], then: 'Log diaper' },
+    { keys: ['Log diaper', 'Save wet diaper', 'Undo'], then: 'Restore' },
+    { keys: [/^More/, 'Add medicine', 'Escape'], then: /^More/ },
+    { keys: [/^More/, /^Settings/, /^Family/, 'Escape'], then: /^Family/ },
+    { keys: [/^More/, /^Settings/, /^Family/, 'Escape', 'Escape'], then: /^More/ },
+    { keys: [/^More/, 'Add past entry', 'Bottle'], then: /^New bottle/ },
+    { keys: [/^More/, 'Add past entry', 'Wet diaper', /^Save/], then: /^More/ },
+    { keys: [/^More/, /^Family/, /^Ask Ash/, /^Ask Ash/], then: 'Done' },
+    { keys: [/^More/, /^Family/, /^Ask Ash/, /^Ask Ash/, 'Cancel handoff'], then: /^Ask Ash/ },
     { address: 'book', keys: ['Edit cover or print book', 'Escape'], then: 'Edit cover or print book' },
     { address: 'book', keys: ['Edit cover or print book', /^Print/, 'Escape'], then: /^Print/ },
     { address: 'book', keys: ['Edit or add to month 2', 'Escape'], then: 'Edit or add to month 2' },
@@ -95,10 +98,10 @@ describe('the focus', { concurrency: 3 }, () => {
     { address: 'days', keys: [/Wet diaper/, 'Delete'], then: 'Restore' },
     { address: 'days', keys: [/Wet diaper/, 'Log another wet diaper', 'Escape'], then: /Wet diaper/ },
     { address: 'days', keys: ['Search', /40-minute naps/], then: /40-minute naps/ },
-    { address: 'month/3', keys: ['Show this month in Days'], then: /^Today, December 22, 3 breastfeeds/ },
-    { address: 'keep/2026-12-18', keys: ['Show this day in Days'], then: /^Friday, December 18, 9 breastfeeds/ },
-    { address: 'cover', keys: ['Show the first full day in Days'], then: /^Thursday, December 10, 9 breastfeeds/ },
-    { address: 'poster/year', keys: ['Show this year in Days'], then: /^Today, December 22, 3 breastfeeds/ },
+    { address: 'month/3', keys: ['Show this month in Journal'], then: /^Today, December 22, 3 breastfeeds/ },
+    { address: 'keep/2026-12-18', keys: ['Show this day in Journal'], then: /^Friday, December 18, 9 breastfeeds/ },
+    { address: 'cover', keys: ['Show the first full day in Journal'], then: /^Thursday, December 10, 9 breastfeeds/ },
+    { address: 'poster/year', keys: ['Show this year in Journal'], then: /^Today, December 22, 3 breastfeeds/ },
   ]
   for (const look of tested) test(`goes on from what goes away in ${look}`, { timeout: 120_000 * patience }, () => visit({ look, width: 390, height: 844 }, async (page) => {
     const at = () => page.evaluate(() => { const one = document.activeElement as HTMLElement; return one === document.body ? '' : (one.ariaLabel || one.textContent)!.replace(/\s+/g, ' ').trim() })
@@ -118,10 +121,10 @@ describe('the focus', { concurrency: 3 }, () => {
     assert.ok(!wrong.length, wrong.join('\n'))
   }))
 
-  // As the last question of the setup does. At night, Hills hides the line at the top, and nothing hidden can have the focus.
+  // As the last question of the setup does. Nothing hidden can have the focus.
   for (const look of tested) test(`goes to something that shows at night, once a whole page is gone, in ${look}`, { timeout: 60_000 * patience }, () => visit({ look, width: 390, height: 844 }, async (page) => {
     await page.goto(`${demo}?state=usual&at=${times.night}`)
-    await page.waitForSelector('.page.today .slot', { state: 'attached' })
+    await page.waitForSelector('.front')
     await page.waitForTimeout(1000)
     await page.evaluate(() => {
       const one = document.createElement('button')
@@ -131,7 +134,7 @@ describe('the focus', { concurrency: 3 }, () => {
       one.remove()
     })
     await page.waitForTimeout(100)
-    assert.ok(await page.evaluate(() => document.activeElement!.matches('.page.today button') && document.activeElement!.checkVisibility({ visibilityProperty: true })))
+    assert.ok(await page.evaluate(() => document.activeElement!.matches('.front :is(button, h1)') && document.activeElement!.checkVisibility({ visibilityProperty: true })))
   }))
 
   for (const look of tested) test(`is at the page's heading after a sheet that was opened by its address, in ${look}`, { timeout: 60_000 * patience }, () => visit({ look, width: 390, height: 844 }, async (page) => {
@@ -179,18 +182,13 @@ describe('the focus', { concurrency: 3 }, () => {
 
   test('keeps what was just saved in its place', { timeout: 60_000 * patience }, () => visit({ width: 390, height: 844 }, async (page) => {
     await start(page, 'busy')
-    await page.getByRole('button', { name: /^Wet/ }).first().press('Enter')
+    await page.getByRole('button', { name: 'Log diaper' }).press('Enter')
+    await page.getByRole('button', { name: 'Save wet diaper' }).press('Enter')
     const undo = page.getByRole('button', { name: 'Undo' })
-    const later = () => page.evaluate(() => {
-      const now = performance.now.bind(performance)
-      performance.now = () => now() + 25_000
-      return (window.demo as unknown as Demo).move(25)
-    })
     await undo.focus()
-    await later()
+    await page.waitForTimeout(8000)
     assert.equal(await undo.count(), 1)
-    await page.getByRole('button', { name: 'More' }).focus()
-    await later()
+    await page.getByRole('button', { name: /^More/ }).focus()
     await undo.waitFor({ state: 'detached' })
   }))
 })

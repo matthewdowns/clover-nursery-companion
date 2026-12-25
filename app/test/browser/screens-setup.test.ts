@@ -11,13 +11,13 @@ import { patience } from './phone.ts'
 const answers: Record<string, [button: string | RegExp | undefined, typed?: string]> = {
   code: [undefined, codes.setup], // The last digit sends it.
   who: ['Ask for access', 'Robin'], asked: [undefined], // The demo's Ash approves it.
-  name: ['Continue', 'Robin'], flower: ['Continue'], look: [/^Use /], child: ['Already born', 'Wren'], born: ['Yesterday'], others: [/^Add/, 'Ash'], feeds: ['Breast and bottle'],
+  name: ['Continue', 'Robin'], flower: ['Continue'], child: ['Already born', 'Wren'], born: ['Yesterday'], others: [/^Add/, 'Ash'], feeds: ['Breast and bottle'],
   place: ['Continue'], doctors: ['Not now'], glow: ['Use the light'], truths: ['Get started'],
 }
 const again: typeof answers = { born: ['Continue'], others: ['Continue'] } // These stay for what follows from the answer.
 
 describe('setting up', { concurrency: 3 }, () => {
-  for (const [state, all] of [['new', ['code', 'name', 'flower', 'look', 'child', 'born', 'others', 'feeds', 'place', 'doctors', 'glow', 'truths']], ['join', ['who', 'asked']]] as const) for (const look of tested) for (const [time, phone] of [['day', { width: 390, height: 844 }], ['night', { width: 390, height: 844 }], ['day', { width: 320, height: 568, text: 'largest' }], ['day', { width: 844, height: 390 }]] as const) {
+  for (const [state, all] of [['new', ['code', 'name', 'flower', 'child', 'born', 'others', 'feeds', 'place', 'doctors', 'glow', 'truths']], ['join', ['who', 'asked']]] as const) for (const look of tested) for (const [time, phone] of [['day', { width: 390, height: 844 }], ['night', { width: 390, height: 844 }], ['day', { width: 320, height: 568, text: 'largest' }], ['day', { width: 844, height: 390 }]] as const) {
     test(`${state}, ${look} by ${time}, ${phone.width} by ${phone.height}`, { timeout: 120_000 * patience }, () => visit({ look, ...phone }, async (page) => {
       const wrong: string[] = []
       const seen: string[] = []

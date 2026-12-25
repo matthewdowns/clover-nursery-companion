@@ -7,10 +7,8 @@ import type { Page } from 'playwright-core'
 import { codes } from '../../demo/family.ts'
 import type { Demo } from '../../demo/open.ts'
 import type { SingleKind } from '../../src/core/index.ts'
-import { looks } from '../../src/ui/choices.ts'
-import { lookWords } from '../../src/words/looks.ts'
 import { odd, sensor } from '../../src/words/settings.ts'
-import { demo, times, visit } from './demo.ts'
+import { demo, tested, times, visit } from './demo.ts'
 
 const phone = { width: 390, height: 844 }
 async function open(page: Page, address: string, state = 'usual') {
@@ -51,19 +49,19 @@ describe('Settings', { concurrency: 4 }, () => {
     }
   }
   for (const [place, there] of Object.entries({ Settings: (page: Page) => open(page, 'settings/look'), setup: setUpTo })) {
-    test(`every look can be picked in ${place}`, () => visit(phone, async (page) => {
+    test(`a look that was chosen before is ignored in ${place}, and nobody is asked for one`, () => visit({ ...phone, look: 'blocks' }, async (page) => {
+      const wrong: string[] = []
+      page.on('pageerror', (error) => wrong.push(error.message))
       await there(page)
-      const offered = page.locator('.looks').getByRole('radio')
-      await offered.first().waitFor()
-      assert.equal(await offered.count(), looks.length)
-      for (const look of looks) {
-        await page.getByRole('radio', { name: lookWords[look].name }).locator('xpath=..').tap()
-        await page.waitForFunction((look) => document.documentElement.dataset.look === look, look)
-      }
+      await page.waitForTimeout(600)
+      assert.equal(await page.evaluate(() => document.documentElement.dataset.look), 'bloom')
+      assert.equal(await page.locator('.looks').count(), 0)
+      assert.equal(await page.getByText(/Hills|Blocks/).count(), 0)
+      assert.deepEqual(wrong, [])
     }))
   }
 
-  test('an answer in setup is marked when somebody comes back to it, and what was added can be changed', () => visit({ ...phone, look: 'blocks' }, async (page) => {
+  test('an answer in setup is marked when somebody comes back to it, and what was added can be changed', () => visit(phone, async (page) => {
     page.setDefaultTimeout(5000)
     await setUpTo(page)
     const pressed = () => page.locator('.asking [aria-pressed=true]').allInnerTexts()
@@ -80,7 +78,6 @@ describe('Settings', { concurrency: 4 }, () => {
     await answer('My box has no lights')
     assert.deepEqual(await pressed(), [])
     await answer('Continue')
-    await answer(/^Use /)
     await answer('Not born yet')
     await answer('Not sure')
     await answer('Back')
@@ -102,11 +99,11 @@ describe('Settings', { concurrency: 4 }, () => {
     assert.deepEqual(await pressed(), ['Bottle'])
   }))
 
-  for (const look of looks) {
+  for (const look of tested) {
     test(`a doctor’s number is seen whole in setup, in ${look}`, () => visit({ width: 320, height: 568, look }, async (page) => {
       page.setDefaultTimeout(5000)
       await setUpTo(page)
-      for (const answer of [/^Use /, 'Not born yet', 'Not sure', 'Skip', 'Breast and bottle', 'Continue']) {
+      for (const answer of ['Not born yet', 'Not sure', 'Skip', 'Breast and bottle', 'Continue']) {
         await page.waitForTimeout(450)
         await page.getByRole('button', { name: answer }).first().tap()
       }
@@ -116,18 +113,18 @@ describe('Settings', { concurrency: 4 }, () => {
     }))
   }
 
-  for (const look of looks) {
+  for (const look of tested) {
     test(`Today has the two buttons that were chosen, in that order, in ${look}`, () => visit({ ...phone, look }, async (page) => {
       await open(page, 'settings/track')
       await sheet(page).getByRole('combobox', { name: 'First button' }).selectOption('medicine')
       await sheet(page).getByRole('combobox', { name: 'Second button' }).selectOption('pump')
       await page.waitForTimeout(300)
       await page.evaluate(() => { location.hash = '#/' })
-      const today = page.locator('.today')
+      const today = page.locator('.front')
       await today.getByRole('button', { name: 'Start pumping' }).tap()
       await today.getByRole('button', { name: 'End pumping' }).waitFor()
-      const names = await today.locator(':is(.tile, .block:not(.fed)) h2').allInnerTexts()
-      assert.deepEqual(names.map((one) => one.split(/\s/)[0]), ['Medicine', 'Pump'])
+      const names = await today.locator('.factcard h2').allInnerTexts()
+      assert.deepEqual(names.map((one) => one.split(/\s/)[0]), ['Medicine', 'Pumping'])
       assert.ok((await page.evaluate(() => (window.demo as Demo).home.versions.filter((one) => one.kind === 'pump').at(-1)))?.running)
       await page.waitForTimeout(1600) // A second tap within a moment is the same one.
       await today.getByRole('button', { name: 'End pumping' }).tap()
@@ -175,7 +172,8 @@ describe('Settings', { concurrency: 4 }, () => {
     assert.ok(await hidden())
     for (const address of ['', 'more', 'us', 'days', 'book', 'settings']) assert.doesNotMatch((await said(address)).replace('Average per day, last 7 days', ''), old, address)
     await go(page, '')
-    await page.locator('.today').getByRole('button', { name: 'Wet', exact: true }).tap()
+    await page.locator('.front').getByRole('button', { name: 'Log diaper' }).tap()
+    await page.getByRole('button', { name: 'Save wet diaper' }).tap()
     await page.waitForFunction(() => (window.demo as Demo).home.versions.at(-1)!.kind === 'diaper')
     await go(page, 'settings/family')
     await tap(page, 'Show age, milestones and baby book')
@@ -336,7 +334,7 @@ describe('Settings', { concurrency: 4 }, () => {
     await said.waitFor()
     await page.waitForFunction(() => { const { top, bottom } = document.querySelector('dialog[open]:last-of-type .bed')!.getBoundingClientRect(); return top > 0 && bottom < innerHeight })
   }))
-  test('at night two people’s flowers of one shape still look different', () => visit({ ...phone, look: 'hills' }, async (page) => {
+  test('at night two people’s flowers of one shape still look different', () => visit(phone, async (page) => {
     await page.goto(`${demo}?state=usual&at=${times.night}`)
     await page.waitForFunction(() => document.querySelector('.app')?.firstElementChild)
     const looks = await page.evaluate(() => ['marigold', 'peony', 'iris', 'cornflower', 'buttercup', 'sage'].map((name) => {
@@ -352,7 +350,7 @@ describe('Settings', { concurrency: 4 }, () => {
   }))
   const quick = 330 // On a busy machine the second of two taps may come later than that.
   for (const text of ['phone', 'largest'] as const) {
-    test(`two quick taps do what one does, with the text size ${text}`, () => visit({ ...phone, look: 'blocks', text }, async (page) => {
+    test(`two quick taps do what one does, with the text size ${text}`, () => visit({ ...phone, text }, async (page) => {
       await open(page, 'settings')
       for (const [address, name, then] of [
         ['settings', /^Lights and quiet hours/, /^Quiet hours From/],
@@ -371,7 +369,7 @@ describe('Settings', { concurrency: 4 }, () => {
     }))
   }
   // A diaper's colors and a sleep's length come up right where the finger was.
-  for (const look of looks) test(`two quick taps on what it was choose nothing below it in ${look}`, () => visit({ ...phone, look }, async (page) => {
+  for (const look of tested) test(`two quick taps on what it was choose nothing below it in ${look}`, () => visit({ ...phone, look }, async (page) => {
     await open(page, 'settings')
     const wet = await page.evaluate(() => [...(window.demo as Demo).clover.entries.value.values()].map((one) => one.entry)
       .filter((one) => one.kind === 'diaper' && one.d.what === 'wet').sort((a, b) => b.at - a.at)[0]!.id)
@@ -392,8 +390,8 @@ describe('Settings', { concurrency: 4 }, () => {
   // A step too many leads out of the app.
   test('two quick taps on Close or on Today go back one step', () => visit(phone, async (page) => {
     await open(page, '')
-    for (const [there, name] of [['More', 'Close'], ['Days', 'Today'], ['More', 'Close']] as const) {
-      await page.getByRole('button', { name: there, exact: true }).click()
+    for (const [there, name] of [['More', 'Close'], ['Journal', 'Today'], ['More', 'Close']] as const) {
+      await page.getByRole('button', { name: new RegExp(`^${there}`) }).click()
       await page.waitForTimeout(600)
       await page.getByRole('button', { name, exact: true }).last().click({ clickCount: 2 })
       await page.waitForTimeout(600)
@@ -673,7 +671,7 @@ describe('Settings', { concurrency: 4 }, () => {
         await (window.demo as Demo).home.ask('Lark')
       })
       if (inList) await tap(page, 'Add phone')
-      else await page.locator('.today').getByRole('button', { name: 'Review' }).tap()
+      else await page.locator('.front').getByRole('button', { name: 'Review' }).tap()
       await tap(page, /Can see and change everything/)
       await says(page, 'Phone limit reached')
       await tap(page, 'People and phones')

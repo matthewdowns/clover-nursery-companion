@@ -191,17 +191,19 @@ describe('whatever happens', { concurrency: 4 }, () => {
           dispatchEvent(new PopStateEvent('popstate'))
           await move(60)
           await wait(2000) // Right after another one, the same tap counts as a double one.
-          // Soon after a dirty one, it makes that one wet and dirty. With a full Clover it stays on the phone.
+          // With a full Clover it stays on the phone.
           const diapers = () => [...clover.entries.value.values()].filter(({ entry, save }) => entry.kind === 'diaper' && save !== 'notSaved').map(({ entry }) => entry.id + (entry.d as { what?: string }).what).join()
-          const button = [...document.querySelectorAll<HTMLButtonElement>('.app button:enabled')].findLast((one) => // The receipt says it too, further up.
-            /^Wet( diaper)?$/.test(one.textContent!.trim()) && one.getClientRects().length && !one.closest('dialog, [inert]'))
+          const button = [...document.querySelectorAll<HTMLButtonElement>('.app button:enabled')].findLast((one) =>
+            /^Log diaper/.test(one.textContent!.trim()) && one.getClientRects().length && !one.closest('dialog, [inert]'))
           if (!button || document.querySelector('dialog[open]:not(.leaving)')) return true
           const before = diapers()
           button.click()
+          await wait(500)
+          document.querySelector<HTMLElement>('dialog[open] .foot button:enabled')?.click()
           for (let i = 0; i < 100 && diapers() === before; i++) await wait(100)
           return diapers() !== before
         }).catch((error: Error) => (/navigat|context was destroyed/.test(error.message) ? true : tell(error.message)))
-        if (!logged || wrong.length) tell(wrong[0] ?? 'A tap on Wet logs nothing.')
+        if (!logged || wrong.length) tell(wrong[0] ?? 'Log diaper logs nothing.')
       })
     })
   }

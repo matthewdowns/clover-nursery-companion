@@ -4,7 +4,7 @@ import { describe, test } from 'node:test'
 import type { Page } from 'playwright-core'
 import type { Entry, Kind } from '../../src/core/index.ts'
 import type { Demo } from '../../demo/open.ts'
-import { demo, visit } from './demo.ts'
+import { demo, tested, visit } from './demo.ts'
 import { faint } from './faults.ts'
 import { patience } from './phone.ts'
 
@@ -59,7 +59,7 @@ describe('Days and Family', { concurrency: 4 }, () => {
     await sheet(page).getByText(/^You asked Ash to take\sover$/).waitFor()
     await sheet(page).getByText('Ash hasn’t answered yet').waitFor()
     await tap(page, 'Cancel handoff')
-    await page.locator('.receipt').getByText('Handoff canceled').waitFor()
+    await page.locator('.passes').getByText('Handoff canceled').waitFor()
     assert.ok((await kept(page, 'turn'))?.id !== id || (await kept(page, 'turn'))?.removed)
     await go(page, 'more')
     await tap(page, 'Ask Ash to take over')
@@ -87,7 +87,7 @@ describe('Days and Family', { concurrency: 4 }, () => {
 
   test('last night is found from the end of today’s list, under the date it had', () => visit(phone, async (page) => {
     await open(page, 'days')
-    const days = page.getByRole('region', { name: 'Days' })
+    const days = page.getByRole('region', { name: 'Journal' })
     await days.getByRole('button', { name: 'Show last night, until 6 am' }).tap()
     await days.getByRole('heading', { name: 'Yesterday' }).waitFor()
     await days.getByText('Dec 21, 6 am to Dec 22, 6 am').waitFor()
@@ -98,7 +98,7 @@ describe('Days and Family', { concurrency: 4 }, () => {
 
   test('at 3 at night no day is called today or yesterday, because an entry’s “yesterday” is another day', () => visit(phone, async (page) => {
     await open(page, 'days', 'usual', '03:00')
-    const days = page.getByRole('region', { name: 'Days' })
+    const days = page.getByRole('region', { name: 'Journal' })
     await days.getByRole('heading', { name: 'Since Monday 6 am' }).waitFor()
     await days.getByRole('button', { name: 'Show the night before, until Monday 6 am' }).tap()
     await days.getByRole('heading', { name: 'Sunday', exact: true }).waitFor()
@@ -203,12 +203,12 @@ describe('Days and Family', { concurrency: 4 }, () => {
     await sheet(page).getByRole('textbox', { name: 'Words under the drawing' }).fill('Snow')
     await tap(page, 'Add to the baby book')
     await page.waitForTimeout(400)
-    await sheet(page).getByText('Added to the baby book', { exact: true }).waitFor()
-    await sheet(page).getByText(/^Drawing of December \d+ · Saved$/).waitFor()
+    await sheet(page).getByText(/^Added to the baby book/).waitFor()
+    await sheet(page).getByText(/^Drawing of December \d+, Saved$/).waitFor()
     assert.equal((await kept(page, 'pressed'))!.d.text, 'Snow')
     await sheet(page).getByRole('button', { name: /^Snow/ }).tap()
     await tap(page, 'Remove from the baby book')
-    await sheet(page).getByText('Removed from the baby book', { exact: true }).waitFor()
+    await sheet(page).getByText(/^Removed from the baby book/).waitFor()
     await page.waitForTimeout(400)
     await tap(page, /Restore/)
     await sheet(page).getByRole('button', { name: /^Snow/ }).waitFor()
@@ -368,7 +368,7 @@ describe('Days and Family', { concurrency: 4 }, () => {
     await tap(page, 'Add visit results')
     await sheet(page).getByRole('textbox', { name: 'Notes' }).fill('Growing well.')
     await tap(page, 'Save visit')
-    await sheet(page).locator('.receipt').getByText('Doctor’s visit', { exact: true }).waitFor()
+    await sheet(page).locator('.passes').getByText(/^Doctor’s visit/).waitFor()
     await sheet(page).getByText('Visit on Dec 22', { exact: true }).waitFor()
     await tap(page, 'Undo')
     await sheet(page).getByText('Visit on Dec 4', { exact: true }).waitFor()
@@ -512,7 +512,7 @@ describe('Days and Family', { concurrency: 4 }, () => {
   }))
 
   // An address opens its page over Today, so this goes by the tab: the ground below the Book has a colour of its own.
-  for (const look of ['hills', 'bloom', 'blocks'] as const) {
+  for (const look of tested) {
     for (const time of ['2026-12-22T14:10', '2026-12-22T20:40', '2026-12-23T02:40']) {
       test(`what was just saved can be read above the baby book, in ${look} at ${time.slice(11)}`, { timeout: 60_000 * patience }, () => visit({ ...phone, look }, async (page) => {
         page.setDefaultTimeout(5000 * patience)
@@ -521,12 +521,12 @@ describe('Days and Family', { concurrency: 4 }, () => {
         await tap(page, 'Milestone')
         await tap(page, 'First laugh')
         await tap(page, /^Save/)
-        await page.locator('.passing').getByText('First laugh').waitFor()
+        await page.locator('.passes').getByText('First laugh').waitFor()
         await page.evaluate(() => { const now = performance.now(); performance.now = () => now }) // So that it stays until it's measured
         await sheet(page).getByText('Added by Robin').waitFor()
         await tap(page, 'Close')
-        await sheet(page).locator('.passing').getByRole('button', { name: 'Undo' }).tap({ trial: true }) // Nothing lies over it.
-        assert.deepEqual(await faint(page, 'dialog[open] .passing'), [])
+        await sheet(page).locator('.passes').getByRole('button', { name: 'Undo' }).tap({ trial: true }) // Nothing lies over it.
+        assert.deepEqual(await faint(page, 'dialog[open] .passes'), [])
       }))
     }
   }
@@ -550,7 +550,7 @@ describe('Days and Family', { concurrency: 4 }, () => {
     await tap(page, 'Add weight and length')
     for (const digit of ['1', '2', '3']) await tap(page, digit)
     await sheet(page).getByRole('button', { name: /^Save/ }).tap()
-    await sheet(page).locator('.receipt').getByText('12 lb 3 oz').waitFor()
+    await sheet(page).locator('.passes').getByText('12 lb 3 oz').waitFor()
     await sheet(page).getByRole('button', { name: /12 lb 3 oz.*Dec 22/ }).waitFor()
     assert.equal((await kept(page, 'visit'))!.at < Date.parse('2026-12-20T00:00Z') / 1000, true)
   }))
@@ -558,10 +558,10 @@ describe('Days and Family', { concurrency: 4 }, () => {
   test('Today leads to the first screen, also from a day that the search found', () => visit(phone, async (page) => {
     page.setDefaultTimeout(5000)
     await page.goto(`${demo}?at=2026-12-22T14:10&state=usual`)
-    await page.waitForSelector('.page.today .slot', { state: 'attached' })
+    await page.waitForSelector('.front')
     const tab = (name: string) => page.locator('.tabs').getByRole('button', { name }).tap()
     const at = () => page.evaluate(() => location.hash)
-    await tab('Days')
+    await tab('Journal')
     await page.getByRole('button', { name: 'Search' }).first().tap()
     await sheet(page).getByRole('button', { name: /Up twice after 3 am/ }).tap()
     await page.waitForFunction(() => location.hash === '#/days/2026-12-18')
@@ -571,7 +571,7 @@ describe('Days and Family', { concurrency: 4 }, () => {
     assert.match(await at(), /^(#\/)?$/)
     assert.equal(await page.locator('dialog[open]').count(), 0)
     // The phone's own way back still leads through the search.
-    await tab('Days')
+    await tab('Journal')
     await page.getByRole('button', { name: 'Search' }).first().tap()
     await sheet(page).getByRole('button', { name: /Up twice after 3 am/ }).tap()
     await page.waitForTimeout(600)
@@ -586,7 +586,7 @@ describe('Days and Family', { concurrency: 4 }, () => {
       await page.getByRole('button', { name: 'Earlier days' }).tap()
       await page.waitForTimeout(600)
     }
-    for (const name of ['Today', 'Days']) {
+    for (const name of ['Today', 'Journal']) {
       await page.locator('.tabs').getByRole('button', { name }).tap()
       await page.waitForTimeout(600)
     }

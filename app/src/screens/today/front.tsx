@@ -5,7 +5,7 @@ import { batch } from '@preact/signals'
 import { markOf, nameOfChild, numberInView, onLines, several, shelves, turnTo } from '../../children.ts'
 import { childrenOf, type Child, type Entry, type Kind } from '../../core/index.ts'
 import { isFamilys, joined, otherSide, sideOf } from '../../day/log.ts'
-import { asleep, baby, canChange, clover, expecting, family, feeding, flowers, here, hereOf, items, lit, local, log, logFor, lookAt, nameOf, noFeeds, now, off, roomNow, said, say, tiles } from '../../state.ts'
+import { asleep, baby, canChange, clover, expecting, family, feeding, flowers, here, hereOf, items, lit, local, log, logFor, lookAt, nameOf, noFeeds, night, now, off, said, say, tiles } from '../../state.ts'
 import { Icon, type IconName } from '../../ui/icons.tsx'
 import { open } from '../../ui/route.ts'
 import { nameFor, together } from '../../words/children.ts'
@@ -14,7 +14,7 @@ import { buttons, childInView, diaperTold, feedTold, fedShort, notThere, otherTo
 import { openNames } from '../../words/more.ts'
 import { lower } from '../../words/entries.ts'
 import { onLine } from '../../words/shelf.ts'
-import { keys, lightsOn } from '../../words/today.ts'
+import { keys, lightsOn, room } from '../../words/today.ts'
 import { things } from '../things.ts'
 import { other, running, stop, stopFeed, switchSide, wakeUp } from './acts.ts'
 import { Petals } from './flower.tsx'
@@ -30,7 +30,7 @@ const Time = ({ words }: { words: string }) => (
 // ---- Who, and the room ----
 
 const known = said(() => {
-  const air = roomNow.value
+  const air = room(clover.state.value.now, now.value, local.value, night.value)
   if (!air) return undefined
   const unit = clover.units.value.temperature
   return { before: air.before ?? '', bold: air.bold.replace(/°$/, ` °${unit}`), rest: air.rest }
@@ -112,7 +112,7 @@ function FeedButtons() {
 }
 
 const Card = ({ told, children }: { told: Told; children: ComponentChildren }) => (
-  <section class="slip factcard"><div><h2>{told.lead}</h2><Time words={told.time} />{told.more && <p class="what">{told.more}</p>}</div>{children}</section>
+  <section class="slip factcard"><div><h2>{told.lead}</h2><Time words={told.time} /><p class="what">{told.more}</p></div>{children}</section>
 )
 
 // The two that the family chose, a diaper and sleep unless they said otherwise
@@ -140,7 +140,7 @@ function Cards() {
 // ---- The last three ----
 
 const signs: Partial<Record<Kind, IconName>> = {
-  breast: 'bottle', bottle: 'bottle', tube: 'drop', diaper: 'diaper', sleep: 'moon', pump: 'pump', solids: 'solids', medicine: 'medicine', temperature: 'temperature', bath: 'bath', tummy: 'tummy', custom: 'own',
+  breast: 'drop', bottle: 'bottle', tube: 'drop', diaper: 'diaper', sleep: 'moon', pump: 'pump', solids: 'solids', medicine: 'medicine', temperature: 'temperature', bath: 'bath', tummy: 'tummy', custom: 'own',
 }
 // Whatever still runs comes first, so its page with End is always one tap away.
 const last = said(() => {

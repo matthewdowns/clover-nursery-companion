@@ -13,7 +13,7 @@ function edges(): readonly [top: string, ground: string] {
   const at = Math.floor(hours.value * 12) / 12 // A new colour every five minutes is enough.
   if (look.value === 'bloom') {
     // Today has a wall above and clay below. Days is all paper, and the tabs are of clay there too.
-    return [place.value.tab === 'days' ? paperEdge({ at, dusk: time.value === 'day' ? 0 : 1 }) : 'var(--wall)', 'var(--clay)']
+    return [place.value.tab === 'days' ? paperEdge({ at, dusk: time.value === 'day' ? 0 : 1 }) : 'var(--plaster)', 'var(--clay)']
   }
   const { sky, ground } = paints(at)
   return [sky[0]!, ground]

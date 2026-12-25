@@ -7,7 +7,7 @@ import type { Demo } from '../../demo/open.ts'
 import type { Entry, EntrySet, Kind } from '../../src/core/types.ts'
 import { demo, tested, visit } from './demo.ts'
 
-const phone = { look: 'hills', width: 390, height: 844 } as const
+const phone = { width: 390, height: 844 } as const
 async function open(page: Page, address: string, state: State = 'usual') {
   page.setDefaultTimeout(5000)
   await page.goto(`${demo}?state=${state}&at=2026-12-22T14:20`)
@@ -262,7 +262,7 @@ describe('Health', { concurrency: 4 }, () => {
     await page.waitForTimeout(700)
     assert.ok((await times()).every((at, i) => at > were[i]!))
     await go(page, '')
-    await page.locator('.slot').getByRole('button', { name: 'Undo' }).tap()
+    await page.locator('.messages').getByRole('button', { name: 'Undo' }).tap()
     await page.waitForTimeout(700)
     assert.deepEqual(await times(), were)
   }))

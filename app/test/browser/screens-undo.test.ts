@@ -5,13 +5,13 @@ import type { Page } from 'playwright-core'
 import type { State } from '../../demo/family.ts'
 import type { Demo } from '../../demo/open.ts'
 import type { Entry, EntrySet, Kind } from '../../src/core/types.ts'
-import { demo, tested, visit } from './demo.ts'
+import { demo, visit } from './demo.ts'
 import { patience } from './phone.ts'
 
-const phone = { look: 'hills', width: 390, height: 844 } as const
-const line = (page: Page) => page.locator('.slot .receipt:not(.going), .took').first()
+const phone = { width: 390, height: 844 } as const
+const line = (page: Page) => page.locator('.slot .receipt:not(.going), .took, .messages .passes').first()
 const said = async (page: Page) => (await line(page).innerText()).replace(/\s+/g, ' ')
-const shows = (page: Page, words: string) => page.waitForFunction((words) => [...document.querySelectorAll('.slot .receipt, .took')].some((one) => (one as HTMLElement).innerText.replace(/\s+/g, ' ').includes(words)), words)
+const shows = (page: Page, words: string) => page.waitForFunction((words) => [...document.querySelectorAll('.slot .receipt, .took, .messages .passes')].some((one) => (one as HTMLElement).innerText.replace(/\s+/g, ' ').includes(words)), words)
 const offers = async (page: Page) => (await line(page).locator('button:not(.about, [aria-haspopup])').allInnerTexts()).map((one) => one.replace(/\s+/g, ' ').trim())
 async function open(page: Page, state: State = 'usual') {
   page.setDefaultTimeout(6000 * patience)
@@ -25,15 +25,12 @@ async function tap(page: Page, name: string | RegExp) {
   await page.getByRole('button', { name, exact: typeof name === 'string' }).first().click()
   await pause(page)
 }
-const act = async (page: Page, name: string) => {
+const wet = async (page: Page) => { await tap(page, 'Log diaper'); await sheet(page).getByText('Wet', { exact: true }).click(); await tap(page, 'Save wet diaper') }
+const act = async (page: Page, name: string | RegExp) => {
   await line(page).getByRole('button', { name, exact: true }).click()
   await pause(page)
 }
 const newest = (page: Page, kind: Kind) => page.evaluate((kind) => [...(window.demo as Demo).clover.entries.value.values()].map((one) => one.entry).filter((one) => one.kind === kind).sort((a, b) => b.at - a.at)[0], kind) as Promise<Entry>
-const start = (page: Page, ...kinds: ('pump' | 'tummy' | 'sleep')[]) => page.evaluate(async (kinds) => {
-  const { clover } = window.demo as Demo
-  for (const [i, kind] of kinds.entries()) await clover.log({ kind, at: clover.now() - 900 + i * 300, running: true, d: {} })
-}, kinds)
 const running = (page: Page) => page.evaluate(() => (window.demo as Demo).clover.running.value.map((one) => one.entry.kind))
 async function ashChanges(page: Page, kind: Kind, set: EntrySet) {
   const { id, rev } = await newest(page, kind)
@@ -43,36 +40,28 @@ async function ashChanges(page: Page, kind: Kind, set: EntrySet) {
 const onPage = (page: Page, address: string) => page.evaluate((to) => { location.hash = `#/${to}` }, address).then(() => pause(page))
 const sheet = (page: Page) => page.locator('dialog[open]').last()
 
-const check = (name: string, state: State, work: (page: Page) => Promise<void>) => test(name, { timeout: 60_000 * patience }, () => visit(phone, async (page) => {
+const check = (name: string, state: State, work: (page: Page) => Promise<void>, skip: string | false = false) => test(name, { skip, timeout: 60_000 * patience }, () => visit(phone, async (page) => {
   await open(page, state)
   await work(page)
 }))
 
+// The quick corrections beside what was saved are on a helper's page only. Parents have the same ones behind Edit.
 describe('Undo', { concurrency: 4 }, () => {
   check('what the other parent corrected in between stays', 'usual', async (page) => {
-    await tap(page, /^Log 3 oz bottle/)
-    await ashChanges(page, 'bottle', { note: 'Warmed up', d: { ml: 147.9 } })
-    await shows(page, '5 oz')
-    await act(page, '½ oz more')
-    await shows(page, '5½ oz')
+    await wet(page)
+    await ashChanges(page, 'diaper', { note: 'New cream' })
+    await onPage(page, `entry/${(await newest(page, 'diaper')).id}`)
+    await sheet(page).getByRole('button', { name: 'Dirty', exact: true }).click()
+    await pause(page)
+    await sheet(page).getByRole('button', { name: 'Close' }).click()
+    await pause(page)
     await act(page, 'Undo change')
-    await shows(page, '5 oz')
-    assert.equal((await offers(page)).at(-1), 'Delete entry')
-    const { note, d } = await newest(page, 'bottle') as Entry<'bottle'>
-    assert.deepEqual([note, Math.round(d.ml!)], ['Warmed up', 148])
+    const is = await newest(page, 'diaper') as Entry<'diaper'>
+    assert.deepEqual([is.d.what, is.note, !!is.removed], ['wet', 'New cream', false])
   })
-  check('two taps with a correction between them are two steps', 'usual', async (page) => {
-    await tap(page, /^Log 3 oz bottle/)
-    await act(page, '½ oz more')
-    await ashChanges(page, 'bottle', { note: 'Warmed up' })
-    await act(page, '½ oz more')
-    await act(page, 'Undo change')
-    await act(page, 'Undo change')
-    await shows(page, '3 oz')
-    assert.equal((await newest(page, 'bottle')).note, 'Warmed up')
-  })
-  check('an ended sleep goes on, and the entry beside it stays as it is', 'asleep', async (page) => {
-    await tap(page, 'Wet')
+  check('an ended sleep goes on, and the entry beside it stays as it is', 'helper', async (page) => {
+    await tap(page, 'Start sleep')
+    await tap(page, 'Log wet diaper')
     await act(page, 'Also dirty')
     await act(page, 'End sleep')
     await shows(page, 'sleep ended')
@@ -90,7 +79,7 @@ describe('Undo', { concurrency: 4 }, () => {
     assert.equal((await offers(page)).at(-1), 'Undo')
   })
   check('what was put back already isn’t there to take back', 'usual', async (page) => {
-    await tap(page, 'Wet')
+    await wet(page)
     const { id } = await newest(page, 'diaper')
     await onPage(page, `entry/${id}`)
     await sheet(page).getByRole('button', { name: 'Dirty', exact: true }).click()
@@ -120,7 +109,7 @@ describe('Undo', { concurrency: 4 }, () => {
     assert.deepEqual([now.d.value, now.at], [before.d.value, before.at - 300])
   })
   check('a finger that bounces undoes one thing', 'usual', async (page) => {
-    await tap(page, 'Wet')
+    await wet(page)
     const { x, y, width, height } = (await line(page).getByRole('button', { name: 'Undo' }).boundingBox())!
     for (const wait of [200, 700]) {
       await page.touchscreen.tap(x + width / 2, y + height / 2)
@@ -130,7 +119,7 @@ describe('Undo', { concurrency: 4 }, () => {
   })
   check('an entry that Clover refused can be restored', 'usual', async (page) => {
     await page.evaluate(() => (window.demo as Demo).fault('refused'))
-    await tap(page, 'Wet')
+    await wet(page)
     await shows(page, 'Not saved')
     await act(page, 'Undo')
     await act(page, 'Restore')
@@ -142,21 +131,21 @@ describe('Undo', { concurrency: 4 }, () => {
 
 describe('What the line says', { concurrency: 4 }, () => {
   check('an ended sleep is saved once Clover has it', 'asleep', async (page) => {
-    await tap(page, 'Wet')
     await page.evaluate(() => (window.demo as Demo).away(true))
-    await act(page, 'End sleep')
-    await shows(page, 'sleep ended · Not synced')
+    await tap(page, 'End sleep')
+    await shows(page, 'Sleep ended')
+    await shows(page, 'Not synced. It’s only on this phone.')
     await page.evaluate(() => (window.demo as Demo).away(false))
-    await shows(page, 'sleep ended · Saved')
+    await page.waitForFunction(() => !document.body.innerText.includes('Not synced'))
+    assert.match(await said(page), /^Sleep ended, /)
   })
   check('a sleep that Clover didn’t end isn’t said to have ended', 'asleep', async (page) => {
-    await tap(page, 'Wet')
     await page.evaluate(() => (window.demo as Demo).fault('refused'))
-    await act(page, 'End sleep')
-    await page.getByText(/^The sleep from .* wasn’t ended$/).waitFor()
-    assert.equal(await page.getByText(/sleep\sended/).count(), 0)
+    await tap(page, 'End sleep')
+    await page.getByText(/^The sleep from .* wasn’t ended/).first().waitFor()
+    assert.equal(await page.getByText(/sleep\sended, /i).count(), 0)
   })
-  check('“Same for” is there after a correction, and gone once it goes on', 'twins', async (page) => {
+  check('“Same for” is there after a correction, and gone once it goes on', 'twinshelper', async (page) => {
     await page.evaluate(async () => {
       const { clover } = window.demo as Demo
       for (const child of [1, 2]) await clover.log({ kind: 'sleep', at: clover.now() - 3000, running: true, child: [child], d: {} })
@@ -168,30 +157,7 @@ describe('What the line says', { concurrency: 4 }, () => {
     await act(page, 'Resume sleep')
     assert.deepEqual(await offers(page), ['Undo'])
     assert.deepEqual(await running(page), ['sleep', 'sleep'])
-  })
-  for (const look of tested) test(`with two timers, each End stays where it is, in ${look}`, { timeout: 60_000 * patience }, () => visit({ ...phone, look }, async (page) => {
-    await open(page)
-    await start(page, 'pump', 'tummy')
-    const place = async (name: string) => {
-      const { x, y, width, height } = (await page.locator('.slot').getByRole('button', { name }).boundingBox())!
-      return [x + width / 2, y + height / 2] as const
-    }
-    const [first, second] = [await place('End tummy time'), await place('End pumping')]
-    await page.touchscreen.tap(...first)
-    await page.waitForTimeout(900)
-    await page.touchscreen.tap(...second)
-    await pause(page)
-    assert.deepEqual(await running(page), [])
-    // The first of two taps ends the last one, and the second one doesn't resume it.
-    await start(page, 'pump')
-    await pause(page)
-    const end = await place('End pumping')
-    await page.touchscreen.tap(...end)
-    await page.waitForTimeout(250)
-    await page.touchscreen.tap(...end)
-    await pause(page)
-    assert.deepEqual(await running(page), [])
-  }))
+  }, 'Nothing offers “Same for” any more: the form asks who it’s for')
   check('a helper who ended a parent’s sleep isn’t offered to undo that', 'helper', async (page) => {
     await page.evaluate(() => (window.demo as Demo).ash.log({ kind: 'sleep', at: (window.demo as Demo).clover.now() - 1800, running: true, d: {} }))
     await page.getByRole('button', { name: /End sleep$/i }).first().waitFor()
@@ -220,7 +186,7 @@ describe('Past entries', { concurrency: 4 }, () => {
     const { at: from, end } = await newest(page, 'sleep')
     assert.equal(end! - from, 1800)
     await sheet(page).getByRole('button', { name: /^Done/ }).click()
-    await shows(page, 'Slept 30 min')
+    await shows(page, 'Sleep saved, 30 min')
   })
   check('one that’s deleted on its page is no longer counted', 'usual', async (page) => {
     await onPage(page, 'catchup')
@@ -255,7 +221,7 @@ describe('Past entries', { concurrency: 4 }, () => {
   })
 })
 
-describe('Looking back in Blocks, and notes that were read', () => {
+describe('Looking back in Blocks, and notes that were read', { skip: 'Today has no picture to look back on any more, and Blocks isn’t shown' }, () => {
   test('with twins the whole strip looks back, and then the large time opens the entry it’s about', () => visit({ ...phone, look: 'blocks' }, async (page) => {
     await open(page, 'twins')
     const taken = await page.evaluate(() => [...document.querySelectorAll('.band')].map((band) => {

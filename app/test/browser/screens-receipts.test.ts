@@ -1,4 +1,4 @@
-// What Today says about a tap, and what its buttons do, with a clock that goes on
+// What Today says once something was saved, and what Undo does, with a clock that goes on
 import assert from 'node:assert/strict'
 import { describe, test } from 'node:test'
 import type { Page } from 'playwright-core'
@@ -11,7 +11,7 @@ const phone = { width: 390, height: 844 }
 async function open(page: Page, state: State = 'usual') {
   page.setDefaultTimeout(6000 * patience)
   await page.goto(`${demo}?state=${state}&at=2026-12-22T14:20`)
-  await page.waitForSelector('.page.today .slot', { state: 'attached' })
+  await page.waitForSelector('.front')
   await page.evaluate(() => (window.demo as unknown as Demo).ready)
 }
 const tap = async (page: Page, name: string) => {
@@ -27,9 +27,19 @@ const pass = async (page: Page, minutes: number) => {
   }, minutes)
   await page.waitForTimeout(200)
 }
-const slot = (page: Page) => page.locator('.page.today .slot')
-const receipt = (page: Page) => slot(page).locator('.receipt')
-const says = (page: Page, words: string) => receipt(page).getByText(words, { exact: true }).waitFor()
+const message = (page: Page) => page.locator('.messages .passes')
+const says = (page: Page, words: string) => message(page).getByText(words).waitFor()
+const undo = async (page: Page, name = 'Undo') => {
+  await message(page).getByRole('button', { name, exact: true }).click()
+  await page.waitForTimeout(600)
+}
+// Opens the form behind a button on Today, chooses in it, and saves
+async function log(page: Page, button: string, choices: string[], save: string) {
+  await page.locator('.front').getByRole('button', { name: button, exact: true }).click()
+  for (const one of choices) await page.getByRole('dialog').locator('label').filter({ has: page.getByText(one, { exact: true }) }).click()
+  await page.getByRole('dialog').getByRole('button', { name: save, exact: true }).click()
+  await page.waitForSelector('dialog[open]', { state: 'detached' })
+}
 // What Clover has of the last hour
 const has = (page: Page) => page.evaluate(() => {
   const { clover } = window.demo as unknown as Demo
@@ -38,7 +48,7 @@ const has = (page: Page) => page.evaluate(() => {
 })
 
 describe('what was just logged', { concurrency: 6 }, () => {
-  for (const how of ['Done', 'Close']) test(`after several past entries Today says how many, with ${how}`, { timeout: 60_000 * patience }, () => visit({ look: 'hills', ...phone }, async (page) => {
+  for (const how of ['Done', 'Close']) test(`after several past entries Today says how many, with ${how}`, { timeout: 60_000 * patience }, () => visit(phone, async (page) => {
     await open(page)
     await page.goto(`${demo}?state=usual&at=2026-12-22T14:20#/catchup`)
     const sheet = page.getByRole('dialog')
@@ -54,198 +64,97 @@ describe('what was just logged', { concurrency: 6 }, () => {
     await sheet.getByText('2 added').waitFor()
     await sheet.getByRole('button', { name: new RegExp(`^${how}`) }).click()
     await says(page, '2 entries added')
-    assert.match(await receipt(page).innerText(), /Last: 3 oz breast milk/)
+    assert.match(await message(page).innerText(), /Last: 3 oz breast milk/)
     assert.deepEqual((await has(page)).sort(), ['bottle 89', 'diaper wet'])
     await page.waitForTimeout(400)
-    await receipt(page).getByRole('button', { name: 'Undo last entry' }).click()
+    await undo(page, 'Undo last entry')
     await says(page, '3 oz bottle deleted')
     assert.deepEqual(await has(page), ['diaper wet'])
   }))
-  for (const look of tested) {
-    test(`Undo takes back one tap at a time, in ${look}`, { timeout: 60_000 * patience }, () => visit({ look, ...phone }, async (page) => {
-      await open(page)
-      await tap(page, 'Wet')
-      await says(page, 'Wet diaper')
-      await tap(page, 'Also dirty')
-      await says(page, 'Wet and dirty diaper')
-      assert.deepEqual(await has(page), ['diaper both'])
-      await tap(page, 'Undo change')
-      await says(page, 'Wet diaper')
-      assert.deepEqual(await has(page), ['diaper wet'])
-      await tap(page, 'Undo')
-      await says(page, 'Wet diaper deleted')
-      assert.deepEqual(await has(page), [])
-      await tap(page, 'Restore')
-      await says(page, 'Wet diaper')
-      assert.deepEqual(await has(page), ['diaper wet'])
-    }))
-  }
-
-  for (const text of ['phone', 'larger', 'largest'] as const) test(`the buttons that change an amount show its unit on a small phone too, text ${text}`, { timeout: 60_000 * patience }, () => visit({ look: 'hills', width: 320, height: 568, text }, async (page) => {
+  test('Undo takes back what was saved, and Restore puts it there again', { timeout: 60_000 * patience }, () => visit(phone, async (page) => {
     await open(page)
-    await page.locator('.dock').getByRole('button', { name: /bottle/i }).first().click()
-    const more = receipt(page).getByRole('button', { name: '½ oz more' })
-    await more.waitFor()
-    assert.match(await more.innerText(), /^\+½\s+oz$/)
-  }))
-
-  test('a second bottle within minutes says that it is another one', { timeout: 60_000 * patience }, () => visit({ look: 'hills', ...phone }, async (page) => {
-    await open(page)
-    const bottle = page.locator('.dock').getByRole('button', { name: /bottle/i }).first()
-    await bottle.click()
-    await says(page, '3 oz breast milk')
-    await pass(page, 4)
-    await bottle.click()
-    await says(page, 'Another bottle, 3 oz')
-    await page.getByRole('button', { name: '½ oz more' }).click()
-    await says(page, 'Another bottle, 3½ oz')
-    await receipt(page).getByText('2:24 pm, last\u00a0one 2:20 pm').waitFor()
-    assert.deepEqual(await has(page), ['bottle 89', 'bottle 104'])
-    await tap(page, 'Undo change')
-    await says(page, 'Another bottle, 3 oz')
-    await tap(page, 'Undo')
-    await says(page, '3 oz bottle deleted')
-    assert.deepEqual(await has(page), ['bottle 89'])
+    await log(page, 'Log diaper', ['Wet and dirty'], 'Save wet and dirty diaper')
+    await says(page, 'Wet and dirty diaper saved')
+    assert.deepEqual(await has(page), ['diaper both'])
+    await undo(page)
+    await says(page, 'Wet and dirty diaper deleted')
+    assert.deepEqual(await has(page), [])
+    await undo(page, 'Restore')
+    await says(page, 'Wet and dirty diaper saved')
+    assert.deepEqual(await has(page), ['diaper both'])
   }))
 
   // Undo would take the other parent's correction along, so the button is called what it does.
-  test('where somebody else changed it since, Undo becomes Delete', { timeout: 60_000 * patience }, () => visit({ look: 'hills', ...phone }, async (page) => {
+  test('where somebody else changed it since, Undo becomes Delete', { timeout: 60_000 * patience }, () => visit(phone, async (page) => {
     await open(page)
-    await tap(page, 'Wet')
-    await says(page, 'Wet diaper')
+    await log(page, 'Log diaper', ['Wet'], 'Save wet diaper')
+    await says(page, 'Wet diaper saved')
     await page.evaluate(async () => {
       const { clover, ash } = window.demo as unknown as Demo
       const [one] = [...clover.entries.value.values()].map((it) => it.entry).filter((it) => it.kind === 'diaper' && !it.removed).sort((a, b) => b.at - a.at)
       await ash.change({ op: 'edit', id: one!.id, base: one!.rev, set: { d: { what: 'both' } } })
     })
-    await says(page, 'Wet and dirty diaper')
-    await receipt(page).getByRole('button', { name: 'Delete entry', exact: true }).waitFor()
-    assert.equal(await receipt(page).getByRole('button', { name: 'Undo' }).count(), 0)
+    await says(page, 'Wet and dirty diaper saved')
+    await message(page).getByRole('button', { name: 'Delete entry', exact: true }).waitFor()
+    assert.equal(await message(page).getByRole('button', { name: 'Undo' }).count(), 0)
   }))
 
-  test('it says when a feed began, how long it took and from when to when', { timeout: 60_000 * patience }, () => visit({ look: 'hills', ...phone }, async (page) => {
+  test('a feed that began 10 minutes ago says so, and at its end how long it took', { timeout: 60_000 * patience }, () => visit(phone, async (page) => {
     await open(page)
-    await page.locator('.feed .main').click()
-    await says(page, 'Breastfeed started')
-    await tap(page, 'Start 5 min earlier')
-    await receipt(page).getByText('2:15 pm').waitFor()
-    await receipt(page).getByRole('button', { name: 'Undo change' }).waitFor()
+    await log(page, 'Log feed', ['10 min ago'], 'Start feed on right side')
+    await says(page, 'Feed started on right side, 2:10 pm')
     await pass(page, 8)
-    await page.getByRole('button', { name: /^End feed/ }).click()
-    await says(page, 'Breastfed for 13 min')
-    await receipt(page).getByText('2:15 to 2:28 pm').waitFor()
-    await page.locator('.today .words').getByText('Last feed started').waitFor()
+    await tap(page, 'End feed')
+    await says(page, 'Feed ended, 18 min')
+    await page.locator('.front .hub').getByText('Last feed started').waitFor()
+    await undo(page) // It goes on, from when it began.
+    await page.locator('.front .hub').getByText('Breastfeeding now').waitFor()
+    await page.locator('.front .hub').getByText('Right side, since 2:10 pm').waitFor()
   }))
 
-  // What was forgotten is put right from the line that says what was just logged, and one tap takes that back alone.
-  test('a bottle for a baby who is still down as asleep ends the sleep with one tap', { timeout: 60_000 * patience }, () => visit({ look: 'hills', ...phone }, async (page) => {
-    await open(page, 'asleep')
-    const asleep = () => page.evaluate(() => (window.demo as unknown as Demo).clover.running.value.map((one) => one.entry.kind).filter((kind) => kind === 'sleep').length)
-    await page.locator('.dock').getByRole('button', { name: /bottle/i }).first().click()
-    await tap(page, 'End sleep')
-    await receipt(page).getByText(/sleep\u00a0ended/).waitFor()
-    assert.equal(await asleep(), 0)
-    assert.equal(await receipt(page).getByRole('button', { name: 'End sleep' }).count(), 0)
-    await tap(page, 'Undo change')
-    await receipt(page).getByRole('button', { name: 'End sleep' }).waitFor()
-    assert.equal(await asleep(), 1)
-    assert.equal((await has(page)).filter((one) => one.startsWith('bottle')).length, 1, 'The bottle stays.')
-  }))
-
-  test('what was ended too early goes on', { timeout: 60_000 * patience }, () => visit({ look: 'blocks', ...phone }, async (page) => {
+  test('what was ended too early goes on', { timeout: 60_000 * patience }, () => visit(phone, async (page) => {
     await open(page, 'asleep')
     const began = () => page.evaluate(() => (window.demo as unknown as Demo).clover.running.value.map((one) => one.entry.at))
     const before = await began()
     await tap(page, 'End sleep')
     assert.deepEqual(await began(), [])
-    await receipt(page).getByRole('button', { name: 'Resume\u00a0sleep' }).or(receipt(page).getByRole('button', { name: 'Resume sleep' })).first().click()
-    await says(page, 'Sleep resumed')
-    await receipt(page).getByText(/^Since /).waitFor()
+    await message(page).getByText(/^Sleep ended, /).waitFor()
+    await undo(page)
+    await page.locator('.front').getByText('Sleeping now').first().waitFor()
     assert.deepEqual(await began(), before)
   }))
 
-  test('a timer that just began has its End beside it, and what was changed on its page is taken back first', { timeout: 60_000 * patience }, () => visit({ look: 'bloom', ...phone }, async (page) => {
+  test('a timer from More says that it began, and is first in Recent until it has ended', { timeout: 60_000 * patience }, () => visit(phone, async (page) => {
     await open(page)
-    await page.evaluate(() => { location.hash = '#/more' })
+    await page.getByRole('button', { name: /^More/ }).click()
     await page.getByRole('button', { name: /^Start tummy time/ }).click()
     await says(page, 'Tummy time started')
-    await receipt(page).locator('b').click() // Its page
-    await page.getByRole('dialog').getByRole('button', { name: /15 min/ }).first().click()
-    await page.getByRole('dialog').getByRole('button', { name: 'Close' }).click()
-    await receipt(page).getByText('2:05 pm').waitFor()
-    await tap(page, 'Undo change')
-    await receipt(page).getByText('2:20 pm').waitFor()
-    await pass(page, 0.2)
-    await receipt(page).getByRole('button', { name: 'End', exact: true }).click()
-    assert.deepEqual(await page.evaluate(() => (window.demo as unknown as Demo).clover.running.value.length), 0)
+    await page.locator('.recent li').first().getByRole('button', { name: /^Tummy time/ }).click()
+    await page.getByRole('dialog').getByRole('button', { name: /^End/ }).first().click()
+    await page.waitForFunction(() => !(window.demo as unknown as Demo).clover.running.value.length)
   }))
 
-  test('it makes room for a note after a minute, and without one it goes after ten', { timeout: 60_000 * patience }, () => visit({ look: 'hills', ...phone }, async (page) => {
-    await open(page)
-    const note = slot(page).getByText(/^Ash sent you a heart/)
-    await note.waitFor()
-    await tap(page, 'Wet')
-    await pass(page, 0.5)
-    await says(page, 'Wet diaper')
-    await pass(page, 1)
-    await note.waitFor()
-    assert.equal(await receipt(page).count(), 0)
-    // The family of day 4 has only one, and it's gone once it has been opened.
-    await open(page, 'day4')
-    await slot(page).getByText('Day 4: what to expect').click()
-    await page.getByRole('button', { name: 'Close' }).click()
-    await tap(page, 'Wet')
-    await pass(page, 5)
-    await says(page, 'Wet diaper')
-    await pass(page, 6)
-    await receipt(page).waitFor({ state: 'detached' })
+  test('with twins every button says whose it is, and saves for them', { timeout: 60_000 * patience }, () => visit({ width: 390, height: 664 }, async (page) => {
+    await open(page, 'twins')
+    const chosen = (name: string) => page.locator('.between').getByRole('button', { name: new RegExp(`^${name}`) })
+    const whose = () => page.evaluate(() => {
+      const { clover } = window.demo as unknown as Demo
+      return [...clover.entries.value.values()].map((one) => one.entry).filter((one) => !one.removed && one.at > clover.now() - 60).map((one) => `${one.kind} ${one.child?.join() ?? 1}`).sort()
+    })
+    await chosen('Lark').click()
+    await log(page, 'Log feed for Lark', ['Bottle'], 'Save bottle for Lark')
+    await message(page).getByText(/^Bottle for Lark saved, /).waitFor()
+    await chosen('Wren').click()
+    await page.getByRole('heading', { name: 'Wren' }).first().waitFor()
+    await log(page, 'Log diaper for Wren', ['Dirty'], 'Save dirty diaper for Wren')
+    await says(page, 'Dirty diaper for Wren saved')
+    assert.deepEqual(await whose(), ['bottle 2', 'diaper 1'])
+    // One for both of them is chosen in the form, and Save says so.
+    await log(page, 'Log diaper for Wren', ['Wren and Lark'], 'Save wet diaper for Wren and Lark')
+    await says(page, 'Wet diaper for Wren and Lark saved')
+    // The switch is easy to read: exactly one is chosen.
+    assert.deepEqual(await page.locator('.between button').evaluateAll((all) => all.map((one) => one.ariaPressed)), ['true', 'false'])
   }))
-
-  for (const look of tested) {
-    test(`with twins, every way to feed stands in the row of each, in ${look}`, { timeout: 60_000 * patience }, () => visit({ look, width: 390, height: 664 }, async (page) => {
-      await open(page, 'twins')
-      const press = async (name: string) => {
-        await page.getByRole('button', { name }).first().click()
-        await page.waitForTimeout(400)
-      }
-      const offers = async () => (await receipt(page).getByRole('button').allInnerTexts()).map((one) => one.replaceAll('\u00a0', ' '))
-      await press(look === 'blocks' ? 'Lark: Log bottle, 3½ oz' : 'Lark: Log 3½ oz bottle') // In the order in which the words stand there
-      await says(page, 'Lark: 3½ oz breast milk')
-      assert.deepEqual((await offers()).slice(-4), ['−½ oz', '+½ oz', 'Same for Wren', 'Undo'])
-      await press('Wren: Breastfeed, start left side')
-      await says(page, 'Wren: Breastfeed started')
-      assert.deepEqual((await offers()).slice(-2), ['Start 5 min earlier', 'Undo'], 'Lark was fed just now, so there is no “Same for Lark”.')
-      await press('Wren: Switch side')
-      await press('Wren: End feed')
-      assert.deepEqual((await has(page)).sort(), ['bottle 104', 'breast'])
-    }))
-    test(`what twins do together takes one more tap, in ${look}`, { timeout: 60_000 * patience }, () => visit({ look, width: 390, height: 844 }, async (page) => {
-      await open(page, 'twins')
-      for (const [name, title, one, other] of [['Log bath', 'Bath', 'Lark', 'Wren'], ['Start tummy time', 'Tummy time started', 'Wren', 'Lark']] as const) {
-        await tap(page, 'More')
-        await page.getByRole('button', { name: new RegExp(`^${name}`) }).click()
-        await says(page, `${one}: ${title}`)
-        await page.waitForTimeout(400)
-        const row = await receipt(page).evaluate((all) => new Set([...all.querySelectorAll('button:not(.about)')].map((one) => Math.round(one.getBoundingClientRect().top))).size)
-        assert.equal(row, 1, `${title}: its buttons stand in one row`)
-        await receipt(page).getByRole('button', { name: `Same for ${other}` }).click()
-        await says(page, `${other}: ${title}`)
-        await page.waitForTimeout(400)
-        assert.equal(await receipt(page).getByRole('button', { name: /^Same for/ }).count(), 0)
-      }
-      assert.deepEqual((await has(page)).sort(), ['bath', 'bath', 'tummy', 'tummy'])
-    }))
-    test(`on a low phone the receipt has the other ways to feed a twin, in ${look}`, { timeout: 60_000 * patience }, () => visit({ look, width: 320, height: 568 }, async (page) => {
-      await open(page, 'twins')
-      assert.equal(await page.getByRole('button', { name: /^Wren: Log .*bottle/ }).count(), 0)
-      await page.getByRole('button', { name: /^Wren: Breastfeed, start/i }).click()
-      await says(page, 'Wren: Breastfeed started')
-      await page.waitForTimeout(400)
-      await receipt(page).getByRole('button', { name: 'Bottle' }).click()
-      await says(page, 'Wren: 3¼ oz breast milk')
-      assert.deepEqual(await has(page), ['bottle 96'])
-    }))
-  }
 
   for (const look of tested) {
     test(`a helper with two babies sees beside each name what was logged, and can change the amount, in ${look}`, { timeout: 60_000 * patience }, () => visit({ look, ...phone }, async (page) => {
@@ -295,7 +204,7 @@ describe('what was just logged', { concurrency: 6 }, () => {
   }
 
   for (const state of ['helper', 'twinshelper']) {
-    test(`a helper who ends a parent\u2019s sleep is offered only what Clover would save, ${state}`, { timeout: 60_000 * patience }, () => visit({ look: 'hills', ...phone }, async (page) => {
+    test(`a helper who ends a parent\u2019s sleep is offered only what Clover would save, ${state}`, { timeout: 60_000 * patience }, () => visit(phone, async (page) => {
       page.setDefaultTimeout(6000 * patience)
       await page.goto(`${demo}?state=${state}&at=2026-12-22T14:20`)
       await page.locator('.app > *').first().waitFor()
@@ -319,75 +228,25 @@ describe('what was just logged', { concurrency: 6 }, () => {
     }))
   }
 
-  for (const look of tested) {
-    test(`everything that runs says for how long, and has its own End, in ${look}`, { timeout: 60_000 * patience }, () => visit({ look, ...phone }, async (page) => {
-      await page.goto(`${demo}?state=usual&at=2026-12-22T14:20`)
-      await page.locator('.page.today').waitFor()
-      await page.evaluate(async () => {
-        const { clover } = window.demo as unknown as Demo
-        await clover.log({ kind: 'bath', at: clover.now() - 660, running: true, d: {} })
-        await clover.log({ kind: 'tummy', at: clover.now() - 300, running: true, d: {} })
-      })
-      const rows = page.locator('.timers .receipt')
-      await rows.nth(1).waitFor()
-      // As it's painted: a line that's cut at its beginning would lose its number.
-      const read = () => rows.evaluateAll((all) => all.map((row) => [...row.querySelectorAll('b, small')].map((line) => {
-        const cut = parseFloat(/inset\(.* ([\d.]+)px\)/.exec(getComputedStyle(line).clipPath)?.[1] ?? '0')
-        const words = document.createRange()
-        words.selectNodeContents(line)
-        return words.getBoundingClientRect().left < line.getBoundingClientRect().left + cut - 1 ? '(cut off)' : line.textContent!.trim()
-      })))
-      assert.deepEqual((await read()).sort(), [['Bath', '11 min'], ['Tummy time', '5 min']])
-      await page.getByRole('button', { name: 'End bath' }).click()
-      assert.deepEqual(await page.evaluate(() => (window.demo as unknown as Demo).clover.running.value.map((one) => one.entry.kind)), ['tummy'])
-    }))
-  }
-
-  test('an older receipt is gone once somebody turns to the other child', { timeout: 60_000 * patience }, () => visit({ look: 'hills', ...phone }, async (page) => {
+  test('a message is gone once somebody turns to the other child after it', { timeout: 60_000 * patience }, () => visit(phone, async (page) => {
     await open(page, 'twins')
-    const turn = (name: string) => page.locator('.shelf').filter({ hasText: name }).locator('.turn').click()
-    await page.getByRole('button', { name: 'Wren, wet diaper' }).click()
-    await says(page, 'Wren: Wet diaper')
-    await pass(page, 2)
-    await turn('Lark')
+    await log(page, 'Log diaper for Lark', [], 'Save wet diaper for Lark')
+    await says(page, 'Wet diaper for Lark saved')
+    await message(page).waitFor({ state: 'detached', timeout: 9000 * patience })
+    for (const name of ['Wren', 'Lark']) await page.locator('.between').getByRole('button', { name: new RegExp(`^${name}`) }).click()
     await page.waitForTimeout(400)
-    await turn('Wren')
-    await page.waitForTimeout(400)
-    assert.equal(await receipt(page).count(), 0)
+    assert.equal(await message(page).count(), 0)
   }))
 
-  test('a temperature leads to when to call the doctor, and never says that it is a good one', { timeout: 60_000 * patience }, () => visit({ look: 'hills', ...phone }, async (page) => {
+  test('a temperature leads to when to call the doctor, and never says that it is a good one', { timeout: 60_000 * patience }, () => visit(phone, async (page) => {
     await open(page)
     await page.evaluate(() => { location.hash = '#/temperature' })
     for (const key of ['9', '8', '6']) await page.getByRole('button', { name: key, exact: true }).click()
     await page.getByRole('button', { name: /^Save/ }).click()
-    await says(page, '98.6 °F')
+    await message(page).getByText('98.6 °F').waitFor()
     await page.waitForTimeout(500)
     await tap(page, 'When to call the doctor')
     await page.getByRole('heading', { name: 'When to call the doctor' }).waitFor()
     await page.locator('dialog[open]').getByText('Call 911 for any of these:').waitFor()
-  }))
-})
-
-describe('the picture', { concurrency: 3 }, () => {
-  const firstWords = { hills: /^Front row: the last 24 hours/, bloom: /^The flower shows the last 12 hours/, blocks: /^The strip shows the last 24 hours/ }
-  for (const look of tested) test(`a new phone reads what ${look} shows, once, and a finger brings the key`, { timeout: 60_000 * patience }, () => visit({ look, ...phone, fresh: true }, async (page) => {
-    await open(page)
-    const words = slot(page).getByText(firstWords[look])
-    await words.waitFor()
-    const key = page.locator('.key')
-    assert.equal(await key.evaluate((el) => getComputedStyle(el).opacity), '0')
-    const { x, y, width, height } = (await page.locator('.lookback').first().boundingBox())!
-    await page.locator('.lookback').first().dispatchEvent('pointerdown', { pointerId: 1, bubbles: true, clientX: x + width / 2, clientY: y + height / 2, button: 0, isPrimary: true, pointerType: 'touch' })
-    await page.waitForFunction(() => Number(getComputedStyle(document.querySelector('.key')!).opacity) > .9)
-    await key.getByText(look === 'bloom' ? 'Diaper' : 'Feed', { exact: true }).waitFor()
-    await page.locator('.lookback').first().dispatchEvent('pointerup', { pointerId: 1, bubbles: true, clientX: x + width / 2, clientY: y + height / 2, pointerType: 'touch' })
-    await page.waitForFunction(() => Number(getComputedStyle(document.querySelector('.key')!).opacity) < .1)
-    // Once the phone has been put away, it was read.
-    await page.evaluate(() => {
-      Object.defineProperty(document, 'visibilityState', { configurable: true, value: 'hidden' })
-      document.dispatchEvent(new Event('visibilitychange'))
-    })
-    await words.waitFor({ state: 'detached' })
   }))
 })

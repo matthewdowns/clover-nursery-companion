@@ -54,7 +54,7 @@ export async function kept(api: Api, ...kinds: Entry['kind'][]) {
 // The other parts of the app come after Today. A phone that leaves the house or the page before that has none yet.
 export const whole = ({ page }: Handset, ...parts: string[]) => page.waitForFunction((parts) => parts.every((part) => ['js', 'css'].every((kind) => performance.getEntriesByType('resource').some(({ name }) => name.includes(`/a/${part}-`) && name.endsWith(kind)))), ['everyone', ...parts])
 
-export async function family({ board, phone }: Kit, look: LookName = 'hills', shape?: Parameters<Kit['phone']>[0]) {
+export async function family({ board, phone }: Kit, look: LookName = 'bloom', shape?: Parameters<Kit['phone']>[0]) {
   const robin = await phone(shape)
   const ash = await phone(shape)
   await tellTime(board)

@@ -130,7 +130,7 @@ function HowMuch({ entry }: { entry: Entry<'bottle' | 'tube'> }) {
       name={words.amount} less={words.less(much(-1))} more={words.more(much(1))} least={ml === undefined || step(-1) >= ml} most={ml !== undefined && step(1) > most}
       onLess={() => set({ ml: step(-1) })} onMore={() => set({ ml: step(1) })}
     >
-      <button class="much" aria-haspopup="dialog" aria-label={words.type([is, inside].filter(Boolean).join(', '))} onClick={() => open('amount/new')}><b aria-live="polite">{is}</b>{inside && <small>{inside}</small>}</button>
+      <button class="much" aria-haspopup="dialog" aria-label={words.type([is, inside].filter(Boolean).join(' '))} onClick={() => open('amount/new')}><b aria-live="polite">{is}</b> {inside && <small>{inside}</small>}</button>
     </Stepper>
   )
 }
@@ -177,7 +177,11 @@ export function LogSheet({ id }: { id: string }) {
     const { id: _, ...it } = entry
     const done = await logThis({ ...(forAll ? asChosen(kind) : theChild()), ...it } as NewEntry)
     busy.current = false
-    if (done.ok) return shut()
+    if (done.ok) {
+      // The flower shows what was saved, and the message about it isn't over a button.
+      document.querySelector('.front .scroll')?.scrollTo(0, 0)
+      return shut()
+    }
     // The form says why, right where it can be put right, and everything in it is still there.
     refusal.value = undefined
     setWrong(refused(done))

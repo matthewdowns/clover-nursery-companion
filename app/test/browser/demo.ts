@@ -4,10 +4,11 @@ import type { Page } from 'playwright-core'
 import type { State } from '../../demo/family.ts'
 import type { Demo } from '../../demo/open.ts'
 import type { Kind } from '../../src/core/types.ts'
-import { looks, type Choices } from '../../src/ui/choices.ts'
+import type { Choices } from '../../src/ui/choices.ts'
 import { type Engine, browser, patience, readAlready } from './phone.ts'
 
-export const tested = looks.filter((one) => one === (process.env.LOOK || one))
+// The app always shows Bloom. The code of the two other looks goes in a later step, and until then nothing here looks at them.
+export const tested: Choices['look'][] = ['bloom']
 export const demo = pathToFileURL(fileURLToPath(new URL('../../build/demo.html', import.meta.url))).href
 
 // What a real phone keeps for its camera and its round corners is 0 here, unless a visit has margins.
@@ -19,7 +20,7 @@ export async function visit({ width, height, fresh = false, margins = {}, ...wan
   const context = await (await browser(engine)).newContext({ viewport: { width, height }, hasTouch: true, ...(engine === 'firefox' ? {} : { isMobile: true }), reducedMotion: 'reduce' })
   context.setDefaultTimeout(30_000 * patience)
   try {
-    const choices = { look: 'hills', text: 'phone', hand: 'right', night: 'amber', clock: '12', ...wanted } satisfies Choices
+    const choices = { look: 'bloom', text: 'phone', hand: 'right', night: 'amber', clock: '12', ...wanted } satisfies Choices
     // This phone has read already what the picture shows. A `fresh` one hasn't.
     await context.addInitScript(({ choices, kept }) => {
       localStorage.setItem('clover.choices', choices)
@@ -41,7 +42,7 @@ export async function visit({ width, height, fresh = false, margins = {}, ...wan
 const kinds = ['breast', 'bottle', 'pump', 'diaper', 'sleep', 'medicine', 'temperature', 'note', 'bath', 'tummy', 'custom']
 export const screens: Partial<Record<State, string[]>> = {
   usual: [
-    '', 'more', 'feed',
+    '', 'more', 'feed', 'log/feed', 'log/feed > Bottle', 'log/feed > Bottle > Add details', 'log/feed > Breast > Log past feed > Other time', 'log/feed > Breast > Log past feed > Add details', 'log/diaper', 'log/diaper > Dirty > Add details', 'log/sleep', 'log/sleep > Log past sleep > Add details', 'log/bath',
     'settings', ...['family', 'contacts', 'how', 'people', 'person/1', 'person/3', 'track', 'own', 'own/{item}', 'look', 'lights', 'sensor', 'key'].map((page) => `settings/${page}`),
     ...kinds.map((kind) => `entry/{${kind}}`), 'when/{breast}/at', 'when/{sleep}/long', 'pump/{pump}/left',
     'past', 'past > Feed, both sides', 'past > Bottle', 'past > Wet diaper', 'past > Sleep', 'note', 'custom/{item}', 'solids', 'catchup', 'catchup/2026-12-19', 'removed',
@@ -54,16 +55,17 @@ export const screens: Partial<Record<State, string[]>> = {
   feeding: ['', 'feed', 'entry/{breast}', 'sleepy'],
   asleep: ['', 'entry/{sleep}'],
   helper: ['', 'lights', 'amount', 'entry/{bottle}', 'medicine', 'temperature', 'solids', 'note', 'signs'],
+  bottle: ['', 'log/feed'], tube: ['', 'log/feed'], see: ['', 'log/feed'], metric: ['', 'log/feed > Bottle'],
   nosleep: [''], busy: [''], empty: ['', 'book'], waiting: ['', 'born', 'book', 'cover', 'printed'], day4: ['', 'book', 'month/1'], new: [''], join: [''],
   away: ['', 'book'], old: ['', 'book'], noroom: ['', 'more'],
   // More than one child
   twins: [
-    '', 'more', 'feed', 'entry/{breast}', 'entry/{bottle}', 'entry/{sleep}', 'medicine', 'medicine/{medicine}', 'temperature', 'past', 'past > Bottle', 'past > Wet diaper', 'catchup', 'solids', 'note', 'growth', 'doctor', 'hard',
+    '', 'more', 'feed', 'log/feed', 'log/diaper', 'log/sleep > Log past sleep', 'entry/{breast}', 'entry/{bottle}', 'entry/{sleep}', 'medicine', 'medicine/{medicine}', 'temperature', 'past', 'past > Bottle', 'past > Wet diaper', 'catchup', 'solids', 'note', 'growth', 'doctor', 'hard',
     'days', 'days/2026-12-19', 'search', 'marks', 'sibling', 'born/2', 'book', 'settings/family', 'data', 'clover',
     'us', 'turn', 'away/1797904800', 'letter', 'first', 'first/{first}', 'photo',
   ],
   twinshelper: ['', 'entry/{bottle}', 'medicine'],
-  siblings: ['', 'more', 'medicine', 'days', 'doctor', 'expect/11', 'settings/family', 'us'],
+  siblings: ['', 'more', 'log/feed', 'medicine', 'days', 'doctor', 'expect/11', 'settings/family', 'us'],
 }
 export const times = { day: '2026-12-22T14:20', evening: '2026-12-22T20:40', night: '2026-12-22T02:40' }
 
@@ -88,7 +90,7 @@ export async function open(wanted: string) {
     await new Promise((then) => setTimeout(then, 150))
     const button = () => {
       const top = [...document.querySelectorAll('dialog[open]')].at(-1) ?? document.querySelector('.app')!
-      return [...top.querySelectorAll<HTMLElement>('button')].find((one) => one.textContent.replaceAll('\u00a0', ' ').startsWith(name))
+      return [...top.querySelectorAll<HTMLElement>('button, .logs label')].find((one) => one.textContent.replaceAll('\u00a0', ' ').trim().startsWith(name))
     }
     await until(() => !!button()) // On a busy machine a sheet takes longer to open.
     const found = button()

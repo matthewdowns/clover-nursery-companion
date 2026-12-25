@@ -6,6 +6,9 @@ import type { Demo } from '../../demo/open.ts'
 import { demo, tested, visit } from './demo.ts'
 import { patience } from './phone.ts'
 
+// This is the Today of Hills and Blocks, and of Bloom before it had one button for each thing. It goes with their code.
+const gone = 'Today has no picture to look back on any more. Its new tests are in screens-front.test.ts.'
+
 const slider = (page: Page) => page.getByRole('slider', { name: 'Timeline' })
 // What an eye finds on the picture. A note from the other parent stands below it.
 const seen = async (page: Page) => (await page.locator('.picture, .fed').first().innerText()).replace(/\s+/g, ' ')
@@ -20,7 +23,7 @@ const places = (look: string) => {
   return Array.from({ length: 48 }, (_, i) => [all.width / 2 + dial * Math.cos(i * 0.131), all.top + parseFloat(words.style.top) + dial * Math.sin(i * 0.131)])
 }
 
-describe('looking back', { concurrency: 6 }, () => {
+describe('looking back', { skip: gone, concurrency: 6 }, () => {
   for (const look of tested) for (const [width, height] of [[320, 568], [390, 844]] as const) {
     test(`${look}, ${width} by ${height}`, { timeout: 90_000 * patience }, () => visit({ look, width, height }, async (page) => {
       await page.goto(`${demo}?at=2026-12-22T14:10`)
@@ -72,7 +75,7 @@ const rows = () => {
   return [...found].sort(([a], [b]) => a - b).map(([, row]) => row.sort((a, b) => a.x - b.x))
 }
 
-describe('the buttons that log', { concurrency: 6 }, () => {
+describe('the buttons that log', { skip: gone, concurrency: 6 }, () => {
   const phones = [[320, 568, '14:10', 56], [390, 844, '14:10', 56], [390, 844, '03:10', 70]] as const
   for (const look of tested) for (const state of ['usual', 'twins']) for (const [width, height, time, least] of phones) {
     test(`${look}, ${state}, ${width} by ${height} at ${time}`, { timeout: 60_000 * patience }, async () => {
@@ -95,7 +98,7 @@ describe('the buttons that log', { concurrency: 6 }, () => {
 // Whoever turned the lights on, Today says so.
 const light = (scene: 'steady' | 'off') => (window.demo as unknown as Demo).clover.api.setLights({ scene })
 
-describe('the flowers on the wall', { concurrency: 6 }, () => {
+describe('the flowers on the wall', { skip: gone, concurrency: 6 }, () => {
   for (const look of tested) for (const at of ['2026-12-22T14:10', '2026-12-22T19:40']) {
     test(`${look} at ${at.slice(11)}`, { timeout: 60_000 * patience }, () => visit({ look, width: 390, height: 844 }, async (page) => {
       await page.goto(`${demo}?at=${at}`)
@@ -187,7 +190,7 @@ test('a pinned note stays on Today until it is unpinned', { timeout: 90_000 * pa
 }))
 
 // "Diaper 4 h 44 min ago" was a line too long, and everything above it went up.
-describe('the tiles stay as high, however long it was', { concurrency: 6 }, () => {
+describe('the tiles stay as high, however long it was', { skip: gone, concurrency: 6 }, () => {
   for (const look of tested.filter((one) => one !== 'blocks')) for (const width of [320, 360, 390]) {
     test(`${look}, ${width} wide`, { timeout: 90_000 * patience }, () => visit({ look, width, height: 844 }, async (page) => {
       await page.goto(`${demo}?at=2026-12-22T14:10`)
@@ -234,7 +237,7 @@ test('today’s hill ends now', { skip: !tested.includes('hills'), timeout: 60_0
   assert.deepEqual(bright, [true, false, false])
 }))
 
-describe('with twins, each name has what tells them apart, and "Show" for who isn’t in the picture', () => {
+describe('with twins, each name has what tells them apart, and "Show" for who isn’t in the picture', { skip: gone }, () => {
   for (const look of tested) test(look, { timeout: 60_000 * patience }, () => visit({ look, width: 390, height: 844 }, async (page) => {
     await page.goto(`${demo}?state=twins&at=2026-12-22T14:10`)
     await page.locator('.byname').first().waitFor()

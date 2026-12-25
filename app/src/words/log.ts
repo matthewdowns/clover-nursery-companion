@@ -5,7 +5,7 @@ import { together } from './children.ts'
 import { amount, contentsWords, details, diaperWords, kindWords, lower, minutesOf, title, whereWords } from './entries.ts'
 import { endNames, tapNames } from './more.ts'
 import type { Did } from './receipt.ts'
-import { ago, clockTime, long, since, spanWords, when, type Local } from './time.ts'
+import { tied, ago, clockTime, long, since, spanWords, when, type Local } from './time.ts'
 import { feedToTell, otherToTell, sleepToTell, diaperToTell, type Here } from './today.ts'
 
 const forWhom = (name: string) => (name ? ` for ${name}` : '')
@@ -35,7 +35,7 @@ const timeOf = (utc: number, now: number, local: Local) => {
 const at = (utc: number, now: number, local: Local) => (since(utc, now) === undefined ? '' : clockTime(utc, local))
 const joined = (...all: string[]) => all.filter(Boolean).join(', ')
 
-const milk = (one: Entry<'bottle' | 'tube'>, local: Local) => joined(kindWords(one.kind), amount(one.d.ml, local))
+const milk = (one: Entry<'bottle' | 'tube'>, local: Local) => joined(kindWords(one.kind), tied(amount(one.d.ml, local)))
 const nursed = (one: Entry<'breast'>) => (sideOf(one) ? `Breast, ${lower(whereWords(one))}` : 'Breast')
 
 export function feedTold(here: Pick<Here, 'log' | 'now' | 'local'>): Told {

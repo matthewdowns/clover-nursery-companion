@@ -23,30 +23,29 @@ describe('two quick taps', { concurrency: 3 }, () => {
   for (const look of tested) test(look, { timeout: 60_000 * patience }, () => visit({ look, width: 390, height: 844, text: 'phone' }, async (page) => {
     await page.emulateMedia({ reducedMotion: 'no-preference' }) // On its way up, a sheet isn't under the finger yet.
     await page.goto(`${demo}?at=2026-12-22T14:20`)
-    await page.waitForSelector('.page.today')
+    await page.waitForSelector('.front')
     await twice(page, page.locator('.baby'))
     await page.getByRole('heading', { name: 'Family', exact: true }).waitFor({ timeout: 1000 }) // It would close again at once.
     await page.getByRole('button', { name: 'Close' }).click()
-    await page.getByRole('button', { name: 'More', exact: true }).click()
+    await page.getByRole('button', { name: /^More/ }).click()
     await page.waitForTimeout(600)
-    await twice(page, page.getByRole('button', { name: 'Log bath', exact: true }))
-    assert.deepEqual(await page.evaluate(kinds), ['bath']) // What's below it on Today may be the button that begins a feed.
+    await twice(page, page.getByRole('button', { name: 'Start pumping', exact: true }))
+    assert.deepEqual(await page.evaluate(kinds), ['pump'])
+    // A form saves once, and nothing below its button on Today hears the second tap.
+    await page.getByRole('button', { name: 'Log diaper', exact: true }).click()
+    await page.waitForTimeout(600)
+    await twice(page, page.getByRole('button', { name: 'Save wet diaper', exact: true }))
+    assert.deepEqual((await page.evaluate(kinds)).sort(), ['diaper', 'pump'])
+    assert.equal(await page.getByRole('dialog').count(), 0)
   }))
 })
 
-// The picture hears a finger first, since it may also look back. The words above it still open what they're about.
-describe('a tap on the large time', { concurrency: 3 }, () => {
-  for (const look of tested) test(look, { timeout: 60_000 * patience }, () => visit({ look, width: 390, height: 844, text: 'phone' }, async (page) => {
-    await page.emulateMedia({ reducedMotion: 'no-preference' })
-    for (const state of ['usual', 'feeding', 'twins']) {
-      await page.goto(`${demo}?at=2026-12-22T14:20&state=${state}`)
-      const time = page.locator('.page.today :is(.big, .digits p)').first()
-      await time.waitFor()
-      await page.waitForTimeout(700)
-      const { x, y, width, height } = (await time.boundingBox())!
-      await page.touchscreen.tap(x + width / 2, y + height / 2)
-      await page.waitForTimeout(700)
-      assert.ok(await page.getByRole('dialog').isVisible(), `The entry behind the time stays open (${state}).`)
-    }
-  }))
-})
+// End takes the place of Log feed while a feed runs. The second of two quick taps on it doesn't open the form for the next one.
+test('two quick taps on End feed end it, and that’s all', { timeout: 60_000 * patience }, () => visit({ width: 390, height: 844 }, async (page) => {
+  await page.goto(`${demo}?at=2026-12-22T14:20&state=feeding`)
+  await page.waitForSelector('.front')
+  await twice(page, page.getByRole('button', { name: 'End feed', exact: true }))
+  assert.equal(await page.getByRole('dialog').count(), 0)
+  assert.equal(await page.evaluate(() => (window as unknown as { demo: Demo }).demo.clover.running.value.length), 0)
+  await page.getByRole('button', { name: 'Log feed', exact: true }).waitFor()
+}))

@@ -1,6 +1,6 @@
 // What a tap led to, and what's wrong. What was saved goes by itself after some seconds. Whatever wasn't saved, or is
 // only on this phone, stays until that's over or somebody has seen to it.
-import { computed, effect, signal, untracked } from '@preact/signals'
+import { batch, computed, effect, signal, untracked } from '@preact/signals'
 import { useLayoutEffect, useRef } from 'preact/hooks'
 import { nameOfChild, several, whose } from '../../children.ts'
 import { childrenOf, maybeForgotten, type Entry } from '../../core/index.ts'
@@ -63,24 +63,54 @@ export function followMessages() {
     untracked(wait)
   })
   // Clover usually answers at once. What still hasn't reached it after a moment is said for as long as that's so.
+  // Once the way to it is there again, it has another moment.
+  const away = computed(() => clover.state.value.link === 'away')
   effect(() => {
-    if (!clover.waiting.value) { late.value = false; return }
+    late.value = false
+    void away.value
+    if (!clover.waiting.value) return
     const soon = setTimeout(() => { late.value = true }, 2500)
     return () => clearTimeout(soon)
   })
+  // Nobody hears what's under a sheet, and that goes for its last moment too. What passed while it was open is only said
+  // if it belongs to the tap that closed it.
+  let [sheet, closed] = [false, -Infinity]
+  effect(() => {
+    const [said, asked, open, made] = [saying.value, asking.value, place.value.over.length > 0, latest.value?.made ?? 0]
+    if (open) { sheet = true; return }
+    if (sheet) [sheet, closed] = [false, running()]
+    const say = () => batch(() => {
+      saidAloud.value = made > closed - 1500 || !passes.peek() ? said : ''
+      askedAloud.value = asked
+    })
+    const rest = closed + 450 - running()
+    if (rest <= 0) return untracked(say)
+    const soon = setTimeout(say, rest)
+    return () => clearTimeout(soon)
+  })
 }
+export const [saidAloud, askedAloud] = [signal(''), signal('')]
 const late = signal(false)
 
 const itemOf = (one: Entry) => (one.kind === 'custom' && items.value.find(({ id }) => id === one.d.what)?.name) || ''
 const nameFor = (one: Entry) => (several.value && !isFamilys(one) ? together(childrenOf(one).map(nameOfChild)) : '')
 
+// It's read as of the moment it came up. So its words don't change while somebody reads them.
+let [cameUp, asOf] = [NaN, 0]
+const since = (made: number) => {
+  if (made !== cameUp) [cameUp, asOf] = [made, now.peek()]
+  return asOf
+}
+
 function messageOf(number: number, one: Receipt): Message | undefined {
   const words = wordsFor(number)
   const entry = entryOf(one)
   if (!words || !entry) return undefined
+  // Clover refused it, so nothing ended or changed. What stays below says that.
+  if (words.is === 'notSaved' && !one.removed && ['woke', 'stopped', 'switched'].includes(one.did)) return undefined
   const said = savedSay({
     did: one.did, entry, removed: one.removed, save: words.is, name: nameFor(entry), itemName: itemOf(entry), edited: !!one.steps?.length || (one.among?.length ?? 1) > 1,
-  }, now.value, local.value)
+  }, since(one.made), local.value)
   return said ?? { words: words.title, small: words.small.replaceAll(' · ', ', ') }
 }
 
@@ -119,7 +149,7 @@ const staying = computed((): Said | undefined => {
 const twice = (theirs: Entry) => sameQuestion(theirs, nameOf(theirs.by), local.value, itemOf(theirs), whose(theirs))
 
 // Said once. How many entries wait and how long something has been on would have it said again and again.
-export const saidAloud = computed(() => {
+const saying = computed(() => {
   const what = passes.value
   if (!what) return says.value
   if (what.is === 'fine') return what.words
@@ -127,7 +157,7 @@ export const saidAloud = computed(() => {
   const words = settled ? messageOf(what.number, what.one) : undefined
   return words ? [words.words, words.small].filter(Boolean).join(', ') : ''
 })
-export const askedAloud = computed(() => {
+const asking = computed(() => {
   const what = staying.value
   switch (what?.is) {
     case 'refusal': return what.words
@@ -213,6 +243,8 @@ function Fleeting({ what }: { what: Passes }) {
   const one = what.is === 'receipt' ? what.one : undefined
   const entry = entryOf(one)
   const fixes = what.is === 'receipt' ? wordsFor(what.number)?.fixes ?? [] : []
+  // Once somebody else has changed it, taking it back is to delete it, and the button says so.
+  const last = fixes.findLast(({ act }) => act === 'undo' || act === 'goOn')
   const back = async () => {
     const [act, number] = [one!.removed ? 'putBack' as const : 'undo' as const, (what as Passes & { is: 'receipt' }).number]
     const { did } = one!
@@ -229,7 +261,7 @@ function Fleeting({ what }: { what: Passes }) {
     <div class="notice passes" data-passes ref={box}>
       <p>{message.words}{message.small && <small>{message.small}</small>}</p>
       {entry?.kind === 'temperature' && !one!.removed && fixes.filter(({ act }) => act === 'signs').map(({ name }) => <button key="signs" onClick={() => open('signs')}>{name}</button>)}
-      {one && <button onClick={() => void back()}>{one.removed ? restore : undo}</button>}
+      {one && (one.removed || last) && <button onClick={() => void back()}>{one.removed ? restore : last!.act === 'goOn' ? undo : last!.name}</button>}
     </div>
   )
 }

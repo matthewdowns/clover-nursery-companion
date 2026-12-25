@@ -16,18 +16,17 @@ async function call(name: string) {
   }
 }
 
-// What the name lies over, and where it begins. In Blocks the number is as large as its room, unless there's none left.
+// What the name lies over, and where it begins
 function around() {
-  const button = document.querySelector('.baby'), name = button?.querySelector('b')
+  const button = document.querySelector('.baby'), name = button?.querySelector('h1')
   if (!button || !name) return { over: ['the name is gone'], left: 0 }
   const box = name.getBoundingClientRect()
-  const over = [...document.querySelectorAll('.page.today :is(.room, .lead, .big, h1:not(.unseen), .fed .detail)')].filter((one) => {
+  const over = [...document.querySelectorAll('.front :is(.room, .between, .hub > *)')].filter((one) => {
     const range = document.createRange()
     range.selectNodeContents(one)
     return [...range.getClientRects()].some((it) => Math.min(it.right, box.right) - Math.max(it.left, box.left) > 1 && Math.min(it.bottom, box.bottom) - Math.max(it.top, box.top) > 5)
   })
-  const squeezed = [...document.querySelectorAll<HTMLElement>('.page.today .digits:has(> p)')].filter((one) => one.querySelector('p')!.offsetHeight > one.clientHeight + 2)
-  return { over: [...over, ...squeezed].map((one) => one.textContent), left: box.left }
+  return { over: over.map((one) => one.textContent), left: box.left }
 }
 
 describe('a long name', { concurrency: 6 }, () => {
@@ -37,17 +36,16 @@ describe('a long name', { concurrency: 6 }, () => {
       await Promise.all(phones.map((phone) => visit({ look, text, ...phone }, async (page) => {
         for (const state of ['usual', 'twins']) for (const name of names) {
           await page.goto(`${demo}?state=${state}&at=2026-12-22T14:10`)
-          await page.waitForSelector('.page.today .slot', { state: 'attached' })
+          await page.waitForSelector('.front .do')
           await page.evaluate(call, name)
           await page.waitForTimeout(400)
           const where = `${name}, ${state} at ${phone.width} by ${phone.height}`
-          // One that's still too long ends in "…". In Blocks an age that has no room beside the name isn't shown.
-          const meant = [`cut off: ${name}`, ...(look === 'blocks' ? ['cut by its box: 11 weeks'] : [])]
-          wrong.push(...(await misfits(page)).filter((one) => !meant.includes(one)).map((one) => `${where}: ${one}`))
+          wrong.push(...(await misfits(page)).map((one) => `${where}: ${one}`))
           if (state !== 'usual') continue
           const before = await page.evaluate(around)
-          await page.locator('.page.today :is(.dock, .buttons) button').first().click()
-          await page.waitForSelector('.slot [data-icon=check]', { state: 'attached' })
+          await page.locator('.front .main').click()
+          await page.locator('dialog[open] .foot button').last().click()
+          await page.waitForSelector('.notice.passes')
           await page.waitForTimeout(100)
           const after = await page.evaluate(around)
           wrong.push(...[...before.over, ...after.over].map((one) => `${where}: lies over ${one}`))
