@@ -2,7 +2,7 @@
 import { computed, signal } from '@preact/signals'
 import { clamp } from '../../look/day.ts'
 import { clover, family, local, now, said } from '../../state.ts'
-import { airNow, airSay, airWords, backThen, changedAt, figure, neither, noSensor, readingAt, silentSay, type AirSay, type Band, type Measure, type Range, type Whose } from '../../words/room.ts'
+import { airNow, airSay, airWords, changedAt, figure, neither, noSensor, readingAt, silentSay, type AirSay, type Band, type Measure, type Range, type Whose } from '../../words/room.ts'
 import { pasts } from './history.ts'
 import { bands, changeIn, DAY, partsOf, spanAt, valueAt, type Past } from './sums.ts'
 
@@ -50,6 +50,12 @@ export const ends = computed((): Band | undefined => {
   const all = past && partsOf(past[picked.value], past, span.value.from, span.value.to, 1)[0]
   return all ? [all.low, all.high] : undefined
 })
+// How cool and how warm it was in the last day
+export const dayEnds = computed((): Band | undefined => {
+  const { day } = pasts.value
+  const all = day && partsOf(day.temperatureC, day, now.value - DAY, now.value, 1)[0]
+  return all ? [all.low, all.high] : undefined
+})
 export const rest = computed(() => clamp(air.value.is === 'silent' || air.value.is === 'old' ? air.value.at : now.value, span.value.from, now.value))
 
 const near: Record<Range, number> = { day: 300, week: 1800, year: 0 }
@@ -80,4 +86,3 @@ export function freshness(): string {
 }
 // The week is kept by the quarter of an hour.
 export const timeOf = (at: number) => readingAt(range.value === 'week' ? at - (at % 900) : at, range.value, now.value, local.value)
-export const airTitle = computed(() => (reading.value === undefined ? airSentence.value.big : backThen(pieceOf('temperatureC'), timeOf(reading.value), range.value)))

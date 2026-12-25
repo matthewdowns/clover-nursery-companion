@@ -1,17 +1,19 @@
-// The same air as a list: each hour of the last day, each day of the week, or every four weeks of the year
-import { useEffect } from 'preact/hooks'
+// How the air was, in numbers: each hour of the last day, each day of the week, or every four weeks of the year. The same as a
+// graph is one tap away.
+import { useEffect, useState } from 'preact/hooks'
 import { clover, local, now } from '../../state.ts'
+import { Card, Choice } from '../../ui/kit.tsx'
 import { Sheet } from '../../ui/sheet.tsx'
-import { figure, listTitle, measures, measureWords, noReading, onAverage, stretchSay, type Range } from '../../words/room.ts'
-import { ask, pasts } from './history.ts'
-import { firstDay, range } from './reading.ts'
+import { asGraph, asList, figure, listTitle, measures, measureWords, noHistory, noReading, onAverage, ranges, rangeWords, stretchSay, type Range } from '../../words/room.ts'
+import { Air } from './air.tsx'
+import { ask, failed, pasts } from './history.ts'
+import { firstDay, range, reached, reading } from './reading.ts'
 import { DAY, partsOf } from './sums.ts'
 
 const stretches: Record<Range, readonly [long: number, count: number]> = { day: [3600, 24], week: [DAY, 7], year: [28 * DAY, 13] }
 
-export function AirList() {
+function Numbers() {
   const which = range.value
-  useEffect(() => void ask(which), [which])
   const past = pasts.value[which]
   const [long, count] = stretches[which]
   const off = clover.zone.value.offsetAt(now.value)
@@ -20,10 +22,8 @@ export function AirList() {
   const start = end - count * long
   const rows = past ? measures.map((one) => partsOf(past[one], past, start, end, count)) : []
   const first = Math.max(0, rows[0]?.findIndex((one) => one) ?? 0) // There's nothing from before Clover was there.
-  const title = listTitle(which, local.value, firstDay.value)
   return (
-    <Sheet title={title} kind="airlist">
-      <table aria-label={title}>
+    <table>
         <thead>
           <tr><th scope="col">{onAverage[which]}</th>{measures.map((one) => <th key={one} scope="col">{measureWords[one].replace('erat', 'er\u00adat')}</th>)}</tr>
         </thead>
@@ -44,7 +44,24 @@ export function AirList() {
             )
           })}
         </tbody>
-      </table>
+    </table>
+  )
+}
+
+export function AirPage({ id }: { id: string }) {
+  const [drawn, setDrawn] = useState(id === 'graph')
+  const minute = Math.floor(now.value / 60)
+  useEffect(() => () => { range.value = 'day'; reading.value = undefined }, [])
+  useEffect(() => { if (reached.value) void ask(range.value) }, [reached.value, minute, range.value])
+  const gone = !pasts.value[range.value] && (failed.value || !reached.value)
+  return (
+    <Sheet page title={listTitle(range.value, local.value, firstDay.value)} kind="airlist">
+      <Choice
+        options={ranges.map((value) => ({ value, name: rangeWords[value] }))} value={range.value}
+        onChange={(value) => { reading.value = undefined; range.value = value }}
+      />
+      {!gone && <button class="quiet" onClick={() => setDrawn(!drawn)}>{drawn ? asList : asGraph}</button>}
+      <Card>{gone ? <p>{noHistory(reached.value)}</p> : drawn ? <Air /> : <Numbers />}</Card>
     </Sheet>
   )
 }

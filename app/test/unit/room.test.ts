@@ -9,7 +9,7 @@ import { amber, candle, flowerLight, foreseen, holds, onScreen, warm } from '../
 import { bands, changeIn, marksIn, partsOf, scaleOf, spanAt, valueAt, type Past } from '../../src/screens/room/sums.ts'
 import { feelForWarmth } from '../../src/words/health.ts'
 import {
-  airNow, airSay, backThen, bandSay, changedAt, endsSay, figure, firstHeard, graphSay, lampSay, limitSay, listTitle, markSay, neither, readingSay, silentSay, stretchSay, timeSay,
+  airNow, airSay, bandSay, betweenSay, changedAt, endsSay, figure, firstHeard, graphSay, lampSay, limitSay, listTitle, markSay, neither, readingSay, silentSay, stretchSay, timeSay,
 } from '../../src/words/room.ts'
 import type { Local } from '../../src/words/time.ts'
 
@@ -87,7 +87,7 @@ test('words around the picture', () => {
   assert.equal(bandSay('temperatureC', band, uk), 'Your limits: 20 to 22.2\u00a0°C')
   assert.equal(bandSay('temperatureC', band, us, 'the suggested'), 'The suggested limits: 68 to 72\u00a0°F')
   assert.equal(bandSay('temperatureC', band, us, 'the family’s'), 'The family’s limits: 68 to 72\u00a0°F')
-  assert.deepEqual([backThen({ n: '70', unit: '°F' }, '2:55 am', 'day'), backThen(undefined, 'Dec 9, on average', 'year')], ['Room 70 °F\nat 2:55 am', 'Room, no reading\nDec 9, on average'])
+  assert.deepEqual([betweenSay([20, 22.2], us), betweenSay([20, 22.2], uk), betweenSay([20, 20], us)], ['Between 68 and 72\u00a0°F in the last 24 hours', 'Between 20 and 22.2\u00a0°C in the last 24 hours', '68\u00a0°F for the last 24 hours'])
   assert.equal(bandSay('co2Ppm', bands(band).co2Ppm, us), 'Stuffy above 1,200 ppm')
   assert.equal(bandSay('humidityPercent', bands(band).humidityPercent, us), 'Suggested: 30 to 50%')
   assert.equal(feelForWarmth(['Wren']).lead, 'To check whether Wren is too warm, feel the chest or the back of the neck.')

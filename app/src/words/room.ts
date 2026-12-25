@@ -72,8 +72,6 @@ export function airSay(heard: Now | null, now: number, band: Band, local: Local,
   const more = temperatureC.quality === 'reduced' ? { more: 'Readings may be less accurate right now' } : {}
   return { big: `Room ${about}${co2Ppm.quality === 'good' ? '\nFresh air' : ''}`, ...more }
 }
-// In its place while a finger reads the graph
-export const backThen = (value: Piece | undefined, at: string, range: Range) => `Room${value ? ` ${inWords([value])}` : ', no reading'}\n${range === 'day' ? 'at ' : ''}${at}`
 export const airWords = { fresh: 'fresh', stuffy: 'stuffy' }
 
 export const changedAt = (utc: number, local: Local) => `Air quality changed at ${clockTime(utc, local)}. Paint, cleaning or cooking can cause this.`
@@ -100,12 +98,20 @@ export function endsSay(measure: Measure, [low, high]: Band, range: Range, local
   return `${range === 'year' ? 'Daily averages: lowest' : 'Lowest'} ${least === most ? `and highest ${least}` : `${least}, highest ${most}`}`
 }
 
-export const longer = 'Show week'
 export const asList = 'Show as numbers'
+export const asGraph = 'Show graph'
+export const showDay = 'Show last 24 hours'
+export const betweenSay = ([low, high]: Band, local: Local) => {
+  const [least, most] = [low, high].map((one) => String(warmth(one, local)))
+  const unit = `\u00a0°${local.units.temperature}`
+  return least === most ? `${most}${unit} for the last 24 hours` : `Between ${least} and ${most}${unit} in the last 24 hours`
+}
+export const pageTitle = 'Room and lights'
+export const settingsRow = 'Settings for room and lights'
 export const waking = 'Warming up'
 export const noReading = 'No reading'
 export const noHistory = (reached: boolean) =>
-  reached ? 'Can’t load the graph. Retrying…' : 'The graph shows again when the Clover box is back online'
+  reached ? 'Can’t load the readings. Retrying…' : 'The readings show again when the Clover box is back online'
 
 // A minute of the last day, a quarter of an hour in the week, or a day in the year
 export const readingAt = (utc: number, range: Range, now: number, local: Local) =>
@@ -133,16 +139,18 @@ export const readingSay = (at: string, value: Piece | undefined) => `${value ? i
 // ---- The lights ----
 
 export const noLights = 'No lights connected'
-export const showThem = 'If your Clover box has lights, show them in Settings, under Quiet hours'
+export const showThem = 'If your Clover box has lights, show them in Settings, under Room and lights'
 export const lightsTitle = 'Clover box lights'
 export const lightsHere = 'Lights' // Below what the room is like
 export type Which = FlowerName | 'both'
 export const whichWords: Record<Which, string> = { left: 'Left', both: 'Both', right: 'Right' }
 export const flowerName = (name: FlowerName, only: boolean) => (only ? 'Light' : `${whichWords[name]} light`)
-export const which = 'Change'
+export const which = 'Which light'
+export const brightnessOf = (one: Which) => (one === 'both' ? brightness : `${brightness}, ${one} light`)
+export const moreLight = 'Color and more'
 export const brightness = 'Brightness'
-export const scene = 'Mode'
-export const sceneWords: Record<Flower['scene'], string> = { off: 'Off', steady: 'On', night: 'Night light', breathing: 'Fade in and out' }
+export const scene = 'Kind of light'
+export const sceneWords: Record<Flower['scene'], string> = { off: 'Off', steady: 'Steady', night: 'Night light', breathing: 'Fade in and out' }
 export const lightColor = 'Color'
 export const warmWords = { candle: 'Warm white', honey: 'Light amber', amber: 'Amber' }
 export const theirColor = (name: string) => `${of(name)} color`
@@ -184,8 +192,8 @@ export function limitSay({ flowers, limitedBy }: Lights, ends?: string): string 
   return `not ${set}, because ${limitedBy === 'cap' ? 'of the Clover box’s power limit' : 'the charger is weak'}`
 }
 export const byItself = (two: boolean) => (two ? 'They turn on by themselves during feeds.' : 'It turns on by itself during feeds.')
-export const duringFeeds = { off: 'for this feed', once: 'Turn off for this feed', always: 'Turn off for all feeds', isOff: 'Turned off for all feeds. You can turn it on again in Settings.' }
-export const everyNight = 'To have it on every night, go to Settings'
+export const duringFeeds = { off: 'for this feed', once: 'Turn off for this feed', always: 'Turn off for all feeds', isOff: 'Turned off for all feeds. You can turn it on again in Settings for room and lights.' }
+export const everyNight = 'To have it on every night, go to Settings for room and lights'
 export const waitingFor = 'Connecting to the Clover box…'
 export const lampAway = 'The Clover box is offline. You can change the lights when it’s back online.'
 export const shortAway = 'Offline'

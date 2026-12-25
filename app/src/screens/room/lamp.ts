@@ -79,7 +79,6 @@ export function minutesLeft(flower: Flower): number | undefined {
 
 let due: Each<Wish> = {}
 let sending = false
-let held = false
 let answered = -Infinity
 let timer: ReturnType<typeof setTimeout> | undefined
 
@@ -113,7 +112,7 @@ async function send() {
 }
 // Nothing more to say to Clover, so from now on it's right.
 function settle() {
-  if (!held && !sending && !isDue()) mine.value = {}
+  if (!sending && !isDue()) mine.value = {}
 }
 
 export function wishFor(which: Which, wish: Wish) {
@@ -132,12 +131,6 @@ export function wishFor(which: Which, wish: Wish) {
   mine.value = next
   if (!timer && isDue()) void send()
 }
-// While a finger is on a flower, only the finger moves it.
-export function hold(on: boolean) {
-  held = on
-  settle()
-}
-
 // Takes what Clover says, whoever changed it, but never while something from here is on its way.
 function follow() {
   let later: ReturnType<typeof setTimeout> | undefined
@@ -146,10 +139,10 @@ function follow() {
     if (!heard?.lights || heard === seen) return
     seen = heard
     clearTimeout(later)
-    if (!sending && !held && !isDue() && performance.now() > answered + settling) return hear(heard.lights, heard.utc ?? clover.now())
+    if (!sending && !isDue() && performance.now() > answered + settling) return hear(heard.lights, heard.utc ?? clover.now())
     // It may be from before the last wish. So it's asked again, once everything is quiet.
     later = setTimeout(function again() {
-      if (sending || held || isDue()) later = setTimeout(again, settling)
+      if (sending || isDue()) later = setTimeout(again, settling)
       else void clover.sync.poke('now')
     }, settling)
   }

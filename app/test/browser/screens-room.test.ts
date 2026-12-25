@@ -35,9 +35,13 @@ describe('Room', { concurrency: 4 }, () => {
     await page.evaluate((place) => { location.hash = `#/${place}` }, place)
     const sheet = page.locator('dialog[open]').last()
     await sheet.getByText('Left at 40% brightness, right at 85% brightness').waitFor()
-    await sheet.getByRole('button', { name: 'Right light' }).tap()
+    await sheet.getByRole('button', { name: 'Color and more' }).tap()
+    await sheet.getByText('Right', { exact: true }).tap()
+    await sheet.getByRole('slider', { name: 'Brightness, right light' }).fill('5')
     await sheet.getByText('Left at 40% brightness, right off').waitFor()
-    if (place === 'lights') assert.ok(await sheet.getByLabel('Right', { exact: true }).isChecked())
+    // The switch is for both.
+    await sheet.getByRole('switch', { name: /^Lights/ }).tap()
+    await sheet.getByText('Both off').waitFor()
   }))
 
   test('the graph of a new box says when its first reading came, and before that that there are none yet', () => visit(phone, async (page) => {
@@ -46,7 +50,7 @@ describe('Room', { concurrency: 4 }, () => {
       await page.evaluate((ago) => {
         const { home } = window.demo as Demo
         home.since = home.utc - ago
-        location.hash = 'room'
+        location.hash = 'air/graph'
       }, ago)
       await page.locator('.readat', { hasText: words }).waitFor()
     }
@@ -54,14 +58,14 @@ describe('Room', { concurrency: 4 }, () => {
 
   test('the graph says its lowest and highest, and since when', () => visit(phone, async (page) => {
     await open(page, '2026-12-22T14:20')
-    await page.evaluate(() => { location.hash = '#/room' })
+    await page.evaluate(() => { location.hash = '#/air/graph' })
     const name = page.locator('dialog[open]').last().locator('.graphname')
     await name.getByText(/^Lowest \d+ °F, highest \d+ °F$/).waitFor()
     await page.evaluate(() => {
       const { home } = window.demo as Demo
       home.since = home.utc - 20 * 86400
     })
-    await page.getByRole('button', { name: 'Show week' }).tap()
+    await page.getByText('Week', { exact: true }).tap()
     await name.getByText('Temperature, last 7 days').waitFor()
     assert.equal(await name.getByText('Behind it').count(), 0)
     await page.getByText('Year', { exact: true }).tap()
@@ -71,21 +75,32 @@ describe('Room', { concurrency: 4 }, () => {
     await page.getByRole('heading', { name: 'Room since Dec 2' }).waitFor()
   }))
 
-  test('while a finger reads the graph, the title says what time its numbers are from', () => visit(phone, async (page) => {
+  test('while a finger reads the graph, it says what time its numbers are from', () => visit(phone, async (page) => {
+    await open(page, '2026-12-22T14:20')
+    await page.evaluate(() => { location.hash = '#/air/graph' })
+    const sheet = page.locator('dialog[open]').last()
+    await sheet.getByRole('slider').waitFor()
+    await page.waitForTimeout(800) // Until it has come up
+    const { x, y, width } = (await sheet.getByRole('slider').boundingBox())!
+    assert.equal(await sheet.locator('.readat').count(), 0)
+    await page.mouse.move(x + width / 2, y + 60)
+    await page.waitForTimeout(100)
+    assert.match(await sheet.locator('.readat').innerText(), /^\d+:\d\d\sam$/)
+    await page.mouse.move(x + width / 2, y - 60)
+    await sheet.locator('.readat').waitFor({ state: 'detached' })
+  }))
+
+  test('the room says in words how it is, and its numbers are one tap away', () => visit(phone, async (page) => {
     await open(page, '2026-12-22T14:20')
     await page.evaluate(() => { location.hash = '#/room' })
     const sheet = page.locator('dialog[open]').last()
-    const title = sheet.getByRole('heading', { level: 2 })
-    await title.waitFor()
-    await page.waitForTimeout(800) // Until it has come up
-    const { x, y, width } = (await sheet.getByRole('slider').boundingBox())!
-    assert.match(await title.innerText(), /^Room \d+\s°F\nFresh air$/)
-    await page.mouse.move(x + width / 2, y + 60)
-    await page.waitForTimeout(100)
-    assert.match(await title.innerText(), /^Room \d+\s°F\nat \d+:\d\d\sam$/)
-    await page.mouse.move(x + width / 2, y - 60)
-    await page.waitForTimeout(800)
-    assert.match(await title.innerText(), /Fresh air$/)
+    await sheet.getByText(/^Between \d+ and \d+\s°F in the last 24 hours$/).waitFor()
+    await page.evaluate(() => (window.demo as Demo).reading({ co2Ppm: 1400, stuffy: true }))
+    await sheet.getByText('CO₂ is high. Open a window or a door.').waitFor()
+    await sheet.getByRole('button', { name: 'Show last 24 hours' }).tap()
+    await page.getByRole('heading', { name: 'Room, last 24 hours' }).waitFor()
+    await page.getByRole('button', { name: 'Show graph' }).tap()
+    await page.getByRole('slider', { name: 'Temperature' }).waitFor()
   }))
 
   test('at night the color is marked that a tap will turn on, and the brightness is the one that’s there now', () => visit(phone, async (page) => {
@@ -93,9 +108,10 @@ describe('Room', { concurrency: 4 }, () => {
     await page.evaluate(() => { location.hash = '#/lights' })
     const sheet = page.locator('dialog[open]').last()
     await sheet.getByText('Both off').waitFor()
+    await sheet.getByRole('button', { name: 'Color and more' }).tap()
     const marked = () => sheet.locator('.hues label:has(:checked)').innerText()
     const before = await marked()
-    await sheet.getByRole('button', { name: 'Left light' }).tap()
+    await sheet.getByRole('switch', { name: /^Lights/ }).tap()
     await sheet.getByText(/^Night light at \d+% brightness/).waitFor()
     assert.deepEqual([before.replace(/\s/, ' '), await marked()], ['Warm white', before])
     await sheet.getByText('Fade in and out', { exact: true }).tap()
@@ -106,36 +122,36 @@ describe('Room', { concurrency: 4 }, () => {
     await open(page, '2026-12-22T14:20', 'feeding')
     await page.evaluate(() => { location.hash = '#/lights' })
     const sheet = page.locator('dialog[open]').last()
-    const says = (words: string | RegExp) => sheet.locator('.note').filter({ hasText: words }).waitFor()
+    const says = (words: string | RegExp) => sheet.locator('.lamps .toggle').filter({ hasText: words }).waitFor()
     // `unseen` is one that's too weak to be seen.
     const are = (what: 'on' | 'unseen' | 'off') => page.waitForFunction(async (what) => {
       const { left, right } = (await (window.demo as Demo).clover.api.lights()).flowers
       return [left, right!].every(({ scene, showing }) => (showing ? 'on' : scene === 'off' ? 'off' : 'unseen') === what)
     }, what)
     await says('The left light is on for this feed. It turns on by itself during feeds.')
-    // Also the switch that says Off turns it off, and it doesn't come back as the light for the feed.
-    for (const off of [() => sheet.getByRole('button', { name: 'Turn off for this feed' }).tap(), () => sheet.getByText('Off', { exact: true }).tap()]) {
+    // Also the switch turns it off, and it doesn't come back as the light for the feed.
+    for (const off of [() => sheet.getByRole('button', { name: 'Turn off for this feed' }).tap(), () => sheet.getByRole('switch').tap()]) {
       await off()
-      await says(/^Both off for this feed$/)
+      await says(/Both off for this feed$/)
       await are('unseen')
-      await sheet.getByText('On', { exact: true }).tap()
-      await says(/^Both on at 40% brightness until you turn them off$/)
+      await sheet.getByRole('switch').tap()
+      await says(/Both on at 40% brightness until you turn them off$/)
       await are('on')
     }
-    await sheet.getByRole('button', { name: 'Left light' }).tap()
-    await says(/^Both off for this feed$/)
+    await sheet.getByRole('switch').tap()
+    await says(/Both off for this feed$/)
     await page.evaluate(async () => {
       const { clover } = window.demo as Demo
       await clover.stop(clover.running.value[0]!.entry.id)
     })
-    await says(/^Both off$/)
+    await says(/Both off$/)
     await page.waitForTimeout(3000)
     await are('off')
 
     await open(page, '2026-12-22T14:20', 'feeding')
     await page.evaluate(() => { location.hash = '#/lights' })
     await sheet.getByRole('button', { name: 'Turn off for all feeds' }).tap()
-    await says('Turned off for all feeds. You can turn it on again in Settings.')
+    await says('Turned off for all feeds. You can turn it on again in Settings for room and lights.')
     await are('off')
   }))
 })
