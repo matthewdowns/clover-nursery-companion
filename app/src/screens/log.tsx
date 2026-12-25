@@ -68,7 +68,8 @@ function formOf(what: What, at: number): Form {
   const its = filled.value
   const ways = what === 'feed' ? waysOf() : []
   const last = lastOf(log.value.feeds, at)
-  const kind = what !== 'feed' ? what : its.way ?? (last && ways.includes(last.kind) ? last.kind : ways.length === 1 || family.value.feeds === 'breast' || family.value.feeds === 'tube' ? ways[0] : undefined)
+  // Whoever only breastfeeds may give a first bottle, but the next feed is at the breast again.
+  const kind = what !== 'feed' ? what : its.way ?? (family.value.feeds === 'breast' && ways.includes('breast') ? 'breast' : last && ways.includes(last.kind) ? last.kind : ways.length === 1 || family.value.feeds === 'tube' ? ways[0] : undefined)
   const next = nextSideFor(numberInView.value)
   const over = !!its.over && (kind === 'breast' || kind === 'sleep')
   const minutes = its.minutes ?? (kind === 'sleep' ? 60 : 15)

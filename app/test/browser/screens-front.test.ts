@@ -298,6 +298,19 @@ test('a light that’s on is clear of the flower’s arch', { timeout: 60_000 * 
   })
 })
 
+test('a family that only breastfeeds is offered a bottle, but Breast is chosen, even after a first bottle', { timeout: 60_000 * patience }, () => visit(phone, async (page) => {
+  await open(page)
+  await page.evaluate(async () => {
+    const { clover } = window.demo as Demo
+    await clover.share('family', { feeds: 'breast' })
+    await clover.log({ kind: 'bottle', at: clover.now() - 60, end: clover.now() - 60, d: { ml: 60 } })
+  })
+  await tap(page, 'Log feed')
+  assert.equal(await sheet(page).getByRole('radio', { name: 'Breast', exact: true }).isChecked(), true)
+  await choose(page, 'Bottle')
+  await sheet(page).getByRole('button', { name: /^Save bottle/ }).waitFor()
+}))
+
 test('at night Log feed is dim, and can be read', { timeout: 60_000 * patience }, () => visit(phone, async (page) => {
   for (const night of ['amber', 'red']) {
     await open(page, 'usual', times.night)
