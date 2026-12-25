@@ -24,7 +24,7 @@ function lit() {
   }).map(({ words }) => words)
 }
 
-if (tested.includes('hills')) test('no word of a helper’s page lies on a light', { timeout: 120_000 * patience }, async () => {
+test('no word of a helper’s page lies on a light', { skip: !tested.includes('hills') && 'only Hills has these lights', timeout: 120_000 * patience }, async () => {
   const wrong: string[] = []
   for (const phone of [{ width: 320, height: 568 }, { width: 390, height: 844 }, { width: 844, height: 390 }]) for (const text of ['phone', 'larger', 'largest'] as const) {
     await visit({ look: 'hills', text, ...phone }, async (page) => {
