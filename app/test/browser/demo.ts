@@ -97,3 +97,15 @@ export async function open(wanted: string) {
   }
   return there
 }
+
+// Goes there, and waits until it's open: on a slow machine the first sheet of a page takes most of a second to come. What was open
+// before has gone by then. False as above.
+export async function opened(page: Page, address: string) {
+  const there = await page.evaluate(open, address)
+  if (there) await page.waitForFunction(async () => {
+    for (let i = 0; i < 2; i++) await new Promise((then) => requestAnimationFrame(then))
+    const isSheet = !['', 'today', 'days', 'book'].includes(location.hash.replace(/^#?\/?/, '').split('/')[0]!)
+    return !!document.querySelector('dialog[open]') === isSheet && !document.querySelector('dialog.leaving')
+  }, undefined, { timeout: 10_000 * patience })
+  return there
+}

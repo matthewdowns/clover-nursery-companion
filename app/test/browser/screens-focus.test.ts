@@ -4,7 +4,7 @@ import assert from 'node:assert/strict'
 import { describe, test } from 'node:test'
 import type { Page } from 'playwright-core'
 import type { Demo } from '../../demo/open.ts'
-import { demo, open, screens, tested, times, visit } from './demo.ts'
+import { demo, opened, screens, tested, times, visit } from './demo.ts'
 import { edgeless, tab, unmarked, unnamed, unseen } from './faults.ts'
 import { patience } from './phone.ts'
 
@@ -22,7 +22,7 @@ const everywhere = async (phone: Parameters<typeof visit>[0], time: keyof typeof
     for (let part = parts.shift(); part; part = parts.shift()) {
       await start(page, part.state, times[time])
       for (const address of part.some) {
-        await page.evaluate(open, address)
+        await opened(page, address)
         await page.waitForTimeout(300)
         for (const one of await look(page, known)) wrong.add(`${address || 'today'} (${part.state}): ${one}`)
       }
@@ -106,7 +106,7 @@ describe('the focus', { concurrency: 3 }, () => {
     page.setDefaultTimeout(6000 * patience)
     for (const { state = 'usual', address = '', keys, then } of ways) {
       await start(page, state)
-      if (address) await page.evaluate(open, address)
+      if (address) await opened(page, address)
       for (const key of keys) {
         if (key === 'Escape') await page.keyboard.press(key)
         else await page.getByRole('button', { name: key, exact: true }).last().press('Enter')
@@ -149,7 +149,7 @@ describe('the focus', { concurrency: 3 }, () => {
     ['what it opens', 'usual', 'clover', 'button', 'Technical details', 'Enter'], ['larger text', 'helper', '', 'radio', 'Same as phone', 'ArrowLeft'],
   ] as const) test(`stays on the screen, whatever room ${what} takes`, { timeout: 60_000 * patience }, () => visit({ width: 390, height: 844 }, async (page) => {
     await start(page, state)
-    if (address) await page.evaluate(open, address)
+    if (address) await opened(page, address)
     await page.getByRole(role, { name, exact: true }).press(key)
     await page.waitForTimeout(700)
     const { top, bottom } = await page.evaluate(() => document.activeElement!.getBoundingClientRect())
@@ -158,7 +158,7 @@ describe('the focus', { concurrency: 3 }, () => {
 
   test('stays away from a field that someone is done with, whatever changes at that moment', { timeout: 60_000 * patience }, () => visit({ width: 390, height: 844 }, async (page) => {
     await start(page, 'usual')
-    await page.evaluate(open, 'settings/family')
+    await opened(page, 'settings/family')
     assert.equal(await page.getByRole('textbox', { name: 'Baby’s name' }).evaluate(async (field) => {
       field.focus()
       field.blur()
@@ -170,7 +170,7 @@ describe('the focus', { concurrency: 3 }, () => {
 
   test('passes numbers on the way to the digits without choosing them', { timeout: 60_000 * patience }, () => visit({ width: 390, height: 844 }, async (page) => {
     await start(page, 'usual')
-    await page.evaluate(open, 'growth/new')
+    await opened(page, 'growth/new')
     await page.getByRole('button', { name: 'Weight, 0 lb' }).press('Enter')
     while (await page.evaluate(() => document.activeElement!.textContent !== '1')) await page.keyboard.press(tab)
     await page.keyboard.press('Enter')

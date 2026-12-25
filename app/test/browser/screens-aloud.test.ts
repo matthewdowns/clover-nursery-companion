@@ -4,7 +4,7 @@ import assert from 'node:assert/strict'
 import { describe, test } from 'node:test'
 import type { Page } from 'playwright-core'
 import type { Demo } from '../../demo/open.ts'
-import { demo, open, tested, times, visit } from './demo.ts'
+import { demo, opened, tested, times, visit } from './demo.ts'
 import { patience } from './phone.ts'
 
 // Safari leaves out a line that comes in together with its words, and nobody hears what's under an open sheet.
@@ -69,7 +69,7 @@ describe('a screen reader', { concurrency: 3 }, () => {
         const [n, { state = 'usual', address = '', steps }] = next
         await page.goto(`${demo}?state=${state}&at=${times.day}`)
         await page.waitForFunction(() => document.querySelector('.app')?.firstElementChild)
-        if (address) await page.evaluate(open, address)
+        if (address) await opened(page, address)
         await page.waitForTimeout(1500)
         await listen(page)
         for (const [step, ...words] of steps) {

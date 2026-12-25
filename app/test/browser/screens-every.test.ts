@@ -5,7 +5,7 @@ import assert from 'node:assert/strict'
 import { describe, test } from 'node:test'
 import type { State } from '../../demo/family.ts'
 import type { Demo } from '../../demo/open.ts'
-import { demo, open, screens, tested, times, visit } from './demo.ts'
+import { demo, opened, screens, tested, times, visit } from './demo.ts'
 import { faint, misfits, silent, unfair } from './faults.ts'
 import { patience } from './phone.ts'
 
@@ -40,7 +40,7 @@ describe('every screen', { concurrency: 6 }, () => {
           await page.waitForFunction(() => document.querySelector('.app')?.firstElementChild)
           await page.waitForTimeout(100 * patience) // On a busy machine the first picture takes a moment.
           for (const address of addresses) {
-            if (!await page.evaluate(open, address)) {
+            if (!await opened(page, address)) {
               wrong.push(`${address} (${state}): the demo has none`)
               continue
             }
@@ -66,7 +66,7 @@ test('a main button that can’t act yet says why, also while the Clover box is 
       if (offline && state !== 'usual') continue
       await page.evaluate(async (on) => { const demo = window.demo as Demo; await demo.ready; if (on) await demo.away(true) }, offline)
       for (const address of [...addresses, ...(state === 'usual' ? ['settings/key/siri', 'settings/key/other', 'first', 'visit', 'doctor/after', 'join/helper', 'startover', 'settings/own'] : [])]) {
-        await page.evaluate(open, address)
+        await opened(page, address)
         await page.waitForTimeout(150)
         for (const one of await silent(page)) wrong.push(`${address} (${state}${offline ? ', offline' : ''}): ${one}`)
         for (const one of await page.locator('.lacks').allTextContents()) seen.add(one)
