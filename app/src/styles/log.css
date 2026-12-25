@@ -27,7 +27,7 @@
 .logs .opener { min-height: 44px; display: flex; align-items: center; gap: 6px; font-weight: 600; color: var(--link); }
 .logs .extras .its { display: grid; gap: 16px; padding: 6px 0 4px; }
 .logs .extras .its > * { margin: 0; }
-.logs .opener { outline-offset: 3px; }
+.logs .opener { outline-width: 4px; }
 .logs .colours button { outline-offset: 5px; }
 .logs .amiss { padding: 0 2px 8px; font-weight: 600; color: var(--alarm); }
 [data-look=bloom] { --soft-tint: #f7e6d9; --alarm: #a3282c; }

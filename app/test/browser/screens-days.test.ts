@@ -288,6 +288,7 @@ describe('Days and Family', { concurrency: 4 }, () => {
     await open(page, 'days/2026-09-20')
     await page.locator('.days').getByText('Nothing logged on this day').waitFor()
     assert.equal(await page.getByRole('button', { name: 'Add a drawing of this day to the baby book' }).count(), 0)
+    await page.waitForTimeout(600) // In WebKit, an address that changes while Bloom's five weeks still settle leads to another page of them.
     await go(page, 'days/2026-12-20')
     await page.getByRole('button', { name: 'Add a drawing of this day to the baby book' }).waitFor()
   }))

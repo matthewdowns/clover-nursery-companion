@@ -205,7 +205,7 @@ An entry that isn't synced or wasn't saved says so in Recent as well.
 
 ### Notes
 
-A note is about something that happened, and nobody has to do anything about it. It stands at the top of More, one at a time, and opens with a tap. The tab has a dot while it's from somebody else, or about a new phone.
+A note is about something that happened, and nobody has to do anything about it. It stands at the top of More, one at a time, and opens with a tap. The tab has a dot while it's from somebody else, or about a new phone. No note is over before somebody saw it there.
 
 There are at most three notes in a day. Those about a handoff or a new phone and pinned notes come on top of them. The first match wins:
 

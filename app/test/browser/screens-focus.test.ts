@@ -47,6 +47,7 @@ const arrows = async (page: Page, known: Set<string>) => {
     if (known.has(name)) continue
     known.add(name)
     const values = [(await at(name)).value]
+    await page.evaluate(() => Object.assign(window, { chosen: document.activeElement }))
     for (const key of ['ArrowLeft', 'ArrowLeft', 'ArrowRight', 'ArrowRight']) {
       await page.keyboard.press(key)
       await page.waitForTimeout(200)
@@ -56,6 +57,9 @@ const arrows = async (page: Page, known: Set<string>) => {
       values.push(now.value)
     }
     if (new Set(values).size < 2 || values.some((one) => one.startsWith('false'))) wrong.push(`${name}: the arrow keys do nothing, ${values.join(', ')}`)
+    // What was chosen before is again, so that the groups below it are still there.
+    await page.evaluate(() => { const { chosen } = window as unknown as { chosen: HTMLElement }; if (chosen.isConnected && chosen.matches('[type=radio]')) chosen.click() })
+    await page.waitForTimeout(60)
   }
   return wrong
 }

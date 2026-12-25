@@ -98,13 +98,13 @@ describe('the buttons that log', { skip: gone, concurrency: 6 }, () => {
 // Whoever turned the lights on, Today says so.
 const light = (scene: 'steady' | 'off') => (window.demo as unknown as Demo).clover.api.setLights({ scene })
 
-describe('the flowers on the wall', { skip: gone, concurrency: 6 }, () => {
+describe('the flowers on the wall', { concurrency: 6 }, () => {
   for (const look of tested) for (const at of ['2026-12-22T14:10', '2026-12-22T19:40']) {
     test(`${look} at ${at.slice(11)}`, { timeout: 60_000 * patience }, () => visit({ look, width: 390, height: 844 }, async (page) => {
       await page.goto(`${demo}?at=${at}`)
-      const room = page.getByRole('button', { name: /Room 71°/ })
-      await room.waitFor()
-      assert.equal(await room.getByText('on').count(), 0)
+      const room = page.locator('.front header')
+      await room.getByRole('button', { name: /71\s°F/ }).waitFor()
+      assert.equal(await room.getByText('Lights on').count(), 0)
       await page.evaluate(light, 'steady' as const)
       await room.getByText('Lights on').waitFor()
       await page.evaluate(light, 'off' as const)
@@ -131,24 +131,35 @@ const putAway = (minutes: number) => {
   look('visible')
 }
 
-test('where not to fall asleep is said in one feed a night', { timeout: 60_000 * patience }, () => visit({ look: 'hills', width: 390, height: 844 }, async (page) => {
+// A note stands at the top of More.
+const more = (page: Page) => page.getByRole('dialog').last().locator('.news')
+const openMore = (page: Page) => page.locator('.tabs').getByRole('button', { name: /^More/ }).click()
+
+test('where not to fall asleep is said in one feed a night', { timeout: 60_000 * patience }, () => visit({ look: 'bloom', width: 390, height: 844 }, async (page) => {
+  const close = () => page.keyboard.press('Escape').then(() => page.locator('dialog').waitFor({ state: 'detached' }))
   await page.goto(`${demo}?at=2026-12-22T03:10&state=feeding`)
-  const line = page.getByRole('button', { name: /^Avoid feeding on a couch/ })
+  const line = more(page).getByText(/^Avoid feeding on a couch/)
+  await openMore(page)
   await line.waitFor()
+  await close()
   await page.evaluate(putAway, 4)
+  await openMore(page)
   await line.waitFor() // For as long as this feed lasts
-  await page.getByRole('button', { name: /^End feed/ }).click()
+  await close()
+  await page.getByRole('button', { name: 'End feed' }).click()
   await page.evaluate(putAway, 80)
-  await page.getByRole('button', { name: /^Breastfeed, start (left|right) side, last/ }).click()
-  await page.getByRole('button', { name: /^End feed/ }).waitFor()
+  await page.getByRole('button', { name: 'Log feed' }).click()
+  await page.getByRole('button', { name: /^Start feed/ }).click()
+  await page.getByRole('button', { name: 'End feed' }).waitFor()
   await page.evaluate(putAway, 11)
-  await page.getByRole('button', { name: 'Undo' }).waitFor({ state: 'detached' })
+  await openMore(page)
+  await page.getByRole('dialog').getByText('Add past entry').waitFor()
   await page.waitForTimeout(500)
   assert.equal(await line.count(), 0)
 }))
 
 // Somebody sleeps beside this phone.
-test('a save buzzes by day, and never at night', { timeout: 60_000 * patience }, () => visit({ look: 'hills', width: 390, height: 844 }, async (page) => {
+test('a save buzzes by day, and never at night', { timeout: 60_000 * patience }, () => visit({ look: 'bloom', width: 390, height: 844 }, async (page) => {
   for (const [at, buzzes] of [['2026-12-22T14:10', [10]], ['2026-12-22T03:10', []]] as const) {
     await page.goto(`${demo}?at=${at}`)
     await page.evaluate(() => {
@@ -156,37 +167,42 @@ test('a save buzzes by day, and never at night', { timeout: 60_000 * patience },
       Object.defineProperty(navigator, 'vibrate', { configurable: true, value: (ms: number) => felt.push(ms) })
       Object.assign(window, { felt })
     })
-    await page.getByRole('button', { name: 'Wet', exact: true }).click()
+    await page.getByRole('button', { name: 'Log diaper' }).click()
+    await page.getByRole('button', { name: 'Save wet diaper' }).click()
     await page.getByRole('button', { name: 'Undo' }).waitFor()
     assert.deepEqual(await page.evaluate(() => (window as unknown as { felt: number[] }).felt), buzzes, at)
   }
 }))
 
-test('a pinned note stays on Today until it is unpinned', { timeout: 90_000 * patience }, () => visit({ look: 'hills', width: 390, height: 844 }, async (page) => {
+test('a pinned note stays at the top of More until it is unpinned', { timeout: 90_000 * patience }, () => visit({ look: 'bloom', width: 390, height: 844 }, async (page) => {
   page.setDefaultTimeout(9000 * patience)
   await page.goto(`${demo}?at=2026-12-22T14:20&state=usual`)
-  const [slot, top] = [page.locator('.page.today .slot'), page.getByRole('dialog').last()]
-  await slot.getByText('Ash sent you a heart').waitFor()
+  const top = page.getByRole('dialog').last()
+  const close = () => page.keyboard.press('Escape').then(() => page.locator('dialog').waitFor({ state: 'detached' }))
+  await page.locator('.tabs .new').waitFor()
   // Whoever pins one sees it there, whatever else there was to say.
   await page.evaluate(() => { location.hash = '#/note' })
   await top.getByRole('textbox').fill('Use the bottle in the door')
-  await top.getByRole('button', { name: 'Pin to the Today screen' }).click()
+  await top.getByRole('button', { name: 'Pin to the top of More' }).click()
   await top.getByRole('button', { name: 'Save note' }).click()
-  await slot.getByText('Note pinned to Today').waitFor()
-  await slot.getByText('Your note: “Use the bottle in the door”').waitFor({ timeout: 15_000 * patience })
-  // The heart has its turn, once. Then the pinned ones are back, also after they were opened.
+  await page.locator('.passes').getByText('Note pinned').waitFor()
+  await openMore(page)
+  await more(page).getByText('Your note: “Use the bottle in the door”').waitFor()
+  await close()
+  // The heart has its turn, once, and it isn't over before anybody saw it. Then the pinned ones are back, also after they were opened.
   await page.evaluate(() => (window.demo as unknown as Demo).move(660))
-  await slot.getByText('Ash sent you a heart').waitFor()
+  await page.evaluate(putAway, 1)
+  await openMore(page)
+  await more(page).getByText('Ash sent you a heart').waitFor()
+  await close()
   await page.evaluate(putAway, 4)
-  const both = slot.getByRole('button', { name: '2 pinned notes: “Use the bottle in the door”, “Spare clothes are in the second drawer now.”' })
-  await both.click()
+  await openMore(page)
+  await more(page).filter({ hasText: '2 pinned notes: “Use the bottle in the door”, “Spare clothes are in the second drawer now.”' }).click()
   await top.getByRole('button', { name: /Spare clothes/ }).click()
-  await top.getByRole('button', { name: 'Unpin from the Today screen' }).click()
+  await top.getByRole('button', { name: 'Unpin from the top of More' }).click()
   await top.getByRole('button', { name: 'Close' }).click()
   await top.getByRole('button', { name: /Use the bottle/ }).waitFor()
   assert.equal(await top.getByRole('button', { name: /Spare clothes/ }).count(), 0)
-  await top.getByRole('button', { name: 'Close' }).click()
-  await slot.getByRole('button', { name: 'Your note: “Use the bottle in the door”' }).waitFor()
 }))
 
 // "Diaper 4 h 44 min ago" was a line too long, and everything above it went up.

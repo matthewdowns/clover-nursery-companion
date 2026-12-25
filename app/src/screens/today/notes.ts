@@ -78,6 +78,9 @@ export function opened(one: Note) {
 // What notes can be about, and may be older than the days that Today needs
 const older = ['first', 'letter', 'heart', 'turn', 'pressed', 'month', 'photo', 'growth', 'note'] as const
 
+// A note has had its turn once somebody saw it in More. Until then only a dot says that there's one.
+export const seen = signal('')
+
 // For a minute after a tap, what was just logged stands in its place.
 const covered = () => isNew.value && !!receipt.value
 
@@ -87,12 +90,12 @@ export function rememberNotes() {
   const pinned = () => all.value.some((one) => one.is === 'pinned')
   const hide = () => {
     const one = note.value
-    if (one && !covered() && ((one.givesWay && pinned()) || (!one.open && !one.book))) leave(one.id)
+    if (one && one.id === seen.value && ((one.givesWay && pinned()) || (!one.open && !one.book))) leave(one.id)
   }
   document.addEventListener('visibilitychange', () => document.visibilityState === 'hidden' && hide())
   window.addEventListener('pagehide', hide)
   // A tablet on a wall is never put away.
-  const which = computed(() => note.value?.id)
+  const which = computed(() => !!note.value && note.value.id === seen.value)
   effect(() => {
     if (!which.value) return
     const timer = setTimeout(hide, 600_000)

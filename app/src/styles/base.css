@@ -75,7 +75,7 @@ button {
 button:disabled { cursor: default; opacity: .4; scale: none; }
 a { color: inherit; }
 /* The ring is inside, in the colour of the words: there it shows on any ground, and nothing around it cuts it off. In Safari, dates never match the first. */
-:focus-visible, :where([type=date], [type=time]):focus, :where(label:has(> :is([type=radio], [type=checkbox], [type=file]):focus-visible)) { outline: 3px solid currentColor; outline-offset: -5px; }
+:focus-visible, :where([type=date], [type=time], [type=datetime-local]):focus, :where(label:has(> :is([type=radio], [type=checkbox], [type=file]):focus-visible)) { outline: 3px solid currentColor; outline-offset: -5px; }
 /* Safari doesn't count an arrow key that goes to the next choice. A finger or a mouse never gives a choice the focus there. */
 @supports (font: -apple-system-body) { :where(label:has(> [type=radio]:focus)) { outline: 3px solid currentColor; outline-offset: -5px; } }
 label > :is([type=radio], [type=checkbox], [type=file]) { scroll-margin: calc(30 * var(--px)); } /* The page scrolls to all of its label. */

@@ -12,7 +12,7 @@ import { together } from '../words/children.ts'
 import { crying, doorWords, handOff, heartFor, more, openNames, ownTap, savesFor } from '../words/more.ts'
 import { ageAt } from '../words/time.ts'
 import { ofBabies, ownTapOf, tapOf, things, type Tap, type Thing } from './things.ts'
-import { note, opened } from './today/notes.ts'
+import { note, opened, seen } from './today/notes.ts'
 import { cry, diaper, fallAsleep } from './today/acts.ts'
 import { askWho, known, others } from './us/who.ts'
 
@@ -34,6 +34,7 @@ const Tile = ({ icon, tone, tap: { name, sheet, act, ends }, whose }: Pick<Thing
 // What the other parent sent, a pinned note, and whatever else there's to say. Opened, most of it goes.
 function News() {
   const one = note.value
+  useEffect(() => { if (one) seen.value = one.id }, [one?.id])
   if (!one) return null
   const { words, open: sheet, book } = one
   if (!sheet && !book) return <p class="news">{words}</p>
