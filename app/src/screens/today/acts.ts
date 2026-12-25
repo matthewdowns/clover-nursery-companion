@@ -68,6 +68,19 @@ export function feed(how: Side | 'bottle' | 'tube', suggested = false, typed?: n
   return add('bottle', how, { at, d, ...(assumed.length ? { assumed } : {}) }, remember(how))
 }
 
+// What a form saves. Breast and bottle both stay on the form for a family that hasn't said how they feed: the first
+// breastfeed tells Clover that the lights are of use, and nothing is ever taken off.
+export async function logThis(entry: NewEntry): Promise<Outcome> {
+  const { kind } = entry
+  const did: Did = kind === 'bottle' || kind === 'tube' ? 'bottle' : kind === 'diaper' ? 'diaper' : !entry.running ? 'other' : kind === 'sleep' ? 'asleep' : 'started'
+  const { feeds: was } = family.value
+  const taught = was === 'see' && kind === 'breast' && clover.state.value.you?.role === 'parent' ? { was, is: 'both' as const } : undefined
+  const done = await keep(did, clover.log({ ...theChild(), ...entry } as NewEntry), taught)
+  if (done.ok && taught) void clover.share('family', { feeds: taught.is })
+  letTwice()
+  return done
+}
+
 // How much it was, typed afterwards
 export async function setAmount(id: string, ml: number, was?: Entry) {
   const done = await clover.edit(id, { d: { ml } }, was)

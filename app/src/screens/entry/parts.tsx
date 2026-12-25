@@ -108,6 +108,34 @@ export function Details({ entry, edit, draft }: Its) {
   )
 }
 
+// Everything else there is to say about something that's still in the form behind a Log button
+export function Extras({ entry, edit }: Pick<Its, 'entry'> & { edit: (set: EntrySet) => void }) {
+  const [place, setPlace] = useState('')
+  const draft = () => undefined
+  const dirty = entry.kind === 'diaper' && entry.d.what !== 'wet'
+  const places = entry.kind === 'sleep' ? placesOf(place ? { ...entry, d: {} } : entry) : []
+  return (
+    <div class="its">
+      {(entry.kind === 'bottle' || entry.kind === 'tube') && <Chips two name={milk.what} all={milk.contents} value={entry.d.contents} onChange={(contents) => edit({ d: { contents } })} />}
+      {entry.kind === 'diaper' && (
+        <>
+          {dirty && <Colours entry={entry} edit={edit as Its['edit']} draft={draft} />}
+          <Chips name={diaper.size(entry.d.what)} all={diaper.sizes} value={entry.d.size} onChange={(size) => edit({ d: { size } })} />
+          <div class="adds"><button aria-pressed={!!entry.d.rash} onClick={() => edit({ d: { rash: entry.d.rash ? null : true } })}>{!entry.d.rash && <Plus />}{diaper.rash}</button></div>
+        </>
+      )}
+      {entry.kind === 'sleep' && (
+        <>
+          <Chips name={rest.place} all={places.map((one) => [one, one] as const)} value={entry.d.place} onChange={(one) => { setPlace(''); edit({ d: { place: one } }) }} />
+          <Field name={rest.otherPlace} value={place} most={40} onType={(words) => { setPlace(words); edit({ d: { place: words.trim() || null } }) }} />
+        </>
+      )}
+      {entry.kind === 'breast' && <Field name={rest.latch(nameWith())} hint={rest.latchHint} value={entry.d.latch ?? ''} onType={(latch) => edit({ d: { latch } })} />}
+      <Field name={rest.note} value={entry.note ?? ''} long onType={(note) => edit({ note })} />
+    </div>
+  )
+}
+
 // How much, as a vessel lying on its side
 export function Milk({ entry, edit, draft }: Its<'bottle' | 'tube'>) {
   const its = local.value.units

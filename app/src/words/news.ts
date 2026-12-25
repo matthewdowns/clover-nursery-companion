@@ -56,7 +56,7 @@ export interface NewsWords {
   book?: boolean // It's in the Book.
 }
 
-export const pinned = { title: 'Pinned to Today', none: 'No pinned notes' }
+export const pinned = { title: 'Pinned notes', none: 'No pinned notes' }
 // "Note from Ash, Dec 13". Whose it is comes with more than one child. Without `now`, the day isn't said.
 export function noteFrom(one: Entry<'note'>, { nameOf, me, whose = () => '', now, local }: Pick<Told, 'nameOf' | 'me' | 'whose' | 'local'> & { now?: number }): string {
   const from = one.by === me ? '' : nameOf(one.by)

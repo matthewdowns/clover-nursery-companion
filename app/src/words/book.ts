@@ -99,7 +99,7 @@ export const book = {
   drawnFrom: 'Drawn from the day\u2019s sleep and feeds',
   aLetter: 'Letter',
   takeOut: 'Save or print drawing',
-  inDays: { day: 'Show this day in Days', month: 'Show this month in Days', year: 'Show this year in Days', first: 'Show the first full day in Days' },
+  inDays: { day: 'Show this day in Journal', month: 'Show this month in Journal', year: 'Show this year in Journal', first: 'Show the first full day in Journal' },
 
   save: 'Save drawing',
   printIt: 'Print drawing',

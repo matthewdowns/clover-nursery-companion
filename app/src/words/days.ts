@@ -8,7 +8,7 @@ import { together } from './children.ts'
 import { amount, contentsWords, details, diaperWords, feedWords, lower, minutesOf, title, whereWords } from './entries.ts'
 import { clockTime, hourSay, long, longDate, longWeekday, many, month, monthDay, shortDate, shortMonth, weekday, type Local } from './time.ts'
 
-export const pageName = 'Days'
+export const pageName = 'Journal'
 export const [earlier, later, goToDay, search] = ['Earlier days', 'Later days', 'Go to a day', 'Search']
 export const nothing = 'Nothing logged on this day'
 export const notHere = 'This day isn\u2019t available offline'

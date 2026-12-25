@@ -140,7 +140,7 @@ export const forDoctor = 'For the doctor'
 export const nextOn = (at: number, local: Local) => `Next visit: ${longDate(at, local)}`
 export const bornOn = (at: number, local: Local) => `Born ${whole(fullDate(at, local))}`
 export const questions = 'Questions to ask'
-export const onceAsked = 'After you’ve asked the doctor a question, tap it to cross it out. It stays in the Days\u00a0tab as “Asked the doctor”.'
+export const onceAsked = 'After you’ve asked the doctor a question, tap it to cross it out. It stays in the Journal\u00a0tab as “Asked the doctor”.'
 // Clover knows a question for the doctor, and a note. That it was asked stands in its own words.
 const wasAsked = 'Asked the doctor: '
 export const questionIn = (note: string) => (note.startsWith(wasAsked) ? note.slice(wasAsked.length) : note)

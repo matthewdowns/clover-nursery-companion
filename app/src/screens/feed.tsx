@@ -11,6 +11,7 @@ import { forOne } from '../words/children.ts'
 import { amount, kindWords, lower } from '../words/entries.ts'
 import { amountAsk, feedAsk } from '../words/feed.ts'
 import { when } from '../words/time.ts'
+import { setTyped } from './log.tsx'
 import { feed, setAmount } from './today/acts.ts'
 
 const ways = ['left', 'right', 'bottle', 'tube'] as const
@@ -39,7 +40,8 @@ function lately(): { ml: number; words: string }[] {
 // `id` is the feed it's for. Without one, it makes a new feed.
 export function Amount({ id }: { id: string }) {
   const units = clover.units.value
-  const entry = id ? clover.entries.value.get(id)?.entry : undefined
+  const forForm = id === 'new' // It goes back to the form that asked.
+  const entry = id && !forForm ? clover.entries.value.get(id)?.entry : undefined
   const [was] = useState(entry)
   const kind = entry?.kind === 'bottle' || entry?.kind === 'tube' ? entry.kind : family.value.feeds === 'tube' ? 'tube' : 'bottle'
   const ounces = units.volume === 'oz'
@@ -50,7 +52,8 @@ export function Amount({ id }: { id: string }) {
   const before = lately()
 
   const save = (much: number) => {
-    void (id ? setAmount(id, much, was) : feed(kind, false, much))
+    if (forForm) setTyped(much)
+    else void (id ? setAmount(id, much, was) : feed(kind, false, much))
     shut()
   }
 
@@ -62,11 +65,11 @@ export function Amount({ id }: { id: string }) {
     <Sheet
       title={entry ? forOne(amountAsk.fix(when(entry.at, now.value, local.value), what), whose(entry)) : amountAsk[kind](nameInView.value || child.value?.name, several.value)}
       foot={wrong ? <p class="wide" role="alert">{wrong}</p>
-        : <Main lacks={ml === undefined && amountAsk.first} onClick={() => save(ml!)}>{amountAsk.save(ml === undefined ? '' : amount(ml, local.value))}</Main>}
+        : <Main lacks={ml === undefined && amountAsk.first} onClick={() => save(ml!)}>{(forForm ? amountAsk.set : amountAsk.save)(ml === undefined ? '' : amount(ml, local.value))}</Main>}
     >
       <p class="typed" aria-live="polite">{typed || <span class="none">{is || '0'}</span>} <small>{units.volume}</small></p>
       <Lately typed={typed} title={amountAsk.lately}>
-        {before.map((one) => <button key={one.words} onClick={() => save(one.ml)}>{(entry ? amountAsk.save : amountAsk.log)(one.words)}</button>)}
+        {before.map((one) => <button key={one.words} onClick={() => save(one.ml)}>{(forForm ? amountAsk.set : entry ? amountAsk.save : amountAsk.log)(one.words)}</button>)}
       </Lately>
       <Pad press={press} point />
     </Sheet>

@@ -4,7 +4,7 @@ import { batch, computed, effect, signal } from '@preact/signals'
 import { nameInView, whose } from '../../children.ts'
 import { dayAt, type Entry } from '../../core/index.ts'
 import { isCounted, namesOne, newsOf, givesWay, noteOf, stays, type News } from '../../day/news.ts'
-import { child, children, clover, entries, family, items, keep, local, look, me, nameOf, night, now, people, quiet, recall } from '../../state.ts'
+import { child, children, clover, entries, family, items, keep, local, me, nameOf, night, now, people, quiet, recall } from '../../state.ts'
 import { whenIdle } from '../../ui/rest.ts'
 import { visit } from '../../visit.ts'
 import { nameFor, together } from '../../words/children.ts'
@@ -41,7 +41,7 @@ const all = computed((): News[] => {
   const { used = 0, total = 0 } = clover.state.value.now?.storage ?? {}
   return newsOf({
     entries: entries.value, visit: visit.value, now: now.value, me: me.value, people: people.value, night: night.value, quiet: quiet.value,
-    zone: clover.zone.value, child: child.value, paused: !!family.value.paused, filled: total && used / total, newPhone: newPhone.value, look: look.value,
+    zone: clover.zone.value, child: child.value, paused: !!family.value.paused, filled: total && used / total, newPhone: newPhone.value,
   })
 })
 const news = computed((): News | undefined => {
@@ -68,6 +68,8 @@ export const note = computed((): Note | undefined => {
   if (!one) return undefined
   return { id: one.id, stays: stays(one), givesWay: givesWay(one), ...newsWords(one, { nameOf, me: me.value, itemOf, baby: nameInView.value || 'the baby', whose, ...(sameDay.value ? { both: sameDay.value } : {}), now: now.value, local: local.value, country: family.value.country }) }
 })
+// Something from somebody else waits in More. What has only been worked out from the log doesn't call anyone there.
+export const hasNews = computed(() => /^(turn|taken|heart|letter|written|phone)/.test(note.value?.id ?? ''))
 export function opened(one: Note) {
   if (one.id.startsWith('phone:')) know(access.value?.phones ?? [])
   else if (!one.stays) leave(one.id)

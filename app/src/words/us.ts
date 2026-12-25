@@ -14,7 +14,7 @@ export const us = {
   title: 'Family', turn: 'Handoff', help: 'Helplines', send: 'Send message', here: 'online', baby: 'Baby',
   // What there is to do, and what comes of it
   letter: (names: readonly string[]) => ['Write a letter', `For ${together(names, 'or')}, to open on a later\u00a0date`] as const,
-  first: ['Add milestone', 'Such as a first smile, for the baby book'], photo: ['Add photo', 'It stays on this phone'], note: ['Add note', 'Saved in the Days\u00a0tab, under\u00a0today'],
+  first: ['Add milestone', 'Such as a first smile, for the baby book'], photo: ['Add photo', 'It stays on this phone'], note: ['Add note', 'Saved in the Journal\u00a0tab, under\u00a0today'],
   seen: (to: string) => `${to} will see it in the app`,
   sums: (to: string) => `${to} also sees when the last feed, diaper and sleep were`,
 } as const

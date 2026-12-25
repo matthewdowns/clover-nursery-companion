@@ -184,11 +184,11 @@ export const solids = {
 
 export const note = {
   title: 'Note', hint: 'Add a note', save: 'Save note', first: 'Write something first', number: 'Type a number first',
-  doctor: 'Question for the doctor', asks: 'Listed under More, For the doctor', pin: 'Pin to the Today screen', unpin: 'Unpin from the Today screen', stays: 'Stays there until you unpin it',
+  doctor: 'Question for the doctor', asks: 'Listed under More, For the doctor', pin: 'Pin to the top of More', unpin: 'Unpin from the top of More', stays: 'Stays there until you unpin it',
   // A helper's note is for the parents. Clover shows it to nobody else.
-  toParents: { title: 'Note to the parents', hint: 'Write a note', save: 'Send note', asks: 'The parents find it in their questions for the next visit', seen: (me: string) => `The parents see it on the Today screen of their app, as a note from ${me || 'you'}. Other helpers can’t read it.` },
+  toParents: { title: 'Note to the parents', hint: 'Write a note', save: 'Send note', asks: 'The parents find it in their questions for the next visit', seen: (me: string) => `The parents see it at the top of More in their app, as a note from ${me || 'you'}. Other helpers can’t read it.` },
   // Days has every note, and Today the pinned ones.
-  seen: (names: readonly string[], pinned: boolean) => names.length > 0 && `${together(names)} ${pinned ? `${names.length > 1 ? 'see' : 'sees'} this on the Today screen when they open Clover` : 'can read this in the Days\u00a0tab'}`,
+  seen: (names: readonly string[], pinned: boolean) => names.length > 0 && `${together(names)} ${pinned ? `${names.length > 1 ? 'see' : 'sees'} this at the top of More` : 'can read this in the Journal\u00a0tab'}`,
 }
 
 // ---- Several at once ----
@@ -244,7 +244,7 @@ export const foot = {
   changed: (by: string, time: string) => (by ? `Edited by ${by}, ${time}` : `Edited ${time}`),
   ended: (by: string, time: string) => (by ? `Ended by ${by}, ${time}` : `Ended ${time}`),
   again: (what: string, time: string) => `Added: ${what}, ${time}`, remove: 'Delete', done: 'Done', saved: 'Changes saved', removed: 'Deleted', putBack: 'Restore',
-  kept: 'You can restore it for 30 days: open Days, scroll down and tap “Show deleted entries from all days”.',
+  kept: 'You can restore it for 30 days: open Journal, scroll down and tap “Show deleted entries from all days”.',
   here: 'Not synced',
   history: 'Edit history', noHistory: 'Changes can’t be shown while the Clover box is offline', undo: 'Undo', undoChange: 'Undo change',
   resume: ({ kind }: Entry) => `Resume ${kind === 'sleep' ? 'sleep' : isFeed(kind) ? 'feed' : 'timer'}`,

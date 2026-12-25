@@ -125,7 +125,7 @@ function said({ did, entry, asleep, woken, itemName, steps = [], to = '', last, 
   if (entry.kind === 'temperature' && entry.d.value !== undefined) return { title: `${entry.d.value.toFixed(1)} °${entry.d.unit ?? ''}`, small, fixes: [{ act: 'signs', name: 'When to call the doctor', tiny: 'When to call' }, undo] }
   if (entry.kind === 'growth') return { title: details(entry, now, local) || what, small, fixes: [undo] }
   if (entry.kind === 'note' && to) return { title: `Note sent to ${to}`, small, fixes: [undo] }
-  if (entry.kind === 'note' && entry.d.pinned) return { title: 'Note pinned to Today', small, fixes: [undo] }
+  if (entry.kind === 'note' && entry.d.pinned) return { title: 'Note pinned to the top of More', small, fixes: [undo] }
   // A wrong dose should be seen at once. In front, nothing cuts it off.
   const dose = entry.kind === 'medicine' ? amountOf(entry) : ''
   if (dose) return { title: what, small: `${tied(dose)}, ${at}`, fixes: [undo] }

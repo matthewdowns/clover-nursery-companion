@@ -102,7 +102,7 @@ export const wasAdded = (names: readonly string[]) => `${together(names)} ${name
 
 export const howFed = (name: string, waits: boolean, two = false) =>
   waits ? `How will ${two ? 'they' : them(name)} be fed?` : two ? 'How are they fed?' : `How is ${them(name)} fed?`
-export const feedsWhy = 'Sets the feed buttons on the Today screen. You can change it later in Settings.'
+export const feedsWhy = 'Sets the choices under Log feed. You can change it later in Settings.'
 export const ways: Record<WayToFeed, string> = { breast: 'Breast', bottle: 'Bottle', both: 'Breast and bottle', tube: 'Tube', see: 'Not sure yet' }
 
 export const isHome = 'Country and units'

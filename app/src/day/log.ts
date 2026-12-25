@@ -93,6 +93,15 @@ export function joined<One extends Timed>(feeds: readonly One[]): ReadonlySet<On
 }
 export const countFeeds = (feeds: readonly Timed[]) => feeds.length - joined(feeds).size
 
+// The same feed or sleep at another time. Its sides share the time between them.
+export function timed(one: Entry, at: number, end?: number): Entry {
+  if (end === undefined) return { ...one, at }
+  const all = (one.kind === 'breast' && one.d.sides) || []
+  const half = at + Math.round((end - at) / 2 / 60) * 60
+  const sides = all.map(({ side }, i) => ({ side, at: i ? half : at, end: i < all.length - 1 ? half : end }))
+  return { ...one, at, end, d: { ...one.d, ...(sides.length ? { sides } : {}) } } as Entry
+}
+
 // What went into the last bottle or tube, for the next one to start from
 export function lastMilk(log: Log, kind: 'bottle' | 'tube', at: number): { ml?: number; contents?: string } {
   const last = log.feeds.findLast((one) => one.kind === kind && one.at <= at && one.d.ml !== undefined)

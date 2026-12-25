@@ -5,18 +5,19 @@ import type { Kind } from '../core/index.ts'
 import { baby, bare, child, cries, expecting, items, local, night, now, off, roomNow } from '../state.ts'
 import { Icon, type IconName } from '../ui/icons.tsx'
 import { turnNight } from '../ui/looks.ts'
-import { shut, swap } from '../ui/route.ts'
+import { go, shut, swap } from '../ui/route.ts'
 import { Sheet } from '../ui/sheet.tsx'
 import { InView } from '../ui/whose.tsx'
 import { together } from '../words/children.ts'
 import { crying, doorWords, handOff, heartFor, more, openNames, ownTap, savesFor } from '../words/more.ts'
 import { ageAt } from '../words/time.ts'
 import { ofBabies, ownTapOf, tapOf, things, type Tap, type Thing } from './things.ts'
+import { note, opened } from './today/notes.ts'
 import { cry, diaper, fallAsleep } from './today/acts.ts'
 import { askWho, known, others } from './us/who.ts'
 
 const daily: readonly { kind: Kind; icon: IconName; tone: Thing['tone']; name: string; act: () => void }[] = [
-  { kind: 'bottle', icon: 'bottle', tone: 'fed', name: more.feed, act: () => swap('feed') },
+  { kind: 'bottle', icon: 'bottle', tone: 'fed', name: more.feed, act: () => swap('log/feed') },
   { kind: 'diaper', icon: 'drop', tone: 'changed', name: more.wet, act: () => { void diaper('wet'); shut() } },
   { kind: 'diaper', icon: 'drop', tone: 'changed', name: more.dirty, act: () => { void diaper('dirty'); shut() } },
   { kind: 'sleep', icon: 'moon', tone: 'slept', name: more.asleep, act: () => { void fallAsleep(); shut() } },
@@ -29,6 +30,15 @@ const Name = ({ name, whose }: { name: string; whose?: string | undefined }) => 
 const Tile = ({ icon, tone, tap: { name, sheet, act, ends }, whose }: Pick<Thing, 'icon' | 'tone'> & { tap: Tap; whose?: string | undefined }) => (
   <button class={tone} onClick={() => (sheet ? swap(sheet) : (act!(), shut()))}><Icon name={icon} size={26} /><Name name={name} whose={sheet ? '' : ends && whose ? whoseItIs(ends) : whose} /></button>
 )
+
+// What the other parent sent, a pinned note, and whatever else there's to say. Opened, most of it goes.
+function News() {
+  const one = note.value
+  if (!one) return null
+  const { words, open: sheet, book } = one
+  if (!sheet && !book) return <p class="news">{words}</p>
+  return <button class="news" onClick={() => { opened(one); if (sheet) swap(sheet); else go('book') }}><span>{one.pin && <Icon name="pin" size={18} />}{words}</span><Icon name="later" size={18} /></button>
+}
 
 export function More() {
   const born = child.value?.born
@@ -58,6 +68,7 @@ export function More() {
         </button>
       )}
     >
+      <News />
       <InView both={!older} />
       <div class="also kinds">
         {shown.map((one) => <Tile key={one.kind} {...one} tap={tapOf(one)} whose={one.kind === 'pump' ? '' : whoseIf(one.kind)} />)}

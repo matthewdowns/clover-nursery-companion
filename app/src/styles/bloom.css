@@ -3,10 +3,10 @@
   --page: #dccab5; --ink: #2d2520; --soft: #766a60;
   --card: #fdf9f2; --card-ink: #2d2520; --card-soft: #766a60; --disc: #cf5c2a; --disc-ink: #fff; --side: #f3e9dd; --side-ink: #5f4f44;
   --tile: rgb(255 247 239 / .36); --tile-ink: #3a2117; --tile-soft: #563426; --key: rgb(255 250 245 / .55); --tab: #412012; --tab-on: #2d1a11;
-  --sheet: #fffdfa; --sheet-ink: #2d2520; --sheet-soft: #6e6258; --line: #f1eae0; --fed: #ee8655; --slept: #7f8ac9; --changed: #7f9f76;
+  --sheet: #fffdf9; --sheet-ink: #2d2520; --sheet-soft: #6e6258; --line: #f1eae0; --fed: #ee8655; --slept: #7f8ac9; --changed: #7f9f76;
   --receipt: #fffdf9; --receipt-ink: #2d2520; --receipt-soft: #766a60; --receipt-key: #f3e9dd;
-  --font: ui-rounded, Nunito, 'Nunito Before', system-ui, sans-serif; --veil: rgb(60 34 22 / .4);
-  --chief: #c0502a; --chief-ink: #fff; --curve: 32px; --corner: 22px;
+  --font: Nunito, 'Nunito Before', ui-rounded, system-ui, sans-serif; --veil: rgb(60 34 22 / .4);
+  --chief: #bb4c27; --chief-ink: #fff; --curve: 32px; --corner: 22px;
   --title: 700 min(calc(27 * var(--px)), 10vmin)/min(calc(33 * var(--px)), 12.2vmin) var(--font); --title-space: -.02em; --figure: 600 calc(72 * var(--px))/1 var(--font); --figure-space: -.03em;
 }
 [data-look=bloom][data-time=evening] {
@@ -23,7 +23,7 @@
   --tile: #1b0f08; --tile-ink: #f09a4e; --tile-soft: #be753d; --key: #2e190d; --tab: #ab6831; --tab-on: #f09a4e;
   --sheet: #0f0804; --sheet-ink: #f09a4e; --sheet-soft: #be753d; --line: #28160b; --fed: #f09a4e; --slept: #7c4a26; --changed: #b56c31;
   --receipt: #29160b; --receipt-ink: #f09a4e; --receipt-soft: #be753d; --receipt-key: #3f2412; --veil: rgb(0 0 0 / .7);
-  --chief: #f09a4e; --chief-ink: #160b05;
+  --chief: #6b3a18; --chief-ink: #ffb877;
 }
 [data-look=bloom] .today header { position: absolute; inset: 0 0 auto; padding: calc(12px + var(--top)) 20px 0; font-size: calc(14 * var(--px)); line-height: calc(18 * var(--px)); }
 [data-look=bloom] .today header b { display: block; font-weight: 600; font-size: calc(23 * var(--px)); line-height: calc(27 * var(--px)); letter-spacing: -.3px; }
@@ -73,5 +73,3 @@
 [data-look=bloom] .text b { letter-spacing: -.15px; }
 
 /* On clay all the tabs are brown, so the chosen one lies on a pale pill. */
-[data-look=bloom]:not([data-time=night]) .tabs [aria-current] .icon { box-sizing: content-box; padding: 2px 16px; margin: -4px -16px 0; border-radius: 14px; background: rgb(255 250 243 / .62); }
-[data-look=bloom][data-time=evening] .tabs [aria-current] .icon { background: rgb(255 226 206 / .16); }

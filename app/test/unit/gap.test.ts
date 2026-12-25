@@ -27,7 +27,7 @@ check('the days turn back past every gap, to the first thing that was written do
 
   begin(page)
   const stop = followDays()
-  await until(() => today.value - first.value === 95, 'the log reaches past the first gap')
+  await until(() => today.value - first.value >= 95, 'the log reaches past the first gap') // Its weeks are whole, so it may be more.
   const goBack = async () => {
     while (picked.value > first.value) {
       turn(1)

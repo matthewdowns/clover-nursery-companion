@@ -3,7 +3,7 @@ import { signal } from '@preact/signals'
 import { useEffect } from 'preact/hooks'
 import { asChosen, canBeBoth, nameChosen, nextSideFor, numberInView, several } from '../../children.ts'
 import type { Entry, EntrySet, NewEntry, Side } from '../../core/index.ts'
-import { otherSide } from '../../day/log.ts'
+import { otherSide, timed } from '../../day/log.ts'
 import { family, local, log, now, off } from '../../state.ts'
 import { rest } from '../../ui/press.ts'
 import { shut, swap } from '../../ui/route.ts'
@@ -31,15 +31,6 @@ const whatIs = (one: Entry): What => {
   if (one.kind !== 'breast') return one.kind as What
   const [first, second] = one.d.sides!
   return second ? 'both' : first!.side
-}
-
-// The same with other times. Two sides share them, as nobody knows any better by now.
-export function timed(one: Entry, at: number, end?: number): Entry {
-  if (end === undefined) return { ...one, at }
-  const all = (one.kind === 'breast' && one.d.sides) || []
-  const half = at + Math.round((end - at) / 2 / minute) * minute
-  const sides = all.map(({ side }, i) => ({ side, at: i ? half : at, end: i < all.length - 1 ? half : end }))
-  return { ...one, at, end, d: { ...one.d, ...(sides.length ? { sides } : {}) } } as Entry
 }
 
 function make(what: What): Entry {

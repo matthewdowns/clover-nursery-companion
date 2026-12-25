@@ -5,6 +5,7 @@ import { may } from '../state.ts'
 import { isWhole, sheetNamed } from '../ui/rest.ts'
 import { shut } from '../ui/route.ts'
 import { Amount, FirstFeed } from './feed.tsx'
+import { LogSheet } from './log.tsx'
 import { More } from './more.tsx'
 import { Fetching } from './opening.tsx'
 import type { Sheets } from './everyone.ts'
@@ -13,6 +14,7 @@ export const sheets: Sheets = {
   more: More,
   feed: FirstFeed,
   amount: Amount,
+  log: LogSheet,
 }
 
 // All that a helper's phone can open. The others would be empty there, because Clover doesn't send it what they show.

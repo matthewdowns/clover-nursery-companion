@@ -120,8 +120,7 @@ export const answered = signal<ReadonlyMap<string, number>>(new Map()) // By ent
 export const answer = (id: string, until = Infinity) => { answered.value = new Map(answered.value).set(id, until) }
 
 // The other phone logged it too. Theirs stays, with whatever only this one knew.
-export async function sameOne(theirs: Entry) {
-  const mine = receiptEntry.value
+export async function sameOne(theirs: Entry, mine = receiptEntry.value) {
   if (!mine) return
   answer(mine.id)
   const d: Record<string, unknown> = {}

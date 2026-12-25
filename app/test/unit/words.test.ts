@@ -524,7 +524,7 @@ test('a receipt says what was saved, and offers the likely fixes', () => {
   assert.deepEqual(receipt('other', entry('letter', now, { to: 'Wren' }), { name: 'Lark' }), ['Letter to Wren', '3:00 pm', 'Undo'])
   assert.equal(receipt('other', entry('heart', now), { removed: true, to: 'Ash' })[1], 'Ash can’t see it anymore')
   assert.deepEqual([receipt('other', entry('heart', now), { removed: true })[0], receipt('other', entry('turn', now), { removed: true, name: 'Wren' })[0]], ['Heart taken back', 'Handoff canceled'])
-  assert.deepEqual(receipt('other', entry('note', now, { pinned: true }, { note: 'Size 2' })), ['Note pinned to Today', '3:00 pm', 'Undo'])
+  assert.deepEqual(receipt('other', entry('note', now, { pinned: true }, { note: 'Size 2' })), ['Note pinned to the top of More', '3:00 pm', 'Undo'])
   assert.deepEqual(receipt('other', entry('visit', now)), ['Doctor’s visit', '3:00 pm', 'Undo'])
   const born = entry('child', now, { json: JSON.stringify({ name: 'Wren', born: '2026-12-22' }) })
   assert.deepEqual(receipt('born', born, { name: 'Lark' }), ['Wren, born December 22', 'Birth date', 'Undo'])

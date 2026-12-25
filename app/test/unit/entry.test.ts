@@ -306,8 +306,8 @@ test('a button that saves says how much, or what and when', () => {
 })
 
 test('a note says who else sees it, and where', () => {
-  assert.deepEqual([note.seen(['Ash'], false), note.seen(['Jo', 'Ash'], false), note.seen([], true)], ['Ash can read this in the Days\u00a0tab', 'Jo and Ash can read this in the Days\u00a0tab', false])
-  assert.deepEqual([note.seen(['Ash'], true), note.seen(['Jo', 'Ash'], true)], ['Ash sees this on the Today screen when they open Clover', 'Jo and Ash see this on the Today screen when they open Clover'])
+  assert.deepEqual([note.seen(['Ash'], false), note.seen(['Jo', 'Ash'], false), note.seen([], true)], ['Ash can read this in the Journal\u00a0tab', 'Jo and Ash can read this in the Journal\u00a0tab', false])
+  assert.deepEqual([note.seen(['Ash'], true), note.seen(['Jo', 'Ash'], true)], ['Ash sees this at the top of More', 'Jo and Ash see this at the top of More'])
 })
 
 test('an hour and a half is short beside the other lengths', () => {
