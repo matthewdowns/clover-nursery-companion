@@ -80,7 +80,7 @@ export function Place({ done }: Step) {
     <Ask title={words.isHome} why={words.homeSets} answers={<button class="main" onClick={save}>{words.keep}</button>}>
       <div class="dayof">
         <span aria-hidden="true">{words.country}</span>
-        <label class="calendar given"><span>{nameOf(home)}</span><select aria-label={words.country} value={home} onChange={(e) => move(e.currentTarget.value)}>{all.map((one) => <option key={one.code} value={one.code}>{one.name}</option>)}</select></label>
+        <label class="calendar answered"><span>{nameOf(home)}</span><select aria-label={words.country} value={home} onChange={(e) => move(e.currentTarget.value)}>{all.map((one) => <option key={one.code} value={one.code}>{one.name}</option>)}</select></label>
       </div>
       <UnitChoices units={units} onChange={setUnits} />
     </Ask>

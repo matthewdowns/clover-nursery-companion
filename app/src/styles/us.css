@@ -23,7 +23,7 @@
 .us .sends { padding: 8px 16px 12px; display: grid; gap: 6px; }
 .us .sends .note { padding: 0; color: var(--paper-soft); }
 .us .card > h3 small { font-weight: 500; font-size: calc(14 * var(--px)); color: var(--paper-soft); }
-.us .latest:not(:empty), .us .latest + .row { border-top: 1px solid var(--line); }
+.us .last-between:not(:empty), .us .last-between + .row { border-top: 1px solid var(--line); }
 .us .lines { white-space: pre-line; }
 .us .card p + p { margin-top: 4px; }
 .us .card .signed { margin-top: 20px; }

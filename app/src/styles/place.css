@@ -3,19 +3,12 @@
 .place > header { display: flex; align-items: center; min-height: 62px; padding: 10px 12px 0 24px; }
 .place h1 { flex: 1; min-width: 0; font: var(--title); letter-spacing: var(--title-space); text-wrap: balance; }
 
-.slot.passing { height: auto; }
-.passing { position: absolute; left: 0; right: 0; bottom: calc(var(--tabs) + var(--bottom) + 8px); z-index: 3; border-radius: calc(var(--slot) / 2); background: var(--page); box-shadow: 0 6px 26px rgb(0 0 0 / .22); animation: appear .25s; }
-.sheet > .passing { bottom: calc(var(--bottom) + 8px); }
-.foot > .passing { bottom: calc(100% + 4px); }
-.slot.passing .receipt { padding-block: 8px; } /* It can have three lines. */
-
 .opening, .opening > div { display: grid; align-content: center; justify-items: center; gap: 12px; text-align: center; }
 .opening { position: absolute; inset: 0; padding: 32px; background: var(--page); color: var(--ink); }
 .opening h1 { font: var(--title); letter-spacing: var(--title-space); }
 .opening p { max-width: 21em; font-size: calc(17 * var(--px)); line-height: calc(24 * var(--px)); color: var(--soft); text-wrap: balance; }
 .opening :is(button, a) { width: auto; min-width: 180px; margin-top: 8px; display: grid; place-items: center; text-decoration: none; }
 /* What the page comes with. It shows if the app takes very long, or never comes. With less motion it waits as long. */
-.unopened { visibility: hidden; animation: unopened 0s 10s forwards; animation-delay: 10s !important; }
 @keyframes unopened { to { visibility: visible; } }
 :root:not([data-old]) .old { display: none; }
 

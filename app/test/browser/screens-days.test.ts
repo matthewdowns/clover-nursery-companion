@@ -367,7 +367,7 @@ describe('Days and Family', { concurrency: 4 }, () => {
     const lines = await leading('.diary li button:not(.same)')
     assert.ok(lines.length > 5 && lines.every(Boolean), String(lines))
     await go(page, 'us')
-    assert.deepEqual(await leading('.latest > button'), [true])
+    assert.deepEqual(await leading('.last-between > button'), [true])
     await page.evaluate(() => { const { ash, clover } = window.demo as Demo; return ash.log({ kind: 'letter', d: { text: 'Dear Robin', to: 'Robin', opens: clover.now() - 86400 } }) })
     await tap(page, /^Letters\s*Letter from Ash/)
     const letters = await leading('dialog:last-of-type .card button')

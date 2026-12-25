@@ -10,7 +10,7 @@ import type { Step } from './me.tsx'
 import { known, saveChild } from './save.ts'
 
 const Day = ({ name, value, empty = words.chooseDate, onPick, least, most }: { name: string; value: string; empty?: string; onPick: (day: string) => void; least?: string; most?: string }) => (
-  <div class="dayof"><span aria-hidden="true">{name}</span><Calendar kind={value ? 'given' : 'given none'} label={name} value={value} onPick={onPick} {...(least ? { least } : {})} {...(most ? { most } : {})}>{value ? dayInWords(value) : empty}</Calendar></div>
+  <div class="dayof"><span aria-hidden="true">{name}</span><Calendar kind={value ? 'answered' : 'answered none'} label={name} value={value} onPick={onPick} {...(least ? { least } : {})} {...(most ? { most } : {})}>{value ? dayInWords(value) : empty}</Calendar></div>
 )
 
 // While a family sets up, the first two children are these two: whoever was born first is the first one, also for Clover.
@@ -29,7 +29,7 @@ export function Baby({ done }: Step) {
   const apart = later > day // One day for both. The second one can have another, and never an earlier one.
   const save = () => {
     if (!is) return startTyping(words.bornFirst, '.born')
-    if (is === 'here' && !day) return startTyping(words.dayFirst, '.given')
+    if (is === 'here' && !day) return startTyping(words.dayFirst, '.answered')
     const days = is === 'here' ? { born: day } : { born: null, due: due || null }
     void saveChild({ name: name.trim(), ...days }, one?.id, now.value - 1)
     if (two) void saveChild({ name: also.trim(), ...days, ...(is === 'here' && apart ? { born: later } : {}) }, other?.id)

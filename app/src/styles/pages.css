@@ -50,9 +50,9 @@
 }
 @media (max-height: 500px) and (min-width: 540px) { .sheet.paged { max-width: none; } }
 /* A row that opens right there: see ui/opens.tsx */
-.opens > .inside { padding: 4px 16px 16px; }
-.opens .inside > * + * { margin-top: 12px; }
-.opens .row > .icon { color: var(--link); }
+.unfolds > .inside { padding: 4px 16px 16px; }
+.unfolds .inside > * + * { margin-top: 12px; }
+.unfolds .row > .icon { color: var(--link); }
 :is(.tabpage, .paged) .field label { padding-inline: 2px; color: var(--ink); }
 :is(.tabpage, .paged) .note { padding: 6px 2px 0; }
 @media (prefers-contrast: more), (forced-colors: active) { .card, .entries, :is(.tabpage, .paged) .rows, .entries button.stops, .tabpage .news, .does, .round-add { border: 1px solid; } }

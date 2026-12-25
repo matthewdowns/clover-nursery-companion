@@ -43,7 +43,7 @@ function Them() {
         <Main onClick={() => void send()}>{heartFor(them)}</Main>
         {!is && <p class="note">{heartWords.will(to, night.value)}</p>}
       </div>
-      <div class="latest" role="status">
+      <div class="last-between" role="status">
         {is ? <Row name={is.big} note={is.small} {...(sent.id ? { act: is.more ? heartWords.hint : heartWords.open, onClick: () => open(`heart/${sent.id}`) } : {})} /> : <Latest to={to} />}
       </div>
       <Row name={turn.tell(to)} note={us.sums(to)} onClick={() => open('turn')} />

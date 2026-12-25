@@ -1,11 +1,7 @@
 /* Short and narrow phones */
 @media (max-height: 700px) {
-  .slot { margin-bottom: 9px; }
-  .feed { border-radius: 27px; }
   .text b { font-size: calc(18 * var(--px)); line-height: calc(22 * var(--px)); }
-  .feed .main { gap: 11px; }
 }
-@media (max-width: 375px) { .receipt button { padding: 0 10px; } }
 @container dock (max-width: 355px) { /* Also beside the clover, and on an upright tablet */
   .feed .main { gap: 9px; }
   .text b { font-size: calc(17 * var(--px)); }

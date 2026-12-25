@@ -1,109 +1,30 @@
 /* What a helper logs with, and what other pages have in common with it */
 
 /* What's in it can be higher than it is. That reaches up over the picture then, so the buttons below never move. */
-.slot { flex: none; height: var(--slot); margin: 0 var(--edge) 16px; position: relative; z-index: 4; display: grid; grid-auto-rows: max-content; align-content: end; container: slot / inline-size; }
-.receipt { min-width: 0; min-height: var(--slot); display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; align-content: center; gap: 4px 6px; padding: 2px 6px 2px 14px; border-radius: 28px; background: var(--receipt); color: var(--receipt-ink); translate: 0 -7px; box-shadow: 0 1px 2px rgb(84 44 24 / .2), 0 8px 20px -10px rgb(84 44 24 / .5); animation: rise .26s cubic-bezier(.2, .9, .3, 1); }
-[data-time=night] .receipt { box-shadow: none; }
-.receipt :is(p, .about) { flex: 1 1 calc(80 * var(--px)); min-width: 0; margin-left: 4px; }
-.receipt .about { align-self: stretch; box-sizing: content-box; background: none; margin: 0 -6px 0 -2px; padding: 0 6px; text-align: left; } /* The words have as much room as without the button. */
-.receipt b, .receipt small { display: block; text-wrap: balance; }
-.receipt b { font-weight: 650; font-size: calc(17 * var(--px)); line-height: calc(21 * var(--px)); letter-spacing: -.2px; }
-.receipt small { font-weight: 500; font-size: calc(14 * var(--px)); line-height: calc(16 * var(--px)); letter-spacing: 0; color: var(--receipt-soft); }
 /* The dot between two of these is only there if they stand on one line: at the beginning of a line it's cut off. */
-.receipt small:has(> span) { margin-left: -.8em; clip-path: inset(0 0 0 .8em); }
-.receipt small > span { position: relative; display: inline-block; padding-left: .8em; }
-.receipt small i { position: absolute; left: 0; font-style: normal; white-space: pre; }
-@container slot (max-width: 345px) { .receipt .began-at { display: none; } }
-.receipt b .icon { margin-left: 3px; vertical-align: -.08em; opacity: .55; }
-:is([data-size=larger], [data-size=large]) .receipt b .icon { display: none; } /* Every word needs the room. */
-@container slot (max-width: 345px) { .receipt b .icon { display: none; } }
 /* Whatever runs, side by side if there's room for it */
 .timers { display: flex; flex-wrap: wrap; gap: 6px; min-width: 0; }
-.timers .receipt { flex: 1 1 100%; }
 .timers .going { flex: 1 1 auto; }
 .timers .going > button:last-child { flex: none; }
-.timers .receipt:not(:only-child) { flex-wrap: nowrap; min-height: min(var(--slot), calc(48 * var(--px))); }
 .timers .going:not(:only-child) .about { flex-basis: auto; }
 .timers .going:not(:only-child) > .icon { display: none; }
-.receipt button { flex: none; min-height: min(var(--slot) - 12px, 52px); min-width: 44px; padding: 0 12px; border-radius: 22px; background: var(--receipt-key); font-weight: 600; font-size: calc(15 * var(--px)); white-space: nowrap; }
-.receipt:not(.fixable) .two { width: min-content; padding: 0 10px; white-space: normal; font-size: calc(14 * var(--px)); line-height: calc(17 * var(--px)); } /* "Started" and "5 min ago" */
 /* With four buttons only the ones stay that its page doesn't have. */
-.receipt.packed button { padding-inline: 10px; }
-@container slot (max-width: 400px) { .receipt:not(.fixable):has([data-act=more]) { gap: 5px; & button:not(.about) { padding-inline: 7px; } } } /* The time and "Saved" stay on one line. */
 /* On a phone there's room for what can't wait and for Undo. The rest is on its page, one tap away. */
-@container slot (max-width: 440px) { :root:not([data-size=large]) .packed:not(.fixable) :is([data-act=less], [data-act=more], [data-act=earlier]) { display: none; } }
-[data-size=larger] .packed:not(.fixable) :is([data-act=less], [data-act=more], [data-act=earlier]) { display: none; }
-@container slot (max-width: 352px) {
-  [data-size=larger] .receipt:not(.fixable) :is([data-act=earlier], [data-act=endedEarlier]) { display: none; }
-  :root:not([data-size=large]) .receipt:not(.fixable):has([data-act=endSleep]) :is([data-act=dirtyToo], [data-act=wetToo]) { display: none; } /* Its page has it. */
-}
-.receipt .round { padding: 0; font-size: calc(22 * var(--px)); }
-.receipt .round .icon { display: block; margin: auto; }
-.receipt > .icon { flex: none; }
-.receipt [data-icon=check] path { stroke-dasharray: 1; animation: draw .26s .04s cubic-bezier(.5, 0, .2, 1) backwards; }
-.asks, .receipt:not(:has(b)) { font-size: calc(15 * var(--px)); line-height: calc(19 * var(--px)); }
+.asks { font-size: calc(15 * var(--px)); line-height: calc(19 * var(--px)); }
 .asks { padding-left: 14px; }
-.receipt p { text-wrap: balance; }
-.tiny { display: none; }
-[data-time=night] .feed .full { display: none; }
-[data-time=night] .feed .tiny { display: inline; }
 @container pane (max-width: 372px) { .feed .full { display: none; } .feed .tiny { display: inline; } }
 @container dock (max-width: 330px) { .feed .full { display: none; } .feed .tiny { display: inline; } }
-@media (max-width: 345px) { .receipt small { font-size: calc(13 * var(--px)); } }
-@container slot (max-width: 345px) { :root:not([data-size=large]) .receipt:not(.fixable) b { font-size: clamp(13px, 5cqw, calc(17 * var(--px))); line-height: 1.2; } }
-@container slot (max-width: 352px) { .receipt > .icon { display: none; } }
-[data-size=larger] .receipt > .icon { display: none; }
-:is([data-size=larger] .receipt, [data-size=larger] .feed, [data-size=large] .feed) .full { display: none; }
-[data-size=larger] :is(.receipt, .feed) .tiny { display: inline; }
-[data-size=larger] .receipt { gap: 4px; }
-[data-size=larger] .receipt:not(.fixable) :is(p, .about) { flex-basis: 25cqw; }
-[data-size=larger] .receipt:not(:has(b)) { font-size: clamp(13px, 5cqw, calc(15 * var(--px))); line-height: 1.25; }
-[data-size=larger] .receipt b { font-size: clamp(13px, 5.6cqw, calc(17 * var(--px))); }
-[data-size=larger] .receipt button:not(.about) { font-size: clamp(13px, 5.2cqw, calc(15 * var(--px))); }
-@container slot (max-width: 312px) {
-  .receipt .full { display: none; }
-  .receipt .tiny { display: inline; }
-}
 .line:focus-visible { outline-offset: 2px; } /* Bare words have it around them. */
 .line { min-width: 0; min-height: var(--slot); padding: 2px 0 12px; display: flex; align-items: center; justify-content: center; gap: 7px; font-size: calc(16 * var(--px)); line-height: calc(20 * var(--px)); color: color-mix(in srgb, var(--ink) 80%, var(--soft)); text-align: center; text-wrap: balance; }
 [data-time=night] .line { color: var(--soft); }
 /* A third line would lie on the picture. */
-@container slot (max-width: 312px) { .line.long { font-size: calc(14 * var(--px)); line-height: calc(19 * var(--px)); } }
 .most { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: var(--most, 3); overflow: hidden; } /* All of a long note is one tap further. */
 .most .icon { display: inline; vertical-align: -.16em; margin-left: -1px; opacity: .8; }
 
 /* What was just written down, with the fixes in a row of their own */
-.receipt.fixable { overflow: clip; gap: 5px 6px; padding: 9px 8px 8px 15px; border-radius: 28px; }
-.fixable .about { position: relative; flex: 1 0 calc(100% - 40px); min-height: 30px; margin: 0 -6px; white-space: normal; }
-.fixable .about::before { content: ''; position: absolute; inset: -9px -8px -5px -40px; }
-.fixable .about b { display: inline; }
 /* One line of words where it can be, and always one row of buttons */
-:root:not([data-size=large]) .fixable .about b { font-size: clamp(13px, 4.7cqw, calc(17 * var(--px))); }
-:root:not([data-size=large]) .fixable .about small { font-size: clamp(13px, 4.1cqw, calc(14 * var(--px))); }
-:root:not([data-size=large]) .fixable button:not(.about) { font-size: clamp(13px, 5cqw, calc(15 * var(--px))); }
-[data-size=larger] .fixable [data-act=earlier] .full { display: none; }
-[data-size=larger] .fixable [data-act=earlier] .tiny { display: inline; }
-@container slot (max-width: 352px) { .receipt [data-act=earlier] .full { display: none; } .receipt [data-act=earlier] .tiny { display: inline; } }
-.fixable .about small { display: inline-block; }
-.receipt.fixable p { flex: 1 0 calc(100% - 40px); }
-[data-size=large] .fixable .full { display: none; }
-[data-size=large] .fixable .tiny { display: inline; }
-.fixable button:not(.about) { flex: 1 0 auto; min-height: 44px; padding: 0 5px; }
-@container slot (min-width: 560px) {
-  .fixable .about { flex: 1 1 0; }
-  .fixable button:not(.about) { flex: none; }
-}
-
-.dock { flex: none; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--gap); padding: 0 var(--edge); position: relative; container: dock / inline-size; font-size: calc(16 * var(--px)); }
-.feed { min-height: max(var(--pill), calc(63 * var(--px))); display: flex; align-items: center; gap: 6px; padding: 0 calc((var(--pill) - var(--round)) / 2); border-radius: 30px; background: var(--card); color: var(--card-ink); box-shadow: 0 1px 0 rgb(255 255 255 / var(--shine, .9)) inset, 0 10px 18px -10px rgb(84 44 24 / var(--cast, .55)), 0 1px 2px rgb(84 44 24 / var(--cast, .3)); }
-.feed .main { flex: 1; min-width: 0; align-self: stretch; display: flex; align-items: center; gap: 13px; text-align: left; }
 /* It's the whole pill, with the other side lying in it. */
-:root:not([data-size=large]) .feed:has(> .main:focus-visible) { outline: 3px solid currentColor; outline-offset: -5px; }
-:root:not([data-size=large]) .feed > .main:focus-visible { outline: none; }
-.disc { flex: none; width: var(--round); height: var(--round); border-radius: 50%; display: grid; place-items: center; background: var(--disc); color: var(--disc-ink); font-weight: 700; font-size: calc(var(--round) * .46); }
-[data-time=day] .disc { background-image: radial-gradient(circle at 35% 25%, rgb(255 190 150 / .32), rgb(255 190 150 / 0) 70%); }
 [data-side]::before { content: attr(data-side); }
-.disc i { width: 34%; height: 34%; border-radius: 22%; background: currentColor; }
 .text { min-width: 0; }
 .text b { display: block; font-weight: 600; font-size: calc(19 * var(--px)); line-height: calc(24 * var(--px)); letter-spacing: -.15px; }
 .text small { display: block; font-size: calc(15 * var(--px)); line-height: calc(19 * var(--px)); color: var(--card-soft); }
@@ -118,16 +39,8 @@
 @container dock (max-width: 18em) { .feed .disc { display: none; } }
 .letter { font-size: calc(19 * var(--px)); line-height: calc(22 * var(--px)); }
 .much { font-size: calc(16 * var(--px)); line-height: calc(22 * var(--px)); white-space: nowrap; }
-.tile { container: tile / inline-size; padding: 9px 7px 7px; display: flex; flex-direction: column; border-radius: 28px; background: var(--tile); color: var(--tile-ink); box-shadow: inset 0 1px 0 rgb(255 255 255 / calc(var(--shine, .9) * .4)); }
-.pair { position: relative; display: flex; gap: 6px; }
-.dock > .pair { gap: var(--gap); }
-.dock > .pair button { padding-inline: 8px; background: var(--tile); color: var(--tile-ink); }
-.pair button { flex: 1; min-height: var(--keys); display: flex; align-items: center; justify-content: center; gap: 7px; border-radius: 22px; background: var(--key); font-weight: 600; font-size: calc(16 * var(--px)); letter-spacing: -.2px; }
-.pair .icon { flex: none; }
 
 /* For the left hand, what's tapped most is under the left thumb. */
-[data-hand=left] :is(.feed, .pair, .receipt) { flex-direction: row-reverse; }
-[data-hand=left] .receipt { padding: 2px 14px 2px 6px; }
 
 /* The tabs, of the same clay on every page */
 :root { --tabs: max(66px, calc(46 * var(--px))); }
