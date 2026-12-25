@@ -282,6 +282,22 @@ describe('the flower', { concurrency: 3 }, () => {
 })
 
 // The numbers of WCAG, from the colors as they're painted
+test('a light that’s on is clear of the flower’s arch', { timeout: 60_000 * patience }, async () => {
+  for (const width of [375, 390, 430]) await visit({ width, height: 844 }, async (page) => {
+    await open(page, 'feeding')
+    await page.evaluate(() => (window.demo as Demo).clover.api.setLights({ scene: 'steady', flower: 'left' } as never))
+    await page.locator('.room small').waitFor()
+    const gap = await page.evaluate(() => {
+      const range = document.createRange()
+      range.selectNodeContents(document.querySelector('.front .room small')!)
+      const text = range.getBoundingClientRect(), arch = document.querySelector('.front .arch')!.getBoundingClientRect()
+      const r = arch.width / 2
+      return Math.hypot(text.left - (arch.left + r), text.bottom - 3 - (arch.top + r)) - r // Below the letters there's room for a g.
+    })
+    assert.ok(gap >= 2, `${width}: ${gap}`)
+  })
+})
+
 test('at night Log feed is dim, and can be read', { timeout: 60_000 * patience }, () => visit(phone, async (page) => {
   for (const night of ['amber', 'red']) {
     await open(page, 'usual', times.night)

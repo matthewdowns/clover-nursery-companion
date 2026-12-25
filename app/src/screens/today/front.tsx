@@ -36,14 +36,14 @@ const known = said(() => {
   return { before: air.before ?? '', bold: air.bold.replace(/°$/, ` °${unit}`), rest: air.rest }
 })
 
-const Lights = () => (lit.value.length ? <small>{lightsOn(lit.value, flowers.value.length)}</small> : null)
-
 function Room() {
   const air = known.value
   if (!air) return null
+  // There are two lines above the arch. What's wrong with the air matters more than a light that's on.
+  const lights = !air.rest && lit.value.length > 0 && lightsOn(lit.value, flowers.value.length)
   return (
-    <button class="room" aria-haspopup="dialog" onClick={() => open('room')}>
-      {air.before && <span>{air.before}</span>} {air.bold && <b>{air.bold}</b>} {air.rest && <span>{air.rest}</span>} <Lights />
+    <button class={`room ${air.before && (air.rest || lights) ? 'full' : ''}`} aria-haspopup="dialog" onClick={() => open('room')}>
+      {air.before && <span>{air.before}</span>} {air.bold && <b>{air.bold}</b>} {air.rest && <span>{air.rest}</span>} {lights && <small>{lights}</small>}
     </button>
   )
 }
