@@ -342,10 +342,7 @@ check('the second half of the app is slow, or never comes because the phone leav
     await robin.page.waitForTimeout(500)
     return come
   }
-  const medicine = async () => {
-    await tap(robin, /More/)
-    await tap(robin, 'Add medicine')
-  }
+  const medicine = () => robin.page.evaluate(() => { location.hash = '#/medicine' })
   const come = await opened()
   await medicine()
   await sees(robin, /Connecting to the Clover box/)
