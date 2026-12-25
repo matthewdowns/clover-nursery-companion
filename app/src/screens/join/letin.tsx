@@ -5,7 +5,8 @@ import { ApiError, type AccessList, type Person } from '../../core/index.ts'
 import { address, clover, local, me, now, people } from '../../state.ts'
 import { Lamp } from '../../ui/flowers.tsx'
 import { Flower } from '../../ui/icons.tsx'
-import { Group, Main, Row } from '../../ui/kit.tsx'
+import { Card, Field, Main, Row } from '../../ui/kit.tsx'
+import { Opens } from '../../ui/opens.tsx'
 import { drawn } from '../../ui/qr.ts'
 import { rest } from '../../ui/press.ts'
 import { open as openSheet, place, shut } from '../../ui/route.ts'
@@ -16,8 +17,8 @@ import { pages, people as peopleWords } from '../../words/settings.ts'
 import { Phrase } from './ask.tsx'
 import { when } from '../../words/time.ts'
 import { access, asking, followAsking, know } from './asking.ts'
-import { endsAt, Rights, type Wish } from './rights.tsx'
-import { likely, mays, phoneName, sameName } from './rules.ts'
+import { CareNotes, Ends, endsAt, mayInWords, Mays, Sees } from './rights.tsx'
+import { likely, mays, phoneName, sameName, type Length, type May } from './rules.ts'
 import { newPerson } from './save.ts'
 import { codes, keepCodes, type Code } from '../settings/who.ts'
 
@@ -31,6 +32,12 @@ function QR({ text, name }: { text: string; name: string }) {
 const restFoot = () => {
   const foot = document.querySelector('.letin > .foot')
   if (foot) rest(foot)
+}
+
+interface Wish {
+  name: string
+  may: May[]
+  length: Length
 }
 
 // Opened for someone who has no phone (`for2`), for the code of a phone (`7`), or for `helper`
@@ -99,7 +106,7 @@ export function LetIn({ id }: { id: string }) {
     }
     setBusy(false)
   }
-  const rights = () => ({ may: wish.may.flatMap((one) => mays[one]), ends: endsAt(wish.length ?? 'day') })
+  const rights = () => ({ may: wish.may.flatMap((one) => mays[one]), ends: endsAt(wish.length) })
   // If Clover goes out of reach halfway, a second try doesn't add them twice.
   const added = useRef(new Map<string, number>())
   const someoneNew = async (name: string) => {
@@ -145,7 +152,7 @@ export function LetIn({ id }: { id: string }) {
 
   // All of it is one sheet, which only changes what it shows.
   const show = (page: string, title: string, children: ComponentChildren, foot?: ComponentChildren) => {
-    return <Sheet title={title} kind="letin" foot={foot}><Page key={page}>{children}</Page></Sheet>
+    return <Sheet page title={title} kind="letin" foot={foot}><Page key={page}>{children}</Page></Sheet>
   }
   const say = (usual: string) => <p class="aside" role="status">{note || unbroken(usual)}</p>
   const main = (name: string, onClick: () => void, lacks?: string | false) => <Main lacks={lacks} busy={busy} onClick={onClick}>{name}</Main>
@@ -161,45 +168,73 @@ export function LetIn({ id }: { id: string }) {
   }
   if (made) {
     const link = `${address}/#join=${made.code}`
-    return show('code', words.codeFor(made.name), <><p class="code">{made.code.replace(/^(.{4})/, '$1 ')}</p><QR text={`http://${link}`} name={words.leadsTo(link)} />{say(words.howToUse(made.name, address))}<p class="aside">{words.codeEnds(when(Math.min(made.at + 7 * 86400, made.ends ?? Infinity), now.value, local.value))}</p><p class="aside">{words.accessEnds(made.name, made.ends ? when(made.ends, now.value, local.value) : '')}</p>{id !== String(made.phone) && <p class="aside">{words.seeAgain(made.name)}</p>}</>, <>{asksToo}{main(words.done, shut)}</>)
+    return show('code', words.codeFor(made.name), (
+      <>
+        <Card kind="told"><p class="code">{made.code.replace(/^(.{4})/, '$1 ')}</p><QR text={`http://${link}`} name={words.leadsTo(link)} />{say(words.howToUse(made.name, address))}</Card>
+        <Card>
+          <p>{words.codeEnds(when(Math.min(made.at + 7 * 86400, made.ends ?? Infinity), now.value, local.value))}</p>
+          <p>{words.accessEnds(made.name, made.ends ? when(made.ends, now.value, local.value) : '')}</p>
+          {id !== String(made.phone) && <p>{words.seeAgain(made.name)}</p>}
+        </Card>
+      </>
+    ), <>{main(words.done, shut)}{asksToo}</>)
   }
   if (full) {
     const phonesOpen = place.value.over.at(-2) === 'settings/people'
-    return show('full', words.stops.full[0], <p>{words.noRoom}</p>, main(pages.people, phonesOpen ? shut : () => { setFull(false); openSheet('settings/people') }))
+    return show('full', words.stops.full[0], <Card><p>{words.noRoom}</p></Card>, main(pages.people, phonesOpen ? shut : () => { setFull(false); openSheet('settings/people') }))
   }
   if (helper === 'invited' || (helper && request)) {
     const name = helper === 'asked' && request ? who?.name ?? request.name : undefined
-    return show('helper', name ? words.asHelper(name) : words.invite, <><Rights wish={wish} onChange={setWish} name={name} />{say('')}</>,
-      <>{asksToo}{name ? main(words.letThemIn, () => void letIn(name, who, { role: 'helper', ...rights() })) : main(words.makeCode, () => void makeCode(), !wish.name.trim() && words.helpersFirst)}{id !== 'helper' && goBack}</>)
+    const known = name ?? wish.name.trim()
+    return show('helper', name ? words.asHelper(name) : words.invite, (
+      <>
+        <Card>
+          {!name && <Field name={words.helpersName} value={wish.name} most={40} onType={(name) => setWish({ ...wish, name })} first />}
+          <Ends name={known} length={wish.length} onChange={(length) => setWish({ ...wish, length })} />
+        </Card>
+        <Opens name={words.changeMay(known)} note={mayInWords(wish.may)}><Mays may={wish.may} onChange={(may) => setWish({ ...wish, may })} /><Sees may={wish.may} name={known || undefined} /></Opens>
+        <CareNotes />
+        {say('')}
+      </>
+    ), <>{name ? main(words.letThemIn, () => void letIn(name, who, { role: 'helper', ...rights() })) : main(words.makeCode, () => void makeCode(), !wish.name.trim() && words.helpersFirst)}{asksToo}{id !== 'helper' && goBack}</>)
   }
   if (!request) {
     const title = whose ? words.letInFor(whose.name) : words.letSomeoneIn
     const helping = !whose || helps(whose)
-    if (clover.state.value.link === 'away') return show('door', title, <p class="aside">{peopleWords.away}</p>)
-    return show('door', title, <><QR text={`http://${address}`} name={words.leadsTo(address)} /><p class="code">{address}{also && <small>{words.orAddress(also)}</small>}</p><ol class="steps">{words.waysIn(!!also, whose?.name).map((one) => <li key={one}>{unbroken(one)}</li>)}</ol>{whose && <p class="aside">{words.staysTheirs(whose.name)}</p>}<p class="aside">{words.sameAddress(!!also)}</p>{helping && <p class="aside">{words.helperWhy}</p>}{say('')}</>,
-      (helping || next) && <>{asksToo}{helping && <button class="wide" onClick={() => setHelper('invited')}>{words.helperNeeds}</button>}</>)
+    if (clover.state.value.link === 'away') return show('door', title, <Card><p>{peopleWords.away}</p></Card>)
+    const [wifi, by] = words.instead(!!also)
+    return show('door', title, (
+      <>
+        <Card kind="told"><p class="scan">{words.scanThis}</p><QR text={`http://${address}`} name={words.leadsTo(address)} />{say(words.thenAsk(whose?.name))}</Card>
+        {whose && <p class="aside">{words.staysTheirs(whose.name)}</p>}
+        <Opens name={words.codeFails}><p>{unbroken(wifi!)}</p><p>{by}</p><p class="address"><b>{address}</b>{also && <> <b>{words.orAddress(also)}</b></>}</p><p>{words.sameAddress(!!also)}</p></Opens>
+      </>
+    ), (helping || next) && <>{asksToo}{helping && <button class="quiet" onClick={() => setHelper('invited')}>{words.invite}</button>}</>)
   }
   const is = other ? undefined : likely(request.name, people.value, phones)
   const name = is?.name ?? request.name
   // Before anyone has said who they are, it can only be this phone's own app on the Home Screen.
   const own = !people.value.some((one) => one.number > 0)
   const yes = is ? () => pick(is) : own ? () => void letIn(name) : undefined
-  const no = <button class="wide" onClick={() => void refuse(name)}>{yes ? words.dont : words.dontLet}</button>
+  const no = <button class="wide" onClick={() => void refuse(name)}>{words.dont}</button>
+  const has = (one: Person) => phones.some((phone) => phone.person === one.number && !phone.ended)
+  // Whoever has no phone here yet comes first, and this parent, who may have a second one, comes last.
+  const order = (one: Person) => (one.number === me.value ? 2 : has(one) ? 1 : 0)
+  const known = people.value.filter((one) => one.number > 0).sort((a, b) => order(a) - order(b) || a.number - b.number)
+  const rowFor = (one: Person) => <Row key={one.id} name={words.approveAs(one.name)} note={one.number === me.value ? words.thatsYou : has(one) && words.hasPhone} sign={<span data-flower={one.colour}><Flower shape={one.shape} /></span>} onClick={() => pick(one)} />
   return show(`asks${request.request}`, words.wantsIn(name), (
     <>
-      <p class="same"><Phrase words={request.phrase} /></p>
-      {say(words.theseWords)}
+      <Card kind="told"><p class="same"><Phrase words={request.phrase} /></p>{say(words.theseWords)}</Card>
       {is ? <button class="quiet" onClick={() => setOther(true)}>{words.notThem}</button> : !own && (
-        <Group title={words.whoIsIt}>
-          {people.value.filter((one) => one.number > 0).sort((a, b) => a.number - b.number).map((one) => (
-            <Row key={one.id} name={one.name} note={one.number === me.value ? words.thatsYou : undefined} sign={<span data-flower={one.colour}><Flower shape={one.shape} /></span>} onClick={() => pick(one)} />
-          ))}
+        <Card kind="as">
+          {known.filter((one) => !has(one)).map(rowFor)}
           <Row name={words.anotherParent} note={words.parentCan} onClick={() => void letIn(name)} />
           <Row name={words.aHelper} note={words.helperCan} onClick={() => setHelper('asked')} />
-        </Group>
+          {known.filter(has).map(rowFor)}
+        </Card>
       )}
     </>
-  ), yes ? <div class="ways">{main(words.letThemIn, yes)}{no}</div> : <>{no}{other && goBack}</>)
+  ), <>{yes && main(is ? words.approveAs(is.name) : words.letThemIn, yes)}{no}{!yes && other && goBack}</>)
 }
 
 // Each page starts at its top. What was tapped is gone from it, so the title takes the focus, or the first thing to fill in.

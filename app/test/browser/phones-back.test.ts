@@ -89,7 +89,7 @@ async function erase(one: Handset) {
 async function letIn(robin: Handset, name: string) {
   await sees(robin, new RegExp(`${name} asks for access`))
   await tap(robin, 'Review')
-  await tap(robin, 'Approve')
+  await tap(robin, `Approve as ${name}`)
 }
 
 check('started over by mistake: the file brings everything back, and the other phone goes on', async (kit) => {
@@ -172,7 +172,7 @@ check('started over without a file: what the other phone still has brings it bac
   await tap(ash, 'Join again')
   await tap(ash, 'Ask for access')
   await tap(robin, 'Approve')
-  await tap(robin, /^New parent/)
+  await tap(robin, /^Approve as a new parent/)
   await sees(ash, /3 entries to restore/)
   assert.deepEqual((await book(api)).map((one) => one.split(',')[0]), ['person Ash', 'person Robin']) // Nothing goes before somebody says so.
   await tap(ash, 'Restore entries')
@@ -333,7 +333,7 @@ check('another Clover, and the other phone alone has what was on the old one', a
     await moment(fresh)
     await fresh.page.getByRole('textbox').fill('Robin')
     await tap(fresh, 'Continue')
-    await tap(fresh, /^New parent/)
+    await tap(fresh, /^Approve as a new parent/)
     await sees(ash, /2 entries to restore.* 1 entry that wasn’t synced is included/)
     await tap(ash, 'Restore entries')
     // It was about to ask for a flower, a name for the baby and more. All of that is here by now.
@@ -409,8 +409,8 @@ check('whoever is on the way in, or lets somebody in, gets back from every page'
   await tap(jo, 'Ask for access')
   await sees(robin, /Jo asks for access/)
   await tap(robin, 'Review')
-  await tap(robin, /^New helper/)
-  await sees(robin, /can log and change/)
+  await tap(robin, /^Approve as a new helper/)
+  await sees(robin, /Change what Jo can log/)
   await tap(robin, 'Back')
   await tap(robin, 'Decline')
   await sees(jo, /Request declined/)
@@ -424,7 +424,7 @@ check('whoever is on the way in, or lets somebody in, gets back from every page'
   await tap(jo, 'Ask for access')
   await tap(robin, 'Review')
   await tap(robin, 'Approve as someone else')
-  await sees(robin, /New parent Can see and change everything/)
+  await sees(robin, /Approve as a new parent Can see and change everything/)
   await tap(robin, 'Back')
   await sees(robin, /Approve/)
   await tap(robin, 'Decline')

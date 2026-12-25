@@ -48,3 +48,9 @@
 }
 @media (max-height: 500px) and (min-width: 540px) { .sheet.paged { max-width: none; } }
 @media (prefers-contrast: more), (forced-colors: active) { .card, .entries, :is(.tabpage, .paged) .rows, .entries button.ends { border: 1px solid; } }
+/* A row that opens right there: see ui/opens.tsx */
+.opens > .inside { padding: 4px 16px 16px; }
+.opens .inside > * + * { margin-top: 12px; }
+.opens .row > .icon { color: var(--link); }
+:is(.tabpage, .paged) .field label { padding-inline: 2px; color: var(--ink); }
+:is(.tabpage, .paged) .note { padding: 6px 2px 0; }

@@ -4,11 +4,13 @@ import type { PhoneInList } from '../../core/index.ts'
 import { clover, local, me, now, personAt } from '../../state.ts'
 import { Lamp } from '../../ui/flowers.tsx'
 import { open } from '../../ui/route.ts'
+import { Card } from '../../ui/kit.tsx'
+import { Opens } from '../../ui/opens.tsx'
 import { Sheet } from '../../ui/sheet.tsx'
 import { itself, lower, offSay, people as words, untilSay } from '../../words/settings.ts'
-import { letInFor } from '../../words/join.ts'
+import { changeMay, letInFor } from '../../words/join.ts'
 import { access } from '../join/asking.ts'
-import { endsAt, Rights } from '../join/rights.tsx'
+import { CareNotes, Ends, endsAt, mayInWords, Mays, Sees } from '../join/rights.tsx'
 import { mays, sameName, type Length, type May } from '../join/rules.ts'
 import { reached } from '../room/reading.ts'
 import { ask, askOnce, edit, useRights } from './keep.ts'
@@ -26,14 +28,20 @@ function HelperMay({ them, name }: { them: PhoneInList[]; name: string }) {
   const length = them[0]!.ends === null ? 'open' : picked === 'open' ? undefined : picked
   const [has, change] = useRights('rights', them)
   const may = (Object.keys(mays) as May[]).filter((one) => mays[one].some((kind) => has.includes(kind)))
-  const wish = (is: { may: May[]; length?: Length }) => {
-    if (is.length && is.length !== length) {
-      setPicked(is.length)
-      return void change({ ends: endsAt(is.length) })
-    }
-    void change({ may: is.may.flatMap((one) => (may.includes(one) ? mays[one].filter((kind) => has.includes(kind)) : mays[one])) })
+  const allow = (is: May[]) => void change({ may: is.flatMap((one) => (may.includes(one) ? mays[one].filter((kind) => has.includes(kind)) : mays[one])) })
+  const till = (is: Length) => {
+    setPicked(is)
+    void change({ ends: endsAt(is) })
   }
-  return <section><Rights wish={{ name: '', may, ...(length ? { length } : {}) }} onChange={wish} name={name || words.someone} isIn /><Kept of="rights" /></section>
+  const who = name || words.someone
+  return (
+    <>
+      <Card><Ends name={who} length={length} isIn onChange={till} /></Card>
+      <Opens name={changeMay(who)} note={mayInWords(may)}><Mays may={may} onChange={allow} /><Sees may={may} name={who} /></Opens>
+      <CareNotes />
+      <Kept of="rights" />
+    </>
+  )
 }
 
 // The code this phone made. Without it, a new one with the same rights takes its place.

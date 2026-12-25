@@ -74,22 +74,21 @@
 [data-time=night] .apple .tap { box-shadow: 0 0 0 1px color-mix(in srgb, var(--ink) 40%, transparent); }
 
 /* On a parent's phone */
-.page-in > * + * { margin-top: 20px; }
 .page-in { animation: rise .4s cubic-bezier(.2, .9, .3, 1); }
-.page-in .aside { text-align: center; text-wrap: balance; font-size: calc(15 * var(--px)); line-height: calc(20 * var(--px)); color: var(--sheet-soft); }
-.letin .same { text-align: center; padding: 4px 0 0; }
-.letin .same .phrase { font-size: min(calc(76 * var(--px)), 132vw / var(--letters)); margin: 0; }
-.letin :is(.same, .code) + .aside { margin-top: 10px; }
-.letin .code { text-align: center; font: var(--title); font-size: min(calc(60 * var(--px)), 14.6vw); line-height: 1.1; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
-.letin .code small { display: block; font: 500 calc(16 * var(--px))/calc(22 * var(--px)) var(--font); letter-spacing: 0; color: var(--sheet-soft); }
-.letin .qr { display: block; width: min(232px, 60vw, 34vh); margin-inline: auto; border-radius: 22px; background: #fff; fill: #1a1430; }
-.letin p:only-child { padding: 0 10px; }
-.letin .steps { list-style: decimal; margin: 14px 0; padding: 0 10px 0 32px; font-size: calc(17 * var(--px)); line-height: calc(23 * var(--px)); }
-.letin .steps li { text-wrap: balance; }
-.letin .steps li + li { margin-top: 6px; }
+.page-in > * + * { margin-top: 12px; }
+.letin .aside { font-size: calc(15 * var(--px)); line-height: calc(21 * var(--px)); text-wrap: pretty; }
+.letin .page-in > .aside { padding: 0 4px; }
+.letin .told { display: grid; justify-items: center; text-align: center; }
+.letin .told .scan { font-weight: 600; font-size: calc(17 * var(--px)); line-height: calc(23 * var(--px)); text-wrap: balance; }
+.letin .told .aside { text-wrap: balance; }
+.letin .same .phrase { --at: min(100vw, 560px); }
+.letin .code { font: 700 min(calc(48 * var(--px)), 12vw)/1.1 var(--font); letter-spacing: -.01em; font-variant-numeric: tabular-nums; }
+.letin .qr { display: block; width: min(232px, 60vw, 38vh); border-radius: 18px; background: #fff; fill: #1a1430; }
+.letin .address b { display: inline-block; font-weight: 700; font-size: calc(17 * var(--px)); }
+.letin .foot { display: grid; gap: 8px; }
 .letin .came { display: grid; place-items: center; padding: 26px 0 34px; }
 .letin .came .lamp { width: 180px; animation: settle .5s cubic-bezier(.2, .9, .3, 1); }
-.letin .chips label:has(:checked) { background: var(--chief); color: var(--chief-ink); }
+.letin .inside .row { padding-inline: 0; }
 [data-time=night] .letin .qr { background: var(--chief); fill: #000; }
 
 /* The words of a birth card */
@@ -116,6 +115,5 @@
   .asking .answers { align-content: end; }
   .phrase { --at: 50cqw; }
   .announced { font-size: min(calc(34 * var(--px)), 6.6vw); }
-  .letin .code { font-size: min(calc(60 * var(--px)), 8vw); }
 }
 @media (prefers-contrast: more), (forced-colors: active) { .asking :is(.card, .main, .naming input, .given) { border: 1px solid; } }

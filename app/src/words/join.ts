@@ -166,42 +166,47 @@ export const someoneElse = 'My name isn’t on the list'
 export const letSomeoneIn = 'Add phone'
 export const letInFor = (name: string) => `Add a phone for ${name}`
 // `name` is whose it is, if that's known.
-export const waysIn = (either: boolean, name = '') => [
-  `Connect ${name ? `${name}’s` : 'the other'} phone to your home Wi-Fi.`, `Scan this QR code with its camera, or open ${either ? 'one of these addresses' : 'this address'} in its browser.`,
-  `There, ${name && `type “${name}” and `}tap “${askToJoin}”.`, name ? `Here, tap “${letThemIn}”.` : 'Here, approve that phone and choose what its owner can do.',
+export const scanThis = 'Scan this with the other phone’s camera'
+// `name` is whose it is, if that's known.
+export const thenAsk = (name = '') => `${name ? `There, type “${name}” and tap` : 'There, type a name and tap'} “${askToJoin}”. Then approve it here.`
+export const codeFails = 'The code doesn’t work'
+export const instead = (either: boolean) => [
+  'Connect the other phone to your home Wi-Fi, then scan the code again.', `Or open ${either ? 'one of these addresses' : 'this address'} in its browser:`,
 ]
 export const staysTheirs = (name: string) => `${name}’s entries stay. What’s logged on the new phone is added to them.`
 export const sameAddress = (either: boolean) => (either ? 'Save one of these two addresses on that phone and always open that one. At the other, it has to ask for access again.' : 'Save this address on that phone')
 export const orAddress = (address: string) => `or ${address}`
-export const helperNeeds = 'Invite a helper with an 8-digit code'
-export const helperWhy = 'With an 8-digit code, a helper’s phone doesn’t have to be approved, even when you’re not there'
 
 export const wantsIn = (name: string) => `${name} asks for access`
 export const showAsk = (name: string) => `Show ${of(name)} request for access`
-export const theseWords = 'Approve if the other phone shows the same two words'
+export const theseWords = 'Approve only if the other phone shows the same two words'
 export const letThemIn = 'Approve'
 export const dont = 'Decline'
 export const dontLet = 'Decline'
 export const notThem = 'Approve as someone else'
-export const whoIsIt = 'Approve as'
+export const approveAs = (name: string) => `Approve as ${name}`
 export const thatsYou = 'Your other phone'
-export const anotherParent = 'New parent'
+export const hasPhone = 'Has a phone already'
+export const anotherParent = 'Approve as a new parent'
 export const parentCan = 'Can see and change everything'
-export const aHelper = 'New helper'
+export const aHelper = 'Approve as a new helper'
 export const invite = 'Invite a helper'
-export const helperCan = 'Can log what you choose next'
+export const helperCan = 'You choose next what they can log'
 export const asHelper = (name: string) => `Approve ${name} as a helper`
 export const isIn = (name: string) => `${name} has access now`
 export const isOut = (name: string) => `${of(name)} request was declined`
 export const afterAll = 'The phone that asked has no access. If you want to let it in after all, tap “Ask again” on it.'
 
 export const canLog = (name: string) => `${name || 'The helper'} can log and change`
+export const changeMay = (name: string) => `Change what ${name || 'the helper'} can log`
 export const mayWords: Record<May, string> = { feeds: 'Feeds and bottles', diapers: 'Diapers', sleep: 'Sleep', notes: 'Notes', custom: 'Your own types', medicine: 'Medicine and temperature', baths: 'Baths and tummy time', lights: 'Lights' }
 export const helperSees = (name = 'The helper', notes: boolean) => [
   `${name} always sees: the temperature and air in the room, the phone numbers for helpers, the care notes, and the last feed, diaper, sleep and medicine.`,
   `${name} never sees: letters, photos and ${notes ? 'notes that somebody else wrote' : 'your notes'}.`,
 ] as const
+export const listOfMay = (may: readonly May[]) => (may.length ? may.map((one, i) => (i ? `${mayWords[one][0]!.toLowerCase()}${mayWords[one].slice(1)}` : mayWords[one])).join(', ') : 'Nothing')
 export const careNotes = 'Write care notes'
+export const careNotesWhy = 'Helpers see them on their phones'
 export const howLong = (name: string) => `${name ? `${name}’s access` : 'Access'} ends`
 export const howLongNow = (name: string) => `Change when ${name}’s access ends`
 export const everyDay = (ends: boolean) => (ends ? 'Until then, access is for every day' : 'Access stays until you change this or remove the phone')

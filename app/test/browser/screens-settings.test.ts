@@ -429,7 +429,8 @@ describe('Settings', { concurrency: 4 }, () => {
     await sheet(page).getByRole('button', { name: /^Jo .*Access until/ }).waitFor()
     await go(page, 'settings/person/3')
     assert.equal(await sheet(page).getByText('Access ended').count(), 1) // Only the old phone's own line
-    await sheet(page).locator('.chips label', { hasText: 'Feeds and bottles' }).tap()
+    await tap(page, /^Change what Jo can log/)
+    await sheet(page).locator('.toggle', { hasText: 'Feeds and bottles' }).tap()
     await sheet(page).locator('.went.done').waitFor()
     assert.deepEqual(await may(), ['diaper', 'diaper sleep', 'diaper sleep'])
   }))
@@ -489,7 +490,7 @@ describe('Settings', { concurrency: 4 }, () => {
   test('what a helper could log before notes and own types were two things stays as it was', () => visit(phone, async (page) => {
     await open(page, 'settings')
     const may = () => page.evaluate(() => (window.demo as Demo).home.phones.places.find((one) => one.phone === 3)!.may!.toSorted())
-    const label = (name: string) => sheet(page).locator('.chips label', { hasText: new RegExp(`^${name}$`) })
+    const label = (name: string) => sheet(page).locator('.toggle', { hasText: new RegExp(`^${name}$`) })
     const change = async (name: string) => {
       const was = String(await may())
       await label(name).tap()
@@ -501,6 +502,7 @@ describe('Settings', { concurrency: 4 }, () => {
       home.tell('access')
     })
     await go(page, 'settings/person/3')
+    await tap(page, /^Change what Jo can log/)
     for (const one of ['Notes', 'Your own types', 'Diapers']) await label(one).locator(':checked').waitFor({ state: 'attached' })
     await change('Notes')
     assert.deepEqual(await may(), ['custom', 'diaper'])
@@ -518,7 +520,8 @@ describe('Settings', { concurrency: 4 }, () => {
 
   test('an invited helper can log notes, unless a parent takes them out', () => visit(phone, async (page) => {
     await open(page, 'join/helper')
-    assert.deepEqual(await sheet(page).locator('.chips label:has([type=checkbox]:checked)').allInnerTexts(), ['Feeds and bottles', 'Diapers', 'Sleep', 'Notes'])
+    await tap(page, /^Change what the helper can log/)
+    assert.deepEqual(await sheet(page).locator('.toggle:has(:checked)').allInnerTexts(), ['Feeds and bottles', 'Diapers', 'Sleep', 'Notes'])
     await says(page, /never sees: letters, photos and notes that somebody else wrote/)
   }))
 
@@ -534,8 +537,9 @@ describe('Settings', { concurrency: 4 }, () => {
         return was(...all)
       }
     })
-    const ticked = () => sheet(page).locator('.chips label:has(:checked)').allInnerTexts()
-    const tick = (name: string) => sheet(page).locator('.chips label', { hasText: new RegExp(`^${name}$`) }).tap()
+    await tap(page, /^Change what Jo can log/)
+    const ticked = () => sheet(page).locator('.toggle:has(:checked)').allInnerTexts()
+    const tick = (name: string) => sheet(page).locator('.toggle', { hasText: new RegExp(`^${name}$`) }).tap()
     const before = await ticked()
     const both = before.filter((one) => one !== 'Feeds and bottles' && one !== 'Sleep')
     assert.equal(both.length, before.length - 2)
@@ -566,7 +570,7 @@ describe('Settings', { concurrency: 4 }, () => {
   test('nobody gets in whose two words weren’t on the screen', () => visit(phone, async (page) => {
     const asks = (name: string) => page.evaluate((name) => void (window.demo as Demo).home.ask(name), name)
     const move = (seconds: number) => page.evaluate((seconds) => (window.demo as Demo).move(seconds), seconds)
-    const approve = sheet(page).getByRole('button', { name: 'Approve', exact: true })
+    const approve = sheet(page).getByRole('button', { name: /^Approve/ })
     // While a parent invites a helper, somebody else asks. The page stays what it is.
     await open(page, 'join/helper')
     await sheet(page).getByRole('textbox').fill('Maria')
@@ -576,7 +580,7 @@ describe('Settings', { concurrency: 4 }, () => {
     await sheet(page).getByRole('button', { name: 'Create code' }).waitFor()
     assert.equal(await approve.count(), 0)
     await sam.tap()
-    await says(page, 'Approve if the other phone shows the same two words')
+    await says(page, 'Approve only if the other phone shows the same two words')
     assert.equal(await sheet(page).locator('.same').count(), 1)
     await tap(page, 'Decline')
     await says(page, 'Sam’s request was declined')
@@ -588,7 +592,7 @@ describe('Settings', { concurrency: 4 }, () => {
     await asks('Lark')
     await go(page, 'join')
     await says(page, 'Kim asks for access')
-    await tap(page, /^Jo/)
+    await tap(page, /^Approve as Jo/)
     await says(page, 'Approve Jo as a helper')
     await move(230)
     await page.evaluate(() => (window.demo as Demo).home.tell('access'))
@@ -672,7 +676,7 @@ describe('Settings', { concurrency: 4 }, () => {
       await says(page, 'People and phones')
       await page.waitForTimeout(400)
       await tap(page, inList ? 'Add phone' : 'Close')
-      await tap(page, 'Approve') // By now they're in the family.
+      await tap(page, 'Approve as Lark') // By now they're in the family.
       await says(page, 'Lark has access now')
     }))
   }

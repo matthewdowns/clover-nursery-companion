@@ -37,7 +37,7 @@ check('from the first question to two parents in Today', async (kit) => {
   const said = /Request sent at \S+ [ap]m (\w+ \w+) /.exec(await words(ash))?.[1] ?? '?'
   await sees(robin, new RegExp(`Ash asks for access ${said} `))
   assert.equal((await ash.page.context().cookies()).length, 0)
-  await tap(robin, /^New parent/)
+  await tap(robin, /^Approve as a new parent/)
   await sees(robin, /Ash has access now/)
   await sees(ash, /No feeds yet/)
 
@@ -186,7 +186,7 @@ check('on an iPhone, Safari lets in the app on the Home Screen, and then rests',
 check('a helper whose phone was taken off comes back as a helper', async (kit) => {
   const { robin, api } = await family(kit)
   await robin.page.evaluate(() => { location.hash = '#/join/helper'; dispatchEvent(new PopStateEvent('popstate')) })
-  await sees(robin, /can log and change/)
+  await sees(robin, /Change what the helper can log/)
   await robin.page.getByRole('dialog').getByRole('textbox').fill('Jo')
   await tap(robin, 'Create code')
   await sees(robin, /Jo’s code/)
@@ -206,8 +206,8 @@ check('a helper whose phone was taken off comes back as a helper', async (kit) =
   await tap(jo, 'Ask for access')
   await sees(robin, /Jo asks for access/)
   await tap(robin, 'Review')
-  await tap(robin, 'Approve')
-  await sees(robin, /can log and change/) // It isn't a parent's phone that comes in with one tap.
+  await tap(robin, 'Approve as Jo')
+  await sees(robin, /Change what Jo can log/) // It isn't a parent's phone that comes in with one tap.
   await tap(robin, 'Approve')
   await sees(jo, /Today /)
   assert.equal((await helper())?.person, person) // Jo is still the same person.
@@ -235,7 +235,7 @@ check('when one parent answers at the door, the other one’s phone says so', as
   await sees(robin, /Jo asks for access/)
   await sees(ash, /Jo asks for access/)
   await tap(ash, 'Review')
-  await tap(ash, /^New parent/)
+  await tap(ash, /^Approve as a new parent/)
   await sees(ash, /Jo has access now/)
   await sees(robin, /Jo has access now/)
   await sees(jo, /Last feed/) // Nothing more is asked.
@@ -251,9 +251,9 @@ check('a parent’s phone that somebody else let in is news on the other ones, u
   await tap(jo, 'Ask for access')
   await sees(ash, /Jo asks for access/)
   await tap(ash, 'Review')
-  await tap(ash, /^New parent/)
+  await tap(ash, /^Approve as a new parent/)
   await sees(ash, /Jo has access now/)
-  await tap(ash, 'Close')
+  await tap(ash, 'Done')
   await robin.page.locator('.tabs .new').waitFor()
   await tap(robin, /^More/)
   for (const one of [ash, jo]) assert.equal(await one.page.locator('.tabs .new').count(), 0)
