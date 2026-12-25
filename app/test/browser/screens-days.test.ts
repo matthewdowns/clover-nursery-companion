@@ -33,7 +33,7 @@ describe('Days and Family', { concurrency: 4 }, () => {
     await open(page, 'heart')
     const words = () => sheet(page).getByRole('textbox', { name: 'Message' })
     await tap(page, 'Send Ash a heart')
-    await sheet(page).getByText('Heart sent to Ash').waitFor()
+    await sheet(page).getByText('Heart sent to Ash').first().waitFor()
     await words().fill('The bottle is in the fridge')
     await sheet(page).getByText('The heart is sent. Your message isn’t sent yet.').waitFor()
     await tap(page, /^Back/)
@@ -282,7 +282,7 @@ describe('Days and Family', { concurrency: 4 }, () => {
     await line(/Bottle, 3 oz 1:00 pm, Robin/).waitFor()
     await page.getByText('Feeds less than 30 min apart count as one').waitFor()
     await line(/Heart to Ash/).tap()
-    await sheet(page).getByText('Heart sent to Ash').waitFor()
+    await sheet(page).getByText('Heart sent to Ash').first().waitFor()
   }))
 
   test('an empty day says that nothing was logged on it, and has nothing to draw for the baby book', () => visit(phone, async (page) => {
@@ -670,7 +670,7 @@ describe('Days and Family', { concurrency: 4 }, () => {
     await sheet(page).getByRole('textbox').fill('')
     await sheet(page).getByText('The message isn’t removed yet').waitFor()
     await tap(page, 'Remove message')
-    await sheet(page).getByText('Heart sent to Ash').waitFor()
+    await sheet(page).getByText('Heart sent to Ash').first().waitFor()
     assert.equal((await kept(page, 'heart'))!.d.text, undefined)
   }))
   test('a letter to Ash stays Ash’s while they have no phone here', () => visit(phone, async (page) => {

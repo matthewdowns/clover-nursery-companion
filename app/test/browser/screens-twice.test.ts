@@ -26,7 +26,7 @@ describe('two quick taps', { concurrency: 3 }, () => {
     await page.waitForSelector('.front')
     await twice(page, page.locator('.baby'))
     await page.getByRole('heading', { name: 'Family', exact: true }).waitFor({ timeout: 1000 }) // It would close again at once.
-    await page.getByRole('button', { name: 'Close' }).click()
+    await page.getByRole('button', { name: /^Back/ }).click()
     await page.getByRole('button', { name: /^More/ }).click()
     await page.getByRole('button', { name: /^Pumping/ }).click()
     await page.waitForTimeout(600)
