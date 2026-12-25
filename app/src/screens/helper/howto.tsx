@@ -1,23 +1,30 @@
-// How the family does things, in their own words. A helper reads it on their page, and for a day after their time is over.
-import type { ComponentChildren } from 'preact'
+// How the family does things, in their own words. A helper reads it from their page, and for a day after their time is over.
 import type { Card } from '../../core/index.ts'
+import { howToOf } from '../../core/index.ts'
+import { clover, family } from '../../state.ts'
+import { Card as Slip, Unreviewed } from '../../ui/kit.tsx'
 import { Sheet } from '../../ui/sheet.tsx'
 import { lost } from '../../words/entry.ts'
-import { sleepCard, type Country } from '../../words/health.ts'
+import { sleepCard } from '../../words/health.ts'
 import { cardsFor, helper, notesFrom, tellsSleep } from '../../words/helper.ts'
 import { From } from '../care/told.tsx'
+import { contacts } from './calls.tsx'
 import { late } from './late.ts'
 
-const Cards = ({ cards }: { cards: readonly Card[] }) => cardsFor(cards).map(({ title: name, text }, i) => <div key={i} class={text.length < 150 && !i ? 'howto short' : 'howto'}>{name && <h3>{name}</h3>}{text && <p>{text}</p>}</div>)
+const Cards = ({ cards }: { cards: readonly Card[] }) => <>{cardsFor(cards).map(({ title: name, text }, i) => <Slip key={i} title={name}>{text && <p>{text}</p>}</Slip>)}</>
 
-export function HowTo({ cards, parents, country, until }: { cards: readonly Card[]; parents: readonly string[]; country: Country; until: ComponentChildren }) {
-  const sleep = tellsSleep(cards) ? undefined : sleepCard(country)
-  return (
-    <>
-      {sleep && <section><h2>{helper.sleep}</h2>{until}<div class="howto short"><p>{sleep.lead}</p></div>{sleep.lines.map((one) => <p key={one}>{one}</p>)}<From from={sleep.from} /></section>}
-      {cards.length > 0 && <section><h2>{notesFrom(parents)}</h2>{!sleep && until}<Cards cards={cards} /></section>}
-    </>
-  )
+export const cards = () => howToOf(clover.single('howTo'))
+export const parents = () => contacts.value.parents.flatMap((one) => one.name || [])
+
+// Until the family writes how their baby sleeps, a health text says it. That one isn't from them.
+function Sleep() {
+  const { lead, lines, from } = sleepCard(family.value.country)
+  return <Slip title={helper.sleep}><Unreviewed small /><p><b>{lead}</b></p>{lines.map((one) => <p key={one}>{one}</p>)}<From from={from} /></Slip>
 }
 
-export const Notes = () => <Sheet title={late.value ? notesFrom(late.value.parents) : lost.title} kind="notes">{late.value ? <Cards cards={late.value.cards} /> : <p class="aside">{lost.gone}</p>}</Sheet>
+export function Notes() {
+  const [kept, all] = [late.value, cards()]
+  if (kept) return <Sheet page title={notesFrom(kept.parents)} kind="notes"><Cards cards={kept.cards} /></Sheet>
+  if (clover.state.value.you?.role !== 'helper') return <Sheet page title={lost.title} kind="notes"><p class="aside">{lost.gone}</p></Sheet>
+  return <Sheet page title={all.length ? notesFrom(parents()) : helper.sleep} kind="notes">{!tellsSleep(all) && <Sleep />}<Cards cards={all} /></Sheet>
+}

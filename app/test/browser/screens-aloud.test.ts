@@ -50,7 +50,7 @@ const stories: { state?: string; address?: string; steps: [Step, ...(string | Re
   { address: 'past', steps: [[tap('Wet diaper')], [tap(/^Save/), 'Wet diaper, 2:20 pm, Saved']] },
   { address: 'note', steps: [[(page) => page.getByRole('textbox').fill('Milk')], [tap(/^Save/), 'Note, 2:20 pm, Saved']] },
   { address: 'keep/2026-12-20', steps: [[tap('Add to the baby book'), /^Added to the baby book, .*, Saved$/]] },
-  { state: 'helper', steps: [[tap('Log wet diaper'), 'Wet diaper, 2:20 pm · Saved.'], [tap('Undo'), /^(Undone|Deleted|Wet diaper)/]] },
+  { state: 'helper', steps: [[tap('Log diaper')], [tap('Save wet diaper'), 'Wet diaper saved'], [tap('Undo'), /^(Undone|Deleted|Wet diaper)/]] },
   { state: 'helper', address: 'amount', steps: [[tap('4'), '4 oz']] },
   { address: 'settings/own/{item}', steps: [[(page) => page.getByRole('button', { name: /^Remove/ }).press('Enter'), 'Removed. Its entries are kept.']] },
   { address: 'catchup', steps: [[tap('Show earlier hours'), '8:00 am']] },

@@ -199,9 +199,9 @@ describe('Health', { concurrency: 4 }, () => {
     await page.getByText(/^Your access to Clover ended at \d+:00/).waitFor()
     await page.getByRole('button', { name: 'Notes from Robin and Ash' }).tap()
     await sheet(page).getByText(/^About 4 oz every 3 hours/).waitFor()
-    await sheet(page).getByRole('button', { name: 'Close' }).tap()
+    await sheet(page).getByRole('button', { name: /^Back/ }).tap()
     await page.waitForTimeout(600)
-    await page.getByRole('button', { name: 'When to call the doctor' }).tap()
+    await page.getByRole('button', { name: /^When to call the doctor/ }).tap()
     await sheet(page).getByText('Call 911 for any of these:').waitFor()
     assert.equal(await sheet(page).getByRole('link', { name: 'Call Robin' }).getAttribute('href'), 'tel:3125550118')
     // A day later, all of it is gone.
@@ -212,7 +212,7 @@ describe('Health', { concurrency: 4 }, () => {
   }))
   test('a helper has the page that says when to call the doctor', () => visit(phone, async (page) => {
     await open(page, '', 'helper')
-    await page.getByRole('button', { name: 'When to call the doctor' }).tap()
+    await page.getByRole('button', { name: /^When to call the doctor/ }).tap()
     await sheet(page).getByText('Call 911 for any of these:').waitFor()
     assert.equal(await sheet(page).getByRole('link', { name: 'Call 911' }).getAttribute('href'), 'tel:911')
     assert.equal(await sheet(page).getByRole('link', { name: /^Call Wren’s doctor/ }).count(), 1)

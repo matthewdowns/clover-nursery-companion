@@ -5,7 +5,7 @@ import { batch } from '@preact/signals'
 import { markOf, nameOfChild, numberInView, onLines, several, shelves, turnTo } from '../../children.ts'
 import { childrenOf, type Child, type Entry, type Kind } from '../../core/index.ts'
 import { isFamilys, joined, otherSide, sideOf } from '../../day/log.ts'
-import { asleep, baby, canChange, clover, due, expecting, family, feeding, flowers, here, hereOf, items, lit, local, log, logFor, lookAt, nameOf, noFeeds, night, now, off, said, tiles } from '../../state.ts'
+import { asleep, baby, canChange, clover, due, expecting, family, feeding, flowers, here, hereOf, items, lit, local, log, logFor, lookAt, may, nameOf, noFeeds, night, now, off, said, tiles } from '../../state.ts'
 import { Icon, type IconName } from '../../ui/icons.tsx'
 import { go, open } from '../../ui/route.ts'
 import { nameFor, together } from '../../words/children.ts'
@@ -23,7 +23,7 @@ import { Asked, Messages } from './told.tsx'
 const day = 86400
 
 // Numbers large, and their units small
-const Time = ({ words }: { words: string }) => (
+export const Time = ({ words }: { words: string }) => (
   <p class={/\d( |:\d)/.test(words) ? 'time' : 'time plain'}>{/\d( |:\d)/.test(words) ? words.split(/(\d+(?::\d+)?)/).filter(Boolean).map((one) => (/\d/.test(one) ? <b key={one}>{one}</b> : one)) : <b>{words}</b>}</p>
 )
 
@@ -36,33 +36,30 @@ const known = said(() => {
   return { before: air.before ?? '', bold: air.bold.replace(/°$/, ` °${unit}`), rest: air.rest }
 })
 
-function Room() {
+// A helper's phone has no pages behind the name and the room, so there both only tell.
+function Room({ tells }: { tells: boolean }) {
   const air = known.value
   if (!air) return null
   // There are two lines above the arch. What's wrong with the air matters more than a light that's on.
   const lights = !air.rest && lit.value.length > 0 && lightsOn(lit.value, flowers.value.length)
-  return (
-    <button class={`room ${air.before && (air.rest || lights) ? 'full' : ''}`} aria-haspopup="dialog" onClick={() => open('room')}>
-      {air.before && <span>{air.before}</span>} {air.bold && <b>{air.bold}</b>} {air.rest && <span>{air.rest}</span>} {lights && <small>{lights}</small>}
-    </button>
-  )
+  const [shape, words] = [`room ${air.before && (air.rest || lights) ? 'full' : ''}`, <>{air.before && <span>{air.before}</span>} {air.bold && <b>{air.bold}</b>} {air.rest && <span>{air.rest}</span>} {lights && <small>{lights}</small>}</>]
+  return tells ? <p class={shape}>{words}</p> : <button class={shape} aria-haspopup="dialog" onClick={() => open('room')}>{words}</button>
 }
 
-function Who() {
+export function Who({ tells = false }: { tells?: boolean }) {
   const { bold, rest: age } = baby.value
   const rest = [age, lower(markOf(numberInView.value) ?? '')].filter(Boolean).join(', ')
+  const words = <><h1 tabIndex={-1}>{(several.value ? nameOfChild(numberInView.value) : bold) || rest}</h1> {bold && rest && <span>{rest}</span>}</> // The switch below has the names of twins.
   return (
     <header class="top">
-      {/* The switch below has the names of twins. */}
-      <button class="baby" aria-haspopup="dialog" onClick={() => open('us')}><h1 tabIndex={-1}>{(several.value ? nameOfChild(numberInView.value) : bold) || rest}</h1> {bold && rest && <span>{rest}</span>}</button>
-      <Room />
+      {tells ? <div class="baby">{words}</div> : <button class="baby" aria-haspopup="dialog" onClick={() => open('us')}>{words}</button>}
+      <Room tells={tells} />
     </header>
   )
 }
 
 // Everything on the page is about the one who's chosen here.
-function Twins() {
-  const all = shelves.value
+export function Twins({ all = shelves.value }: { all?: readonly Child[] }) {
   if (!several.value || expecting.value || all.length < 2) return null
   return (
     <div class="between" role="group" aria-label={childInView}>
@@ -99,9 +96,9 @@ function logFeed() {
   if (running() - ended > 1200) open('log/feed')
 }
 
-function FeedButtons() {
+export function FeedButtons() {
   const one = feeding.value
-  if (!one) return <button class="main" onClick={logFeed}>{buttons.feed(theirs())}</button>
+  if (!one || (may.value && !may.value.has(one.kind))) return <button class="main" onClick={logFeed}>{buttons.feed(theirs())}</button>
   const side = one.kind === 'breast' && canChange(one) ? sideOf(one) : undefined
   // End stays where the button was. Only it gets narrower, and nothing below it moves.
   return (
@@ -112,8 +109,16 @@ function FeedButtons() {
   )
 }
 
-const Card = ({ told, children }: { told: Told; children: ComponentChildren }) => (
+const Card = ({ told, children }: { told: Told; children?: ComponentChildren }) => (
   <section class="slip factcard"><div><h2>{told.lead}</h2><Time words={told.time} /><p class="what">{told.more}</p></div>{children}</section>
+)
+
+// `can` is whether this phone may log one. A helper's shows the last one all the same.
+export const DiaperCard = ({ can = true }) => (
+  <Card told={diaperTold(here.value)}>{can && <button class="soft" onClick={() => open('log/diaper')}>{buttons.diaper(theirs())}</button>}</Card>
+)
+export const SleepCard = ({ can = true }) => (
+  <Card told={sleepTold(here.value)}>{can && <button class="soft" onClick={() => (asleep.value ? void wakeUp() : open('log/sleep'))}>{(asleep.value ? buttons.endSleep : buttons.sleep)(theirs())}</button>}</Card>
 )
 
 // The two that the family chose, a diaper and sleep unless they said otherwise
@@ -122,11 +127,8 @@ function Cards() {
   return (
     <>
       {tiles.value.filter((kind) => !off.value.has(kind as Kind)).map((kind) => {
-        if (kind === 'diaper') return <Card key={kind} told={diaperTold(it)}><button class="soft" onClick={() => open('log/diaper')}>{buttons.diaper(theirs())}</button></Card>
-        if (kind === 'sleep') {
-          const told = sleepTold(it)
-          return <Card key={kind} told={told}><button class="soft" onClick={() => (asleep.value ? void wakeUp() : open('log/sleep'))}>{(asleep.value ? buttons.endSleep : buttons.sleep)(theirs())}</button></Card>
-        }
+        if (kind === 'diaper') return <DiaperCard key={kind} />
+        if (kind === 'sleep') return <SleepCard key={kind} />
         const thing = things.find((one) => one.kind === kind)
         if (!thing) return null
         const going = log.value.others.findLast((one) => one.kind === kind && one.running && canChange(one))
@@ -140,7 +142,7 @@ function Cards() {
 
 // ---- The last three ----
 
-const signs: Partial<Record<Kind, IconName>> = {
+export const signs: Partial<Record<Kind, IconName>> = {
   breast: 'drop', bottle: 'bottle', tube: 'drop', diaper: 'diaper', sleep: 'moon', pump: 'pump', solids: 'solids', medicine: 'medicine', temperature: 'temperature', bath: 'bath', tummy: 'tummy', custom: 'own',
 }
 // Whatever still runs comes first, so its page with End is always one tap away.

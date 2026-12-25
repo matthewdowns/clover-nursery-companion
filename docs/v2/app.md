@@ -134,7 +134,7 @@ There are no accounts and no passwords to remember. The [API](api.md#joining) ha
 | Who | How |
 | --- | --- |
 | **First phone** | Opens the link or scans the QR code that the hotspot page ends with, `http://clover.local/#join=<code>`, or types its code. The app sends the code with [`POST join`](api.md#post-join). Whoever sets up the phone may not be who connected the box, so the page says who has the code: "The person who connected the Clover box to your home Wi-Fi saw this code at the end. It works once, for 10 minutes." *I don't have the code* is there after a wrong one too, and shows how the box makes a new one: with the Boot button, as in the last row. |
-| **Another parent** | Opens the address, types a name and taps *Ask for access*. On a parent's phone Today says so, and *Review* opens "Ash asks for access". Setup opens it by itself, once it knows who holds that phone. On both screens the same two words are the largest thing, and the phone that asks says when it did, and what the words are for. If Ash is in the family and has no phone in yet, one tap on *Approve* lets them in. For any other name it says "Approve as": someone in the family, "New parent" ("Can see and change everything") or "New helper" ("Can log what you choose next"). Nobody gets in whose two words weren't on the screen: the page is about one request until it's answered or over, and no request takes over while a parent invites a helper. Another one that waits is a button, "Show Sam's request for access". |
+| **Another parent** | Opens the address, types a name and taps *Ask for access*. On a parent's phone Today says so, and *Review* opens "Ash asks for access". Setup opens it by itself, once it knows who holds that phone. On both screens the same two words are the largest thing, and the phone that asks says when it did, and what the words are for. If Ash is in the family and has no phone in yet, one tap on *Approve as Ash* lets them in. For any other name there's a row for each thing the tap would do: *Approve as a new parent* ("Can see and change everything"), *Approve as a new helper* ("You choose next what they can log"), and *Approve as Sam* for everyone in the family, whoever has no phone first. Nobody gets in whose two words weren't on the screen: the page is about one request until it's answered or over, and no request takes over while a parent invites a helper. Another one that waits is a button, "Show Sam's request for access". |
 | **Helper** | A parent creates a code with a name, what they can log, and when their access ends: "Tomorrow, 6:00 am", "In 1 week" or "Never". Tomorrow is when the next day begins, so a late evening isn't cut short. Access has an end but no days of the week, and the page says so: "Until then, access is for every day". The page with the code has a QR code and says two things apart: until when the code works, for one phone and at most a week, and when Jo's access ends. Jo's page in Settings says what they can log and when it ends from then on, also before the code is used. Until then, *Show code* there shows it again: Clover says a code once, so the phone that made it keeps it. On another parent's phone the same place has *Create a new code*, which takes the old one's place. Someone who was a helper before comes back as one: `helps` in their `person` entry says so, because Clover forgets a phone's role when it's removed. With more than one phone, as after more time was approved, Jo's page is about the one that has access, and a change is for each that isn't over. A code that has run out says "Code expired". |
 | **Every phone lost** | Hold the Boot button for 10 seconds and join the hotspot. It lets in one new parent and deletes nothing. That phone starts as person 1, so on a Clover with a family it asks "What's your name?" with the people it knows to pick from, then fixes it with [`access/change`](api.md#post-access). |
 
@@ -549,100 +549,67 @@ There is no list of recommended visits, and never "overdue".
 
 ## The helper's page
 
-One page, 20 px body text, no tabs, in the order someone wonders who is alone with the baby and has never seen this app. It works from `now`, `doses`, `shift` and `live`: `shift` also tells this phone whose it is, the country and the quiet hours, because a helper can't read the settings. It never says when something is likely next: how long ago it was, large, answers that without a guess.
+One page, with no tabs, in the order someone wonders who is alone with the baby and has never seen this app. It has the same parts as [Today](#today), so a parent can show how it works. It works from `now`, `doses`, `shift` and `live`: `shift` also tells this phone whose it is, the country and the quiet hours, because a helper can't read the settings. It never says when something is likely next: how long ago it was, large, answers that without a guess.
 
-1. **"Today",** then last feed, last diaper, and asleep or awake, as three facts to read across a room, each with its time and how long ago that was. A fact stays out if nobody logged it and this helper can't. After two hours, a feed that nobody stopped counts as one that was.
+1. **Who and until when:** the baby's name and age, the room, "You can use this app until 6:00 pm today", and with twins the switch between them.
+2. **The last feed,** in large text. After two hours, a feed that nobody stopped counts as one that was.
+3. **The same buttons and cards as the parents have,** with only what the family allows: *Log feed*, and the last diaper and the last sleep, each with its button. They open the same forms. A fact stays without a button if this helper can't log it, and stays out if nobody did either. A helper can also end a feed or a sleep that a parent started, if they may log that kind. They can't change it, so the message after it has *Start new sleep* where a parent's has *Undo*.
+4. **"Notes from Robin and Ash"** with their first lines, and a page with all of them, starting with the one about sleep. Until the family writes one, a row called "Sleep" says it, with its source: "On their back, in their own crib or bassinet, on a firm, flat mattress. Nothing else in it besides a fitted sheet: no blankets, pillows, toys or bumper pads." `[REVIEW]`
+5. ***When to call the doctor*,** with what the doctor asks first: "Wren is 11 weeks old, born on October 5, 2026". The page has every sign, from the same sources as the cards `[REVIEW]`.
+6. ***Write a note to the parents*,** if they may. That page says before anything is sent who reads it: "The parents see it on the Today screen of their app, as a note from Jo. Other helpers can't read it." Then *Send note*, and "Note sent to the parents".
+7. **What else they may log,** one row each. *Add medicine* says what was given last, by anyone. Then the lights, if they may use them.
+8. **Other phone numbers** of the family's, such as the neighbor's.
+9. **What you logged,** to edit or delete for 24 hours, each with its note below it.
+10. **This phone:** larger text and *Night mode*, with a line that says it also turns on by itself at night.
 
-   They are a clover with three leaves. A leaf is deep when its thing has just happened, and pales with the hours. Very large text gets three cards in the leaves' colors.
+*Call Robin* and *Call Ash* stay at the bottom, wherever someone is on the page. The doctor's number is on the page that says when to call.
 
-2. **The same buttons,** with only what the family allows. Each says all of what it logs, such as "Log wet diaper". A helper can also stop a feed or a sleep that a parent started, if they may log that kind. The slot above says the baby's name and age, and the room.
-3. **"Notes from Robin and Ash":** the sheet below begins with this title, and it shows on the first screen of every phone. "You can use this app until 6:00 pm today" stands right under it.
-4. **The family's own text,** starting with the one about sleep. Until they write one, a part of its own called "Sleep" says it, with its source: "On their back, in their own crib or bassinet, on a firm, flat mattress. Nothing else in it besides a fitted sheet: no blankets, pillows, toys or bumper pads." `[REVIEW]` If they may log notes, *Write a note to the parents* stands under it. That page says before anything is sent who reads it: "The parents see it on the Today screen of their app, as a note from Jo. Other helpers can't read it." Then *Send note*, and "Note sent to the parents".
-5. **Phone numbers:** *Call Robin*, *Call Wren's doctor* and the after-hours line under the family's name for it, below "If the doctor asks: Wren is 11 weeks old, born on October 5, 2026". *When to call the doctor* stands above them: a page with every sign, from the same sources as the cards `[REVIEW]`. Two buttons for the parents also stay at the bottom, wherever someone is on the page.
-6. **Medicine,** if they may log it: the last doses first, exactly as for parents.
-7. **What you logged,** to edit or delete for 24 hours, each with its note below it: "Asleep since 2:12 pm", "Slept 1 h 20 min, until 12:43 pm", "Lark: wet and dirty diaper, a lot".
-8. **At the end:** larger text and *Night mode*, with a line that says it also turns on by itself at night.
-
-In the last half hour the slot says "You can use this app until 6:00 pm. The notes and phone numbers stay on this phone.", as far as there's room, and the line under the notes' title is complete: "You can use this app until 6:00 pm today. After that, these notes, the phone numbers and “When to call the doctor” stay on this phone for 24 hours." *Notes* is ticked at first, like feeds, diapers and sleep. *Your own types* is a choice of its own, if the family has some. The parent's page says what they always see (the temperature and air in the room, the phone numbers for helpers, the care notes, and the last feed, diaper, sleep and medicine) and what they never do (letters, photos and your notes, or with *Notes* ticked, notes that somebody else wrote). They can't see the Book, letters, notes between parents, past days, growth, people or settings, and nothing hints at them: a link to one of those shows only their page.
-
-### The receipt on the helper's page
-
-After a save, the helper's page has a receipt, in place of the [messages](#messages) that parents get:
-
-> **4 oz breast milk**   [−½ oz] [+½ oz]   [Undo]
-> 3:12 am · Saved
-
-- It sits above the buttons: two short lines, up to two fixes, and Undo. Every target is at least 44 px, and nothing scrolls sideways. With large text it wraps to two rows.
-- The fixes, after:
-
-  | Entry | Fixes |
-  | --- | --- |
-  | A diaper | *Also dirty*, or *Also wet* |
-  | A feed or a sleep that starts | *Start 5 min earlier*. If the baby was asleep as the feed began, *End sleep* |
-  | A feed that ends | *End 5 min earlier* and *Resume feed*, which is the Undo |
-  | A bottle | *−½ oz* and *+½ oz*, or *Add amount* if no amount is known |
-  | A sleep that ends | *End 5 min earlier* and *Resume sleep*, which is the Undo |
-  | A pump that ends | *Add amount* and *Resume timer* |
-
-  After a feed of an hour or a sleep of 12, nobody knows how long ago it really ended, so *Set end time* opens its page in place of *End 5 min earlier*. *Start 5 min earlier* goes no further than where the one before it ended, and *End 5 min earlier* leaves at least a minute. A helper can't change what a parent started, so for them *Start new sleep* begins a new entry where that one stopped.
-
-- The second line says where the entry is: "3:12 am · Not synced", if Clover takes more than a second, then "3:12 am · Saved". A dose has its amount there too: "Vitamin D / 400 IU, 2:10 pm · Saved".
-- What was changed on its own page and saved there says so, "Weight and length edited / Dec 18 · Saved", and Undo takes back only the change. A Save that changed nothing leaves no receipt.
-- **Undo is only for what this phone did,** one step at a time. What the other parent corrected in between stays as they left it, and what somebody changed again can't be taken back. Where *Undo* could then be taken for undoing that correction, or the end of the sleep, it says what it does: *Delete entry*.
-- After *End sleep* it says "sleep ended" and "Saved" only once Clover has the end of the sleep too. If Clover refuses it, a message says why.
-- While several timers run, a stopped one keeps its row and the others theirs, so the next *End* is where it was. The row then has only its last button, such as *Resume timer*, and its page has the others.
-- What was logged later has both its times: "Breastfed for 20 min / 1:50 to 2:10 pm · Saved".
-- Tapping its text opens Entry, or after a bottle the number pad.
-- **No button moves when it comes or goes,** and it never covers one that logs: the next tap may be on its way already. What's higher than the slot reaches up over the picture, and a line of the sentence that it would cut through isn't there meanwhile. With the largest text on a phone on its side, it stands at the foot of the picture.
-- It stays while someone looks at it, has the keyboard's focus in it or a mouse on it, and follows what the other parent corrects. It leaves if they delete, stop or resume that entry.
+[Messages](#messages) are the same as the parents'. *Notes* is ticked at first, like feeds, diapers and sleep. *Your own types* is a choice of its own, if the family has some. The parent's page says what they always see (the temperature and air in the room, the phone numbers for helpers, the care notes, and the last feed, diaper, sleep and medicine) and what they never do (letters, photos and your notes, or with *Notes* ticked, notes that somebody else wrote). They can't see the Book, letters, notes between parents, past days, growth, people or settings, and nothing hints at them: a link to one of those shows only their page.
 
 ## Room and lights
 
+One page for both, "Room and lights", with a white card for each. It's one tap on the temperature in Today, and on a wide screen it's the third column.
+
 ### Room
 
-1. **What the room is like,** as the title of the sheet. It begins with "Room", so nobody takes it for the weather.
+1. **Now:** temperature, humidity and CO₂ as three figures. The CO₂ says what it means: "fresh" or "stuffy".
+2. **A sentence, only if something isn't as it should be:**
 
-   | State | Title | Below it |
-   | --- | --- | --- |
-   | Fine | "Room 71 °F / Fresh air" | |
-   | Outside the band | "Room 75 °F / Above your limit", or "Room 64 °F / Below your limit". A helper reads "the family's limit" | Above it, how to check whether the baby is too warm |
-   | `stuffy` | "Room 71 °F / Stuffy", or outside the band as well "Stuffy and warm" | "CO₂ is high. Open a window or a door." |
-   | Sure of the temperature, but not of the CO₂ | "Room 71 °F". It never says "fresh" without knowing | |
-   | `reduced` | "Room about 71 °F / Fresh air" | "Readings may be less accurate right now" |
-   | `warming` | "Air sensor warming up" | "This takes less than a minute" |
-   | Older than 2 minutes | "Room 71 °F at 2:51 pm" | "No newer reading yet" |
-   | No reading for 30 minutes | "Air sensor not responding" | "Last reading 1:09 pm. Restart the box in Settings, under Clover box." |
-   | Clover is offline | "The Clover box is offline" | "Last reading: 71 °F at 1:25 pm" |
-   | Built without the sensor | The sheet is the lights. Without those either, it's "No air sensor or lights connected" | "If your Clover box has them, check their plugs inside it". For a family that doesn't use its box's lights it's only about the sensor |
+   | State | What it says |
+   | --- | --- |
+   | Outside the band | "Above your limit" or "Below your limit". A helper reads "the family's limit". Then the limits |
+   | `stuffy` | "CO₂ is high. Open a window or a door." |
+   | `reduced` | "Readings may be less accurate right now" |
+   | `warming` | "Air sensor warming up. This takes less than a minute" |
+   | Older than 2 minutes | "Room 71 °F at 2:51 pm. No newer reading yet" |
+   | No reading for 30 minutes | "Air sensor not responding. Last reading 1:09 pm. Restart the box in Settings, under Clover box." |
+   | Clover is offline | "The Clover box is offline. Last reading: 71 °F at 1:25 pm" |
+   | Built without the sensor | This card stays out. Without lights either, one says "No air sensor or lights connected" and to check their plugs. For a family that doesn't use its box's lights it's only about the sensor |
 
-2. **Now:** temperature, humidity and CO₂ as three figures. The CO₂ says what it means: "fresh" or "stuffy".
-3. **The last day:** one graph at a time, 180 px tall, chosen by those three figures, with its name, its lowest and highest and what it's compared with above it: "Temperature, last 24 hours", "Lowest 68 °F, highest 72 °F" and "Your limits: 68 to 72 °F", with *Change* for parents, which opens [Room sensor](#settings). It opens with the temperature, or with the CO₂ when the room is stuffy. The family's band is a quiet tint. Missing data is a gap, never a line drawn across. A new box's graph says where it begins, "First reading 2:02 pm" or in the week "First reading Sat", and before that "No readings yet". On a short screen the graph gives way before the words do.
-   - **It's an edge cut into the sheet's own paper,** with the wall in that hour's light behind it. At night it's like embers.
-   - **A finger reads along it,** and so do a mouse and the arrow keys. The time stands above the finger, the three figures show what was read then, and the title says it too: "Room 70 °F / at 2:55 am". When the finger lifts, the marker goes home to now.
-   - **Week and year** sit behind *Show week*. The year starts with Clover's first day, but at least four weeks ago, so it's never an empty picture, and is called "Temperature since Dec 9" then. Its lowest and highest are "Daily averages". *Show as numbers* has the same as a table, for each of the three.
-4. **The lights,** always in sight at the foot: both flowers as they are now. A tap or a drag works there too, and the rest of the strip opens their own sheet.
-5. Always there: "Clover doesn't detect smoke, carbon monoxide or gas". It's in sight on a 390×664 screen in every state above, and a short scroll away at 320×568. Without the sensor there's nothing about the air here, so this isn't here either. [Setup](#setup-and-joining) has said it.
+3. **The last day in one line:** "Between 68 and 72 °F in the last 24 hours".
+4. ***Show last 24 hours*** opens the numbers as a table, with day, week and year. *Show graph* there draws one of the three at a time, with its lowest and highest and the family's band as a quiet tint, and *Change* for the band. Missing data is a gap, never a line drawn across. The year starts with Clover's first day, but at least four weeks ago. A finger reads along the graph, and so do a mouse and the arrow keys.
+5. Always there: how to check whether the baby is too warm `[REVIEW]`, and "Clover doesn't detect smoke, carbon monoxide or gas". Without the sensor there's nothing about the air here, so neither is there. [Setup](#setup-and-joining) has said it.
+6. ***Settings for room and lights***, for parents.
 
 - Clover works out `stuffy`: CO₂ above 1,200 ppm for 10 minutes, until below 1,000. Those are comfort levels, not health limits. By day, the corner of Today says "Stuffy" too. At night it doesn't.
 - No red, score, exclamation mark or notification.
-- Temperature is compared with the band the family chose. Until they choose, it's the one suggested where they live, and the sheet calls it that, "The suggested limits: 68 to 72 °F" in place of "Your range: 68 to 72 °F": UK 16–20 °C, US 68–72 °F, elsewhere 18–22 °C `[REVIEW]`: the UK's comes from the NHS, and the US one is only common advice, because the AAP gives no number. How to check is always on the sheet: "To check Wren, feel their chest or the back of their neck." `[REVIEW]` Outside the band it moves up, right under the title. What people read decides whether it's outside: 22.3 °C and a band up to 22.2 are both 72 °F.
+- Temperature is compared with the band the family chose. Until they choose, it's the one suggested where they live, and the page calls it that, "The suggested limits: 68 to 72 °F" in place of "Your limits: 68 to 72 °F": UK 16–20 °C, US 68–72 °F, elsewhere 18–22 °C `[REVIEW]`: the UK's comes from the NHS, and the US one is only common advice, because the AAP gives no number. What people read decides whether it's outside: 22.3 °C and a band up to 22.2 are both 72 °F.
 - Humidity has a suggested band of 30–50 %.
 - VOC shows change only: "Air quality changed at 4:10 pm. Paint, cleaning or cooking can cause this." Never "fresh", and never a health word. NOx says nothing here. Both numbers are in *Technical details*.
 
 ### Light controls
 
-The lights have a sheet of their own, "Clover box lights", because a drag on a flower and a sheet that scrolls would fight. Below its title is what they do now, and for how long if nothing else ends it: "Both on at 40% brightness until you turn them off", "Left at 40% brightness, right off", "Night light at 16% brightness until you turn it off". The night light adds "To have it on every night, go to Settings" as long as it isn't set to. It's dusk around them at any hour, so their light can be seen, and dark at night.
+One card, the same for a helper who may use the lights. The address `lights` has it on a page of its own.
 
-- Two flowers drawn large, in the colour and at the brightness of the real ones: the round one on the left and the pointed one on the right, as on the box. While one is off, it's pale. They aren't in the parents' colours, because a light isn't about a person. Drag up and down on one for brightness, or tap to switch it. *Brightness* beneath does the same as a slider. *Change* says which of them the rest is for: *Both* is the default, unless they're set differently already. A build with one plate shows one flower.
-- They look like lit paper in front of the wall.
-- Below that is the scene: *Off*, *On* (`steady`), *Night light* (`night`) or *Fade in and out* (`breathing`), which isn't called breathing because that means something else beside a baby. While they fade on the wall they fade on screen too, except at night. Colour is candle, honey or amber, or a parent's own: "Warm white", "Robin's color". A helper reads what color it is, "Orange". The one that's marked is the one the lights have or will come on with. At night that's the night light's. No colour wheel.
-- "Turn off in" has *15 min*, *30 min* and *1 h*. The chosen one counts down, and a second tap cancels it.
+- **A switch for the lights,** which says how they are: "Both on at 40% brightness until you turn them off". It turns both on or off.
+- **Brightness** as a slider. If one light is set differently from the other, the slider is for one of them, and says which.
+- **Turn off in** 15 min, 30 min or 1 h. With nothing chosen they stay on.
+- **Color and more** opens right there: one light or both, the color, and steady, night light, or fading in and out.
 - When a limit holds them down, it says the level they really come to (`showing`), and then when or why: "Both on at 22% brightness, 40% after quiet hours end at 6:30 am, if the room isn't dark then", "40% when the room isn't dark", "not 100%, because of the Clover box's power limit" (`cap`), "not 100%, because the charger is weak" (`supply`). If the two are set differently, it's "brighter" in place of the number.
 - **When a feed turned a flower on,** it says "The right light is on for this feed. It turns on by itself during feeds.", with *Turn off for this feed* and, for parents, *Turn off for all feeds*, which is the switch in Settings. Clover lights a flower for a feed whenever it's off. So during a feed, off is a light that's too weak to be seen (`night` with the colour `[1, 0, 0, 0]`), for as long as Clover would light it. The app shows and calls it off, and turns it off for good a few seconds after the feed. This goes for every way to turn one off.
 - The screen changes at once, then settles on what Clover reports. If they differ, Clover is right.
-  - While a finger is on a flower, only the finger moves it. What the other phone does shows when it lifts.
   - One request at a time, with 150 ms of rest after each answer, and only the newest wish is sent. What Clover pushed in the meantime may be from before, so it's asked again once everything is quiet.
-  - After 1.5 s it says "Connecting to the Clover box…". If it fails, the flower goes back and "The lights didn't change. Try again." shows for 6 s. A light isn't an entry, so nothing waits to be sent later.
+  - After 1.5 s it says "Connecting to the Clover box…". If it fails, the switch goes back and "The lights didn't change. Try again." shows for 6 s. A light isn't an entry, so nothing waits to be sent later.
   - While Clover is offline, the controls are off and it says "The Clover box is offline. You can change the lights when it's back online."
 
 **What the flowers do by themselves:**

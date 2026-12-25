@@ -194,7 +194,7 @@ The first time, a parent approves the computer like another phone. A key can't d
    python3 tools/backup.py ~/"Clover backups"
    ```
 
-3. It shows two words. On your phone, Clover shows **Nightly backup asks for access**. If the two words are the same, choose **Your other phone**, then **Approve**.
+3. It shows two words. On your phone, Clover shows **Nightly backup asks for access**. If the two words are the same, choose **Approve as Robin**, with your own name, marked "Your other phone".
 4. It saves the first backup. Then it shows a command that makes this computer save one every evening at 8 pm. Choose another time if the computer is off then.
    - **Mac or Linux:** run `crontab -e`, add the command at the end, and save. On a Mac, keep both folders out of Desktop, Documents and Downloads, because macOS blocks scheduled programs there.
    - **Windows:** run the command as it is.

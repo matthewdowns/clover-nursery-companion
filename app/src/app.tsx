@@ -55,14 +55,12 @@ const letsIn = computed(() => stage.value === 'OtherClover' && emptied.value && 
 function App() {
   const which = stage.value
   const Page = which === 'home' ? Home : which === 'opening' ? Opening : pageNamed(which) ?? Opening
-  const helps = stage.value === 'Helper' ? here.value.helper : undefined // A helper's page has the older slot.
   return (
     <div class="app" data-tab={place.value.tab}>
       <Page />
-      {(!outside.value || letsIn.value || keeps.value) && <Sheets Sheet={SheetNamed} Passing={helps?.Passing ?? PassingMessages} />}
-      <p class="unseen" role="status">{helps ? helps.announced : saidAloud}</p>
-      <p class="unseen" role="status">{helps ? helps.asked : askedAloud}</p>
-      <p class="unseen" role="status">{!outside.value && helps?.troubled.value}</p>
+      {(!outside.value || letsIn.value || keeps.value) && <Sheets Sheet={SheetNamed} Passing={PassingMessages} />}
+      <p class="unseen" role="status">{saidAloud}</p>
+      <p class="unseen" role="status">{askedAloud}</p>
     </div>
   )
 }

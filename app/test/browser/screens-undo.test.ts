@@ -9,9 +9,9 @@ import { demo, visit } from './demo.ts'
 import { patience } from './phone.ts'
 
 const phone = { width: 390, height: 844 } as const
-const line = (page: Page) => page.locator('.slot .receipt:not(.going), .took, .messages .passes').first()
+const line = (page: Page) => page.locator('.messages .passes').first()
 const said = async (page: Page) => (await line(page).innerText()).replace(/\s+/g, ' ')
-const shows = (page: Page, words: string) => page.waitForFunction((words) => [...document.querySelectorAll('.slot .receipt, .took, .messages .passes')].some((one) => (one as HTMLElement).innerText.replace(/\s+/g, ' ').includes(words)), words)
+const shows = (page: Page, words: string) => page.waitForFunction((words) => [...document.querySelectorAll('.messages .passes')].some((one) => (one as HTMLElement).innerText.replace(/\s+/g, ' ').includes(words)), words)
 const offers = async (page: Page) => (await line(page).locator('button:not(.about, [aria-haspopup])').allInnerTexts()).map((one) => one.replace(/\s+/g, ' ').trim())
 async function open(page: Page, state: State = 'usual') {
   page.setDefaultTimeout(6000 * patience)
@@ -25,6 +25,7 @@ async function tap(page: Page, name: string | RegExp) {
   await page.getByRole('button', { name, exact: typeof name === 'string' }).first().click()
   await pause(page)
 }
+const inSheet = async (page: Page, name: string) => { await sheet(page).getByRole('button', { name, exact: true }).click(); await pause(page) }
 const wet = async (page: Page) => { await tap(page, 'Log diaper'); await sheet(page).getByText('Wet', { exact: true }).click(); await tap(page, 'Save wet diaper') }
 const act = async (page: Page, name: string | RegExp) => {
   await line(page).getByRole('button', { name, exact: true }).click()
@@ -45,7 +46,6 @@ const check = (name: string, state: State, work: (page: Page) => Promise<void>) 
   await work(page)
 }))
 
-// The quick corrections beside what was saved are on a helper's page only. Parents have the same ones behind Edit.
 describe('Undo', { concurrency: 4 }, () => {
   check('what the other parent corrected in between stays', 'usual', async (page) => {
     await wet(page)
@@ -61,22 +61,15 @@ describe('Undo', { concurrency: 4 }, () => {
   })
   check('an ended sleep goes on, and the entry beside it stays as it is', 'helper', async (page) => {
     await tap(page, 'Start sleep')
-    await tap(page, 'Log wet diaper')
-    await act(page, 'Also dirty')
-    await act(page, 'End sleep')
-    await shows(page, 'sleep ended')
-    await act(page, 'Undo change')
+    await inSheet(page, 'Start sleep')
+    await tap(page, 'Log diaper')
+    await inSheet(page, 'Save wet diaper')
+    await tap(page, 'End sleep')
+    await shows(page, 'Sleep ended')
+    await act(page, 'Undo')
     assert.deepEqual(await running(page), ['sleep'])
-    assert.doesNotMatch(await said(page), /sleep ended/)
     const { d, end } = await newest(page, 'diaper') as Entry<'diaper'>
-    assert.deepEqual([d.what, end], ['both', undefined])
-    await act(page, 'Undo change')
-    await shows(page, 'Wet diaper')
-    // Ash can resume it as well. Then there's nothing to take back.
-    await act(page, 'End sleep')
-    await ashChanges(page, 'sleep', { running: true })
-    await line(page).getByRole('button', { name: 'End sleep' }).waitFor()
-    assert.equal((await offers(page)).at(-1), 'Undo')
+    assert.deepEqual([d.what, end], ['wet', undefined])
   })
   check('what was put back already isn’t there to take back', 'usual', async (page) => {
     await wet(page)
@@ -148,10 +141,11 @@ describe('What the line says', { concurrency: 4 }, () => {
   check('a helper who ended a parent’s sleep isn’t offered to undo that', 'helper', async (page) => {
     await page.evaluate(() => (window.demo as Demo).ash.log({ kind: 'sleep', at: (window.demo as Demo).clover.now() - 1800, running: true, d: {} }))
     await page.getByRole('button', { name: /End sleep$/i }).first().waitFor()
-    await tap(page, 'Log wet diaper')
-    await act(page, 'End sleep')
-    await shows(page, 'sleep ended · Saved')
-    assert.deepEqual(await offers(page), ['Also dirty', 'Delete entry'])
+    await tap(page, 'Log diaper')
+    await inSheet(page, 'Save wet diaper')
+    await tap(page, 'End sleep')
+    await shows(page, 'Sleep ended')
+    assert.deepEqual(await offers(page), ['Start new sleep'])
     // The time of their own can be changed.
     await onPage(page, `when/${(await newest(page, 'diaper')).id}/at`)
     await sheet(page).getByRole('button', { name: /^Save/ }).waitFor()

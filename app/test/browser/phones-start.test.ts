@@ -56,19 +56,19 @@ check('a helper sees their page and nothing else, until a parent ends it', async
   const { code } = await api.invite({ name: 'Jo', person, may: ['bottle', 'diaper', 'sleep', 'note'] })
   const jo = await kit.phone()
   await jo.page.goto(`${home}#join=${code}`)
-  await sees(jo, /Today Fed .*, 3 oz bottle/)
+  await sees(jo, /Last feed .* Bottle, 3 oz/)
 
   // What Jo logs is there for the parents, with Jo's name on it.
-  await tap(jo, 'Log wet diaper')
+  await logDiaper(jo)
   await sees(robin, /Last diaper Just now/)
   assert.equal((await kept(api, 'diaper'))[0]!.by, person)
 
   // A note from Jo says before it's sent who reads it, and the parents see on Today whom it's from.
-  await tap(jo, 'Write a note to the parents')
+  await tap(jo, /^Write a note to the parents/)
   await sees(jo, /Note to the parents[\s\S]*The parents see it at the top of More in their app, as a note from Jo\. Other helpers can\u2019t read it\./)
   await jo.page.getByRole('textbox', { name: 'Note to the parents' }).fill('Drank less than usual')
   await tap(jo, 'Send note')
-  await sees(jo, /Note sent to the parents[\s\S]*Saved/)
+  await sees(jo, /Note sent to the parents/)
   await robin.page.reload()
   await robin.page.locator('.tabs .new').waitFor()
   await tap(robin, /^More/)
@@ -77,7 +77,7 @@ check('a helper sees their page and nothing else, until a parent ends it', async
   // Nothing of the family's opens, not even from an old link.
   for (const address of ['settings', 'growth', 'us', 'days', 'entry/00000000000b0001']) {
     await jo.page.evaluate((to) => { location.hash = `#/${to}` }, address)
-    await sees(jo, /^Today /)
+    await sees(jo, /^Wren /)
     assert.doesNotMatch(await words(jo), /Settings|Growth|Letter/)
   }
 
@@ -99,7 +99,7 @@ check('when a helper\u2019s time is over, their phone still says who to call, an
   const jo = await kit.phone({ disk: true })
   await jo.page.goto(`${home}#join=${code}`)
   await sees(jo, /You can use this app until/)
-  await tap(jo, 'Log wet diaper')
+  await logDiaper(jo)
   await sees(robin, /Last diaper Just now/)
 
   const phone = (await api.access()).phones.find((one) => one.role === 'helper')!.phone
@@ -114,14 +114,14 @@ check('when a helper\u2019s time is over, their phone still says who to call, an
   // What Jo could read before, for the baby who is still there. Clover itself gives nothing more, and no other page opens.
   await tap(jo, 'Notes from Robin and Ash')
   await sees(jo, /Bottles\s*Warm it in a bowl of water/)
-  await tap(jo, 'Close')
+  await tap(jo, /^Back/)
   await tap(jo, 'When to call the doctor')
   await sees(jo, /Wren can\u2019t be woken up/)
-  await tap(jo, 'Close')
+  await tap(jo, /^Back/)
   await jo.page.reload()
   await tap(jo, 'Notes from Robin and Ash')
   await sees(jo, /Bottles\s*Warm it in a bowl of water/)
-  await tap(jo, 'Close')
+  await tap(jo, /^Back/)
   // Also on a walk with the baby, where the phone can't ask Clover
   jo.away(true)
   await jo.reopen()
@@ -129,10 +129,10 @@ check('when a helper\u2019s time is over, their phone still says who to call, an
   assert.deepEqual(await calls(), numbers)
   await tap(jo, 'Notes from Robin and Ash')
   await sees(jo, /Bottles\s*Warm it in a bowl of water/)
-  await tap(jo, 'Close')
+  await tap(jo, /^Back/)
   await tap(jo, 'When to call the doctor')
   await sees(jo, /Wren can\u2019t be woken up/)
-  await tap(jo, 'Close')
+  await tap(jo, /^Back/)
   jo.away(false)
   await jo.reopen()
   await sees(jo, /Your access to Clover ended at \d/)
@@ -192,7 +192,7 @@ check('a helper whose phone was taken off comes back as a helper', async (kit) =
   await sees(robin, /Jo’s code/)
   const jo = await kit.phone()
   await jo.page.goto(`${home}#join=${(await robin.page.locator('.letin .code').innerText()).replace(/\D/g, '')}`)
-  await sees(jo, /Today /)
+  await sees(jo, /Log feed/)
   await sees(robin, /Jo has access now/)
   await sees(robin, /^(?!.*Jo has access now)/)
   const helper = async () => (await api.access()).phones.find((one) => one.role === 'helper')
@@ -209,7 +209,7 @@ check('a helper whose phone was taken off comes back as a helper', async (kit) =
   await tap(robin, 'Approve as Jo')
   await sees(robin, /Change what Jo can log/) // It isn't a parent's phone that comes in with one tap.
   await tap(robin, 'Approve')
-  await sees(jo, /Today /)
+  await sees(jo, /Log feed/)
   assert.equal((await helper())?.person, person) // Jo is still the same person.
   jo.wrong.length = 0 // Clover said that this phone was taken off.
 })
@@ -253,7 +253,7 @@ check('a parent’s phone that somebody else let in is news on the other ones, u
   await tap(ash, 'Review')
   await tap(ash, /^Approve as a new parent/)
   await sees(ash, /Jo has access now/)
-  await tap(ash, 'Done')
+  await ash.page.locator('dialog').waitFor({ state: 'detached' })
   await robin.page.locator('.tabs .new').waitFor()
   await tap(robin, /^More/)
   for (const one of [ash, jo]) assert.equal(await one.page.locator('.tabs .new').count(), 0)

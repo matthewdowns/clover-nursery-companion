@@ -254,7 +254,9 @@ function Fleeting({ what }: { what: Passes }) {
   const fixes = what.is === 'receipt' ? wordsFor(what.number)?.fixes ?? [] : []
   // Once somebody else has changed it, taking it back is to delete it, and the button says so.
   const last = fixes.findLast(({ act }) => act === 'undo' || act === 'goOn')
+  const anew = last?.act === 'goOn' && !canChange(entry!) // A helper can't change what a parent began.
   const back = async () => {
+    if (anew && !one!.removed) return fix('goOn', (what as Passes & { is: 'receipt' }).number)
     const [act, number] = [one!.removed ? 'putBack' as const : 'undo' as const, (what as Passes & { is: 'receipt' }).number]
     const { did } = one!
     await fix(act, number)
@@ -270,7 +272,7 @@ function Fleeting({ what }: { what: Passes }) {
     <div class="notice passes" data-passes ref={box}>
       <p>{message.words}{message.small && <small>{message.small}</small>}</p>
       {entry?.kind === 'temperature' && !one!.removed && fixes.filter(({ act }) => act === 'signs').map(({ name }) => <button key="signs" onClick={() => open('signs')}>{name}</button>)}
-      {one && (one.removed || last) && <button onClick={() => void back()}>{one.removed ? restore : last!.act === 'goOn' ? undo : last!.name}</button>}
+      {one && (one.removed || last) && <button onClick={() => void back()}>{one.removed ? restore : last!.act === 'goOn' && !anew ? undo : last!.name}</button>}
     </div>
   )
 }

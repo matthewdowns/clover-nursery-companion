@@ -3,6 +3,7 @@ import type { ComponentType } from 'preact'
 import '../app.tsx' // It's here long before this. Named here too, it's in one file with what the parts share, not in one of its own.
 import './days/find.ts' // A helper's page and Days look for the same. Named here, it's in this file, and not in one of its own.
 import '../ui/strip.tsx' // As a helper's page and Days draw the same strip
+import '../ui/opens.tsx' // As a parent’s pages and a helper’s have rows that open
 import { Medicine } from './care/medicine.tsx'
 import { Signs } from './care/signs.tsx'
 import { Temperature } from './care/temperature.tsx'

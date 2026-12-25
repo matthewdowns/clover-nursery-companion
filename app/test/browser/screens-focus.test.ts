@@ -95,8 +95,8 @@ describe('the focus', { concurrency: 3 }, () => {
     { address: 'book', keys: ['Edit cover or print book', 'Escape'], then: 'Edit cover or print book' },
     { address: 'book', keys: ['Edit cover or print book', /^Print/, 'Escape'], then: /^Print/ },
     { address: 'book', keys: ['Edit or add to month 2', 'Escape'], then: 'Edit or add to month 2' },
-    { state: 'helper', keys: ['Start sleep', 'End sleep'], then: 'Start sleep' },
-    { state: 'helper', keys: ['Other amount', 'Escape'], then: 'Other amount' },
+    { state: 'helper', keys: ['Log diaper', 'Save wet diaper'], then: 'Log diaper' },
+    { state: 'helper', keys: ['Log feed', 'Escape'], then: 'Log feed' },
     { address: 'days', keys: [/Wet diaper/, 'Delete'], then: 'Restore' },
     { address: 'days', keys: [/Wet diaper/, 'Log another wet diaper', 'Escape'], then: /Wet diaper/ },
     { address: 'days', keys: ['Search', /40-minute naps/], then: /40-minute naps/ },
@@ -155,6 +155,7 @@ describe('the focus', { concurrency: 3 }, () => {
   ] as const) test(`stays on the screen, whatever room ${what} takes`, { timeout: 60_000 * patience }, () => visit({ width: 390, height: 844 }, async (page) => {
     await start(page, state)
     if (address) await opened(page, address)
+    if (state === 'helper') await page.getByRole('button', { name: /^This phone/ }).press('Enter')
     await page.getByRole(role, { name, exact: true }).press(key)
     await page.waitForTimeout(700)
     const { top, bottom } = await page.evaluate(() => document.activeElement!.getBoundingClientRect())
