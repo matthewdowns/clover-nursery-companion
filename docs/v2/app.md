@@ -60,7 +60,7 @@ The app always shows Bloom. A phone that had chosen another look gets Bloom too,
 
 Hills and Blocks aren't shown any more. Their code and their pictures go in a later step, together with the Today they had, and what this document still says about them goes then. The rest of this section is about how the day is drawn in the Journal, the Baby book and the pictures to send.
 
-Each phone picks one of three looks, and can change it at any time. They do the same things with the same words, some of them shorter in Blocks. Only the picture, the letters, the colours and the corners differ.
+There were three looks. They do the same things with the same words, some of them shorter in Blocks. Only the picture, the letters, the colours and the corners differ.
 
 ![Hills, Bloom and Blocks at 2:10 in the afternoon](images/app-day.webp)
 
@@ -79,16 +79,6 @@ Each phone picks one of three looks, and can change it at any time. They do the 
 - **A day with nothing logged** is low land under the right sky, an empty dial, or blocks with only their names.
 - Everything a picture shows is also in a list. For assistive technology the picture is a slider called "Timeline", and its value is the sentence.
 - Sheets have one layout. They take their letters, colours and corners from the look.
-
-### Looking back
-
-Dragging across the picture goes back in time, and the whole screen goes with it: the light, the picture and the sentence. "Fed last night at 1:05 am. Right side, 12 min."
-
-- It reaches 24 hours back. Anything earlier is in Days.
-- Letting go comes back to now in half a second.
-- Tapping a light, a petal or a mark goes to it for 3 seconds.
-- With a keyboard: the arrow keys move 15 minutes, Page Up and Page Down an hour, Home goes all the way back, and End or Escape comes back to now.
-- A button in the dock always logs at the real time, never at the time in view.
 
 ### Where else the day is drawn
 
@@ -115,18 +105,17 @@ When it fails, say which, and keep the chosen network:
 
 ### Part B: on the home network
 
-One question on each screen, a Back button, and progress as words ("2 of 10"), in Blocks also as a bar with as many pieces. Whoever goes back finds the answer they gave marked. A button that needs something typed first says what: "Type your name first". Under each question one line says what the answer is for, or who sees it, and where it can be changed later. The question stands where Today has its sentence, in the look's large letters, and the answers where it has its buttons. Behind them the look draws the first day. It begins before sunrise, and each answer leaves a light on the hills, opens a petal or adds a mark, as a feed does later. In Bloom the flower is closed until the first answer.
+One question on each screen, a Back button, and progress as words ("2 of 10"). Whoever goes back finds the answer they gave marked. A button that needs something typed first says what: "Type your name first". Under each question one line says what the answer is for, or who sees it, and where it can be changed later. The question stands where Today has its sentence, in the look's large letters, and the answers where it has its buttons. Behind them the look draws the first day. It begins before sunrise, and each answer leaves a light on the hills, opens a petal or adds a mark, as a feed does later. In Bloom the flower is closed until the first answer.
 
 | Step | Asks | Rules |
 | --- | --- | --- |
 | B1 | On iPhone in Safari only: "Add Clover to your Home Screen", because "It then opens like any other app and stays signed in", with pictures of what to tap in this version of Safari. Then "Open Clover from your Home Screen" | First, because a Home Screen app doesn't share Safari's storage. "Not now" is equal in size. Since iOS 17.2 the new app gets a copy of Safari's cookies, so it should be in already. If it isn't, whoever holds it asks for access there, and this page approves it. Both `[UNTESTED]` over HTTP |
 | B2 | "What's your name?" ("Others see it next to what you log"). Then "Choose your flower" ("It's shown next to what you log"): six colours in two shapes | The real left flower takes the colour for 10 seconds as you choose, and the page says so. What somebody else has can't be picked. Clover can't tell whether it has lights, so *My box has no lights* is offered here. It gets a check mark, another tap takes it back, and nothing speaks of the lights again. On a new Clover, *Restore from a backup* opens [the page for that](#backup-restore-and-reset) |
-| B3 | "Choose a look": Hills, Bloom or Blocks, as three live pictures of an example day | "Only for this phone. You can change it later in Settings. The pictures show an example day." Each phone picks its own, and the rest of setup is in the look you pick |
-| B4 | "About your baby" ("No name yet? You can add it later in Settings."): a name, then *Already born* (today, yesterday or another day) or *Not born yet* (due date, or "Not sure"; "The app counts down to it. After the birth, you can add the birth date on the app's first page.") | A born baby also gets "Born early? Add due date". A baby without a name yet is "the baby". *Add twin* asks for [both at once](#more-than-one-child) |
-| B5 | "Who else looks after Wren?": a name, or *Skip* | "For example the other parent. Anyone you add here gets full access. For limited access, invite a helper later in Settings." After each name it says that they were added and where to add their phone, *Change Ash's name* puts it right, and there's room for one more. Both answers are equal in size. Never say "missing" or "not joined". They get the other shape of petals |
-| B6 | "How is Wren fed?" "Breast", "Bottle", "Breast and bottle", "Tube" or "Not sure yet" | "Sets the feed buttons on the Today screen. You can change it later in Settings." |
-| B7 | "Country and units": the country, and the units for volume, weight, length and temperature. Then "Doctor's phone numbers": "Doctor or midwife" and "For nights and weekends" | Country and units are guessed from the phone and shown to confirm, and a tap on a unit changes it. Phone numbers are never guessed, and "Not now" skips them |
-| B8 | "Light during feeds" ("While you breastfeed, the light on that side is on, dim and orange. It goes off when the feed ends."): *Use the light* or *Not now*. *Show it on the box* lights the real flowers, in a dark room too, and says so | Off at first. Left out on a Clover without lights, and in a family that feeds by bottle or tube: such a feed is one tap, so it has no light |
+| B3 | "About your baby" ("No name yet? You can add it later in Settings."): a name, then *Already born* (today, yesterday or another day) or *Not born yet* (due date, or "Not sure"; "The app counts down to it. After the birth, you can add the birth date on the app's first page.") | A born baby also gets "Born early? Add due date". A baby without a name yet is "the baby". *Add twin* asks for [both at once](#more-than-one-child) |
+| B4 | "Who else looks after Wren?": a name, or *Skip* | "For example the other parent. Anyone you add here gets full access. For limited access, invite a helper later in Settings." After each name it says that they were added and where to add their phone, *Change Ash's name* puts it right, and there's room for one more. Both answers are equal in size. Never say "missing" or "not joined". They get the other shape of petals |
+| B5 | "How is Wren fed?" "Breast", "Bottle", "Breast and bottle", "Tube" or "Not sure yet" | "Sets the choices under Log feed. You can change it later in Settings." |
+| B6 | "Country and units": the country, and the units for volume, weight, length and temperature. Then "Doctor's phone numbers": "Doctor or midwife" and "For nights and weekends" | Country and units are guessed from the phone and shown to confirm, and a tap on a unit changes it. Phone numbers are never guessed, and "Not now" skips them |
+| B7 | "Light during feeds" ("While you breastfeed, the light on that side is on, dim and orange. It goes off when the feed ends."): *Use the light* or *Not now*. *Show it on the box* lights the real flowers, in a dark room too, and says so | Off at first. Left out on a Clover without lights, and in a family that feeds by bottle or tube: such a feed is one tap, so it has no light |
 
 Last comes one screen, "Before you start", with three facts:
 
@@ -136,13 +125,13 @@ Last comes one screen, "Before you start", with three facts:
 >
 > **Not a smoke or CO alarm**<br>Clover doesn't detect smoke, carbon monoxide or gas
 
-Then Today. In Hills the land rises once, and the other two begin with an empty day.
+Then Today, with "No feeds yet".
 
 - Each answer is saved as it's given. Closing the page and coming back resumes at the same question.
-- Everything after B4 can be skipped, and the button for that is as large as the others. Clover asks later, in place, only where a feature needs the answer.
-- A phone that joins later answers only B1 to B3, and its name is known by then. After a backup was restored, only what it doesn't answer is left, such as the look, and that goes for every phone in the middle of setup. Whoever restored it picks who they were, or types a name.
+- Everything after B3 can be skipped, and the button for that is as large as the others. Clover asks later, in place, only where a feature needs the answer.
+- A phone that joins later answers only B1 and B2, and its name is known by then. After a backup was restored, only what it doesn't answer is left, and that goes for every phone in the middle of setup. Whoever restored it picks who they were, or types a name.
 - A new Clover runs on UTC, so a parent's phone sends its time zone as soon as it's in.
-- If Clover is offline, the answers are saved on the phone and the questions go on. Only *Use the light* in B8 and the way into Today need it: one is Clover's own setting, and Clover gives everyone their number.
+- If Clover is offline, the answers are saved on the phone and the questions go on. Only *Use the light* in B7 and the way into Today need it: one is Clover's own setting, and Clover gives everyone their number.
 
 ### Letting phones in
 
@@ -558,6 +547,8 @@ They're never charted together, and nothing compares them.
 
 ## Days
 
+This is the tab named *Journal*.
+
 The picture on top shows many days, and the sheet under it shows the one that's picked. It opens on today.
 
 | Look | The picture | At once |
@@ -822,7 +813,7 @@ The last page of a notebook: small printed words, and what the family chose in l
 | **Lights and quiet hours** | Quiet hours, *Night light* and its brightness, *Light during feeds*, *I don't use the lights* |
 | **Room sensor** | The temperatures the family wants, the temperature on another thermometer, height above sea level |
 | **Units** | Tapped where they stand: "ounces, pounds, inches and °F" |
-| **Appearance** | Hills, Bloom or Blocks, night colour, the hand you tap with, text size, time format, and your flower |
+| **Appearance** | Night colour, the hand you tap with, text size, time format, and your flower |
 | **Clover box** | "The Clover box is working", or the most important problem with what it means for the entries and what to do, such as "The Clover box has low power" and "Entries are still saved. Try another charger or cable." Numbers sit behind *Technical details* |
 | **Your data** | What's stored where, *Download backup*, *Download spreadsheet*, *Recently deleted*, *Restore from a backup*, *Reset the Clover box* |
 
@@ -972,10 +963,10 @@ All of it is in one folder, `src/words`, ready for translation. A test keeps exc
 
 WCAG 2.2 AA is the least the app must reach.
 
-- The whole app works by keyboard and by screen reader, in source order: sentence, picture, slot, buttons, tabs. In Blocks the slot comes after the buttons, as it does on the screen.
+- The whole app works by keyboard and by screen reader, in source order: name, room, the words in the flower, buttons, Recent, messages, tabs.
 - A button is called what stands on it, "Breastfeed, start left side", so that voice control finds it too. The sentence above it has said when the last feed was.
 - A save is announced once, politely: "Wet diaper, 3:42 am · Saved". So is whatever else comes up by itself: a question, a handoff, what went wrong, or that Clover is offline. Timers aren't read out as they tick.
-- Every graph and picture has a list or table behind one button. The picture on Today is a slider, and Days holds its list. The Book's pictures lead there.
+- Every graph and picture has a list or table behind one button. What the flower on Today shows is said in words in its middle, and the Journal holds the list. The Book's pictures lead there.
 - Every drag has a button, a slider or a key that does the same.
 - It works at 200 % text and at 320 px wide with no sideways scrolling. No word is cut off or broken in two for it: two columns become one, and a long word in large type gets smaller. Zoom is never blocked.
 - It honours reduced motion, higher contrast, reduced transparency and forced colours. With higher contrast every filled button has an edge, and the chosen one a thicker one.
@@ -1120,12 +1111,12 @@ python3 tools/v2.py sim --web 8080 --lan    phones on your network too
 
 - **Unit tests** (`npm test`) for the queue, sync, time, units, the texts, and what each screen works out. `npm run test:sim` tries the core on the real firmware code, power cuts included.
 - **Browser tests** (`npm run test:browser`). `phones-…` are phones at the real firmware in the simulator, in Chromium, WebKit and Firefox. A proxy leads them there from `http://clover.local/`, because `localhost` counts as secure and would hide every limit of plain HTTP. `screens-…` open the demo page, with a pretend Clover, in Chromium and WebKit. Sizes: 320×568 to 1100×820, also sideways, and text up to 200 %.
-- **axe** on every screen in every look, by day, in the evening and at night. The same test finds words that are cut off, faint or too small, and whatever there is to read or tap in the margins that a phone keeps for its camera and corners, upright and on its side.
+- **axe** on every screen, by day, in the evening and at night. The same test finds words that are cut off, faint or too small, and whatever there is to read or tap in the margins that a phone keeps for its camera and corners, upright and on its side.
 - **By keyboard and by ear:** one test goes through every screen with Tab and the arrow keys, looks at each focus ring, at each name and at what's chosen, and another writes down what a screen reader says by itself. A third answers every question of the setup, on phones of three sizes.
 - **Pictures** of every look around the clock, compared by eye after a change. The demo page shows any time, and days that are hard to draw: `?state=empty`, `nosleep` (a day without sleep) or `busy` (14 feeds). A test also reads the contrast of every word over the sky, every half hour.
 - **Cases that must pass:**
   - a batch sent twice changes nothing;
-  - a receipt comes and goes, and no button moves by more than 2 px, in any look, at any size of text;
+  - a message goes after 6 seconds or with a swipe, no button moves by more than 2 px, and it covers none that logs, at any size of text;
   - two phones edit different fields and both are kept, or the same field and one is asked;
   - a power cut with entries waiting loses and doubles nothing;
   - four phones stay live and a fifth polls;
@@ -1133,7 +1124,7 @@ python3 tools/v2.py sim --web 8080 --lan    phones on your network too
   - a helper never sees letters, notes between parents, past days, growth or people;
   - a backup restored onto an erased Clover returns every entry and version, even if it was stopped halfway and repeated;
   - no health card changes with the number typed;
-  - one tap logs, sizes hold, and six requests are enough for Today.
+  - nothing is saved before *Save*, what isn't saved or synced says so until it's dealt with, sizes hold, and six requests are enough for Today.
 - **By hand before release:** VoiceOver and TalkBack, and every state on this page on a real iPhone and a real Android phone.
 
 **Ready means:** two parents use it for 14 days without a lost or doubled entry, five new parents each log a feed in under 5 seconds, one-handed in the dark and with no instruction, and a pediatrician has approved every `[REVIEW]` line.
