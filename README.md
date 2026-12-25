@@ -18,7 +18,7 @@ Clover serves its own mobile dashboard over Wi-Fi. Two caregivers can use the sa
 - **Journal** keeps feeds, diapers, and notes in a rolling log. Review a day or export it as CSV.
 - **Book** brings Firsts and dated medals together in a printable keepsake. A little rabbit tends the garden as the day unfolds.
 
-> **Clover v2 is in development.** It's a new device, smaller than a paperback, with two flowers that light up and an app in three looks. It starts with a $13 board, and it works for twins. Nobody has built one yet. [Read about v2](docs/v2/README.md).
+> **Clover v2 is in development.** It's a new device, smaller than a paperback, with two flowers that light up and an app that shows the day as a flower. It starts with a $13 board, and it works for twins. Nobody has built one yet. [Read about v2](docs/v2/README.md).
 
 ## Start with just the board
 

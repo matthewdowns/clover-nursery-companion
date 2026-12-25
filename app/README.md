@@ -1,6 +1,6 @@
 # Clover's app
 
-The app that Clover v2 serves to phones. Its core keeps and sends the family's records, and its screens show them in three looks: Hills, Bloom and Blocks.
+The app that Clover v2 serves to phones. Its core keeps and sends the family's records, and its screens show them.
 
 The design is in [docs/v2/app.md](../docs/v2/app.md), and [docs/v2/api.md](../docs/v2/api.md) says how it talks to Clover.
 
@@ -30,20 +30,20 @@ For a real Clover, or another port: `npm run dev -- 8090 http://192.168.1.20`.
 - Once, before the browser tests: `npx playwright-core install chromium webkit`.
 - `CLOVER_SIM` names a simulator that's already compiled: `python3 ../tools/v2.py sim --build FOLDER`.
 - `python3 tools/v2.py build` and `upload`, from the folder above, put the app in the firmware. They build it first if it has changed.
-- The [install page](../docs/v2/firmware.md#the-install-page) in `site/` uses these tools, the Hills look and the pretend phones. Its flasher, esptool-js, is a dev dependency here. The app has none of it. The front page beside it has the demo in a phone, and speaks to it through `window.demo`.
+- The [install page](../docs/v2/firmware.md#the-install-page) in `site/` uses these tools and the pretend phones, and has a picture and a font of its own. Its flasher, esptool-js, is a dev dependency here. The app has none of it. The front page beside it has the demo in a phone, and speaks to it through `window.demo`.
 
 ## Folders
 
 | Where | What |
 | --- | --- |
 | `src/core` | The family's records: kept on the phone, sent to Clover. It never touches the page. |
-| `src/state.ts` | What screens read: the time, the family, the day, the look, night |
+| `src/state.ts` | What screens read: the time, the family, the day, night |
 | `src/screens` | A folder for each part of the app, with Today in the first file a phone loads. The others come in parts: `everyone.ts`, `rest.ts` for parents, `helper.ts`, and `seldom.ts` for what works only with Clover there and few open. A page that somebody may need away from home never goes in the last one |
 | `src/ui` | What every screen is made of: sheets, rows, switches, digits, icons, and where someone is (`route.ts`) |
-| `src/look` | The drawings of each look, on a canvas |
+| `src/look` | The drawings, on a canvas |
 | `src/day` | The day worked out: what's running, which side is next, when it's night |
 | `src/words` | Everything the app says |
-| `src/styles` | A set of colours for each look by day, in the evening and at night, and a file for each part of the app. `style.css` has what Today needs, and `everyone.css`, `rest.css` and `helper.css` go with the parts |
+| `src/styles` | The colours by day, in the evening and at night, and a file for each part of the app. `style.css` has what Today needs, and `everyone.css`, `rest.css` and `helper.css` go with the parts |
 | `test/unit`, `test/sim` | The tests. `test/fake.ts` is the stand-in for Clover. |
 | `tools` | Build, compression, development server and size check |
 
@@ -91,12 +91,12 @@ A screen has a folder, `src/screens/<name>/`, whose `index.tsx` exports its page
 | `flowers` | The lights on the wall by name: `left` and `right`, one of them, or none if Clover was built without. A parent says so in the family's settings, since Clover can't tell |
 | `family`, `off`, `items`, `tiles` | How the baby is fed and so on, the kinds that are switched off, the family's own things to log, and the two kinds below the feed button on Today |
 | `log`, `feeding`, `asleep` | The last two weeks sorted into feeds, sleeps, diapers and others, and what's running |
-| `night`, `time`, `look` | Whether it's night, `day`, `evening` or `night`, and which look this phone has |
+| `night`, `time` | Whether it's night, and `day`, `evening` or `night` |
 | `clover` | The core itself, for everything else |
 
 `said(() => …)` makes a computed value that only counts as new when it says something new.
 
-**Write** with `clover.log`, `clover.edit` and the others above. `other(entry)` from `screens/today/acts.ts` logs an entry and leaves its receipt, with *Undo*, in Today. Say "Saved" only for `save === 'saved'`.
+**Write** with `clover.log`, `clover.edit` and the others above. `other(entry)` from `screens/today/acts.ts` logs an entry and says so in a message with *Undo*. Say "Saved" only for `save === 'saved'`.
 
 **Go somewhere** with `open('entry/<id>')`, `swap('…')` in place of the sheet on top, `shut()`, or `go('days', '2026-12-20')`, from `ui/route.ts`. The phone's own Back button does the same. A sheet's component gets what follows the first `/` as `id`.
 
@@ -115,7 +115,7 @@ A screen has a folder, `src/screens/<name>/`, whose `index.tsx` exports its page
 | `ui/copy.ts` | `copyWords(words)` copies them, and is false if this browser won't. Then let people select them. |
 | `styles/place.css` | `.place` with a `header` and `h1`: the frame of a page that isn't a sheet |
 
-**Style** with the look's own variables, never with a fixed colour, so that every look, the evening, the night and a red night follow by themselves.
+**Style** with the variables, never with a fixed colour, so that the evening, the night and a red night follow by themselves.
 
 | Variable | For |
 | --- | --- |
@@ -123,15 +123,15 @@ A screen has a folder, `src/screens/<name>/`, whose `index.tsx` exports its page
 | `--sheet`, `--sheet-ink`, `--sheet-soft`, `--line` | The same on a sheet. `--line` is also the ground of rows, chips and fields. |
 | `--chief`, `--chief-ink` | The one main button, and what's chosen |
 | `--fed`, `--slept`, `--changed` | A colour stands for a kind of thing, never for a person, and always with a word, an icon or a shape |
-| `--title`, `--title-space`, `--figure`, `--figure-space` | The look's letters for titles and for large numbers |
+| `--title`, `--title-space`, `--figure`, `--figure-space` | The letters for titles and for large numbers |
 | `--curve`, `--corner`, `--edge`, `--gap` | Corners of a sheet and of a card, and space |
 | `--tabs`, `--top`, `--bottom` | What the tabs and the phone itself cover |
 
 - **Sizes of text** are `calc(17 * var(--px))`, never plain `px` or `rem`, so they follow the phone's text size. Nothing is under 13.
-- **The page tells the styles** what they need: `<html>` has `data-look`, `data-time`, `data-size` (`usual`, `larger`, `large`) and `data-hand`. For width, ask the container: `@container pane (min-width: 500px)`.
+- **The page tells the styles** what they need: `<html>` has `data-time`, `data-size` (`usual`, `larger`, `large`) and `data-hand`. For width, ask the container: `@container pane (min-width: 500px)`.
 - **At night** a page is black, dim and quiet: nothing moves by itself, and nothing is said that can wait.
 
-**Look at it** before calling it done, as pictures side by side: each look by day, in the evening and at night; 320, 390 and 820 px wide; text at 200 %; an empty family and a busy one. `npm run demo` makes a page with the real app and a pretend Clover in it, in any state: see [demo/](demo/).
+**Look at it** before calling it done, as pictures side by side: by day, in the evening and at night; 320, 390 and 820 px wide; text at 200 %; an empty family and a busy one. `npm run demo` makes a page with the real app and a pretend Clover in it, in any state: see [demo/](demo/).
 
 **The pictures in the guides** come from the same page. After a change that shows in them: `npm run demo`, then `node demo/pictures.ts`, with names after it to make only those, such as `days`. The moving one needs `img2webp`, from the `webp` package. `home` puts the screens into a render of the [housing](../hardware/v2/README.md#check-and-render).
 
@@ -143,7 +143,7 @@ A screen has a folder, `src/screens/<name>/`, whose `index.tsx` exports its page
 - **`invite`** makes a code for a helper. If Clover doesn't know the time, it sends the phone's and tries once more.
 - **`clover.api`** has the Wi-Fi calls: `wifi`, `networks`, `joinNetwork`, `restart` and `handover`. `hold_button` means somebody has to hold Clover's button first.
 - **`state.zone`** is Clover's time zone, for helpers too.
-- **From `src/screens/join`:** `followAsking()` in `asking.ts` keeps `asking`, the phones that ask to join, and the sheet `join` answers them. `LookChooser` in `looks.tsx` shows every look as a live picture and changes the look by itself. Put it straight into a sheet.
+- **From `src/screens/join`:** `followAsking()` in `asking.ts` keeps `asking`, the phones that ask to join, and the sheet `join` answers them.
 - **`Lamp` and `Mark`** in `ui/flowers.tsx` are the large flower as on the wall, in the colour of the nearest `data-flower`, and Clover's own mark. `drawn(text)` in `ui/qr.ts` is a QR code for up to 106 characters, as one path.
 
 ## Back up, restore and reset

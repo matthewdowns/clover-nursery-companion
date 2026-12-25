@@ -10,7 +10,7 @@
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="images/home-night.webp">
-  <img src="images/home-day.webp" width="100%" alt="Clover on a nursery wall with two lit flowers and the name Wren. Beside it, three phones on an oak shelf show the same baby's day in three looks.">
+  <img src="images/home-day.webp" width="100%" alt="Clover on a nursery wall with two lit flowers and the name Wren. Beside it, three phones on an oak shelf show Today, the Journal and the Family page.">
 </picture>
 
 </div>
@@ -28,15 +28,14 @@ You build it yourself, from parts that anyone can buy.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="images/tap-night.webp">
-  <img src="images/tap-day.webp" width="100%" alt="A finger taps Wet. The app shows the wet diaper as saved, with buttons to add dirty or to undo. Then a tap starts a feed.">
+  <img src="images/tap-day.webp" width="100%" alt="A finger taps Log diaper and then Save wet diaper. The app says that the diaper is saved, with a button to undo.">
 </picture>
 
-Tap *Wet* to log a wet diaper with the time. You can add the color, the size and a note later. *Undo* is next to it.
+Tap *Log diaper*, then *Save wet diaper*. You can add the color, the size and a note there or later. *Undo* is in the message that says it's saved.
 
 - **All phones show the same log.** An entry from one parent appears on the other's phone.
 - **It works away from home.** The phone keeps your entries and syncs them when you're back.
 - **At night it's dim amber on black,** and the buttons are larger where there's room. With GitHub's dark theme, the pictures on this page show it.
-- **There are three looks:** Hills, Bloom and Blocks. You choose one on each phone.
 
 ## Start with one board
 
@@ -57,10 +56,10 @@ With a charger and shipping it comes to [about $122](wiring.md#parts), or $97 if
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="images/days-night.webp">
-  <img src="images/days-day.webp" width="100%" alt="Days in the three looks: a row of mountains for each day, a calendar of small flowers, and strips of color.">
+  <img src="images/days-day.webp" width="100%" alt="The Journal's calendar with a small flower for each day, one day with its entries, and a drawing of a day for the baby book.">
 </picture>
 
-The app draws each day from its feeds, sleep and diapers, as mountains, a flower or a strip of color. Drag across today's picture to look back through the day. In *Days*, you can open any day or search for an entry.
+The app draws each day from its feeds, sleep and diapers, as a flower. In the *Journal*, you can open any day or search for an entry.
 
 There are no scores, targets or streaks.
 
@@ -79,7 +78,7 @@ There are no scores, targets or streaks.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="images/twins-night.webp">
-  <img src="images/twins-day.webp" width="100%" alt="Today with two babies, Wren and Lark, each with their own row of buttons, in the three looks.">
+  <img src="images/twins-day.webp" width="100%" alt="Today with two babies, Wren and Lark, the form for a feed that says whose it is, and the Journal.">
 </picture>
 
 Each baby has their own buttons, so you don't have to switch between them. If you log something for the wrong baby, you can move it to the other.
