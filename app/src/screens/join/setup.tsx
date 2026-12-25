@@ -3,7 +3,6 @@ import { untracked, useComputed, useSignalEffect } from '@preact/signals'
 import { useEffect, useState } from 'preact/hooks'
 import type { ComponentType } from 'preact'
 import { breastfeeds, child, children, clover, me, people, personAt, setEmptied, setUpTo, settingUp, wall } from '../../state.ts'
-import { choices } from '../../ui/choices.ts'
 import { open, place } from '../../ui/route.ts'
 import { waitsForClover, waitsHere } from '../../words/join.ts'
 import { left } from '../data/emptied.tsx'
@@ -14,7 +13,7 @@ import { Baby, Feeding, Marks, Others } from './family.tsx'
 import { HomeScreen, safari, There } from './homescreen.tsx'
 import { Which } from './joining.tsx'
 import { Glow, Truths } from './last.tsx'
-import { Name, PickFlower, PickLook, type Step } from './me.tsx'
+import { Name, PickFlower, type Step } from './me.tsx'
 import { answers, most, Picture, waits } from './picture.tsx'
 import { Doctors, Place } from './place.tsx'
 import { known, mine } from './save.ts'
@@ -23,10 +22,10 @@ import { arrive, goBack, goTo, justCame, step, useWay } from './way.ts'
 const about = ['child', 'others', 'feeds', 'place', 'doctors', 'glow']
 const steps: Record<string, ComponentType<Step>> = {
   home: ({ done }) => <HomeScreen done={done} go={go} />, there: There,
-  name: (at) => (mine.value || !people.value.length ? <Name {...at} /> : <Which />), flower: PickFlower, look: PickLook, child: () => <Baby go={go} />, born: Born, due: Due, marks: Marks, others: Others, feeds: Feeding, place: Place, doctors: Doctors, glow: Glow, truths: Truths,
+  name: (at) => (mine.value || !people.value.length ? <Name {...at} /> : <Which />), flower: PickFlower, child: () => <Baby go={go} />, born: Born, due: Due, marks: Marks, others: Others, feeds: Feeding, place: Place, doctors: Doctors, glow: Glow, truths: Truths,
 }
 const answered: Record<string, () => unknown> = {
-  name: () => mine.value?.name, flower: () => known(mine.value?.id).colour, look: () => choices.value.look, child: () => child.value,
+  name: () => mine.value?.name, flower: () => known(mine.value?.id).colour, child: () => child.value,
 }
 // The baby's day is part of who Clover is for, and so is what tells two of them apart.
 const partOf = (name: string) => (['born', 'due', 'marks'].includes(name) ? 'child' : name)
@@ -64,10 +63,10 @@ export function Setup() {
 }
 
 function Questions({ again }: { again: boolean }) {
-  // A phone that joins a family later says only who it is, and how its day looks.
+  // A phone that joins a family later says only who it is.
   const [all] = useState(() => {
     const first = !child.value || about.includes(partOf(settingUp.value ?? '')) || settingUp.value === 'truths'
-    return [...(first || !mine.value?.name ? ['name'] : []), 'flower', 'look', ...(first ? about : [])]
+    return [...(first || !mine.value?.name ? ['name'] : []), 'flower', ...(first ? about : [])]
   })
   const asks = all.filter((one) => one !== 'glow' || (wall.value && breastfeeds.value))
   const [onIPhone] = useState(() => !!safari())

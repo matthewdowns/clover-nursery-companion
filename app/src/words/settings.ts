@@ -2,7 +2,6 @@
 import type { Card, Child, Contacts, ErrorCode, Kind, PhoneInList } from '../core/index.ts'
 import type { Choices } from '../ui/choices.ts'
 import { nameFor, of } from './children.ts'
-import { lookWords } from './looks.ts'
 import { ago, fullDate, hourSay, monthAndDay, when, type Local } from './time.ts'
 
 export const title = 'Settings'
@@ -81,7 +80,7 @@ export function trackSay(off: ReadonlySet<Kind>, cries = true): string {
 export const quietSay = (from: number, to: number, local: Pick<Local, 'twelve'>) => (from === to ? 'Quiet hours off' : `Quiet hours ${hourSay(from, local)} to ${hourSay(to, local)}`)
 
 export const nightWords: Record<Choices['night'], string> = { amber: 'Warm amber', red: 'Deep red' }
-export const lookSay = ({ look, night }: Choices) => `Design: ${lookWords[look ?? 'hills'].name}. Night\u00a0mode: ${lower(nightWords[night])}`
+export const lookSay = ({ night }: Pick<Choices, 'night'>) => `Night\u00a0mode: ${lower(nightWords[night])}`
 
 export const noneYet = 'None added'
 
@@ -102,7 +101,7 @@ export const family = {
 } as const
 // What it hides holds while it's on and before.
 export const pause = {
-  is: 'Age, milestones and baby book are hidden', what: 'On all phones. This also hides memories on the Today screen. You can still log, and nothing is deleted.',
+  is: 'Age, milestones and baby book are hidden', what: 'On all phones. This also hides memories in More. You can still log, and nothing is deleted.',
   on: 'Hide age, milestones and baby book', sure: 'Hide age, milestones and baby book?', does: 'Hide on all phones', off: 'Show age, milestones and baby book',
 } as const
 
@@ -156,7 +155,7 @@ export function offSay({ role, waiting }: Pick<PhoneInList, 'role' | 'waiting'>,
 // ---- What we track ----
 
 export const track = {
-  feedsWhy: 'Sets the feed buttons on the Today screen, on all phones', below: (one: string, other: string) => `Buttons on the Today screen. Tap ${one} or ${other} to show something else there.`, nth: ['First button', 'Second button'], nothing: 'None', feeds: 'Feeds', diapers: 'Diapers', sleep: 'Sleep',
+  feedsWhy: 'Sets the choices under Log feed, on all phones', below: (one: string, other: string) => `Buttons on the Today screen. Tap ${one} or ${other} to show something else there.`, nth: ['First button', 'Second button'], nothing: 'None', feeds: 'Feeds', diapers: 'Diapers', sleep: 'Sleep',
   all: 'Tap to turn each one off or on. Existing entries are kept.', isOff: 'Off', hearts: (to: string) => (to ? `Hearts for ${to}` : 'Hearts'), yours: 'Added by you. Tap one to change or remove it.', own: 'Add your own',
 } as const
 export const own = {

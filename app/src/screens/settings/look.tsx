@@ -1,14 +1,11 @@
 // How this phone shows Clover, and the flower that everyone knows its person by
-import { useState } from 'preact/hooks'
 import { clover, family, flowers, local, now, people, quiet } from '../../state.ts'
-import { choices, choose, type Choices, type LookName } from '../../ui/choices.ts'
+import { choices, choose, type Choices } from '../../ui/choices.ts'
 import { Choice } from '../../ui/kit.tsx'
 import { Sheet } from '../../ui/sheet.tsx'
 import { sentences } from '../../words/entries.ts'
-import { exampleWords, lookWords } from '../../words/looks.ts'
 import { itself, lookWord as words, nightWhy, nightWords, onlyHere, pages } from '../../words/settings.ts'
 import { clock, clockTime } from '../../words/time.ts'
-import { LookChooser } from '../join/looks.tsx'
 import { Bed } from '../join/me.tsx'
 import { light, mine } from '../join/save.ts'
 import { edit } from './keep.ts'
@@ -19,7 +16,6 @@ const hands = ['left', 'right'] as const
 const texts = ['phone', 'larger', 'largest'] as const
 
 export function Look({ of = '' }: { of?: string }) {
-  const [near, setNear] = useState<LookName>(choices.value.look ?? 'hills')
   const { night, hand, text, clock: hours } = choices.value
   const { quietStartMinute: from, quietEndMinute: to } = quiet.value
   const at = (twelve: boolean) => clockTime(now.value, { ...local.value, twelve })
@@ -29,9 +25,6 @@ export function Look({ of = '' }: { of?: string }) {
     <Sheet title={pages.look} kind="settings">
       <p class="aside">{itself}</p>
       <h3>{onlyHere}</h3>
-      <p class="aside">{exampleWords.note}</p>
-      <LookChooser near={setNear} />
-      <p class="look-note"><b>{lookWords[near].name}</b> {lookWords[near].note}</p>
       <fieldset class="nights">
         <legend>{words.atNight}</legend>
         <div class="ways">

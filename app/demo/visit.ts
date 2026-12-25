@@ -1,17 +1,13 @@
-// What this visit asks for. The address says it, as in ?state=feeding&at=2026-12-22T03:12&still&look=bloom
+// What this visit asks for. The address says it, as in ?state=feeding&at=2026-12-22T03:12&still
 // Where there's no place for that, `window.demo = {state: 'feeding'}` before this script does the same.
 // It's also the phone's storage, which the app reads as soon as it loads. So main.ts imports this first.
-import type { LookName } from '../src/ui/choices.ts'
 import type { Choices } from './open.ts'
 
 export interface Wishes extends Choices {
-  look?: string // hills, bloom or blocks. Otherwise it's the one this phone has, or hills.
   kept?: Record<string, unknown> // What the phone remembers from earlier visits, by the name the app keeps it under
 }
 
-const names = ['state', 'at', 'zone', 'look'] as const
-// The app's own list reads the phone's storage as it loads, which is too soon here. This one can't miss a look either.
-const looks = Object.keys({ hills: 1, bloom: 1, blocks: 1 } satisfies Record<LookName, 1>) as LookName[]
+const names = ['state', 'at', 'zone'] as const
 
 function read(): Wishes {
   const before = (window.demo ?? {}) as Wishes
@@ -21,7 +17,7 @@ function read(): Wishes {
   return { ...before, ...said, ...(query.has('still') ? { still: query.get('still') !== '0' } : {}), ...(days ? { days } : {}) }
 }
 
-function chosenBefore(): { look?: LookName | null } {
+function chosenBefore(): object {
   try {
     return JSON.parse(localStorage.getItem('clover.choices') ?? '{}')
   } catch {
@@ -30,13 +26,9 @@ function chosenBefore(): { look?: LookName | null } {
 }
 
 // The family's clock, whatever this browser is used to. Somebody new hasn't chosen anything.
-function choicesFor({ state, look }: Wishes) {
-  const before = chosenBefore()
-  const wanted = looks.find((one) => one === look)
-  if (look && !wanted) console.warn(`There's no such look: ${look}`)
-  const isNew = state === 'new' || state === 'join'
+function choicesFor({ state }: Wishes) {
   return {
-    ...before, look: wanted ?? before.look ?? (isNew ? null : 'hills'),
+    ...chosenBefore(),
     ...(state === 'new' ? {} : { clock: state === 'metric' ? '24' : '12' }),
   }
 }

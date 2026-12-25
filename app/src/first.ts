@@ -8,7 +8,7 @@
       return {}
     }
   }
-  const { look, hand = 'right', night = 'amber', text = 'phone' } = read('clover.choices')
+  const { hand = 'right', night = 'amber', text = 'phone' } = read('clover.choices')
   const { from = 1140, to = 420 } = read('clover.quiet')
   const chosen = read('clover.night')
   const before = read('clover.visit')
@@ -23,7 +23,7 @@
   const page = document.documentElement
   const dawn = !dark && before.dark && Number(now) / 1000 - before.last > 600
   if (dawn) page.dataset.dawn = ''
-  Object.assign(page.dataset, { look: look ?? 'hills', hand, amber: night, text, time: dark || dawn ? 'night' : dusk ? 'evening' : 'day' })
+  Object.assign(page.dataset, { look: 'bloom', hand, amber: night, text, time: dark || dawn ? 'night' : dusk ? 'evening' : 'day' })
   const colour = (name: string) => getComputedStyle(page).getPropertyValue(name)
   document.querySelector<HTMLMetaElement>('meta[name=theme-color]')!.content = colour('--sky') || colour('--page')
   if (!('toSorted' in []) || !('CompressionStream' in window) || !CSS.supports('color', 'color-mix(in srgb, red, red)')) page.dataset.old = ''

@@ -1,6 +1,6 @@
 // What Settings says before anyone opens a page of it, and the small sums behind its pages.
 import assert from 'node:assert/strict'
-import { readdirSync, readFileSync } from 'node:fs'
+import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { test } from 'node:test'
 import type { ErrorCode } from '../../src/core/api.ts'
@@ -9,8 +9,6 @@ import { posixZone } from '../../src/core/time.ts'
 import type { Kind, PhoneInList } from '../../src/core/types.ts'
 import { american, metric } from '../../src/core/units.ts'
 import { includes, inC, inF, inFeet, inMeters, clockOf, minutesOf, offsetFor, putBackAt, quietIn, swapped } from '../../src/screens/settings/sums.ts'
-import { looks, type Choices } from '../../src/ui/choices.ts'
-import { lookWords } from '../../src/words/looks.ts'
 import {
   besideSay, cant, cardsSay, contactsSay, daySay, familySay, lookSay, nightWhy, numberOf, offSay, quietSay, quietWhy, removedSay, seenSay, spelled, stillIn, together, trackSay,
   untilSay,
@@ -133,17 +131,11 @@ test('whatever Clover answers, there is a sentence for it', () => {
 
 // ---- Looks ----
 
-test('there is one list of looks, and both Settings and setup show all of it', () => {
-  assert.deepEqual(Object.keys(lookWords).sort(), [...looks].sort())
-  for (const look of looks) for (const night of ['amber', 'red'] as const) {
-    assert.match(lookSay({ look, night } as Choices), new RegExp(`^Design: ${lookWords[look].name}\\. Night\\smode: (warm amber|deep red)$`))
-  }
+test('there is one look, and neither Settings nor setup offers another one', () => {
+  for (const night of ['amber', 'red'] as const) assert.match(lookSay({ night }), /^Night\smode: (warm amber|deep red)$/)
   const screens = join(import.meta.dirname, '../../src/screens')
   const read = (...file: string[]) => readFileSync(join(screens, ...file), 'utf8')
-  assert.match(read('join', 'looks.tsx'), /\blooks\.map\(/)
-  const having = (part: RegExp) => (readdirSync(screens, { recursive: true }) as string[]).filter((file) => file.endsWith('.tsx') && part.test(read(file)))
-  assert.deepEqual(having(/<LookChooser/).sort(), ['join/me.tsx', 'settings/look.tsx'])
-  assert.deepEqual(having(/'(hills|bloom|blocks)',\s*'(hills|bloom|blocks)'/), []) // None is typed by hand.
+  for (const file of [['join', 'setup.tsx'], ['settings', 'look.tsx'], ['helper', 'letter.tsx']]) assert.doesNotMatch(read(...file), /LookChooser|PickLook|pickLook/, file.join('/'))
 })
 
 // ---- Sums ----

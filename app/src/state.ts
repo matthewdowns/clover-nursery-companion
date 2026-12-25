@@ -7,7 +7,7 @@ import { daysBetween, lineAt } from './day/line.ts'
 import { during, logOf, nothing } from './day/log.ts'
 import { isEvening, isNight, nextTurn } from './day/night.ts'
 import { endAll, still } from './look/canvas.ts'
-import { choices, looks, twelveHours, type LookName } from './ui/choices.ts'
+import { choices, twelveHours, type LookName } from './ui/choices.ts'
 import { place } from './ui/route.ts'
 import type { Local } from './words/time.ts'
 import { entryAt, feedSentence, feedToTell, lookingBack, room, sleepSentence, sleepToTell, waitingFor, who, whoTheyAre, type Here, type Say } from './words/today.ts'
@@ -220,7 +220,7 @@ export function setNight(on: boolean, ms = byTap) {
   keep('clover.night', byHand.value)
 }
 
-export const look = computed((): LookName => choices.value.look ?? looks[0])
+export const look = computed((): LookName => choices.value.look)
 
 // ---- Which part of the app this phone sees ----
 
@@ -251,7 +251,7 @@ export const stage = computed((): Stage => {
   if (you?.role === 'helper') return 'Helper'
   const known = !!child.value && !!personAt(me.value)
   if (emptied.value && !known) return 'OtherClover'
-  if (settingUp.value || !choices.value.look || (!known && caughtUp)) return 'Setup'
+  if (settingUp.value || (!known && caughtUp)) return 'Setup'
   return known ? 'home' : 'opening'
 })
 

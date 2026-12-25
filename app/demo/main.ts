@@ -6,7 +6,7 @@ import { pickLook } from '../src/ui/looks.ts'
 import { openDemo, type Demo } from './open.ts'
 
 export interface Phone extends Demo {
-  look: typeof pickLook // As in Settings, with the circle from the finger
+  look: typeof pickLook // There's one look now, so this changes nothing.
 }
 declare global {
   interface Window {

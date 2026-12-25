@@ -2,16 +2,15 @@
 import { useEffect, useState } from 'preact/hooks'
 import { onlyName, whose } from '../../children.ts'
 import { howToOf, type Entry } from '../../core/index.ts'
-import { children, clover, entries, family, flowers, items, local, look, may, me, nameOf, night, now, off } from '../../state.ts'
-import { choices, choose, looks, type Choices } from '../../ui/choices.ts'
+import { children, clover, entries, family, flowers, items, local, may, me, nameOf, night, now, off } from '../../state.ts'
+import { choices, choose, type Choices } from '../../ui/choices.ts'
 import { Icon } from '../../ui/icons.tsx'
 import { Choice, dial, Toggle } from '../../ui/kit.tsx'
-import { pickLook, turnNight } from '../../ui/looks.ts'
+import { turnNight } from '../../ui/looks.ts'
 import { open } from '../../ui/route.ts'
 import { callDoctor, callOutOfHours, signs } from '../../words/care.ts'
 import { tied } from '../../words/days.ts'
 import { about, callWords, doseWords, helper, inOwn, openUntil, otherName, parentName, phoneWords, saveWords, toldDoctor } from '../../words/helper.ts'
-import { lookWords } from '../../words/looks.ts'
 import { when } from '../../words/time.ts'
 import { sentencesOf } from '../days/find.ts'
 import { callable, contacts } from './calls.tsx'
@@ -116,8 +115,6 @@ const sizes: { value: Choices['text']; name: string }[] = [
 
 const Foot = () => (
   <section class="options">
-    <Choice title={helper.looks} options={looks.map((one) => ({ value: one, name: lookWords[one].name }))} value={look.value} onChange={(one) => pickLook(one)} />
-    <p class="until">{helper.looksWhy}</p>
     <Choice title={helper.text} options={sizes} value={choices.value.text} onChange={(text) => choose({ text })} />
     <Toggle name={helper.dark} note={helper.darkWhy} on={night.value} onChange={(on) => turnNight(on)} />
   </section>
