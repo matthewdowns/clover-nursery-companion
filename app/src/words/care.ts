@@ -5,7 +5,7 @@ import type { Notes } from '../screens/care/sums.ts'
 import { of, together } from './children.ts'
 import { lengthWords, lower, weight } from './entries.ts'
 import { more, openNames } from './more.ts'
-import { ageAt, clockTime, fullAge, fullDate, long, longDate, many, shortDate, spanWords, when, type Local } from './time.ts'
+import { ageAt, clockTime, fullAge, fullDate, long, many, shortDate, spanWords, when, type Local } from './time.ts'
 
 // ---- Calling somebody ----
 
@@ -51,13 +51,12 @@ export const nothingGiven = 'No medicine logged in the last 24 hours'
 export const nothingHere = 'No medicine logged on this phone in the last 24 hours'
 export const asking = 'Loading the last 24 hours…'
 export const unnamed = 'Medicine'
-export const logDose = 'Log a dose'
+export const logDose = 'Log dose', olderDoses = 'Earlier doses', details = 'Add details'
 export const another = 'Other medicine'
 export const whatItWas = 'Medicine name'
 export const howMuch = 'Dose and unit', muchHint = 'mL or mg' // Never an example: somebody could take it for the dose.
 export const reason = 'Reason'
 export const whoGave = 'Given by'
-export const moreAboutIt = (several: boolean) => (several ? 'Add reason and who gave it' : 'Add reason')
 export const saveDose = 'Save dose'
 export const changeDose = 'Edit medicine'
 export const changeReading = 'Edit temperature'
@@ -104,8 +103,7 @@ export const bornMark = 'Born'
 export const noneYet: Record<Measure, string> = { weight: 'No weight logged', length: 'No length logged', head: 'No head size logged' }
 export const newSizes = openNames.growth
 export const sizesOn = (at: number, local: Local) => `Weight and length on ${shortDate(at, local)}`
-export const showList = 'Show all measurements'
-export const hideList = 'Hide list'
+export const list = 'Measurements', showGraph = 'Show graph', hideGraph = 'Hide graph'
 // A percentile is always of one of them.
 export const percentile = (of: Measure) => `${sizeWords[of]} percentile from your doctor`, percentileHint = 'For example, 38th'
 export const weightFirst = 'Enter the weight first' // In the field as long as there's nothing it could be of
@@ -136,11 +134,9 @@ export function graphLabel(measure: Measure, points: readonly Point[], local: Lo
 
 // ---- For the doctor ----
 
-export const forDoctor = 'For the doctor'
-export const nextOn = (at: number, local: Local) => `Next visit: ${longDate(at, local)}`
+export const forDoctor = 'Doctor visit', inAll = 'Whole report', showAll = 'Show whole report', report = 'Report'
 export const bornOn = (at: number, local: Local) => `Born ${whole(fullDate(at, local))}`
 export const questions = 'Questions to ask'
-export const onceAsked = 'After you’ve asked the doctor a question, tap it to cross it out. It stays in the Journal\u00a0tab as “Asked the doctor”.'
 // Clover knows a question for the doctor, and a note. That it was asked stands in its own words.
 const wasAsked = 'Asked the doctor: '
 export const questionIn = (note: string) => (note.startsWith(wasAsked) ? note.slice(wasAsked.length) : note)
@@ -148,7 +144,10 @@ export const askedDoctor = (note: string) => wasAsked + questionIn(note)
 export const about = (names: string) => `About ${names}`
 export const asked = 'Asked. Tap again to put it back.'
 export const newQuestion = 'New question'
-export const addQuestion = 'Add question'
+export const addQuestion = 'Add question', saveQuestion = 'Save question', questionFirst = 'Type the question first', addDate = 'Add date'
+// "In the last 7 days: 9.1 feeds a day. 5.6 wet and 3.9 dirty diapers a day."
+export const inShort = (days: number, feeds: string, wet: string, dirty: string) =>
+  ({ title: days > 1 ? `Last ${days} days` : 'Last 24 hours', lines: [feeds && `${feeds} feeds a day`, wet && `${wet} wet ${dirty ? `and ${dirty} dirty ` : ''}diapers a day`].filter(Boolean) })
 export const average = 'Daily average' // And above each column, of which days
 export const lastDays = (days: number) => (days > 1 ? `Last ${days}\u00a0days` : 'Last 24\u00a0h')
 export const overDays = (days: number) => `${days}\u00a0logged`
@@ -243,7 +242,7 @@ export const checkFirst = (name: string) => `Check the numbers for ${name} first
 export const removeVisit = 'Delete visit'
 // It has the weight and length with it, in an entry of their own.
 export const visitOnly = 'Delete visit only', visitAndSizes = 'Delete visit and measurements'
-export const itsSizes = `The measurements stay in “${forDoctor}”, under “${growth}”`
+export const itsSizes = `The measurements stay in “${growth}”`
 export const whatTheySaid = 'Notes'
 export const nextVisit = 'Next visit'
 export const whoYouSaw = 'Doctor’s name'
@@ -268,6 +267,7 @@ export const temperatureFirst = 'Type the temperature first'
 export const sizeFirst = 'Type a weight, length or head size first'
 export const anyFirst = 'Type or choose something first'
 export const medicineFirst = 'Type the medicine name first'
+export const chooseFirst = 'Choose the medicine first'
 export const timeFirst = 'Choose the time first'
 export const noChanges = 'No changes'
 // "Save 9 lb 4 oz for Wren and 8 lb 14 oz for Lark"

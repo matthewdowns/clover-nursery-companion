@@ -7,6 +7,7 @@ import { Choice } from '../../ui/kit.tsx'
 import { packPhotos, takeIn } from '../../ui/photos.tsx'
 import { saveFile } from '../../ui/save.ts'
 import { Sheet } from '../../ui/sheet.tsx'
+import { photoWords } from '../../words/photos.ts'
 import { photo as say, together, tookIn } from '../../words/us.ts'
 import { others } from './who.ts'
 
@@ -42,6 +43,7 @@ export function HandOver() {
         <p class="gist">{say.onThis(mine.length)}{mine.length > 0 && <small>{say.how(to)}</small>}</p>
         {some && <Choice options={[{ value: 'fresh', name: say.fresh(fresh.length) }, { value: 'all', name: say.all(mine.length) }]} value={which} onChange={pick} />}
         {mine.length > 0 && <button class="wide chief" onClick={() => void make()}>{say.make}</button>}
+        {mine.length > 0 && <p class="aside">{photoWords.nowhere}</p>}
         <p class="aside" role="status">{said.made}</p>
       </section>
       <section>

@@ -1,24 +1,25 @@
-// One entry: what happened in large letters, and everything about it to touch and change. Each touch saves by itself.
+// One entry to put right: the form it was logged with, filled in. Nothing changes until Save.
 import { useEffect, useRef, useState } from 'preact/hooks'
-import { isFeed, type ApiError, type Entry, type Kind, type Outcome, type Receipt } from '../../core/index.ts'
-import { otherSide, sideOf } from '../../day/log.ts'
-import { clover, items, local, may, me, now } from '../../state.ts'
+import { several } from '../../children.ts'
+import { edited, isFeed, partsBetween, type ApiError, type Entry, type EntrySet, type Kind } from '../../core/index.ts'
+import { clover, items, local, may, now } from '../../state.ts'
 import { Icon } from '../../ui/icons.tsx'
 import { ItsChild } from '../../ui/its.tsx'
-import { rest as pause } from '../../ui/press.ts'
+import { Main, Row } from '../../ui/kit.tsx'
 import { sheetNamed } from '../../ui/rest.ts'
-import { open, shut, swap } from '../../ui/route.ts'
+import { open, shut } from '../../ui/route.ts'
 import { Sheet } from '../../ui/sheet.tsx'
-import { titleInside } from '../../words/entries.ts'
-import { endWords, foot, guessWords, headline, lost, plain, rest, times, type Part } from '../../words/entry.ts'
-import { amountAsk } from '../../words/feed.ts'
-import { clockTime } from '../../words/time.ts'
+import { editing, endWords, foot, guessWords, headline, lost, plain } from '../../words/entry.ts'
+import { more } from '../../words/more.ts'
 import { refused } from '../../words/trouble.ts'
+import { rewrite, takeAway } from '../care/acts.ts'
+import { stop } from '../today/acts.ts'
+import { endTimer } from '../today/row.tsx'
 import { Apart } from './apart.tsx'
-import { copied, Foot } from './foot.tsx'
-import { Details } from './parts.tsx'
-import { setOf, spanOf, tidy, type Span } from './spells.ts'
-import { Late, Timeline, When } from './times.tsx'
+import { Foot } from './foot.tsx'
+import { Extras, Main as Facts, said } from './parts.tsx'
+import { Sides } from './sides.tsx'
+import { Times, type Wrong } from './times.tsx'
 
 // The entry as it is now. One that was removed, or is older than what's loaded, comes from Clover itself.
 export function useEntry(id: string) {
@@ -39,129 +40,101 @@ export function useEntry(id: string) {
   return { seen, entry: seen?.entry ?? last.current ?? from.entry, why: from.why }
 }
 
-const tones: Partial<Record<Kind, string>> = { solids: 'fed', pump: 'fed', milk: 'fed', sleep: 'slept', diaper: 'changed', note: 'written' }
-const typed: Record<string, string> = { ml: 'amount', value: 'custom' } // The sheet with digits for a fact in the headline
-
-// A fact that can be typed is a button.
-export const Headline = ({ parts, type }: { parts: Part[]; type?: (of: string) => (() => void) | undefined }) => (
-  <>
-    {parts.map((one) => {
-      if (typeof one === 'string') return one
-      const onClick = type?.(one.of)
-      return onClick ? <button class="told" aria-label={amountAsk.change(one.words)} onClick={onClick}>{one.words}<Icon name="edit" /></button> : one.words
-    })}
-  </>
-)
-
 // These have a sheet of their own, by the first part of its name. One that was removed is shown here, with the way back.
 const own: Partial<Record<Kind, string>> = {
   medicine: 'medicine', temperature: 'temperature', growth: 'growth', visit: 'doctor', letter: 'letter', first: 'first', heart: 'heart', turn: 'turn', photo: 'photo',
 }
 
-export function EntrySheet({ id }: { id: string }) {
+// On a helper's page the box of the child says what it is now, so there it needs no message of its own.
+const put = (was: Entry, set: EntrySet) => rewrite(was, set, undefined, !!may.value)
+
+export function EntrySheet({ id: address }: { id: string }) {
+  const id = address.split('/')[0]!
   const known = useEntry(id)
   const Own = known.seen && sheetNamed(own[known.seen.entry.kind] ?? '')
-  return Own ? <Own id={id} /> : <General id={id} known={known} />
+  if (Own) return <Own id={id} />
+  const { seen, entry, why } = known
+  if (!entry) return <Sheet kind="logs" title={lost.title}>{why && <p class="aside">{why}</p>}</Sheet>
+  return seen ? <Form key={id} is={entry} /> : <Deleted is={entry} />
 }
 
-function General({ id, known: { seen, entry: is, why } }: { id: string; known: ReturnType<typeof useEntry> }) {
-  const turn = useRef(0)
-  const [draft, setDraft] = useState<Entry>()
+const itemOf = (one: Entry) => (one.kind === 'custom' ? items.value.find((item) => item.id === one.d.what) : undefined)
+
+// What was deleted, for as long as it can be brought back
+function Deleted({ is }: { is: Entry }) {
   const [wrong, setWrong] = useState('')
-  const [last, setLast] = useState<Receipt>() // The last change made here, to take back
-  const [told, tell] = useState('') // What the last change made of it, for a screen reader
-  const [first] = useState(copied.value?.id === id ? copied.value : undefined) // If this one is its copy
-  useEffect(() => { copied.value = undefined }, [])
-  const was = useRef<number>(undefined) // As the page found it
-  if (is) was.current ??= Math.max(1, is.rev)
-  if (!is) return <Sheet kind="entry" title={lost.title}>{why && <p class="aside">{why}</p>}</Sheet>
-
-  const time = now.value
-  const entry = draft ?? is // With what a finger moves at this moment
-  const span = spanOf(entry, time)
-  const item = is.kind === 'custom' ? items.value.find((one) => one.id === is.d.what) : undefined
-  const removed = !seen
-  const parts = headline(removed ? { ...entry, removed } : entry, time, local.value, item)
-
-  const act = async (work: Promise<Outcome>) => {
-    const mine = (turn.current += 1)
-    const done = await work
-    if (mine === turn.current) setDraft(undefined) // Or the next tap is on its way, and what it shows stays.
+  const putBack = async () => {
+    const done = await clover.putBack(is.id)
     setWrong(done.ok ? '' : refused(done))
-    if (done.ok) {
-      setLast(done.receipt)
-      tell(done.receipt.after.removed ? foot.removed : plain(headline(done.receipt.after, time, local.value, item)))
-    }
-    return done
   }
-  const undo = !seen?.held && last?.before && !last.before.removed && !last.after.removed
-    ? { does: last.before.running && !last.after.running ? foot.resume(is) : foot.undoChange, act: () => void act(clover.undo(last)).then(() => setLast(undefined)) }
-    : undefined
-  const edit = (set: Parameters<typeof clover.edit>[1], was?: Entry) => void act(clover.edit(id, set, was))
-  // What's below moves up, or the button becomes its opposite. A second quick tap would meet that.
-  const once = (e: Event, work: Promise<Outcome>) => {
-    pause(e.currentTarget as Element)
-    void act(work)
-  }
-  // A running one that was pulled back has stopped there.
-  const keep = (next: Span | undefined) => {
-    if (!next) return setDraft(undefined)
-    const good = tidy(next)
-    setDraft(shown(is, good))
-    void act(is.running && !good.running ? clover.stop(id, good.end) : clover.edit(id, setOf(good)))
-  }
-
-  const guess = guessWords(is, local.value)
-  const flows = is.kind === 'bottle' || is.kind === 'tube' // Its line is for how much, not for how long.
-  const side = is.kind === 'breast' && is.running ? sideOf(is) : undefined
-  const saved = seen?.save === 'saved' && (last || (is.rev > was.current! && is.editedBy === me.value)) // Also on a page above this one
   return (
     <Sheet
-      kind={`entry ${isFeed(is.kind) ? 'fed' : tones[is.kind] ?? ''} ${removed ? 'gone' : ''} ${plain(parts).length > 40 ? 'long' : ''}`}
-      title={<Headline parts={parts} type={(of) => (typed[of] && !removed ? () => open(`${typed[of]}/${id}`) : undefined)} />}
-      foot={(
-        <>
-          {wrong && <p class="wrong" role="alert"><Icon name="warning" size={22} />{wrong}</p>}
-          {removed ? (
-            <>
-              <p class="deleted">{foot.removed}</p>
-              <div class="both"><button class="wide" onClick={() => void act(clover.putBack(id))}>{foot.putBack}</button><button class="wide chief" onClick={shut}>{foot.done}</button></div>
-            </>
-          ) : <button class="wide chief call" onClick={shut}><span>{foot.done}{saved && <small>{foot.saved}</small>}</span></button>}
-        </>
-      )}
+      kind="logs gone" title={plain(headline({ ...is, removed: true }, now.value, local.value, itemOf(is)))}
+      foot={<>{wrong && <p class="amiss" role="alert">{wrong}</p>}<button class="wide chief" onClick={() => void putBack()}>{foot.putBack}</button></>}
     >
-      {seen?.held && <Apart seen={seen} />}
-      {first && !removed && (
-        <div class="sure" role="status">
-          <p>{foot.again(titleInside(is, item?.name), clockTime(is.at, local.value))}</p>
-          <button onClick={() => void act(clover.undo(first.receipt)).then((done) => done.ok && swap(`entry/${first.of}`))}>{foot.undo}</button>
-        </div>
-      )}
-      {!removed && guess && (
-        <div class="sure"><p>{guess.words}</p><button onClick={() => edit({ assumed: null })}><Icon name="check" size={20} width={2.4} />{guess.yes}</button></div>
-      )}
-      <div class="its" inert={removed}>
-        <ItsChild entry={is} />
-        <When entry={entry} edit={edit} />
-        {is.running && (
-          <div class="ends">
-            <button class="wide" onClick={(e) => once(e, clover.stop(id))}>{endWords(is, item?.name)}</button>
-            {side && <button class="wide" onClick={(e) => once(e, clover.switchSide(id, otherSide(side)))}>{rest.switch(otherSide(side))}</button>}
-          </div>
-        )}
-        {span && !flows && <div><h3>{times.drag}</h3><Timeline base={spanOf(is, time)!} span={span} entry={is} draft={(next) => setDraft(shown(is, next))} keep={keep} /></div>}
-        {is.running && <Late entry={is} edit={edit} stop={(e, end) => once(e, clover.stop(id, end))} />}
-        <Details entry={entry} edit={edit} draft={setDraft} />
-      </div>
-      <Foot entry={is} seen={seen} act={act} undo={undo} />
-      <p class="unseen" role="status">{told}</p>
+      <p class="deleted" role="status">{foot.removed}</p>
+      <Foot entry={is} seen={undefined} />
+      {!may.value && <p class="aside">{foot.kept}</p>}
     </Sheet>
   )
 }
 
-// The entry with what someone is moving at this moment
-function shown(is: Entry, { at, end, running, sides }: Span): Entry {
-  const { end: _, running: __, ...rest } = is
-  return { ...rest, at, ...(running ? { running } : { end }), d: { ...is.d, ...(sides.length ? { sides } : {}) } } as Entry
+function Form({ is }: { is: Entry }) {
+  const { id } = is
+  const seen = clover.entries.value.get(id)
+  const was = useRef(is).current // As the page found it. What the other parent changes meanwhile isn't written over.
+  const wish = useRef<EntrySet>({}) // Only what somebody touched here
+  const [, draw] = useState(0)
+  const [amiss, setAmiss] = useState<Wrong>()
+  const [wrong, setWrong] = useState('')
+  const busy = useRef(false)
+  const entry = edited(is, wish.current)
+  const item = itemOf(is)
+  const [adds, setAdds] = useState(() => said(is))
+  const edit = ({ d, ...set }: EntrySet) => {
+    wish.current = { ...wish.current, ...set, ...(d ? { d: { ...wish.current.d, ...d } } : {}) }
+    setWrong('')
+    draw((n) => n + 1)
+  }
+  const save = async () => {
+    if (busy.current) return
+    const set = wish.current
+    if (!partsBetween(was, edited(was, set)).length) return shut()
+    busy.current = true
+    const done = await put(was, set)
+    busy.current = false
+    if (done.ok) return shut()
+    setWrong(refused(done))
+  }
+  // Of what still runs, only the end is said here. What else was changed is kept first.
+  const end = async () => {
+    if (partsBetween(was, edited(was, wish.current)).length && !(await put(was, wish.current)).ok) return
+    shut()
+    if (isFeed(is.kind) || is.kind === 'sleep') void stop(is)
+    else setTimeout(() => void endTimer(is), 350) // What comes next is a sheet of its own.
+  }
+  const guess = guessWords(is, local.value)
+  return (
+    <Sheet
+      kind="logs" title={editing.title(is, item?.name)}
+      foot={<>{wrong && <p class="amiss" role="alert">{wrong}</p>}<Main lacks={amiss} onClick={save}>{editing.save}</Main></>}
+    >
+      {seen?.held && <Apart seen={seen} />}
+      {guess && <div class="sure"><p>{guess.words}</p><button onClick={() => void clover.edit(id, { assumed: null })}><Icon name="check" size={20} width={2.4} />{guess.yes}</button></div>}
+      {several.value && <ItsChild entry={is} />}
+      <Facts entry={entry} edit={edit} />
+      {entry.kind === 'breast' && <Sides entry={entry} edit={edit} />}
+      <Times entry={entry} edit={edit} amiss={setAmiss} />
+      {is.running && <button class="wide" onClick={() => void end()}>{endWords(is, item?.name)}</button>}
+      {is.kind !== 'note' && (
+        <div class="extras">
+          <button class="opener" aria-expanded={adds} onClick={() => setAdds(!adds)}><Icon name={adds ? 'minus' : 'plus'} size={20} />{editing.details}</button>
+          {adds && <>{entry.kind === 'breast' && <Sides entry={entry} edit={edit} minutes />}<Extras entry={entry} edit={edit} /></>}
+        </div>
+      )}
+      {is.kind === 'diaper' && <div class="rows"><Row icon="call" name={more.signs} onClick={() => open('signs')} /></div>}
+      <button class="quiet" onClick={() => { void takeAway(is); shut() }}>{foot.remove}</button>
+      <Foot entry={is} seen={seen} />
+    </Sheet>
+  )
 }

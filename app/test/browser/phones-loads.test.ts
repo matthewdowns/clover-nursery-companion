@@ -45,8 +45,8 @@ check('a parent’s phone has all of its pages after the first visit, away from 
   const [bottle] = await kept(api, 'bottle').catch(() => []) // The browser asks, and it's away.
   assert.equal(bottle, undefined)
   for (const [address, shows] of [
-    ['past', /Add past entry/], ['medicine', /No medicine logged/], ['temperature', /Temperature/], ['signs', /your emergency number/], ['hard', /helpline|call/i], ['doctor', /doctor/i], ['growth', /Growth/],
-    ['settings', /Settings/], ['wifi/button', /hold/i], ['data', /A backup is a file with all entries/], ['days', /December/], ['book', /Wren/],
+    ['past', /Add entry/], ['medicine', /No medicine logged/], ['temperature', /Temperature/], ['signs', /your emergency number/], ['hard', /helpline|call/i], ['doctor', /doctor/i], ['growth', /Growth/],
+    ['settings', /Settings/], ['wifi/button', /hold/i], ['data', /A backup is a file with all entries/], ['days', /December/], ['book', /Baby book/],
   ] as const) {
     await visit(robin, address)
     await sees(robin, shows)

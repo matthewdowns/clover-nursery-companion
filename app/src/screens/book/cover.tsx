@@ -5,11 +5,10 @@ import { grain, type Ctx } from '../../look/canvas.ts'
 import { allHere, wholly, type PlateDay } from '../../look/plate.ts'
 import { child, family, local, time } from '../../state.ts'
 import { choices } from '../../ui/choices.ts'
-import { open } from '../../ui/route.ts'
-import { addThings, book } from '../../words/book.ts'
+import { book } from '../../words/book.ts'
 import { fullDate } from '../../words/time.ts'
 import { dayOf } from '../days/model.ts'
-import { isNew, months } from './months.ts'
+import { months } from './months.ts'
 import { useStretches } from './read.ts'
 import type { Numbered } from './stretch.ts'
 
@@ -32,7 +31,7 @@ export function Cover({ day }: { day: PlateDay | undefined }) {
   const canvas = useRef<HTMLCanvasElement>(null)
   const { name = '' } = child.value ?? {}
   const { dedication } = family.value
-  const [latest, first] = [months.value[0], months.value.at(-1)]
+  const first = months.value.at(-1)
   useEffect(() => {
     const el = canvas.current!
     const sized = new ResizeObserver(() => {
@@ -54,21 +53,12 @@ export function Cover({ day }: { day: PlateDay | undefined }) {
     return () => sized.disconnect()
   }, [day, time.value, choices.value.night, name])
   const called = name || book.baby
-  const edit = () => open('cover')
   return (
-    <>
-      <div class="cover" style={{ '--long': longest(called) }}>
-        <canvas ref={canvas} aria-hidden="true" />
-        <h1><button onClick={edit}>{called}</button></h1>
-        {first && <p>{book.born(fullDate(dayOf(first.from).from + 43200, local.value))}</p>}
-        <p class="for">{dedication || book.dedicate}</p>
-      </div>
-      {day && <p class="oncover">{book.shows}</p>}
-      {isNew.value && <p class="oncover">{book.comes}</p>}
-      <div class="chips">
-        {latest && <button onClick={() => open(`month/${latest.n}`)}>{addThings(true)}</button>}
-        <button onClick={edit}>{first ? book.orPrint : book.editCover}</button>
-      </div>
-    </>
+    <div class="cover" style={{ '--long': longest(called) }}>
+      <canvas ref={canvas} aria-hidden="true" />
+      <h3>{called}</h3>
+      {first && <p>{book.born(fullDate(dayOf(first.from).from + 43200, local.value))}</p>}
+      <p class="for">{dedication}</p>
+    </div>
   )
 }

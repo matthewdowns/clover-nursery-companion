@@ -1,20 +1,23 @@
 // What the page with many days says
-import { addVolumes, civil, type Entry, type Kind, type RoomHistory } from '../core/index.ts'
-import type { Feed } from '../day/log.ts'
+import { civil, type Entry, type Kind, type RoomHistory } from '../core/index.ts'
 import type { Counted } from '../screens/care/sums.ts'
 import { milkADay, tenths } from './care.ts'
-import { together } from './children.ts'
 import { amount, contentsWords, details, diaperWords, feedWords, lower, minutesOf, title, whereWords } from './entries.ts'
-import { clockTime, hourSay, long, longDate, longWeekday, many, month, monthDay, shortDate, shortMonth, weekday, type Local } from './time.ts'
+import { clockTime, long, longDate, longWeekday, many, month, monthDay, shortDate, weekday, type Local } from './time.ts'
 
 export const pageName = 'Journal'
-export const [earlier, later, goToDay, search] = ['Earlier days', 'Later days', 'Go to a day', 'Search']
+export const [earlier, later, goToDay, search] = ['Previous month', 'Next month', 'Go to a day', 'Search']
 export const nothing = 'Nothing logged on this day'
 export const notHere = 'This day isn\u2019t available offline'
 export const fetching = 'Loading…'
 export const addTo = 'Add entry'
 export const noRoom = 'No room data'
 
+export const chooseDay = 'Choose a day'
+export const whatFlowers = 'Days with a flower have entries'
+export const moreAbout = (today: boolean) => (today ? 'More about today' : 'More about this day')
+export const showHours = 'Show hours'
+export const hoursTitle = 'Sleep as bars, feeds as drops, diapers as dots'
 // What the marks in a picture of days mean. Around a flower there's no room for the hours, so it says where noon is.
 export const marks: readonly (readonly [mark: 'slept' | 'fed' | 'noon', words: string])[] = [['fed', 'Feed'], ['slept', 'Sleep'], ['noon', 'Noon at the top']]
 
@@ -26,45 +29,18 @@ export function weekStart(language: string): number {
 
 const yearIn = (utc: number, { zone }: Local) => civil(utc, zone).year
 const otherYear = (utc: number, now: number, local: Local) => yearIn(utc, local) !== yearIn(now, local)
-// "December", or "December 2025" once that isn't this year. On top of the page it's "Dec 2025".
-export const monthName = (utc: number, now: number, local: Local, name = month) => (otherYear(utc, now, local) ? `${name(utc, local)} ${yearIn(utc, local)}` : month(utc, local))
-export const topName = (utc: number, now: number, local: Local) => monthName(utc, now, local, shortMonth)
+// "December", or "December 2025" once that isn't this year
+export const monthName = (utc: number, now: number, local: Local) => (otherYear(utc, now, local) ? monthTitle(utc, local) : month(utc, local))
+export const monthTitle = (utc: number, local: Local) => `${month(utc, local)} ${yearIn(utc, local)}`
 
 export const dateName = (utc: number, now: number, local: Local) => shortDate(utc, local, otherYear(utc, now, local))
 
 const dateIn = (utc: number, { zone }: Local) => civil(utc, zone).day
-// A day ends in the morning, not at midnight: "Dec 21, 6 am to Dec 22, 6 am". One that ends at midnight needs only its date.
-export type From = { from: number; to: number }
-const minuteAt = (utc: number, { zone }: Local) => {
-  const { hour, minute } = civil(utc, zone)
-  return hour * 60 + minute
-}
-const hourAt = (utc: number, local: Local) => hourSay(minuteAt(utc, local), local)
-export const hoursOf = ({ from, to }: From, local: Local) => `${hourAt(from, local)} to ${hourAt(to, local)}`
-// After midnight the calendar is a day ahead until the family's day begins. Then no day is called today or yesterday, because
-// single entries go by the calendar: the day that's still on says since when it runs, and the others have their own names.
-export const isAhead = (from: number, now: number, local: Local) => minuteAt(now, local) < minuteAt(from, local)
 // `ago` counts days.
-export function dayName(from: number, ago: number, ahead: boolean, local: Local): string {
-  if (ahead) return ago ? longWeekday(from, local) : `Since ${longWeekday(from, local)} ${hourAt(from, local)}`
-  return ago ? ago === 1 ? 'Yesterday' : longWeekday(from, local) : 'Today'
-}
-export function dateLine({ from, to }: From, ago: number, ahead: boolean, now: number, local: Local): string {
-  const [date, next] = [from, to].map((utc) => dateName(utc, now, local).replace(' ', '\u00a0'))
-  if (!minuteAt(from, local)) return date!
-  if (ago) return `${date}, ${hourAt(from, local)} to ${next}, ${hourAt(to, local)}`
-  return ahead ? date! : `${date}, since ${hourAt(from, local)}`
-}
-// The list begins with the end of the night, which has the next day's date.
-export const isAfterMidnight = (utc: number, { from }: From, local: Local) => dateIn(utc, local) !== dateIn(from, local)
-export const halfName = (after: boolean, { from, to }: From, local: Local) =>
-  `${longWeekday(after ? to : from, local)}, ${shortDate(after ? to : from, local)}, ${after ? `midnight to ${hourAt(to, local)}` : `${hourAt(from, local)} to midnight`}`
-// In the morning, last night's entries are on the page of the day before.
-export const nightBefore = ({ from }: From, ahead: boolean, local: Local) =>
-  `Show ${ahead ? `the night before, until ${longWeekday(from, local)}` : 'last night, until'} ${hourAt(from, local)}`
-export const stripName = (utc: number, local: Local): [date: string, weekday: string] => [String(dateIn(utc, local)), weekday(utc, local)]
-// Where a month begins, its name stands with the 1.
-export const gardenName = (utc: number, local: Local) => (dateIn(utc, local) === 1 ? shortDate(utc, local) : String(dateIn(utc, local)))
+export const dayName = (from: number, ago: number, local: Local): string => (ago ? ago === 1 ? 'Yesterday' : longWeekday(from, local) : 'Today')
+export const dayLine = (from: number, now: number, local: Local) => `${monthDay(from, local)}${otherYear(from, now, local) ? `, ${yearIn(from, local)}` : ''}`
+export const wasOld = (name: string, age: string, today: boolean) => `${name || 'The baby'} ${today ? 'is' : 'was'} ${age}${/\b(week|day|month|year)s?\b/.test(age) ? ' old' : ''}`
+export const gardenName = (utc: number, local: Local) => String(dateIn(utc, local))
 export const weekdayLetters = (week: number[], local: Local) => week.map((utc) => weekday(utc, local).charAt(0))
 
 // Where a line breaks, a number stays with its unit, and a length of time or a weight in one piece.
@@ -74,24 +50,18 @@ export const tied = (words: string) => words.replace(/([\d¼½¾]|\ba) (?=\S)/g,
 export interface Share { of: 'bottle' | 'tube' | 'breast'; count: number; much: number | undefined }
 export interface Sums { feeds: number; shares: readonly Share[]; diapers: number; slept: number; longest: number }
 const wayNames = { bottle: 'bottle', tube: 'tube feed', breast: 'breastfeed' }
-// "9 feeds: 17¾ oz in 5 bottles and 58 min in 4 breastfeeds". With only one way, "9 bottles, 27 oz" says it all.
-function fedWords(feeds: number, shares: readonly Share[], local: Local): string {
-  const all = shares.map(({ of, count, much }) => [much ? tied(of === 'breast' ? long(much) : amount(much, local)) : '', tied(many(count, wayNames[of]))] as const)
-  if (shares.length === 1 && shares[0]!.count === feeds) return all[0]!.toReversed().filter(Boolean).join(', ')
-  return feeds ? `${many(feeds, 'feed')}${all.length ? `: ${together(all.map((one) => one.filter(Boolean).join(' in ')))}` : ''}` : ''
+// The three numbers of a day, each with its units
+export type Figure = readonly [name: string, pieces: readonly (readonly [number: string, unit: string])[]]
+export const figure = { feeds: 'Feeds', diapers: 'Diapers', sleep: 'Sleep' }
+// What stands behind them, each a line of its own: "17¾ oz in 5 bottles", "58 min in 4 breastfeeds"
+export function totals({ shares, slept, longest }: Sums, local: Local): string[] {
+  const fed = shares.map(({ of, count, much }) => [much ? tied(of === 'breast' ? long(much) : amount(much, local)) : '', tied(many(count, wayNames[of]))].filter(Boolean).join(' in '))
+  return [...fed, ...(slept > longest ? [`Longest sleep ${tied(long(longest))}`] : [])]
 }
-// Each sum names its mark in the strip below.
-export type Sum = readonly [words: string, mark: 'fed' | 'changed' | 'slept']
-export function totals({ feeds, shares, diapers, slept, longest }: Sums, local: Local): Sum[] {
-  const all: Sum[] = [[fedWords(feeds, shares, local), 'fed'], [diapers ? many(diapers, 'diaper') : '', 'changed'], [slept ? `Slept ${tied(long(slept))}${slept > longest ? ` in\u00a0total, longest sleep\u00a0${tied(long(longest))}` : ''}` : '', 'slept']]
-  return all.filter(([words]) => words)
-}
+export const briefly = ({ feeds, diapers, slept }: Sums) => [feeds ? many(feeds, 'feed') : '', diapers ? many(diapers, 'diaper') : '', slept ? `slept ${long(slept)}` : ''].filter(Boolean)
 // `count` is for a day without any of these.
-export const dayLabel = (from: number, ago: number, all: string[], count: number, ahead: boolean, local: Local) =>
-  [!ago || (ago === 1 && !ahead) ? `${dayName(from, ago, ahead, local)}, ${monthDay(from, local)}` : longDate(from, local), ...(all.length ? all : [count === 1 ? '1 entry' : count ? `${count} entries` : 'nothing logged'])].join(', ')
-
-// The page for the doctor has them all.
-export const toAverages = 'Show daily averages'
+export const dayLabel = (from: number, ago: number, all: string[], count: number, local: Local) =>
+  [ago < 2 ? `${dayName(from, ago, local)}, ${monthDay(from, local)}` : longDate(from, local), ...(all.length ? all : [count === 1 ? '1 entry' : count ? `${count} entries` : 'nothing logged'])].join(', ')
 
 export const oneFeed = 'Feeds less than 30\u00a0min apart count as one'
 export const lately = (minutes: number) => `Fed about every ${tied(long(minutes))} in the last 24\u00a0hours`
@@ -123,19 +93,6 @@ export function inList(one: Entry, now: number, local: Local, item: { name?: str
     case 'first': return [title(one), '']
     default: return [title(one, item.name), one.running ? `${long(minutesOf(one, now))} so far` : more]
   }
-}
-// A feed that began within half an hour of the end of the one before. `all` are those that count as one, the oldest first.
-// Of two bottles, both were given, so it says how much that was together.
-export function countedWith(one: Feed, all: readonly Feed[], local: Local): string {
-  const time = (of: Entry) => tied(clockTime(of.at, local))
-  const first = all[0]!
-  const sum = (some: readonly Feed[]) => {
-    const ml = some.map((of) => (of.kind === 'breast' ? undefined : of.d.ml))
-    return ml.length < 2 || ml.includes(undefined) ? '' : `, ${tied(amount(ml.reduce((a, b) => addVolumes(a!, b!, local.units)), local))} together`
-  }
-  const same = all.filter((of) => of.kind === one.kind && time(of) === time(one))
-  if (one.kind !== 'breast' && same.length > 1) return `${many(same.length, wayNames[one.kind])} at ${time(one)}${sum(same)}`
-  return `counted as one feed with the ${time(first)} ${wayNames[first.kind]}${first.kind === 'breast' ? '' : sum(all.filter((of) => of.kind !== 'breast'))}`
 }
 export const byWhom = (name: string, you: boolean) => (you ? 'by you' : name && `by ${name}`)
 // What the parents sent each other. `by` is empty for one's own, and `to` is whoever else there is.
@@ -169,12 +126,12 @@ export const findHint = 'Notes, letters, milestones'
 export const findEmpty = 'No notes, letters or milestones yet'
 export const findNothing = (chip = '') => (chip ? `No results in “${chip}”` : 'No results')
 export const findAll = 'Search everything'
-export const findElsewhere = 'The search finds notes, milestones, letters, photos, hearts, handoffs, visits, foods, medicine, temperatures and weights. To see feeds, diapers and sleep, close the search and tap a day.'
+export const findElsewhere = 'The search finds notes, milestones, letters, photos, hearts, handoffs, visits, foods, medicine, temperatures and weights. To see feeds, diapers and sleep, close the search and choose a day.'
 export const found = (count: number): string => (!count ? findNothing() : count > 50 ? 'More than 50 results' : many(count, 'result')) // Only for screen readers. More may come as someone scrolls.
 export const findOffline = 'The Clover box is offline. Some entries may be missing.'
 export const kindChips: Partial<Record<Kind, string>> = {
   note: 'Notes', first: 'Milestones', letter: 'Letters', photo: 'Photos', medicine: 'Medicine', visit: 'Doctor’s visits', solids: 'Foods', temperature: 'Temperature', growth: 'Weight and length', bath: 'Baths', tummy: 'Tummy time', heart: 'Hearts', turn: 'Handoffs',
 }
 export const letterTo = (to = '') => (to ? `Letter to ${to}` : 'Letter')
-export const diaryDate = stripName
+export const [show, everything] = ['Show', 'Everything']
 export const moreLike = (count: number) => `Show ${count} earlier entries like this`

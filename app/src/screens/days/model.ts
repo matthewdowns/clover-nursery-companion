@@ -1,4 +1,4 @@
-// The days on the page, and what was logged on each. A day starts when the family's day does.
+// The days on the page, and what was logged on each. A day goes from midnight to midnight.
 import { batch, computed, effect, signal, untracked } from '@preact/signals'
 import { several } from '../../children.ts'
 import { dayAt, dayNamed, type Day } from '../../core/index.ts'
@@ -7,18 +7,17 @@ import { isDaily, logOf, type Log } from '../../day/log.ts'
 import { clamp } from '../../look/day.ts'
 import { answering, child, clover, entries, local, now } from '../../state.ts'
 import { go, place } from '../../ui/route.ts'
-import { isAhead, weekStart } from '../../words/days.ts'
-import { dateOf, daysIn, hourOn, numberOf, rowOf } from './calendar.ts'
+import { weekStart } from '../../words/days.ts'
+import { dateOf, daysIn, firstOf, hourOn, monthOf, numberOf } from './calendar.ts'
 
 const DAY = 86400
 
-export const dayNumber = (utc: number) => numberOf(dayAt(utc, clover.zone.value, clover.dayStart.value).date)
-export const dayOf = (n: number): Day => dayNamed(dateOf(n), clover.zone.value, clover.dayStart.value)
+export const dayNumber = (utc: number) => numberOf(dayAt(utc, clover.zone.value, 0).date)
+export const dayOf = (n: number): Day => dayNamed(dateOf(n), clover.zone.value, 0)
 
 // ---- The one that's picked ----
 
 export const today = computed(() => dayNumber(now.value))
-export const ahead = computed(() => isAhead(dayOf(today.value).from, now.value, local.value))
 const mine = computed(() => entries.value.filter((one) => isDaily(one, child.value?.number ?? 1))) // Newest first
 
 export const picked = computed(() => {
@@ -43,18 +42,22 @@ export function pick(n: number) {
   go('days', n < today.value ? dateOf(Math.max(first.value, n)) : undefined)
 }
 
-// ---- Pages of days ----
+// ---- Months of days ----
 
-export const room = signal(5) // How many weeks there's room for
+export const aim = signal(0) // The day whose month is in view, while somebody chooses one
 const start = computed(() => weekStart(local.value.language))
-const back = (n: number) => rowOf(today.value, start.value) - rowOf(n, start.value) // How many weeks
-export const rows = computed(() => Math.min(room.value, back(first.value) + 1)) // The picture grows with the log.
-export const pageOf = (n: number) => Math.floor(back(n) / rows.value)
+export const rows = 6 // As many weeks as a month can touch
+export const pageOf = (n: number) => monthOf(today.value) - monthOf(n) // How many months ago
 export const pages = computed(() => pageOf(first.value) + 1)
-export const onPage = computed(() => rows.value * 7) // How many days
-export const daysOn = (page: number) => daysIn(rowOf(today.value, start.value) - page * rows.value, rows.value, start.value)
+export const daysOn = (page: number) => daysIn(monthOf(today.value) - page, rows, start.value)
+export const isOn = (n: number, page: number) => pageOf(n) === page
 
-export const turn = (by: number) => pick(clamp(picked.value - by * onPage.value, first.value, today.value))
+// The same date in another month, or its last day
+export function turn(by: number) {
+  const [, , date] = dateOf(aim.value).split('-').map(Number)
+  const from = firstOf(monthOf(aim.value) - by)
+  aim.value = clamp(Math.min(from + date! - 1, firstOf(monthOf(from) + 1) - 1), first.value, today.value)
+}
 
 // ---- What was logged ----
 
@@ -79,7 +82,7 @@ const between = (from: number, to: number) => logOf(mine.value.slice(since(to), 
 
 // Everything worked out is kept until something changes in the log.
 const kept = computed(() => {
-  void [mine.value, clover.zone.value, clover.dayStart.value]
+  void [mine.value, clover.zone.value]
   return new Map<number, DayLog>()
 })
 
@@ -130,6 +133,6 @@ async function load(from: number) {
 // The page before this one comes too, so that it's there when someone turns to it.
 export const followDays = () => effect(() => {
   void [clover.whole.value, answering.value, hereFrom(), older.value, child.value?.number]
-  const from = dayOf(daysOn(pageOf(picked.value) + 1)[0]!).from
+  const from = dayOf(Math.min(daysOn(pageOf(Math.min(aim.value || picked.value, picked.value)) + 1)[0]!, picked.value - 7)).from
   untracked(() => void load(from))
 })

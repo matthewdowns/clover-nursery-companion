@@ -6,10 +6,16 @@ import { hourSay } from '../../words/time.ts'
 export const numberOf = (date: string) => Date.parse(date) / 864e5
 export const dateOf = (n: number) => new Date(n * 864e5).toISOString().slice(0, 10)
 
-// Days stand in rows of a week, which starts on the day `start`: 0 is Sunday.
-const ahead = (start: number) => 4 - start // Day 0 was a Thursday.
-export const rowOf = (n: number, start: number) => Math.floor((n + ahead(start)) / 7)
-export const daysIn = (last: number, count: number, start: number) => Array.from({ length: count * 7 }, (_, i) => (last - count + 1) * 7 - ahead(start) + i)
+// Months by their number, counted from January 1970, and the first day of one
+export const monthOf = (n: number) => { const date = new Date(n * 864e5); return (date.getUTCFullYear() - 1970) * 12 + date.getUTCMonth() }
+export const firstOf = (month: number) => Date.UTC(1970, month, 1) / 864e5
+
+// A month in rows of a week, which starts on the day `start`: 0 is Sunday. It begins with what's left of the month before.
+export function daysIn(month: number, rows: number, start: number): number[] {
+  const first = firstOf(month)
+  const before = (first + 4 - start) % 7 // Day 0 was a Thursday.
+  return Array.from({ length: rows * 7 }, (_, i) => first - ((before + 7) % 7) + i)
+}
 
 // A day is drawn as 24 hours, however many it has.
 export const hourOn = (day: Day, utc: number) => ((utc - day.from) / (day.to - day.from)) * 24

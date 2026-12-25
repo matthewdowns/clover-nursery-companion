@@ -4,18 +4,21 @@ import { childrenOf, type Entry } from '../../core/index.ts'
 import { nameWith, several } from '../../children.ts'
 import { child, childIn, clover, entries, family, local, now } from '../../state.ts'
 import { ItsChild } from '../../ui/its.tsx'
-import { Choice, Field, Row } from '../../ui/kit.tsx'
+import { Icon } from '../../ui/icons.tsx'
+import { Choice, Field, Group, Row } from '../../ui/kit.tsx'
 import { open, shut } from '../../ui/route.ts'
 import { Sheet } from '../../ui/sheet.tsx'
 import { InView } from '../../ui/whose.tsx'
 import * as words from '../../words/care.ts'
 import { forOne } from '../../words/children.ts'
+import { lower } from '../../words/entries.ts'
+import { recent } from '../../words/log.ts'
 import { earlyWeight } from '../../words/health.ts'
 import { ageAt } from '../../words/time.ts'
 import { other } from '../today/acts.ts'
 import { rewrite, takeAway } from './acts.ts'
 import { SaveEach, useEach } from './each.tsx'
-import { Graph, GraphKey } from './graph.tsx'
+import { Graph } from './graph.tsx'
 import { percentileOf, pointsOf, type Measure } from './points.ts'
 import { nothing, OnDay, readSizes, Sizes, typedOf, type Typed } from './sizes.tsx'
 import { From } from './told.tsx'
@@ -31,39 +34,51 @@ export function Growth({ id }: { id: string }) {
 function Shown() {
   const [measure, setMeasure] = useState<Measure>('weight')
   const [chosen, setChosen] = useState<string>()
-  const [listed, setListed] = useState(false)
-  const points = pointsOf(entries.value, measure, child.value?.number)
-  const one = points.find(({ id }) => id === chosen) ?? points.at(-1)
+  const [graph, setGraph] = useState(false)
+  const number = child.value?.number
+  const latest = all.map((of) => ({ of, one: pointsOf(entries.value, of, number).at(-1) }))
+  const listed = entries.value.filter((one): one is Entry<'growth'> => one.kind === 'growth' && childrenOf(one).includes(number ?? 1) && !!words.sizesLine(one.d, local.value)).sort((a, b) => b.at - a.at)
   const { born } = child.value ?? {}
   const young = !!born && ageAt(born, now.value, local.value).days < 14
   // In the first days a line would only show what every baby does, so it waits.
-  const drawn = points.length >= (young ? 3 : 2)
-  const early = young && measure === 'weight' ? earlyWeight(family.value.country) : undefined
+  const least = young ? 3 : 2
+  const drawn = all.filter((of) => pointsOf(entries.value, of, number).length >= least)
+  const shown = drawn.includes(measure) ? measure : drawn[0]
+  const points = shown ? pointsOf(entries.value, shown, number) : []
+  const one = points.find(({ id }) => id === chosen) ?? points.at(-1)
+  const early = young && latest[0]!.one ? earlyWeight(family.value.country) : undefined
 
   return (
-    <Sheet title={words.growth} kind="care growth" foot={<button class="wide chief" onClick={() => { setChosen(undefined); open('growth/new') }}>{words.newSizes}</button>}>
+    <Sheet page title={words.growth} kind="care growth">
       <InView />
-      <Choice<Measure> value={measure} options={all.map((value) => ({ value, name: words.sizeWords[value] }))} onChange={(next) => { setMeasure(next); setChosen(undefined) }} />
-      {one ? (
-        <div class="size" aria-live="polite">
-          <p class="big">{words.sizeOf(one.value, measure, local.value).split(' ').map((piece, i) => (i % 2 ? <small key={i}>{piece} </small> : <b key={i}>{piece}</b>))}</p>
-          <p>{words.pointWords(one, child.value, now.value, local.value)}</p>
-          {one.percentile && <p>{words.percentileSaid(one.percentile)}</p>}
-        </div>
-      ) : <p class="nothing">{words.noneYet[measure]}</p>}
-      {drawn && <div key={measure}><Graph points={points} measure={measure} chosen={one?.id} onChoose={setChosen} /><GraphKey points={points} measure={measure} /></div>}
-      {early && points.length > 0 && <div class="early"><p>{early.lead}</p>{early.lines.map((line) => <p key={line}>{line}</p>)}<From from={early.from} /></div>}
-      {drawn && <button class="quiet" aria-expanded={listed} onClick={() => setListed(!listed)}>{listed ? words.hideList : words.showList}</button>}
-      {(listed || (!drawn && points.length > 0)) && (
-        <div class="rows">
-          {points.toReversed().map((each) => (
+      <div class="card latest">
+        {latest.map(({ of, one }) => (
+          <div key={of}><span>{words.sizeWords[of]}</span><b>{one ? words.sizeOf(one.value, of, local.value) : '–'}</b><small>{one ? words.dateNear(one.at, now.value, local.value) : words.noneSince}</small></div>
+        ))}
+      </div>
+      {early && <div class="card early"><p>{early.lead}</p>{early.lines.map((line) => <p key={line}>{line}</p>)}<From from={early.from} /></div>}
+      <button class="wide chief" onClick={() => open('growth/new')}>{words.newSizes}</button>
+      {listed.length > 0 && (
+        <Group title={words.list}>
+          {listed.map((each) => (
             <Row
-              key={each.id} name={words.sizeOf(each.value, measure, local.value)} value={words.dateNear(each.at, now.value, local.value)}
-              note={[each.where && (each.home ? words.atHome : words.atVisit), each.percentile && words.percentileSaid(each.percentile)].filter(Boolean).join('. ')}
-              onClick={() => open(`growth/${each.id}`)}
+              key={each.id} name={words.sizesLine(each.d, local.value)} act={recent.edit} onClick={() => open(`growth/${each.id}`)}
+              note={[words.dateNear(each.at, now.value, local.value), each.d.where && lower(each.d.where === 'home' ? words.atHome : words.atVisit)].filter(Boolean).join(', ')}
             />
           ))}
-        </div>
+        </Group>
+      )}
+      {shown && one && (
+        <>
+          <div class="rows"><button class="row" aria-expanded={graph} onClick={() => setGraph(!graph)}><span class="name">{graph ? words.hideGraph : words.showGraph}</span><Icon name={graph ? 'minus' : 'plus'} size={20} /></button></div>
+          {graph && (
+            <div class="card grown">
+              {drawn.length > 1 && <Choice<Measure> value={shown} options={drawn.map((value) => ({ value, name: words.sizeWords[value] }))} onChange={(next) => { setMeasure(next); setChosen(undefined) }} />}
+              <p aria-live="polite"><b>{words.sizeOf(one.value, shown, local.value)}</b> {words.pointWords(one, child.value, now.value, local.value)}</p>
+              <Graph key={shown} plain points={points} measure={shown} chosen={one.id} onChoose={setChosen} />
+            </div>
+          )}
+        </>
       )}
     </Sheet>
   )
@@ -81,6 +96,7 @@ function Form({ old }: { old?: Entry<'growth'> }) {
   const [first] = useState<Draft>(() => ({ typed: old ? typedOf(old.d, units) : nothing, percentile: old?.d.percentile ?? '', at: old?.at, where: old?.d.where }))
   const { number, mine, set, all } = useEach(first, (was) => ({ ...was, typed: nothing, percentile: '' }), !!old)
   const { typed, percentile, at, where } = mine
+  const [adds, setAdds] = useState(!!old && !!(old.d.where || old.d.percentile))
   const put = (some: Partial<Draft>) => set((was) => ({ ...was, ...some }))
   const read = readSizes(typed, units)
   const drafts = all.map(([number, one]) => ({ number, ...one, d: readSizes(one.typed, units) }))
@@ -115,16 +131,23 @@ function Form({ old }: { old?: Entry<'growth'> }) {
 
   return (
     <Sheet
-      title={old ? words.sizesOn(old.at, local.value) : forOne(words.sizes, name)} kind="care growth"
+      title={old ? words.sizesOn(old.at, local.value) : forOne(words.sizes, name)} kind="logs care growth"
       foot={<SaveEach all={drafts.map(({ number, d }) => ({ number, words: d && words.sizesLine(d, local.value) }))} name={name} first={words.sizeFirst} onSave={save} />}
     >
       {old ? <ItsChild entry={old} /> : <InView />}
       <Sizes key={number} typed={typed} onType={(typed) => put({ typed })} last={last} />
-      <Choice title={words.whereWas} value={where} options={[{ value: 'visit', name: words.atVisit }, { value: 'home', name: words.atHome }]} onChange={(where) => put({ where })} none={() => put({ where: undefined })} />
       <OnDay key={`day ${number}`} at={at} onChange={(at) => put({ at })} birth={!hasBirth} />
-      {((where === 'visit' && read && Object.keys(read).length > 0) || percentile) && (
-        <Field key={`percentile ${number}`} name={words.percentile(percentileOf(read ?? {}))} value={percentile} hint={words.percentileHint} most={80} onType={(percentile) => put({ percentile })} />
-      )}
+      <div class="extras">
+        <button class="opener" aria-expanded={adds} onClick={() => setAdds(!adds)}><Icon name={adds ? 'minus' : 'plus'} size={20} />{words.details}</button>
+        {adds && (
+          <div class="its">
+            <Choice title={words.whereWas} value={where} options={[{ value: 'visit', name: words.atVisit }, { value: 'home', name: words.atHome }]} onChange={(where) => put({ where })} none={() => put({ where: undefined })} />
+            {((where === 'visit' && read && Object.keys(read).length > 0) || percentile) && (
+              <Field key={`percentile ${number}`} name={words.percentile(percentileOf(read ?? {}))} value={percentile} hint={words.percentileHint} most={80} onType={(percentile) => put({ percentile })} />
+            )}
+          </div>
+        )}
+      </div>
       {old && <button class="quiet" onClick={() => { void takeAway(old); shut() }}>{words.remove}</button>}
     </Sheet>
   )

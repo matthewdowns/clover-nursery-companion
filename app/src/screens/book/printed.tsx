@@ -7,7 +7,8 @@ import type { PlateDay } from '../../look/plate.ts'
 import { child, clover, entries, family, local, nameOf } from '../../state.ts'
 import { Photo } from '../../ui/photos.tsx'
 import { Sheet } from '../../ui/sheet.tsx'
-import { Main } from '../../ui/kit.tsx'
+import { Main, Row } from '../../ui/kit.tsx'
+import { open } from '../../ui/route.ts'
 import * as words from '../../words/book.ts'
 import { book } from '../../words/book.ts'
 import { sizesLine } from '../../words/care.ts'
@@ -22,8 +23,8 @@ import { isEmpty, type Inside, type Month } from './pages.ts'
 import { paperFor } from './paper.ts'
 import { addressOf, OnPaper, picture } from './poster.tsx'
 import { read } from './read.ts'
-import { Verse } from './spread.tsx'
-import { middle, platedOf, showing } from './shown.ts'
+import { Verse } from './cards.tsx'
+import { middle, platedOf, showing, useShown } from './shown.ts'
 import type { Stretch } from './stretch.ts'
 
 const { standalone } = navigator as { standalone?: boolean }
@@ -150,7 +151,7 @@ function Pages({ pictures }: { pictures: Pictures }) {
   const { high } = paperFor(family.value.country)
   const across = Math.round((328 * 182 * 3) / (high - 58)) // So that three of them fill a page
   const rows = (room: number) => Math.round((high - room) / 10)
-  const time = bornAt === null ? '' : clockTime(dayOf(oldest.from).from - clover.dayStart.value * 60 + bornAt * 60, local.value)
+  const time = bornAt === null ? '' : clockTime(dayOf(oldest.from).from + bornAt * 60, local.value)
   return (
     <>
       <section class="front" style={{ '--long': longest(name || book.baby) }}>
@@ -179,12 +180,14 @@ export function PrintedSheet() {
   const { made, ready } = usePictures()
   const there = usePhotosIn(ready)
   const sheets: ComponentChildren[] = [...made].flatMap(([what, { url }]) => (url && !/-|front/.test(what) ? [<img key={what} src={url} alt="" />] : []))
+  const year = useShown('year')
   const all = months.value.length + (firstYear.value.to <= dayNumber(clover.now()) ? 1 : 0)
   return (
     <Sheet title={book.printed} foot={<Main lacks={!there && words.drawing(Math.min(all, sheets.length + 1), all)} onClick={() => window.print()}>{book.printAll}</Main>}>
       <div class="proofs">{sheets}</div>
       {[...made.values()].some((one) => one.stretch?.all === false) && <p class="note">{book.away}</p>}
       <p class="note">{book.printedAbout(paperFor(family.value.country).name)}{standalone && ` ${book.noPrinter}`}</p>
+      {!!year?.plated?.days.length && <div class="rows"><Row name={words.drawingOf(book.theYear)} note={book.yearNote} onClick={() => open('poster/year')} /></div>}
       {ready && <OnPaper kind="bound"><Pages pictures={made} /></OnPaper>}
     </Sheet>
   )

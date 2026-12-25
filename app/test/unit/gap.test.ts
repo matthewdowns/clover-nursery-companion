@@ -11,7 +11,7 @@ Object.assign(globalThis, {
   window: { addEventListener: nothing, matchMedia: () => ({ matches: false, addEventListener: nothing }) },
 })
 const { begin } = await import('../../src/state.ts')
-const { first, followDays, isHere, picked, today, turn } = await import('../../src/screens/days/model.ts')
+const { aim, first, followDays, isHere, pick, picked, today, turn } = await import('../../src/screens/days/model.ts')
 
 check('the days turn back past every gap, to the first thing that was written down', async ({ clover, phone, open }) => {
   const [who, db, day] = [phone(1), new MemoryDb(), 86400]
@@ -30,13 +30,15 @@ check('the days turn back past every gap, to the first thing that was written do
   await until(() => today.value - first.value >= 95, 'the log reaches past the first gap') // Its weeks are whole, so it may be more.
   const goBack = async () => {
     while (picked.value > first.value) {
+      aim.value = picked.value
       turn(1)
+      pick(aim.value)
       await until(() => isHere(picked.value), 'the page is here')
     }
     assert.equal(today.value - picked.value, 180)
   }
   await goBack()
-  turn(-180)
+  pick(today.value)
   await page.unload() // As it does when the app comes back into sight on Today
   await until(() => isHere(today.value - 8), 'the page before is here again')
   await goBack()

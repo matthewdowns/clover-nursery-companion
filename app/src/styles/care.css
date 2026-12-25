@@ -41,9 +41,29 @@
 
 .care .before .chips button { min-height: 52px; max-width: 100%; border-radius: 26px; flex-direction: column; padding: 6px 18px; text-align: center; }
 .care .before small { font-weight: 500; font-size: calc(14 * var(--px)); line-height: calc(17 * var(--px)); opacity: .92; }
-.care .pair-fields { display: grid; align-items: end; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 8px; }
-[data-size^=large] .care .pair-fields { grid-template-columns: minmax(0, 1fr); }
-.care .form > * + * { margin-top: 14px; }
+.care .form > * + * { margin-top: 16px; }
+.paged .given { display: grid; gap: 10px; }
+.sheet.care .given li + li { margin-top: 0; }
+.paged .given li { padding: 0; }
+.paged .given li > * { padding: 14px 16px; }
+.care .given .small { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+.care .given em { font-style: normal; font-weight: 600; font-size: calc(14 * var(--px)); color: var(--link); }
+.paged > .body > .over-list { padding: 6px 2px 0; }
+/* Three numbers beside each other, each with its date */
+.latest { display: grid; grid-template-columns: repeat(auto-fit, minmax(calc(92 * var(--px)), 1fr)); gap: 12px 8px; text-align: center; }
+.card.latest > * { margin: 0; }
+.latest :is(span, b, small) { display: block; font-size: calc(14 * var(--px)); line-height: calc(19 * var(--px)); color: var(--paper-soft); }
+.latest b { font-weight: 700; font-size: calc(19 * var(--px)); line-height: calc(26 * var(--px)); color: var(--ink); }
+.ask > .wide { display: flex; align-items: center; justify-content: center; gap: 6px; }
+.measured { display: grid; gap: 10px; }
+.measured .field { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.measured .field > span { flex: 1 1 calc(84 * var(--px)); font-weight: 600; }
+.sheet .measured label { flex: 0 1 calc(112 * var(--px)); padding: 0; display: flex; align-items: center; gap: 6px; }
+.measured input { min-width: 0; flex: 1; text-align: right; }
+.measured small { min-width: 1.4em; color: var(--sheet-soft); }
+.measured .note { flex-basis: 100%; text-align: right; }
+.report > div { margin-inline: -16px; }
+.report > div:last-child { margin-bottom: -16px; border-top: 1px solid var(--line); }
 .care .row.at { border-radius: 19px; background: var(--line); }
 .sheet.care .body > h3 + .given { margin-top: 6px; }
 .sheet.medicine .body > .aside { padding: 0 10px; text-align: left; text-wrap: pretty; }
@@ -91,18 +111,12 @@
 .care:has(.ofwhom ~ :is(.sizes, .reading)) .foot .wide { min-height: calc(16px + 48 * var(--px)); }
 
 /* ---- Growth ---- */
-.care.growth .choice legend { float: left; padding: 12px 8px 0 10px; } /* Beside its chips, so where and when are in sight above Save on a small phone. */
-.care.growth .choice + .choice legend { position: absolute; clip-path: inset(50%); } /* "Today" and "Yesterday" say it themselves. */
+.care.growth > .body > .choice legend { float: left; padding: 12px 8px 0 10px; } /* Beside its chips, so where and when are in sight above Save on a small phone. */
+.care.growth > .body > .choice legend.none { position: absolute; clip-path: inset(50%); } /* "Today" and "Yesterday" say it themselves. */
 .care.growth .ofwhom ~ * { margin-top: 13px; } /* The way to the list stays in sight. */
 /* With a name in it, the title still takes one line, so all the keys stand above Save. */
 .care.growth:has(.ofwhom ~ .sizes) > header h2 { font-size: min(calc(31 * var(--px)), var(--narrow, 7.6vw)); line-height: 1.1; }
 .care.growth { --narrow: 5.7vw; }
-.care .size { padding: 0 10px; color: var(--sheet-soft); font-size: calc(16 * var(--px)); line-height: calc(22 * var(--px)); }
-.care .size .big { font: var(--figure); letter-spacing: var(--figure-space); font-variant-numeric: proportional-nums; color: var(--sheet-ink); margin-bottom: 6px; }
-.care .size .big b { font-weight: inherit; }
-.care .size .big small, .care .sizes small { font: 600 calc(20 * var(--px))/1 var(--font); letter-spacing: 0; color: var(--sheet-soft); }
-.care .size .big small { margin-left: .2em; }
-.care .size .big small:not(:last-child) { margin-right: .35em; }
 
 .graph { position: relative; overflow: hidden; border-radius: var(--corner); background: var(--panel); color: var(--panel-ink); font-size: calc(14 * var(--px)); touch-action: pan-y; cursor: pointer; }
 .graph svg { display: block; }
@@ -169,7 +183,7 @@
 .care .early { padding: 0 10px; color: var(--sheet-soft); font-size: calc(16 * var(--px)); line-height: calc(22 * var(--px)); }
 
 /* ---- For the doctor ---- */
-.care.visit .whose { padding: 0 10px; margin-top: -6px; color: var(--sheet-soft); }
+.paged.care.visit > .body > .whose { padding: 0 10px; margin-top: 0; color: var(--sheet-soft); }
 .care.visit .whose b { font-weight: 600; color: var(--sheet-ink); }
 .care .ask .note { padding-top: 0; }
 .care .ask li + li { border-top: 1px solid var(--line); }

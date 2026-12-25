@@ -32,7 +32,7 @@ function short(one: Entry) {
 
 export function CatchUp({ id }: { id: string }) {
   const time = now.value
-  const day = id ? dayNamed(id, clover.zone.value, clover.dayStart.value) : undefined
+  const day = id ? dayNamed(id, clover.zone.value, 0) : undefined
   useEffect(() => { if (day) void clover.loadFrom(day.from) }, [id])
   const [more, setMore] = useState(0)
   const [on, turn] = useState<number>() // The quarter that was tapped

@@ -127,10 +127,13 @@ describe('what was just logged', { concurrency: 6 }, () => {
   test('a timer from More says that it began, and is first in Recent until it has ended', { timeout: 60_000 * patience }, () => visit(phone, async (page) => {
     await open(page)
     await page.getByRole('button', { name: /^More/ }).click()
-    await page.getByRole('button', { name: /^Start tummy time/ }).click()
-    await says(page, 'Tummy time started')
-    await page.locator('.recent li').first().getByRole('button', { name: /^Tummy time/ }).click()
-    await page.getByRole('dialog').getByRole('button', { name: /^End/ }).first().click()
+    await page.getByRole('button', { name: /^Bath, tummy time/ }).click()
+    await page.getByRole('button', { name: 'Start timer: Tummy time' }).click()
+    await message(page).getByText('Tummy time started').last().waitFor()
+    await page.evaluate(() => { location.hash = '' })
+    await page.locator('.recent li').first().getByRole('button', { name: /^Tummy time/ }).waitFor()
+    await page.waitForTimeout(1600) // A second tap within a moment is the same one.
+    await page.locator('.recent li').first().getByRole('button', { name: /^End/ }).click()
     await page.waitForFunction(() => !(window.demo as unknown as Demo).clover.running.value.length)
   }))
 
@@ -173,7 +176,7 @@ describe('what was just logged', { concurrency: 6 }, () => {
     assert.equal(await notice('Wren').count(), 0)
     await notice('Lark').getByText('Edit entry').click()
     await page.getByRole('dialog').getByRole('button', { name: 'Less' }).click()
-    await page.getByRole('dialog').getByRole('button', { name: 'Close' }).click()
+    await page.getByRole('dialog').getByRole('button', { name: 'Save changes' }).click()
     await notice('Lark').getByText('3 oz breast milk').waitFor()
     assert.deepEqual((await has(page)).sort(), ['bottle 89'])
 

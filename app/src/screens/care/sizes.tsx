@@ -1,4 +1,5 @@
 // Weight, length and head on one pad, and the day they're from
+import { Fragment } from 'preact'
 import { useCallback, useRef, useState } from 'preact/hooks'
 import { civil, readLength, readWeight, showLength, showWeight, utcOf, type Entry, type Read, type Units } from '../../core/index.ts'
 import { child, clover, local, now } from '../../state.ts'
@@ -94,6 +95,38 @@ export function Sizes({ typed, onType, last }: { typed: Typed; onType: (typed: T
       <p class="unseen" role="status">{typed[on] && `${typed[on]} ${on === 'ounces' ? 'oz' : on === 'first' ? weight : length}`}</p>
       <Pad press={press} point={on !== 'first' || !pounds} />
     </>
+  )
+}
+
+// The same with the phone's own keypad, for a page that has other fields as well
+export function SizeFields({ typed, onType }: { typed: Typed; onType: (typed: Typed) => void }) {
+  const { units } = clover
+  const { weight, length } = units.value
+  const all: [string, [Part, string][]][] = [
+    [words.sizeWords.weight, [['first', weight], ...(weight === 'lb' ? [['ounces', 'oz'] as [Part, string]] : [])]], [words.sizeWords.length, [['length', length]]], [words.sizeWords.head, [['head', length]]],
+  ]
+  const put = (part: Part, el: HTMLInputElement) => {
+    const next = el.value.replace(',', '.').replace(/^\./, '0.')
+    if (fits(part, units.value).test(next)) onType({ ...typed, [part]: next })
+    else el.value = typed[part]
+  }
+  return (
+    <div class="measured">
+      {all.map(([name, parts]) => (
+        <div key={name} class="field">
+          <span>{name}</span>
+          {parts.map(([part, unit]) => {
+            const over = part === 'first' || part === 'ounces' ? undefined : readLength(typed[part], units.value, most[part])
+            return (
+              <Fragment key={part}>
+                <label><input type="text" inputMode="decimal" autoComplete="off" aria-label={`${name}, ${unit}`} value={typed[part]} onInput={(e) => put(part, e.currentTarget)} /><small>{unit}</small></label>
+                {over && 'why' in over && over.why === 'too big' && <p class="note" role="status">{words.upTo(most[part as 'length' | 'head'], local.value)}</p>}
+              </Fragment>
+            )
+          })}
+        </div>
+      ))}
+    </div>
   )
 }
 

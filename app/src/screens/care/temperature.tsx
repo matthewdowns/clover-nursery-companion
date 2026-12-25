@@ -1,5 +1,5 @@
 // Temperature: digits, and right under them what the doctors say for the baby's age, whatever the number is.
-// Then the keys and whom to call, how it was taken, and the rest of the card. Typing moves none of it.
+// Then how it was taken, the keys and the time, whom to call, and the rest of the card. Typing moves none of it.
 import { useState } from 'preact/hooks'
 import { childOf, logWith, nameWith, several } from '../../children.ts'
 import { readTemperature } from '../../core/index.ts'
@@ -15,6 +15,7 @@ import * as words from '../../words/care.ts'
 import { forOne } from '../../words/children.ts'
 import { details } from '../../words/entries.ts'
 import { cardMonths, temperatureCard } from '../../words/health.ts'
+import { recent } from '../../words/log.ts'
 import { when } from '../../words/time.ts'
 import { other } from '../today/acts.ts'
 import { rewrite, takeAway } from './acts.ts'
@@ -73,8 +74,8 @@ export function Temperature({ id }: { id: string }) {
 
   return (
     <Sheet
-      title={old && !whose ? words.changeReading : forOne(words.temperature, whose)} kind="care temperature"
-      foot={<SaveEach all={all.map(([number, one]) => ({ number, words: said(one) }))} name={whose} first={words.temperatureFirst} wrong={slipped && words.range(...range[unit], unit)} onSave={save} />}
+      page title={old && !whose ? words.changeReading : forOne(words.temperature, whose)} kind="care temperature"
+      foot={<SaveEach all={all.map(([number, one]) => ({ number, words: Number.isNaN(one.at) ? undefined : said(one) }))} name={whose} first={words.temperatureFirst} wrong={slipped && words.range(...range[unit], unit)} onSave={save} />}
     >
       {old ? <ItsChild entry={old} /> : <InView />}
       <div class="reading">
@@ -82,15 +83,14 @@ export function Temperature({ id }: { id: string }) {
         <button class="half" aria-label={words.otherScale(unit)} onClick={() => put({ unit: unit === 'C' ? 'F' : 'C' })}>°{unit}<Icon name="switch" size={16} width={2.2} /></button>
         <p class="fever">{told.lead}</p>
       </div>
-      <Pad press={press} point />
-      <Calls lines={told.calls} />
       <Choice<Way> title={words.howTaken} value={how} options={words.ways.map(([value, name]) => ({ value, name }))} onChange={(how) => put({ how })} none={() => put({ how: undefined })} />
-      <At key={number} at={at} onChange={(at) => put({ at })} />
-      <HealthCard told={{ ...told, lead: '', calls: [] }}><Country /></HealthCard>
+      <Pad press={press} point />
+      <At key={number} at={at} onChange={(at) => put({ at })} old={!!old} />
+      <HealthCard told={{ ...told, lead: '', calls: [] }}><Calls lines={told.calls} /><Country /></HealthCard>
       {old && <button class="quiet" onClick={() => { void takeAway(old); shut() }}>{words.remove}</button>}
       {!old && before.length > 0 && (
         <Group title={words.earlier}>
-          {before.map((one) => <Row key={one.id} name={details(one, now.value, local.value)} value={when(one.at, now.value, local.value)} onClick={() => open(`temperature/${one.id}`)} />)}
+          {before.map((one) => <Row key={one.id} name={details(one, now.value, local.value)} note={when(one.at, now.value, local.value)} act={recent.edit} onClick={() => open(`temperature/${one.id}`)} />)}
         </Group>
       )}
     </Sheet>

@@ -23,7 +23,7 @@ const all = new Map<string, Kept>()
 let turn: Promise<unknown> = Promise.resolve() // One after the other, so that the one in view doesn't wait for all of them
 
 function look(from: number, to: number) {
-  const key = [from, to, child.value?.number, clover.zone.value.offsetAt(0), clover.dayStart.value, people.value.map((one) => one.shape)].join()
+  const key = [from, to, child.value?.number, clover.zone.value.offsetAt(0), people.value.map((one) => one.shape)].join()
   let one = all.get(key)
   if (!one) all.set(key, (one = { found: signal(undefined), seen: undefined, words: '' }))
   return one

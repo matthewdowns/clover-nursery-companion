@@ -94,6 +94,11 @@
 .entries small { font-weight: 500; font-size: calc(14 * var(--px)); line-height: calc(19 * var(--px)); color: var(--paper-soft); }
 .entries strong { display: inline-block; font-weight: 700; color: var(--ink); }
 .entries em { font-style: normal; font-weight: 600; font-size: calc(14 * var(--px)); color: var(--link); }
+/* What somebody wrote stands in the list in full, or most of it: all of it is one tap away. */
+.entries q { quotes: none; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 8; overflow: hidden; margin: 1px 0; font-weight: 500; font-size: calc(16 * var(--px)); line-height: calc(21 * var(--px)); text-wrap: pretty; overflow-wrap: anywhere; }
+.entries .lit { animation: lit 1.6s; }
+@keyframes lit { 0%, 45% { background: color-mix(in oklab, var(--fed) 26%, transparent); } }
+.entries button > .icon { flex: none; color: var(--link); }
 .round-sign { flex: none; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: var(--pad-fed); color: var(--link); }
 .round-sign.diaper { background: var(--pad-changed); }
 .round-sign.sleep { background: var(--pad-slept); }

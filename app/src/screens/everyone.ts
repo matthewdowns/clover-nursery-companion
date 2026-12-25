@@ -9,17 +9,16 @@ import { Temperature } from './care/temperature.tsx'
 import { CustomSheet, NoteSheet } from './entry/note.tsx'
 import { EntrySheet } from './entry/page.tsx'
 import { SolidsSheet } from './entry/solids.tsx'
-import { WhenSheet } from './entry/when.tsx'
 import { Notes } from './helper/howto.tsx'
 import { Lights } from './room/lights.tsx'
 
 // By the first part of the name. The rest of it is the `id`, as in 'entry/00000000000000a1'.
 export type Sheets = Record<string, ComponentType<{ id: string }>>
 
-export { Extras } from './entry/parts.tsx'
+export { Already, Extras } from './entry/parts.tsx'
 export { Join } from './join/joining.tsx'
 
 export const sheets: Sheets = {
-  entry: EntrySheet, when: WhenSheet, solids: SolidsSheet, note: NoteSheet, custom: CustomSheet,
+  entry: EntrySheet, when: EntrySheet, solids: SolidsSheet, note: NoteSheet, custom: CustomSheet,
   medicine: Medicine, temperature: Temperature, signs: Signs, howto: Notes, lights: Lights,
 }

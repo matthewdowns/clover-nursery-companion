@@ -123,6 +123,8 @@ describe('Settings', { concurrency: 4 }, () => {
     assert.ok((await page.evaluate(() => (window.demo as Demo).home.versions.filter((one) => one.kind === 'pump').at(-1)))?.running)
     await page.waitForTimeout(1600) // A second tap within a moment is the same one.
     await today.getByRole('button', { name: 'End pumping' }).tap()
+    await page.locator('dialog[open]').getByRole('heading', { name: 'Amount pumped' }).waitFor()
+    await page.evaluate(() => { location.hash = '' })
     await today.getByRole('button', { name: 'Start pumping' }).waitFor()
     await today.getByRole('button', { name: 'Add medicine' }).tap()
     await page.locator('dialog[open]').getByText('Medicine').first().waitFor()
@@ -177,12 +179,12 @@ describe('Settings', { concurrency: 4 }, () => {
 
   test('a hidden book says who hid it, and a parent shows it again from there', () => visit(phone, async (page) => {
     await open(page, 'book')
-    const book = page.locator('.place.book')
+    const book = page.locator('.tabpage.book')
     await page.evaluate(() => void (window.demo as Demo).clover.share('family', { paused: true }))
     await book.getByText('You hid it').waitFor()
-    assert.equal(await book.locator('.cover').count(), 0)
+    assert.equal(await book.getByRole('button', { name: 'Add to baby book' }).count(), 0)
     await book.getByRole('button', { name: 'Show again on all phones' }).tap()
-    await book.locator('.cover').waitFor()
+    await book.getByRole('button', { name: 'Add to baby book' }).waitFor()
     await page.evaluate(async () => {
       const { home, ash } = window.demo as Demo
       const { id, rev, d } = home.versions.findLast((one) => one.kind === 'family')!
@@ -217,8 +219,8 @@ describe('Settings', { concurrency: 4 }, () => {
     await weight.tap()
     await weight.getByText('Off').waitFor()
     await go(page, 'more')
-    await sheet(page).getByRole('button', { name: 'Add body temperature' }).waitFor()
-    assert.equal(await sheet(page).getByRole('button', { name: 'Add weight and length' }).count(), 0)
+    await page.locator('.mores').getByRole('button', { name: /body temperature/ }).waitFor()
+    assert.equal(await page.locator('.mores').getByRole('button', { name: /^Growth/ }).count(), 0)
   }))
 
   test('something of the family’s own is there once it’s saved, and Save says what’s missing', () => visit(phone, async (page) => {
@@ -296,8 +298,9 @@ describe('Settings', { concurrency: 4 }, () => {
   }))
 
   // Many people tap everything twice, and by then something else may lie under the finger.
-  const taps = async (page: Page, name: string | RegExp, times: number, apart = 150) => {
-    const button = sheet(page).getByRole('button', { name }).first()
+  const taps = async (page: Page, name: string | RegExp, times: number, apart = 150, role: 'button' | 'radio' = 'button') => {
+    const found = page.getByRole(role, { name, exact: role === 'radio' })
+    const button = role === 'radio' ? sheet(page).locator('label').filter({ has: found }).first() : sheet(page).getByRole(role, { name }).first()
     await button.scrollIntoViewIfNeeded()
     await page.waitForTimeout(400)
     const { x, y, width, height } = (await button.boundingBox())!
@@ -351,7 +354,7 @@ describe('Settings', { concurrency: 4 }, () => {
         ['settings/person/2', 'Remove phone', /Entries by Ash are kept/],
         ['settings/how', 'Remove Bottles', 'Removed Bottles'],
         ['settings/family', 'Hide age, milestones and baby book', 'Hide age, milestones and baby book?'],
-        ['month/3', /^Grandma came to visit/, 'Remove from the baby book'],
+        ['drawings', /^Drawing of month 3/, 'Month 3'],
       ] as const) {
         for (let tries = 0; tries < 6; tries++) {
           await go(page, address)
@@ -368,12 +371,13 @@ describe('Settings', { concurrency: 4 }, () => {
     const wet = await page.evaluate(() => [...(window.demo as Demo).clover.entries.value.values()].map((one) => one.entry)
       .filter((one) => one.kind === 'diaper' && one.d.what === 'wet').sort((a, b) => b.at - a.at)[0]!.id)
     const chosen = async (address: string, name: string, times: number, apart: number) => {
+      const role = address === 'past' ? 'button' : 'radio'
       for (let tries = 0; tries < 6; tries++) {
         await go(page, 'settings')
         await go(page, address)
-        if (await taps(page, name, times, apart) < quick) break
+        if (await taps(page, name, times, apart, role) < quick) break
       }
-      return sheet(page).locator('[aria-pressed=true]').allInnerTexts()
+      return role === 'button' ? [await page.evaluate(() => location.hash)] : sheet(page).locator('label:has(:checked)').allInnerTexts()
     }
     for (const apart of [60, 120, 200]) {
       assert.deepEqual(await chosen('past', 'Sleep', 2, apart), await chosen('past', 'Sleep', 1, apart))
@@ -384,7 +388,7 @@ describe('Settings', { concurrency: 4 }, () => {
   // A step too many leads out of the app.
   test('two quick taps on Close or on Today go back one step', () => visit(phone, async (page) => {
     await open(page, '')
-    for (const [there, name] of [['More', 'Close'], ['Journal', 'Today'], ['More', 'Close']] as const) {
+    for (const [there, name] of [['More', 'Today'], ['Journal', 'Today'], ['More', 'Today']] as const) {
       await page.getByRole('button', { name: new RegExp(`^${there}`) }).click()
       await page.waitForTimeout(600)
       await page.getByRole('button', { name, exact: true }).last().click({ clickCount: 2 })

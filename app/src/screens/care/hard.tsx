@@ -2,7 +2,7 @@
 import { babies, onlyName } from '../../children.ts'
 import { contactsOf } from '../../core/index.ts'
 import { clover, family } from '../../state.ts'
-import { Call, Unreviewed } from '../../ui/kit.tsx'
+import { Call, Row, Unreviewed } from '../../ui/kit.tsx'
 import { open } from '../../ui/route.ts'
 import { Sheet } from '../../ui/sheet.tsx'
 import * as words from '../../words/care.ts'
@@ -26,15 +26,16 @@ export function Hard() {
       </div>
       <p class="danger">{danger}</p>
       <div class="calm">{after.map((one) => <p key={one}>{one}</p>)}</div>
+      <div class="rows"><Row name={us.help} onClick={() => open('us/helplines')} /></div>
       <From from={from} />
       {!otherParents().length && !doctor?.phone && clover.state.value.you?.role === 'parent' && <button class="quiet" onClick={() => open('settings/contacts')}>{words.addNumbers}</button>}
     </Sheet>
   )
 }
 
-// Somebody to call, from the Family page. It never comes up by itself, and nothing that was logged leads here.
+// Somebody to call, from Parent support. It never comes up by itself, and nothing that was logged leads here.
 export const Helplines = () => (
-  <Sheet title={us.help} kind="care helplines">
+  <Sheet page title={us.help} kind="care helplines">
     <div class="calls">{helplines(family.value.country).map((one) => <CallLine key={one.name} {...one} />)}</div>
   </Sheet>
 )

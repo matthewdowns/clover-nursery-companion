@@ -83,11 +83,11 @@ export function PosterSheet({ id }: { id: string }) {
   const made = usePoster(shown)
   const { name = '' } = child.value ?? {}
   const { ratio } = paperFor(family.value.country)
-  const lacks = !made?.file && (shown.plated?.days.length === 0 ? book.noDays : book.preparing)
+  const lacks = !made?.file && book.preparing
   return (
     <Sheet
       title={ofWhom(whose.value, drawingOf(shown.of))}
-      foot={(
+      foot={shown.plated?.days.length !== 0 && (
         <div class="pair-up">
           {!standalone && <Main as="wide" lacks={lacks} onClick={() => saveFile(made!.file!, fileName(name, shown.title))}>{book.save}</Main>}
           <Main as="wide" lacks={lacks} onClick={() => window.print()}>{book.printIt}</Main>

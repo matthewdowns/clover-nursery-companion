@@ -1,20 +1,20 @@
-// A first: what it was in large words, the day, and a photo if there is one. It's written on the page where it stays.
+// A first: what it was in large words, the day, and a photo if there is one. It's written on a form with a field for each.
 import { useEffect, useState } from 'preact/hooks'
 import { childOf, several, whose } from '../../children.ts'
 import { childrenOf, civil, utcOf, type Entry } from '../../core/index.ts'
 import { clover, entries, family, keep, local, now, recall } from '../../state.ts'
+import { Icon } from '../../ui/icons.tsx'
 import { ItsChild } from '../../ui/its.tsx'
+import { Field } from '../../ui/kit.tsx'
 import { Sheet } from '../../ui/sheet.tsx'
 import { InView } from '../../ui/whose.tsx'
 import { refused } from '../../words/trouble.ts'
 import { first as say, firstsFor, us, writtenAt } from '../../words/us.ts'
-import { clockTime, fullDate } from '../../words/time.ts'
 import { rewrite } from '../care/acts.ts'
 import { other } from '../today/acts.ts'
 import { useOnce } from './acts.ts'
 import { atTop, Ending, Keep, Missing, useEntry } from './kept.tsx'
 import { Chosen, keepPhoto, PhotoOn } from './pictures.tsx'
-import { Growing, Write } from './said.tsx'
 
 const most = 40
 const mostNote = 240
@@ -53,6 +53,7 @@ export function First({ id: known }: { id: string }) {
   const [file, choose] = useState<File>()
   const [wrong, setWrong] = useState('')
   const { once, busy } = useOnce()
+  const [adds, setAdds] = useState(() => !!recall<Partial<Draft>>(place)?.note && !known)
   const its = childOf(one)
   const child = family.value.paused ? undefined : its
 
@@ -62,6 +63,7 @@ export function First({ id: known }: { id: string }) {
     const { title = say.name, timeUnknown } = one.d
     const change = () => {
       begin(one)
+      setAdds(!!one.note)
       setDraft({ title, note: one.note ?? '', date: dayOf(one.at), time: timeIn(one) })
     }
     return (
@@ -98,38 +100,24 @@ export function First({ id: known }: { id: string }) {
     atTop(dialog)
   }
   const used = entries.value.flatMap((each) => (each.kind === 'first' && childrenOf(each).includes(its?.number ?? 1) ? each.d.title ?? [] : []))
-  const at = when(draft)
   return (
-    <Sheet title={one ? say.name : us.first[0]} kind="keepsake" foot={<Keep wrong={wrong} busy={busy} lacks={!draft.title.trim() && say.titleFirst} go={(button) => once(() => save(button))} />}>
+    <Sheet title={one ? say.edit : us.first[0]} kind="logs" foot={<Keep name={say.save} wrong={wrong} busy={busy} lacks={!draft.title.trim() && say.titleFirst} go={(button) => once(() => save(button))} />}>
       {one ? <ItsChild entry={one} /> : <InView />}
-      <Write name={say.title} hint={say.what} value={draft.title} most={most} onType={(title) => put({ title })} />
+      <Field name={say.title} value={draft.title} most={most} onType={(title) => put({ title })} />
       {!draft.title && (
         <div class="chips">{firstsFor(child, used, now.value, local.value).map((title) => <button key={title} onClick={() => put({ title })}>{title}</button>)}</div>
       )}
-      <p class="dated">
-        <Picker type="date" name={say.day} value={draft.date} most={dayOf(now.value)} put={(date) => date && put({ date, time: date === draft.date ? draft.time : '' })}>{fullDate(at, local.value)}</Picker>
-        <Picker type="time" name={say.time} value={draft.time} put={(time) => put({ time })}>{draft.time ? clockTime(at, local.value) : say.time}</Picker>
-      </p>
+      <label class="field"><span>{say.day}</span><input type="date" value={draft.date} max={dayOf(now.value)} onInput={(e) => { const date = e.currentTarget.value; if (date) put({ date, time: date === draft.date ? draft.time : '' }) }} /></label>
       <Chosen file={file} choose={choose} on={id} />
-      <Growing class="tale" aria-label={say.note} placeholder={say.hint} maxLength={mostNote} value={draft.note} onInput={(e) => put({ note: e.currentTarget.value })} />
+      <div class="extras">
+        <button class="opener" aria-expanded={adds} onClick={() => setAdds(!adds)}><Icon name={adds ? 'minus' : 'plus'} size={20} />{say.details}</button>
+        {adds && (
+          <div class="its">
+            <label class="field"><span>{say.time}</span><input type="time" value={draft.time} onInput={(e) => put({ time: e.currentTarget.value })} /></label>
+            <Field name={say.note} value={draft.note} long most={mostNote} onType={(note) => put({ note })} />
+          </div>
+        )}
+      </div>
     </Sheet>
-  )
-}
-
-// The phone's own wheel for a date or a time, behind words that read as they will on the page
-interface PickerProps {
-  type: 'date' | 'time'
-  name: string
-  value: string
-  most?: string
-  put: (value: string) => void
-  children: string
-}
-function Picker({ type, name, value, most, put, children }: PickerProps) {
-  return (
-    <label class="picker">
-      <u>{children}</u>
-      <input type={type} aria-label={name} value={value} max={most} onClick={(e) => e.currentTarget.showPicker()} onInput={(e) => put(e.currentTarget.value)} />
-    </label>
   )
 }

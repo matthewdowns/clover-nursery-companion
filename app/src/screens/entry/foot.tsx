@@ -1,27 +1,14 @@
-// Who logged it and what was changed since, and what to do with the whole of it
-import { signal } from '@preact/signals'
+// Who logged it and what was changed since
 import { useEffect, useState } from 'preact/hooks'
-import { sameChild, whose } from '../../children.ts'
-import { childrenOf, type Entry, type Outcome, type Receipt, type Seen } from '../../core/index.ts'
-import { clover, items, local, may, nameOf, now } from '../../state.ts'
+import { whose } from '../../children.ts'
+import { childrenOf, type Entry, type Seen } from '../../core/index.ts'
+import { clover, local, may, nameOf, now } from '../../state.ts'
 import { Icon } from '../../ui/icons.tsx'
-import { swap } from '../../ui/route.ts'
-import { anotherWords, changeWords, factWords, foot, times, versions as says } from '../../words/entry.ts'
+import { changeWords, factWords, foot, times, versions as says } from '../../words/entry.ts'
 import { when } from '../../words/time.ts'
-import { other } from '../today/acts.ts'
-import { again, lastTouch, repeats, spanOf } from './spells.ts'
+import { lastTouch, spanOf } from './spells.ts'
 
-// What Log again now has just made, and of which one. Its page looks like the first one's.
-export const copied = signal<{ id: string; of: string; receipt: Receipt } | undefined>(undefined)
-
-interface Props {
-  entry: Entry
-  seen: Seen | undefined // Missing once it's removed
-  act: (work: Promise<Outcome>) => Promise<Outcome>
-  undo: { does: string; act: () => void } | undefined
-}
-
-export function Foot({ entry, seen, act, undo }: Props) {
+export function Foot({ entry, seen }: { entry: Entry; seen: Seen | undefined }) { // `seen` is missing once it's removed.
   const [all, show] = useState(false)
   // Clover usually answers within a moment, so only a change that takes longer is said to be here.
   const waiting = seen?.save === 'waiting'
@@ -35,28 +22,11 @@ export function Foot({ entry, seen, act, undo }: Props) {
   const changes = entry.rev > 1 && !may.value // Clover shows them to parents.
   const { id, by, loggedAt, editedBy, editedAt, rev } = entry
   const last = lastTouch(entry)
-  const more = async () => {
-    const done = await other({ ...again(entry, clover.now()), ...sameChild(entry) })
-    if (!done.ok) return
-    copied.value = { id: done.id, of: id, receipt: done.receipt }
-    swap(`entry/${done.id}`)
-  }
   const who = <span>{foot.logged(nameOf(by), time(loggedAt ?? entry.at))}<span role="status">{here && <><br />{foot.here}</>}</span>{!here && last && <><br />{(last === 'ended' ? foot.ended : foot.changed)(nameOf(editedBy), time(editedAt!))}</>}</span>
   return (
     <footer class="who">
-      <div>
-        {/* With its key, Undo stays the same button when the words beside it become one. */}
-        {changes ? <button class="logged" aria-expanded={all} onClick={() => show(!all)}>{who}<Icon name="later" size={18} width={2.4} /></button> : <div class="logged">{who}</div>}
-        {seen && undo && <button key="undo" class="undo" onClick={undo.act}>{undo.does}</button>}
-      </div>
+      {changes ? <button class="logged" aria-expanded={all} onClick={() => show(!all)}>{who}<Icon name="later" size={18} width={2.4} /></button> : <div class="logged">{who}</div>}
       {all && <History id={id} rev={rev} />}
-      {seen && (
-        <div class="whole">
-          {repeats(entry) && <button onClick={more}>{anotherWords(entry, local.value, entry.kind === 'custom' ? items.value.find((one) => one.id === entry.d.what) : undefined)}</button>}
-          <button onClick={() => void act(clover.remove(id))}>{foot.remove}</button>
-        </div>
-      )}
-      {!seen && !may.value && <p class="aside">{foot.kept}</p>}
     </footer>
   )
 }

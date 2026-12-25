@@ -1,16 +1,13 @@
 // The phone's own bars take the colour at the top of the page, and `--ground` is the one at the bottom of it.
 import { effect } from '@preact/signals'
-import { paperEdge } from '../look/bloom.ts'
 import { still } from '../look/canvas.ts'
-import { fading, hours, night, time } from '../state.ts'
+import { fading, night, time } from '../state.ts'
 import { place } from './route.ts'
 
 function edges(): readonly [top: string, ground: string] {
-  if (place.value.tab !== 'today' && place.value.tab !== 'days') return ['var(--cream)', 'var(--clay)']
+  if (place.value.tab !== 'today') return ['var(--cream)', 'var(--clay)']
   if (night.value) return ['#000', '#000']
-  const at = Math.floor(hours.value * 12) / 12 // A new colour every five minutes is enough.
-  // Today has a wall above and clay below. Days is all paper, and the tabs are of clay there too.
-  return [place.value.tab === 'days' ? paperEdge({ at, dusk: time.value === 'day' ? 0 : 1 }) : 'var(--plaster)', 'var(--clay)']
+  return ['var(--plaster)', 'var(--clay)'] // A wall above and clay below
 }
 
 export function colourEdges() {

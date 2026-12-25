@@ -28,9 +28,11 @@ describe('two quick taps', { concurrency: 3 }, () => {
     await page.getByRole('heading', { name: 'Family', exact: true }).waitFor({ timeout: 1000 }) // It would close again at once.
     await page.getByRole('button', { name: 'Close' }).click()
     await page.getByRole('button', { name: /^More/ }).click()
+    await page.getByRole('button', { name: /^Pumping/ }).click()
     await page.waitForTimeout(600)
     await twice(page, page.getByRole('button', { name: 'Start pumping', exact: true }))
     assert.deepEqual(await page.evaluate(kinds), ['pump'])
+    await page.evaluate(() => { location.hash = '' })
     // A form saves once, and nothing below its button on Today hears the second tap.
     await page.getByRole('button', { name: 'Log diaper', exact: true }).click()
     await page.waitForTimeout(600)

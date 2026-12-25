@@ -22,14 +22,14 @@ describe('the sides of a long feed', { concurrency: 6 }, () => {
     test(`${width} by ${height}, text ${text}`, { timeout: 60_000 * patience }, () => visit({ width, height, text }, async (page) => {
       await page.goto(`${demo}?at=2026-12-22T14:20`)
       await page.evaluate(long)
-      const sides = page.getByRole('button', { name: /^(Left|Right) 8 min$/ })
+      await page.getByRole('button', { name: 'Add details' }).click()
+      const sides = page.getByRole('group', { name: /^(Left|Right) side$/ })
       await sides.nth(6).waitFor()
-      assert.equal(await sides.count(), 7)
+      assert.deepEqual((await sides.locator('output').allInnerTexts()).map((one) => parseInt(one)), Array(7).fill(8))
       assert.deepEqual([...await misfits(page), ...await unfair(page)], [])
-      await sides.nth(3).click()
-      await page.getByRole('button', { name: /^Correct side to left/ }).click()
-      // The three that touch are one now.
-      await page.getByRole('button', { name: 'Left 24 min' }).waitFor()
+      // What one side gets, the next one gives.
+      await sides.nth(3).getByRole('button', { name: /1 minute more/ }).click()
+      assert.deepEqual((await sides.locator('output').allInnerTexts()).map((one) => parseInt(one)), [8, 8, 8, 9, 7, 8, 8])
     }))
   }
 })

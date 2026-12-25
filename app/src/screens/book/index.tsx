@@ -1,22 +1,23 @@
-// The Book: a cover, a page for each month, and what can be printed of it
+// The Baby book: one button, what's in it by month, and what can be printed of it
 import type { ComponentType } from 'preact'
 import { useEffect, useState } from 'preact/hooks'
 import { familyOf, type Entry } from '../../core/index.ts'
 import { child, clover, family, me, nameOf, stage } from '../../state.ts'
-import { shut } from '../../ui/route.ts'
+import { open, shut, swap } from '../../ui/route.ts'
 import { Sheet } from '../../ui/sheet.tsx'
+import { Icon } from '../../ui/icons.tsx'
+import { Row, TabPage } from '../../ui/kit.tsx'
 import { InView } from '../../ui/whose.tsx'
-import { book } from '../../words/book.ts'
+import { book, lineFor } from '../../words/book.ts'
 import type { Sheets } from '../everyone.ts'
 import { seldom } from '../later.tsx'
+import { DrawnMonths, has, MonthCard } from './cards.tsx'
 import { justClosed } from './closing.tsx'
-import { Cover, useFirstDay } from './cover.tsx'
 import { KeepSheet } from './keep.tsx'
 import { MonthSheet } from './month.tsx'
-import { before, loadKept, monthAt, months } from './months.ts'
+import { before, isNew, loadKept, monthAt, months } from './months.ts'
 import { PosterSheet } from './poster.tsx'
 import { showing } from './shown.ts'
-import { EarlySpread, MonthSpread, YearSpread } from './spread.tsx'
 import { CoverSheet } from './whole.tsx'
 
 // Hidden with the ages, on all phones. Clover knows who did it, and any parent can show it again.
@@ -31,8 +32,8 @@ function Hidden() {
     }, () => {})
   }, [id, rev])
   return (
-    <div class="unshown">
-      <h1 class="verse">{book.hidden}</h1>
+    <div class="card unshown">
+      <h3>{book.hidden}</h3>
       <p>{book.hiddenBy(nameOf(by), by === me.value)}</p>
       <button class="wide" onClick={() => void clover.share('family', { paused: false })}>{book.showAgain}</button>
     </div>
@@ -41,25 +42,42 @@ function Hidden() {
 
 export function Book() {
   const [closing] = useState(justClosed)
-  const day = useFirstDay()
   useEffect(() => void loadKept(), [child.value?.id])
+  const latest = months.value[0]
   return (
-    <section class="place book" aria-label={book.of(child.value?.name ?? '')}>
+    <TabPage name="book" title={book.name}>
       <InView />
       {family.value.paused ? <Hidden /> : (
         <>
-          <Cover day={day} />
-          {!months.value.length && <p class="verse">{book.waiting}</p>}
-          {months.value.flatMap((one) => [
-            one.n === 12 && one.over && <YearSpread key="year" />,
-            <MonthSpread key={one.n} month={one} closing={one.n === closing} />,
-          ])}
-          <EarlySpread month={before.value} />
+          <button class="wide chief" onClick={() => open('addbook')}><Icon name="plus" size={22} />{book.addTo}</button>
+          {isNew.value && <p class="card none">{latest ? book.comes : book.waiting}</p>}
+          {(!isNew.value || closing !== undefined) && [...months.value, before.value].map((one) => <MonthCard key={one.n} month={one} closing={one.n === closing} />)}
+          <div class="rows">
+            <Row name={book.cover} note={family.value.dedication || book.dedicate} onClick={() => open('cover')} />
+            {(isNew.value || months.value.some((one) => !has(one) && one.n > 1)) && latest && <Row name={book.drawings} onClick={() => open('drawings')} />}
+            {latest && <Row name={book.printed} onClick={() => open('printed')} />}
+          </div>
         </>
       )}
-    </section>
+    </TabPage>
   )
 }
+
+// What can be put in it
+function AddTo() {
+  const latest = months.value[0]
+  return (
+    <Sheet title={book.addTo} kind="adding">
+      <div class="rows">
+        <Row icon="book" name={book.aFirst} onClick={() => swap('first')} />
+        <Row icon="photo" name={book.aPhoto} onClick={() => swap('photo')} />
+        <Row icon="letter" name={book.aLetter} onClick={() => swap('letter')} />
+        {latest && <Row icon="note" name={lineFor(latest.n)} onClick={() => swap(`month/${latest.n}/line`)} />}
+      </div>
+    </Sheet>
+  )
+}
+const Drawings = () => <Sheet page title={book.drawings}><DrawnMonths /></Sheet>
 
 function Closed() {
   useEffect(shut, [])
@@ -74,7 +92,7 @@ const forParents = (One: ComponentType<{ id: string }>, has = (_: string) => tru
 }
 
 export const bookSheets: Sheets = {
-  cover: forParents(CoverSheet),
+  cover: forParents(CoverSheet), addbook: forParents(AddTo), drawings: forParents(Drawings, () => months.value.length > 0),
   month: forParents(MonthSheet, (id) => !!monthAt(parseInt(id))),
   poster: forParents(PosterSheet, (id) => !!showing(id)),
   keep: forParents(KeepSheet),

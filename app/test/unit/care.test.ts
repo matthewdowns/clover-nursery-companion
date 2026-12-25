@@ -272,7 +272,11 @@ test('nothing given is never claimed, just what was logged, and where', () => {
 
 test('both answers about a second dose say what happens then', () => {
   assert.deepEqual([care.same, care.different(), care.different(true)], ['No, it’s already logged', 'Yes, log it', 'Yes, save it'])
-  assert.deepEqual([care.moreAboutIt(true), care.moreAboutIt(false)], ['Add reason and who gave it', 'Add reason'])
+})
+
+test('the last days in short leave out what wasn’t logged', () => {
+  assert.deepEqual(care.inShort(7, '9.1', '5.6', '3.9'), { title: 'Last 7 days', lines: ['9.1 feeds a day', '5.6 wet and 3.9 dirty diapers a day'] })
+  assert.deepEqual(care.inShort(1, '9', '', ''), { title: 'Last 24 hours', lines: ['9 feeds a day'] })
 })
 
 test('digits become a reading, as a thermometer shows it', () => {
@@ -412,7 +416,7 @@ test('a graph has the family’s own points and nothing else', () => {
   assert.equal(care.sizesLine(visit[0]!.d as never, us).replaceAll('\u00a0', ' '), '10 lb 13 oz (38th percentile), length 22.5 in, head 15.1 in')
   const named = (percentile: string) => care.sizesLine({ grams: 4905, percentile }, us).replaceAll('\u00a0', ' ')
   assert.deepEqual(['38', '22', '3', '11', '50th percentile', 'between 25 and 50'].map(named).map((one) => one.slice(13, -1)), ['38th percentile', '22nd percentile', '3rd percentile', '11th percentile', '50th percentile', 'percentile between 25 and 50'])
-  assert.equal(care.itsSizes, 'The measurements stay in “For the doctor”, under “Growth”')
+  assert.equal(care.itsSizes, 'The measurements stay in “Growth”')
   assert.deepEqual([[], ['Lark'], ['Wren', 'Lark']].map(care.saveVisit), ['Save visit', 'Save visit for Lark', 'Save visits for Wren and Lark'])
   assert.deepEqual([false, true].map((before) => care.noneSinceVisit(now, before, us)), [
     'No medicine or temperature logged since the visit on Dec 22', 'No medicine or temperature logged since the visit on Dec 22. “7 days ago” shows earlier entries.',

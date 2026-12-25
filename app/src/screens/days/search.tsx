@@ -1,7 +1,7 @@
 // Flicking through the diary: what was written down by hand, newest first, and one tap from any line to its day.
 import { batch, computed, signal } from '@preact/signals'
 import { useEffect, useLayoutEffect, useRef } from 'preact/hooks'
-import { numberInView, several, turnTo, whose } from '../../children.ts'
+import { nameOfChild, numberInView, several, turnTo, whose } from '../../children.ts'
 import { ApiError, childrenOf, type Entry, type Kind } from '../../core/index.ts'
 import { lettersOf } from '../../day/letters.ts'
 import { isDaily, isFamilys, isOfDays, isTheirs } from '../../day/log.ts'
@@ -9,13 +9,13 @@ import { clover, items, local, me, now, personAt } from '../../state.ts'
 import { Icon } from '../../ui/icons.tsx'
 import { goBeyond, open } from '../../ui/route.ts'
 import { Sheet } from '../../ui/sheet.tsx'
-import { diaryDate, findAll, findElsewhere, findEmpty, findHint, findNothing, findOffline, found as foundWords, inList, kindChips, letterTo, monthName, moreLike, search, tied } from '../../words/days.ts'
-import { lower, title, upper } from '../../words/entries.ts'
+import { everything, findAll, findElsewhere, findEmpty, findHint, findNothing, findOffline, found as foundWords, kindChips, letterTo, monthName, moreLike, search, show } from '../../words/days.ts'
+import { lower } from '../../words/entries.ts'
 import { gone } from '../../words/entry.ts'
-import { clockTime } from '../../words/time.ts'
 import { letterRow } from '../../words/us.ts'
 import { dateOf } from './calendar.ts'
-import { isSent, itemOf, sentSay, whoIn, whoOf } from './day.ts'
+import { EntryRow, isSent, saysOf } from '../today/row.tsx'
+import { itemOf, whoIn, whoOf } from './day.ts'
 import { marked, matches, sentencesOf, wordsIn } from './find.ts'
 import { dayNumber, lit } from './model.ts'
 
@@ -61,16 +61,16 @@ const chips = computed(() => {
   const used = new Set(known.value.map(chipOf))
   return [...Object.entries(kindChips), ...items.value.map(({ id, name }) => [id, name] as const)].filter(([id]) => used.has(id))
 })
-const say = (one: Entry): readonly [string, string] => {
-  if (isSent(one)) return sentSay(one)
-  if (one.kind === 'letter') return [letterTo(one.d.to), one.d.opens && one.d.opens > now.peek() ? lower(letterRow(one, true, '', now.peek(), local.value).small!) : '']
-  return one.kind === 'photo' ? [title(one), ''] : inList(one, now.peek(), local.value, itemOf(one))
+const say = (one: Entry): { title: string; small: string } => {
+  const { title, small } = saysOf(one)
+  if (one.kind === 'letter') return { title: letterTo(one.d.to), small: [small, one.d.opens && one.d.opens > now.peek() ? lower(letterRow(one, true, '', now.peek(), local.value).small!) : ''].filter(Boolean).join(', ') }
+  return { title, small }
 }
 // With nothing typed and nothing picked, these are the pages that someone wrote in. What the night needed isn't among them.
 const written = new Set<Kind>(['first', 'visit', 'letter'])
 const results = computed(() => known.value.filter((one) =>
   (chip.value ? chipOf(one) === chip.value : words.value.length || one.note || written.has(one.kind) || ((one.kind === 'heart' || one.kind === 'photo') && one.d.text))
-  && matches(one, words.value, itemOf(one)?.name, [whoOf(one) && whoIn(one), isSent(one) || isPaper(one) ? say(one)[0] : ''].join(' '), whose(one))))
+  && matches(one, words.value, itemOf(one)?.name, [whoOf(one) && whoIn(one), isSent(one) || isPaper(one) ? say(one).title : ''].join(' '), whose(one))))
 
 // A daily vitamin would fill pages. What's written in the same words more than three times stands only once in each month.
 const lines = computed(() => {
@@ -78,7 +78,7 @@ const lines = computed(() => {
   const all = results.value.map((one) => {
     const month = monthName(one.at, now.peek(), local.value)
     const said = say(one)
-    const key = sentencesOf(one).length || isPaper(one) ? one.id : [month, whose(one), ...said].join('\n')
+    const key = sentencesOf(one).length || isPaper(one) ? one.id : [month, whose(one), said.title].join('\n')
     times.set(key, (times.get(key) ?? 0) + 1)
     return { one, month, said, key }
   })
@@ -111,39 +111,25 @@ async function ask(before?: string | number) {
 }
 
 const Marked = ({ text }: { text: string }) => <>{marked(text, words.value).map(({ text: part, hit }, i) => (hit ? <mark key={i}>{part}</mark> : part))}</>
-const Small = ({ all, below = false }: { all: string[]; below?: boolean }) => <>{all.filter(Boolean).map((text, i) => <small key={text}><Marked text={tied(below && !i ? upper(text) : text)} /></small>)}</>
-
-const timed = new Set<Kind>(['medicine', 'temperature']) // It matters at what time these were.
 
 type Written = (typeof lines.value)[number]
-function Line({ line: { one, month, said: [name, more], key, more: same }, before }: { line: Written; before: Written | undefined }) {
-  const n = dayNumber(one.at)
-  const said = sentencesOf(one)
-  const [date, weekday] = diaryDate(one.at, local.value)
+function Found({ line: { one, said, key, more } }: { line: Written }) {
   const go = () => {
     if (isPaper(one)) return open(`${one.kind}/${one.id}`)
     if (several.value && !isFamilys(one) && !childrenOf(one).includes(numberInView.value)) turnTo(childrenOf(one)[0]!)
-    lit.value = { id: one.id, day: n }
-    goBeyond(dateOf(n))
+    lit.value = { id: one.id, day: dayNumber(one.at) }
+    goBeyond(dateOf(dayNumber(one.at)))
   }
   const unfold = (e: MouseEvent) => {
-    const line = (e.currentTarget as HTMLElement).previousElementSibling as HTMLElement
-    line.focus({ preventScroll: true })
+    (e.currentTarget as HTMLElement).closest('li')!.previousElementSibling!.querySelector('button')!.focus({ preventScroll: true })
     unfolded.value = new Set(unfolded.value).add(key)
   }
+  // With twins it says whose it is.
+  const about = several.value && !isFamilys(one) && childrenOf(one).length === 1 ? nameOfChild(childrenOf(one)[0]!) : ''
   return (
     <>
-      {before?.month !== month && <h3>{month}</h3>}
-      <button class={one.kind === 'first' ? 'first' : ''} onClick={go}>
-        <time>{(!before || before.month !== month || diaryDate(before.one.at, local.value)[0] !== date) && <><b>{date}</b>{weekday}</>}</time>
-        <span>
-          {name && <><b><Marked text={name} /></b><Small all={[more, timed.has(one.kind) ? clockTime(one.at, local.value) : '']} /></>}
-          {said.map((text) => <q key={text}><Marked text={text} /></q>)}
-          <Small below={one.kind === 'first' || said.length > 0} all={[one.kind === 'letter' ? '' : whose(one), name ? '' : more, isSent(one) ? '' : whoOf(one)]} />
-        </span>
-        <Icon name="later" size={16} width={2.4} />
-      </button>
-      {!!same && <button class="same" onClick={unfold}>{moreLike(same)}</button>}
+      <EntryRow one={one} says={{ title: said.title, small: [said.small, about && `for ${about}`].filter(Boolean).join(', ') }} said={sentencesOf(one)} mark={(text) => <Marked text={text} />} onClick={go} />
+      {!!more && <li><button class="same" onClick={unfold}>{moreLike(more)}</button></li>}
     </>
   )
 }
@@ -152,6 +138,8 @@ export function Search() {
   const box = useRef<HTMLDivElement>(null)
   const end = useRef<HTMLElement>(null)
   const all = lines.value
+  const months = new Map<string, Written[]>()
+  for (const line of all.slice(0, shown.value)) months.set(line.month, [...(months.get(line.month) ?? []), line])
   useEffect(() => void clover.loadKinds(...Object.keys(kindChips) as Kind[], 'custom'), [])
   useEffect(() => {
     next.value = undefined
@@ -177,7 +165,7 @@ export function Search() {
   const top = () => { box.current!.parentElement!.scrollTop = 0 }
   return (
     <Sheet
-      title={search} kind="search"
+      page title={search} kind="search"
       tools={(
         <>
           <label class="find">
@@ -188,20 +176,19 @@ export function Search() {
             />
           </label>
           {chips.value.length > 1 && (
-            <div class="chips">
-              {chips.value.map(([id, name]) => (
-                <button
-                  key={id} aria-pressed={chip.value === id} onClick={() => { chip.value = chip.value === id ? undefined : id; fresh(); top() }}
-                  onFocus={(e) => e.currentTarget.scrollIntoView({ block: 'nearest', inline: 'nearest' })} // Browsers leave one that's half in sight.
-                >{name}</button>
-              ))}
-            </div>
+            <label class="which-kind">
+              <span>{show}</span>
+              <select value={chip.value ?? ''} onChange={(e) => { chip.value = e.currentTarget.value || undefined; fresh(); top() }}>
+                <option value="">{everything}</option>
+                {chips.value.map(([id, name]) => <option key={id} value={id}>{name}</option>)}
+              </select>
+            </label>
           )}
         </>
       )}
     >
       <div class="diary" ref={box}>
-        {all.slice(0, shown.value).map((line, i) => <Line key={line.one.id} line={line} before={all[i - 1]} />)}
+        {[...months].map(([month, some]) => <section key={month}><h3>{month}</h3><ul class="entries">{some.map((line) => <Found key={line.one.id} line={line} />)}</ul></section>)}
         {!all.length && (
           <div class="none">
             <p class="aside">{words.value.length ? findNothing(chips.value.find(([id]) => id === chip.value)?.[1]) : findEmpty}</p>
@@ -212,7 +199,7 @@ export function Search() {
         {offline.value && <p class="aside">{findOffline}</p>}
         <i ref={end} />
       </div>
-      {all.length <= shown.value && <button class="quiet" onClick={() => open('removed')}>{gone.show}</button>}
+      {all.length <= shown.value && <button class="quiet" onClick={() => open('removed')}>{gone.title}</button>}
       <p class="unseen" role="status">{(words.value.length > 0 || chip.value) && foundWords(results.value.length)}</p>
     </Sheet>
   )

@@ -39,6 +39,12 @@ async function ashChanges(page: Page, kind: Kind, set: EntrySet) {
 }
 const onPage = (page: Page, address: string) => page.evaluate((to) => { location.hash = `#/${to}` }, address).then(() => pause(page))
 const sheet = (page: Page) => page.locator('dialog[open]').last()
+// In the form behind Edit
+async function become(page: Page, what: 'Wet' | 'Dirty') {
+  await sheet(page).getByText(what, { exact: true }).click()
+  await sheet(page).getByRole('button', { name: 'Save changes' }).click()
+  await pause(page)
+}
 
 const check = (name: string, state: State, work: (page: Page) => Promise<void>) => test(name, { timeout: 60_000 * patience }, () => visit(phone, async (page) => {
   await open(page, state)
@@ -51,11 +57,9 @@ describe('Undo', { concurrency: 4 }, () => {
     await wet(page)
     await ashChanges(page, 'diaper', { note: 'New cream' })
     await onPage(page, `entry/${(await newest(page, 'diaper')).id}`)
-    await sheet(page).getByRole('button', { name: 'Dirty', exact: true }).click()
-    await pause(page)
-    await sheet(page).getByRole('button', { name: 'Close' }).click()
-    await pause(page)
-    await act(page, 'Undo change')
+    await become(page, 'Dirty')
+    await shows(page, 'Diaper entry changed')
+    await act(page, 'Undo')
     const is = await newest(page, 'diaper') as Entry<'diaper'>
     assert.deepEqual([is.d.what, is.note, !!is.removed], ['wet', 'New cream', false])
   })
@@ -78,18 +82,16 @@ describe('Undo', { concurrency: 4 }, () => {
     await line(page).getByRole('button', { name: 'End sleep' }).waitFor()
     assert.equal((await offers(page)).at(-1), 'Undo')
   })
-  check('what was put back already isn’t there to take back', 'usual', async (page) => {
+  check('Undo takes back the last change, not the one before', 'usual', async (page) => {
     await wet(page)
     const { id } = await newest(page, 'diaper')
     await onPage(page, `entry/${id}`)
-    await sheet(page).getByRole('button', { name: 'Dirty', exact: true }).click()
-    await pause(page)
-    await sheet(page).getByRole('button', { name: 'Wet', exact: true }).click()
-    await pause(page)
-    await sheet(page).getByRole('button', { name: 'Close' }).click()
-    await pause(page)
+    await become(page, 'Dirty')
+    await onPage(page, `entry/${id}`)
+    await become(page, 'Wet')
     await act(page, 'Undo')
-    await shows(page, 'Wet diaper deleted')
+    const is = await newest(page, 'diaper') as Entry<'diaper'>
+    assert.deepEqual([is.id, is.d.what, !!is.removed], [id, 'dirty', false])
   })
   check('Save without a change says so, and a correction can be undone after the other parent’s', 'usual', async (page) => {
     await onPage(page, `temperature/${(await newest(page, 'temperature')).id}`)
@@ -101,7 +103,7 @@ describe('Undo', { concurrency: 4 }, () => {
     for (let i = 0; i < 4; i++) await sheet(page).locator('.erase').click()
     for (const key of ['9', '9', '1']) await sheet(page).getByRole('button', { name: key, exact: true }).click()
     await sheet(page).getByRole('button', { name: /^Save/ }).click()
-    await shows(page, 'Temperature edited')
+    await shows(page, 'Temperature changed')
     await ashChanges(page, 'temperature', { at: before.at - 300 })
     await pause(page)
     await act(page, 'Undo')
@@ -187,8 +189,6 @@ describe('Past entries', { concurrency: 4 }, () => {
       await pause(page)
       await sheet(page).getByRole('button', { name: 'Delete' }).click()
       await pause(page)
-      await sheet(page).getByRole('button', { name: 'Done' }).click()
-      await pause(page)
       if (time === '1:45') break
       await count(page, '2 added')
       await put(page, 'Wet') // Logged again at the first tap
@@ -196,7 +196,9 @@ describe('Past entries', { concurrency: 4 }, () => {
     }
     await count(page, '2 added')
     await sheet(page).getByRole('button', { name: /^Done/ }).click()
-    await shows(page, '2 entries added')
+    // The last thing that was done can be taken back.
+    await act(page, 'Restore')
+    await shows(page, 'Wet diaper')
   })
   check('a food that was typed is logged with the one that was tapped', 'usual', async (page) => {
     await page.evaluate(() => (window.demo as Demo).clover.log({ kind: 'solids', at: (window.demo as Demo).clover.now() - 7200, d: { foods: 'Banana' } }))

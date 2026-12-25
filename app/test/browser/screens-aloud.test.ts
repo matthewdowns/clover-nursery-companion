@@ -26,6 +26,7 @@ const heard = (page: Page) => page.evaluate(() => (window as unknown as { said: 
 
 type Step = (page: Page) => Promise<unknown>
 const tap = (name: string | RegExp): Step => (page) => page.locator('.app, dialog[open]').last().getByRole('button', { name, exact: true }).first().press('Enter')
+const choose = (name: string): Step => (page) => page.locator('dialog[open]').last().getByRole('radio', { name, exact: true }).press('Space')
 const tell = (what: (demo: Demo) => unknown): Step => (page) => page.evaluate(`(${what})(window.demo)`)
 const wet: Step = async (page) => { await tap('Log diaper')(page); await tap('Save wet diaper')(page); await page.waitForTimeout(1500) }
 const minutes: Step = async (page) => { for (let i = 0; i < 6; i++) await page.evaluate(() => (window.demo as unknown as Demo).move(60)) }
@@ -36,18 +37,17 @@ const stories: { state?: string; address?: string; steps: [Step, ...(string | Re
   { steps: [[tell((demo) => demo.away(true)), offline], [wet, 'Wet diaper, Not synced. It’s only on this phone.'], [tell((demo) => demo.away(false)), 'Wet diaper saved']] },
   { steps: [[tell((demo) => demo.fault('full', 1))], [wet, /storage is full/, 'Wet diaper, Not synced. It’s only on this phone.']] },
   { steps: [[tell((demo) => demo.ash.log({ kind: 'diaper', d: { what: 'wet' } }))], [wet, 'Wet diaper saved', /Ash also logged a wet diaper at 2:20 pm/]] },
-  { address: 'more', steps: [[tell((demo) => demo.ash.log({ kind: 'turn', d: { text: 'Bottle is in the fridge' } }))]] },
+  { address: 'more', steps: [[tell((demo) => demo.ash.log({ kind: 'turn', d: { text: 'Bottle is in the fridge' } })), 'Ash asked you to take over']] },
   { state: 'feeding', steps: [[tell((demo) => demo.move(9000)), 'Still feeding?'], [minutes]] },
   { state: 'empty', steps: [[async (page) => { await tap('Log feed')(page); await page.getByRole('radio', { name: 'Breast' }).press('Space'); await page.getByRole('radio', { name: 'Left' }).press('Space'); await tap(/^Start feed/)(page) }, 'Feed started on left side'], [tap(/^Switch to/), 'Switched to right side'], [tap('End feed'), /^Feed ended, /], [tap('Undo'), 'Undone']] },
-  { address: 'entry/{breast}', steps: [[tap(/^Swap left and right/), 'Fed 21 min, both sides'], [tap('Delete'), 'Deleted'], [tap('Restore'), 'Fed 21 min, both sides']] },
+  { address: 'entry/{breast}', steps: [[tap('Delete'), /deleted/]] },
   { address: 'first/{first}', steps: [[tap('Delete'), 'Deleted']] },
-  { address: 'first/{first}', steps: [[tell((demo) => demo.away(true))], [tap('Edit')], [(page) => page.getByRole('textbox').first().fill('Rolled over twice')], [tap('Save'), 'Not synced']] },
-  { address: 'first/{first}', steps: [[tap('Edit')], [tap('Save')]] }, // Nothing was changed, so nothing is sent.
-  { address: 'entry/{diaper}', steps: [[tell((demo) => demo.away(true))], [tap('Dirty'), 'Dirty diaper', 'Not synced']] },
-  { address: 'when/{diaper}/at', steps: [[tap('Previous day'), 'Monday, December 21']] },
+  { address: 'first/{first}', steps: [[tell((demo) => demo.away(true))], [tap('Edit')], [(page) => page.getByRole('textbox').first().fill('Rolled over twice')], [tap('Save milestone'), 'Not synced']] },
+  { address: 'first/{first}', steps: [[tap('Edit')], [tap('Save milestone')]] }, // Nothing was changed, so nothing is sent.
+  { address: 'entry/{diaper}', steps: [[tell((demo) => demo.away(true))], [choose('Dirty')], [tap('Save changes'), /^The Clover box is offline/], [(page) => page.waitForTimeout(1500), /^Diaper entry changed/]] },
   { address: 'growth/new', steps: [[tap('1'), '1 lb']] },
   { address: 'turn', steps: [[tap('Ask Ash to take over'), 'Sending…', /Ash will see it/], [tap('Cancel handoff'), 'Handoff canceled, 2:20 pm']] },
-  { address: 'past', steps: [[tap('Wet diaper')], [tap(/^Save/), 'Wet diaper, 2:20 pm, Saved']] },
+  { address: 'past', steps: [[tap('Diaper')], [tap(/^Save/), 'Wet diaper saved']] },
   { address: 'note', steps: [[(page) => page.getByRole('textbox').fill('Milk')], [tap(/^Save/), 'Note, 2:20 pm, Saved']] },
   { address: 'keep/2026-12-20', steps: [[tap('Add to the baby book'), /^Added to the baby book, .*, Saved$/]] },
   { state: 'helper', steps: [[tap('Log wet diaper'), 'Wet diaper, 2:20 pm · Saved.'], [tap('Undo'), /^(Undone|Deleted|Wet diaper)/]] },
@@ -55,7 +55,7 @@ const stories: { state?: string; address?: string; steps: [Step, ...(string | Re
   { address: 'settings/own/{item}', steps: [[(page) => page.getByRole('button', { name: /^Remove/ }).press('Enter'), 'Removed. Its entries are kept.']] },
   { address: 'catchup', steps: [[tap('Show earlier hours'), '8:00 am']] },
   { address: 'search', steps: [[(page) => page.getByRole('searchbox').fill('nap'), '1 result'], [(page) => page.getByRole('searchbox').fill('nap xx'), 'No results']] },
-  { address: 'days', steps: [[tap('Earlier days'), /^(Tuesday, December 15|Tuesday, November 17)$/], [tap('Later days'), 'Tuesday, December 22']] },
+  { address: 'days', steps: [[tap('Previous day'), 'Monday, December 21'], [tap('Next day'), 'Tuesday, December 22']] },
   ...['', 'entry/{breast}', 'when/{breast}/long'].map((address) => ({ state: 'feeding', address, steps: [[minutes]] satisfies [Step][] })),
   ...['asleep', 'twins', 'helper'].map((state) => ({ state, steps: [[minutes]] satisfies [Step][] })),
 ]
