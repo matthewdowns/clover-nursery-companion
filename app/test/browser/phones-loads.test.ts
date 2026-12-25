@@ -1,7 +1,7 @@
 // What a phone downloads: only what it needs, all of that at once after Today, and nothing twice
 import assert from 'node:assert/strict'
 import { personOf, type Entry } from '../../src/core/index.ts'
-import { family, home, kept, log, sees, settled, tap, whole } from './family.ts'
+import { family, home, kept, log, logDiaper, sees, settled, tap, whole } from './family.ts'
 import { check, type Kit } from './phone.ts'
 
 type Handset = Awaited<ReturnType<Kit['phone']>>
@@ -28,7 +28,7 @@ async function helper(kit: Kit, name = 'Jo') {
 }
 
 check('a parent’s phone has all of its pages after the first visit, away from home too', async (kit) => {
-  const { robin, api } = await family(kit, 'hills', { disk: true })
+  const { robin, api } = await family(kit, 'bloom', { disk: true })
   await robin.setClock((await api.hello()).utc!)
   await settled(robin)
   assert.deepEqual(parts(files(robin)), ['app.js', 'everyone.css', 'everyone.js', 'rest.css', 'rest.js', 'style.css'])
@@ -39,9 +39,9 @@ check('a parent’s phone has all of its pages after the first visit, away from 
 
   robin.away(true)
   await robin.reopen()
-  await sees(robin, /Fed 2 h 1\d min ago/)
-  await tap(robin, 'Wet')
-  await sees(robin, /Diaper just now/)
+  await sees(robin, /Last feed 2 h 1\d min ago/)
+  await logDiaper(robin)
+  await sees(robin, /Last diaper Just now/)
   const [bottle] = await kept(api, 'bottle').catch(() => []) // The browser asks, and it's away.
   assert.equal(bottle, undefined)
   for (const [address, shows] of [

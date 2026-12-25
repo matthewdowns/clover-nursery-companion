@@ -51,6 +51,7 @@ const wears = (page: Page, look: Look, time: string) => page.waitForFunction(([l
 }, [look, time] as const)
 // In the instant in which a page changes, a browser hears no taps. Whoever sees that nothing happened taps again.
 const choose = async (page: Page, name: string) => {
+  if (looks.some((one) => one === name.toLowerCase())) return // The only one, and nobody can choose it.
   const chip = page.locator('label', { hasText: new RegExp(`^${name}$`, 'i') })
   while (!await chip.getByRole('radio').isChecked()) await chip.click()
 }

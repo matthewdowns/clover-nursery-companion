@@ -6,10 +6,9 @@ import { childrenOf } from '../../src/core/kinds.ts'
 import { personOf } from '../../src/core/shared.ts'
 import type { Api } from '../../src/core/api.ts'
 import type { Entry } from '../../src/core/types.ts'
-import { family, home, kept, log, minute, sees, tap, tellTime, words } from './family.ts'
+import { family, home, kept, log, logDiaper, minute, sees, startFeed, tap, tellTime, words } from './family.ts'
+import { until } from '../page.ts'
 import { check, type Kit } from './phone.ts'
-
-const saved = / · Saved/
 
 // Lark came right after Wren. Wren's last feed at the breast began on the left, and Lark's on the right.
 async function twins(kit: Kit) {
@@ -21,7 +20,7 @@ async function twins(kit: Kit) {
     { kind: 'child', at: now, d: { json: JSON.stringify({ name: 'Lark', born: '2026-10-05', mark: 'Yellow hat' }) } },
     { kind: 'breast', child: [2], at: now - 120 * minute, end: now - 100 * minute, d: { sides: [{ side: 'right', at: now - 120 * minute, end: now - 100 * minute }] } },
   )
-  for (const one of [all.robin, all.ash]) await sees(one, /Wren fed .* ago (Show )?Breastfeed Start right side.*Lark fed .* ago Yellow hat (Show )?Breastfeed Start left side/)
+  for (const one of [all.robin, all.ash]) await sees(one, /Wren Fed .* ago Lark Fed .* ago/)
   return { ...all, now }
 }
 
@@ -33,85 +32,107 @@ async function on(api: Api, ...kinds: Entry['kind'][]) {
 const runs = async (api: Api) => (await on(api, 'breast')).filter((one) => one.endsWith('runs')).sort()
 
 // The row of names in an entry
-const pick = (one: Awaited<ReturnType<typeof twins>>['robin'], name: string) => one.page.getByRole('dialog').getByRole('radio', { name, exact: true }).locator('xpath=ancestor::label').tap()
+const pick = (one: Awaited<ReturnType<typeof twins>>['robin'], name: string) => one.page.getByRole('dialog').last().getByRole('radio', { name, exact: true }).locator('xpath=ancestor::label').tap()
+
+// The switch over the flower, and an entry in Recent
+const turn = (one: Awaited<ReturnType<typeof twins>>['robin'], name: string) => one.page.locator('.between button').filter({ hasText: name }).tap()
+const edit = (one: Awaited<ReturnType<typeof twins>>['robin'], name: RegExp) => one.page.locator('.recent button').filter({ hasText: name }).first().tap()
 
 describe('Twins, on two phones', { concurrency: true }, () => {
   check('both are fed at once from two phones, and two that were mixed up trade', async (kit) => {
     const { robin, ash, api } = await twins(kit)
-    await Promise.all([tap(robin, /^Wren: Breastfeed, start/i), tap(ash, /^Lark: Breastfeed, start/i)])
-    await Promise.all([sees(robin, /Wren: feeding .*Right side/), sees(ash, /Lark: feeding .*Left side/)])
-    for (const one of [robin, ash]) await sees(one, /Wren feeding .* End feed Right side.*Lark feeding .* End feed Left side/)
+    await turn(robin, 'Wren')
+    await turn(ash, 'Lark')
+    await Promise.all([startFeed(robin, 'Wren'), startFeed(ash, 'Lark')])
+    await sees(robin, /Breastfeeding now .*Right side, .*End feed for Wren/)
+    await sees(ash, /Breastfeeding now .*Left side, .*End feed for Lark/)
+    for (const one of [robin, ash]) await sees(one, /Wren Feeding now Lark Feeding now/)
     assert.deepEqual(await runs(api), ['1 right runs', '2 left runs'])
 
     // It was the other way around.
-    await tap(ash, /^Lark: Breastfeed started/)
+    await edit(ash, /^Breast, left side/)
     await pick(ash, 'Wren')
-    await sees(ash, /Swapped feeds: Wren and Lark/)
+    await ash.page.getByRole('dialog').getByText(/Swapped feeds: Wren and Lark/).waitFor()
     await robin.page.waitForTimeout(1500)
     assert.deepEqual(await runs(api), ['1 left runs', '2 right runs'])
-    await sees(robin, /Wren: feeding .*Left side/)
+    await sees(robin, /Breastfeeding now .*Left side, .*End feed for Wren/)
     assert.doesNotMatch(await words(robin), /wasn’t saved|Not saved|already running/)
 
-    await tap(robin, /^Lark: End feed/)
-    await sees(ash, /Wren feeding .* End feed Left side.*Lark .* Breastfeed Start/)
+    await turn(robin, 'Lark')
+    await tap(robin, 'End feed for Lark')
+    await sees(ash, /Wren Feeding now Lark Fed/)
     assert.deepEqual(await runs(api), ['1 left runs'])
   })
 
   check('a feed that isn’t on Clover yet says so for as long as it runs', async (kit) => {
     const { robin, ash, api } = await twins(kit)
     ash.away(true)
-    await tap(ash, /^Lark: Breastfeed, start/i)
+    await turn(ash, 'Lark')
+    await startFeed(ash, 'Lark')
     await sees(ash, /Not synced/)
-    await sees(ash, /Clover box is offline.*1\s+entry is only on this phone/s, 60_000) // Once the receipt has gone
+    await sees(ash, /Clover box is offline.*1\s+entry is only on this phone/s, 60_000)
+    await ash.page.waitForTimeout(7000) // The message about the tap has gone by now, and this one hasn't.
+    await sees(ash, /^(?=.*Not synced).*Clover box is offline.*1\s+entry is only on this phone/s)
     assert.deepEqual(await runs(api), [])
     ash.away(false)
-    await sees(robin, /Lark: feeding/, 30_000)
-    await sees(ash, /^(?!.*[Nn]ot synced).*Lark feeding .* End feed Left side/)
+    await sees(robin, /Lark Feeding now/, 30_000)
+    await sees(ash, /^(?!.*[Nn]ot synced)(?!.*only on this phone).*Breastfeeding now .*Left side/)
     assert.deepEqual(await runs(api), ['2 left runs'])
   })
 
-  check('one tap says that the other one had it too, and Undo is about one of them', async (kit) => {
+  check('one form is for both of them, and Undo is about what it saved', async (kit) => {
     const { robin, ash, api } = await twins(kit)
-    await tap(robin, 'Wren, wet diaper')
-    await sees(robin, /Wren: Wet diaper .* · Saved/)
-    await tap(robin, 'Same for Lark')
-    await sees(robin, /Lark: Wet diaper .* · Saved/)
-    await sees(ash, /Wren fed (?:[^A-Z]|Yellow hat|Show)*diaper just now .*Lark fed (?:[^A-Z]|Yellow hat|Show)*diaper just now/)
-    assert.deepEqual((await on(api, 'diaper')).sort(), ['1 wet', '2 wet'])
+    await turn(robin, 'Wren')
+    await tap(robin, 'Log diaper for Wren')
+    await pick(robin, 'Wren and Lark')
+    await tap(robin, 'Save wet diaper for Wren and Lark')
+    await sees(robin, /Wet diaper for Wren and Lark saved/)
+    for (const name of ['Wren', 'Lark']) {
+      await turn(ash, name)
+      await sees(ash, new RegExp(`Last diaper Just now .*Log diaper for ${name}`))
+    }
+    assert.deepEqual(await on(api, 'diaper'), ['1+2 wet'])
 
-    await tap(robin, /^Wren, fed/)
-    await sees(robin, /Wren: Wet diaper .* · Saved/)
+    await logDiaper(robin, 'Dirty', 'Wren')
+    await sees(robin, /Dirty diaper for Wren saved/)
     await tap(robin, 'Undo')
-    await sees(ash, /^(?!.*Wren fed (?:[^A-Z]|Yellow hat|Show)*diaper just now).*Lark fed (?:[^A-Z]|Yellow hat|Show)*diaper just now/)
-    assert.deepEqual(await on(api, 'diaper'), ['2 wet'])
+    await until(async () => (await on(api, 'diaper')).join() === '1+2 wet', 'only the second is taken back', 15_000)
   })
 
   check('what went to the wrong one is given to the other, or to both', async (kit) => {
     const { robin, ash, api } = await twins(kit)
-    await tap(ash, 'Lark, dirty diaper')
-    await sees(ash, saved)
-    await tap(ash, /^Lark: Dirty diaper .*Saved/)
+    await turn(ash, 'Lark')
+    await turn(robin, 'Wren')
+    await logDiaper(ash, 'Dirty', 'Lark')
+    await sees(ash, /Dirty diaper for Lark saved/)
+    await edit(ash, /^Dirty diaper/)
     await pick(ash, 'Wren')
-    await sees(robin, /Wren fed (?:[^A-Z]|Yellow hat|Show)*diaper just now/)
-    assert.doesNotMatch(await words(robin), /Lark fed (?:[^A-Z]|Yellow hat|Show)*diaper just now/)
+    await sees(robin, /Last diaper Just now/)
     assert.deepEqual(await on(api, 'diaper'), ['1 dirty'])
+    await turn(robin, 'Lark')
+    await sees(robin, /No diapers yet/)
     await pick(ash, 'Wren and Lark')
-    await sees(robin, /Wren fed (?:[^A-Z]|Yellow hat|Show)*diaper just now .*Lark fed (?:[^A-Z]|Yellow hat|Show)*diaper just now/)
+    await sees(robin, /Last diaper Just now/)
     assert.deepEqual(await on(api, 'diaper'), ['1+2 dirty'])
   })
 
   check('a nap that was logged for both ends for one of them', async (kit) => {
     const { robin, ash, api, now } = await twins(kit)
     await log(api, { kind: 'sleep', child: [1, 2], at: now - 40 * minute, running: true, d: {} })
-    for (const one of [robin, ash]) await sees(one, /Wren .*asleep 4\d min .*Lark .*asleep 4\d min/)
-    await tap(ash, 'Wren, end sleep')
-    await sees(robin, /Wren .*awake (just now|\d min) .*Lark .*asleep 4\d min/)
+    for (const name of ['Lark', 'Wren']) for (const one of [robin, ash]) {
+      await turn(one, name)
+      await sees(one, new RegExp(`Sleeping now 4\\d min .*End sleep for ${name}`))
+    }
+    await tap(ash, 'End sleep for Wren')
+    await sees(robin, /Last sleep ended (Just now|\d min ago) .*Start sleep for Wren/)
+    await turn(robin, 'Lark')
+    await sees(robin, /Sleeping now 4\d min .*End sleep for Lark/)
     const all = await kept(api, 'sleep')
     assert.deepEqual(all.map((one) => [childrenOf(one), !!one.running, one.at]).sort(), [[[1], false, now - 40 * minute], [[2], true, now - 40 * minute]])
     // And if that was the wrong button
-    await ash.page.waitForTimeout(600) // A second tap within a moment is the same one.
-    await tap(ash, /^Resume/)
-    await sees(robin, /Wren .*asleep 4\d min .*Lark .*asleep 4\d min/)
+    await tap(ash, 'Undo')
+    await turn(robin, 'Wren')
+    await sees(robin, /Sleeping now 4\d min .*End sleep for Wren/)
   })
 
   check('a helper has both of them on one page, and the parents see whose it was', async (kit) => {
@@ -123,10 +144,12 @@ describe('Twins, on two phones', { concurrency: true }, () => {
     await jo.page.goto(`${home}#join=${code}`)
     await sees(jo, /Today .* Wren .* Lark Yellow hat /)
     await tap(jo, /^Lark: Wet/)
-    await sees(robin, /Lark fed .* diaper just now/)
+    await turn(robin, 'Lark')
+    await sees(robin, /Last diaper Just now/)
     assert.deepEqual(await on(api, 'diaper'), ['2 wet'])
     await tap(jo, /^Wren: Start sleep/)
-    await sees(robin, /Wren .*asleep (just now|\d min)/)
+    await turn(robin, 'Wren')
+    await sees(robin, /Sleeping now (Just now|\d min)/)
     assert.deepEqual(await on(api, 'sleep'), ['1 runs'])
     await tellTime(kit.board, 25 * minute)
     await sees(jo, /Asleep .*2\d min/)

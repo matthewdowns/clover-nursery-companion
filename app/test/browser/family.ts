@@ -135,6 +135,17 @@ export async function settled(...phones: Handset[]) {
 
 export const tap = ({ page }: Handset, name: string | RegExp) => page.getByRole('button', { name, exact: typeof name === 'string' }).first().tap()
 
+// The short forms behind the Log buttons, each saved with its own button. With twins it's about `whom`.
+const form = async (one: Handset, opener: string, choice: string | undefined, save: RegExp, whom?: string) => {
+  await tap(one, whom ? `${opener} for ${whom}` : opener)
+  const sheet = one.page.getByRole('dialog')
+  if (choice) await sheet.locator('label').filter({ hasText: new RegExp(`^${choice}$`) }).first().tap()
+  await sheet.getByRole('button', { name: save }).tap()
+}
+export const logDiaper = (one: Handset, what: 'Wet' | 'Dirty' = 'Wet', whom?: string) => form(one, 'Log diaper', what, /^Save (wet|dirty) diaper/, whom)
+export const logBottle = (one: Handset) => form(one, 'Log feed', 'Bottle', /^Save bottle/)
+export const startFeed = (one: Handset, whom?: string) => form(one, 'Log feed', 'Breast', /^Start feed/, whom)
+
 // Everything a phone keeps, to print when something went missing
 export const holds = ({ page }: Handset) => page.evaluate(async () => {
   const said: string[] = [`open for ${Math.round(performance.now() / 1000)} s`]

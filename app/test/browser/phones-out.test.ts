@@ -1,6 +1,6 @@
 // The app opens from what the phone keeps: at once, and also where Clover isn't.
 import assert from 'node:assert/strict'
-import { family, home, kept, sees, settled, tap } from './family.ts'
+import { family, home, kept, logDiaper, sees, settled, tap } from './family.ts'
 import { check, type Kit } from './phone.ts'
 
 const script = async ({ page }: Awaited<ReturnType<Kit['phone']>>) => {
@@ -9,29 +9,29 @@ const script = async ({ page }: Awaited<ReturnType<Kit['phone']>>) => {
 }
 
 check('a closed app opens away from home, and what was logged there comes home with it', async (kit) => {
-  const { robin, ash, api, ashApi } = await family(kit, 'hills', { disk: true })
+  const { robin, ash, api, ashApi } = await family(kit, 'bloom', { disk: true })
   await robin.setClock((await api.hello()).utc!)
   await settled(robin)
   robin.away(true)
   await robin.reopen()
-  await sees(robin, /Fed 2 h 1\d min ago 3 oz bottle/)
+  await sees(robin, /Last feed 2 h 1\d min ago Bottle, 3 oz/)
   await sees(robin, /The Clover box is offline/)
-  await tap(robin, 'Wet')
-  await sees(robin, /Diaper just now/)
+  await logDiaper(robin)
+  await sees(robin, /Last diaper Just now/)
   // Closed once more, before Clover has heard of it
   await robin.reopen()
-  await sees(robin, /Diaper just now/)
+  await sees(robin, /Last diaper Just now/)
   robin.away(false)
-  await sees(ash, /Diaper just now/)
+  await sees(ash, /Last diaper Just now/)
   assert.equal((await kept(ashApi, 'diaper')).length, 1)
 })
 
 check('a phone finds out by itself that Clover has a newer app, and nobody is interrupted for it', async (kit) => {
-  const { robin } = await family(kit, 'hills', { disk: true })
+  const { robin } = await family(kit, 'bloom', { disk: true })
   const turns = async (name: string) => {
     for (let i = 0; i < 60 && (await script(robin).catch(() => '')) !== name; i++) await robin.page.waitForTimeout(250)
     assert.equal(await script(robin), name)
-    await sees(robin, /Fed 2 h 1\d min ago/)
+    await sees(robin, /Last feed 2 h 1\d min ago/)
   }
   await settled(robin)
   robin.update('/a/app-NEWER001.js')
@@ -50,9 +50,9 @@ check('a phone finds out by itself that Clover has a newer app, and nobody is in
   robin.update('/a/app-NEWER002.js')
   robin.away(true)
   await robin.reopen()
-  await tap(robin, 'Wet')
+  await logDiaper(robin)
   robin.away(false)
-  await sees(robin, /last (was|started) left/)
+  await sees(robin, /(started left|left side)/)
   await settled(robin)
   await robin.page.waitForTimeout(6000)
   assert.equal(await script(robin), '/a/app-NEWER001.js')

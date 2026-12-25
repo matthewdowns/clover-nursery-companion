@@ -9,7 +9,7 @@ import { Crc } from '../../src/core/backup.ts'
 import { newId } from '../../src/core/id.ts'
 import { until } from '../page.ts'
 import { Board } from '../sim/board.ts'
-import { apiOf, family, home, log, minute, sees, settled, tap, tellTime, words } from './family.ts'
+import { apiOf, family, home, log, logDiaper, minute, sees, settled, tap, tellTime, words } from './family.ts'
 import { check, type Kit } from './phone.ts'
 
 type Handset = Awaited<ReturnType<Kit['phone']>>
@@ -93,7 +93,7 @@ async function letIn(robin: Handset, name: string) {
 }
 
 check('started over by mistake: the file brings everything back, and the other phone goes on', async (kit) => {
-  const { robin, ash, api, ashApi } = await family(kit, 'hills', { disk: true })
+  const { robin, ash, api, ashApi } = await family(kit, 'bloom', { disk: true })
   await log(api, { kind: 'letter', d: { text: 'For the day you can read this.' } } as NewEntry)
   await takePhoto(robin, 'First bath')
   await takePhoto(ash, 'Asleep on Ash')
@@ -105,8 +105,8 @@ check('started over by mistake: the file brings everything back, and the other p
   await sees(robin, /Reset the Clover box/)
   const file = await download(robin, 'Download backup first')
   const photos = await download(robin, /photo/)
-  await tap(ash, 'Wet') // After the file was made
-  await sees(robin, /Diaper just now/)
+  await logDiaper(ash) // After the file was made
+  await sees(robin, /Last diaper Just now/)
   const later = (await book(api)).filter((one) => !before.includes(one))
   assert.equal(later.length, 1)
   await tap(robin, 'Continue to erase')
@@ -132,7 +132,7 @@ check('started over by mistake: the file brings everything back, and the other p
   await choose(robin, photos.buffer, photos.name)
   await sees(robin, /1 photo added to this phone/)
   await tap(robin, 'Done')
-  await sees(robin, /Wren.*Fed 2 h 1\d min ago/)
+  await sees(robin, /Wren.*Last feed 2 h 1\d min ago/)
 
   // Ash asks once, is who they were, and nothing on their phone is lost: neither the photo nor what the file didn't have.
   await tap(ash, 'Join again')
@@ -144,7 +144,7 @@ check('started over by mistake: the file brings everything back, and the other p
   await tap(ash, 'Restore entries')
   await sees(ash, /(?<! of )1 entry restored/)
   await tap(ash, 'Done')
-  await sees(ash, /Wren.*Fed 2 h 1\d min ago.*Diaper \d+ min ago|Diaper just now/)
+  await sees(ash, /Wren.*Last feed 2 h 1\d min ago.*Diaper \d+ min ago|Last diaper Just now/)
   assert.deepEqual(await book(ashApi), [...before, ...later].sort())
   const [first, second] = (await everything(ashApi)).filter((one) => one.kind === 'photo').sort((a, b) => a.by! - b.by!)
   for (const [one, photo, under] of [[robin, first, 'First bath'], [ash, second, 'Asleep on Ash']] as const) {
@@ -177,7 +177,7 @@ check('started over without a file: what the other phone still has brings it bac
   assert.deepEqual((await book(api)).map((one) => one.split(',')[0]), ['person Ash', 'person Robin']) // Nothing goes before somebody says so.
   await tap(ash, 'Restore entries')
   await sees(ash, /(?<! of )3 entries restored/)
-  await sees(robin, /Wren.*Fed 2 h 1\d min ago/) // By itself
+  await sees(robin, /Wren.*Last feed 2 h 1\d min ago/) // By itself
   assert.deepEqual(await book(ashApi), before)
   for (const one of [robin, ash]) one.wrong.splice(0, Infinity, ...one.wrong.filter((it) => !/^(401|50\d) /.test(it)))
 })
@@ -220,10 +220,7 @@ check('another Clover: the file on its first page, and then the other phone with
     await tap(jo, 'Restore entries')
     await sees(jo, /(?<! of )4 entries restored/)
     await tap(jo, 'Done')
-    // It asks for what's still missing: how the day looks on this phone. No name, and no birth date.
-    await sees(jo, /2 of 2 .*Choose a look/)
-    await moment(jo)
-    await tap(jo, /^Use /)
+    // Nothing is missing, so it asks for no name and no birth date.
     await sees(jo, /Wren/)
     assert.deepEqual(await book(newApi), before)
     const { you } = await newApi.hello()
@@ -287,14 +284,11 @@ check('twins: the app is closed on the way, Clover goes away for a while, and th
   await sees(robin, /This is Wren and Lark’s Clover.*Choose your name/)
   await moment(robin)
   await tap(robin, 'Robin')
-  await sees(robin, /Choose a look/)
-  await moment(robin)
-  await tap(robin, /^Use /)
   await sees(robin, /Restoring entries/)
   await tap(robin, 'Details')
   await sees(robin, new RegExp(`(?<! of )${n} entries restored`), 60_000)
   await tap(robin, 'Done')
-  await sees(robin, /Wren fed .* ago.*Lark fed|Lark fed .* ago.*Wren/)
+  await sees(robin, /Wren Fed .* ago Lark Fed .* ago/)
   const there = await everything(apiOf(robin.page))
   const latest = [...new Map(versions.map((one) => [one.id, one])).values()].filter((one) => !one.removed)
   assert.deepEqual(there.map(({ id }) => id).sort(), latest.map(({ id }) => id).sort())
@@ -317,7 +311,7 @@ check('another Clover, and the other phone alone has what was on the old one', a
   const before = await book(api)
   await kit.board.kill()
   await sees(ash, /The Clover box is offline/)
-  await tap(ash, 'Wet')
+  await logDiaper(ash)
 
   const next = await Board.start()
   try {
@@ -343,9 +337,6 @@ check('another Clover, and the other phone alone has what was on the old one', a
     await sees(ash, /2 entries to restore.* 1 entry that wasn’t synced is included/)
     await tap(ash, 'Restore entries')
     // It was about to ask for a flower, a name for the baby and more. All of that is here by now.
-    await sees(fresh, /2 of 2 .*Choose a look/)
-    await moment(fresh)
-    await tap(fresh, /^Use /)
     await sees(fresh, /Wren/)
     await settled(ash)
     const after = await book(apiOf(fresh.page))
@@ -379,7 +370,7 @@ check('a full Clover says how much is back, and the rest waits', async (kit) => 
   await sees(robin, /Clover box storage is full/, 30_000)
   assert.ok((await everything(api)).length >= before)
   await tap(robin, 'End restore')
-  await sees(robin, /Choose a file|Wren.*Today Days Baby book/)
+  await sees(robin, /Choose a file|Wren.*Today Journal Baby book/)
   for (const one of [robin, ash]) one.wrong.splice(0, Infinity, ...one.wrong.filter((it) => !/^507 /.test(it)))
 })
 

@@ -1,7 +1,7 @@
 // The first evening with a new Clover: one parent sets it up, the other one's phone asks to come in.
 import assert from 'node:assert/strict'
 import { personOf, type Entry } from '../../src/core/index.ts'
-import { apiOf, family, home, kept, log, sees, tap, tellTime, words } from './family.ts'
+import { apiOf, family, home, kept, log, logDiaper, sees, tap, tellTime, words } from './family.ts'
 import { until } from '../page.ts'
 import { check } from './phone.ts'
 
@@ -30,7 +30,6 @@ check('from the first question to two parents in Today', async (kit) => {
   }
   assert.equal(new Set(shown).size, 6, shown.join())
   await answer(/Choose your flower/, 'Continue')
-  await answer(/Choose a look/, /^Use /)
   await answer(/About your baby/, 'Already born', 'Wren')
   await answer(/Wren’s birth date/, 'Yesterday')
   await answer(/1 day old/, 'Continue')
@@ -54,7 +53,7 @@ check('from the first question to two parents in Today', async (kit) => {
   await tap(robin, 'Review')
   // Both show the same two words, and nothing is in before one of the parents says so.
   await sees(ash, /same two words/)
-  const said = /two words\. (\w+ \w+) /.exec(await words(ash))?.[1] ?? '?'
+  const said = /Request sent at \S+ [ap]m (\w+ \w+) /.exec(await words(ash))?.[1] ?? '?'
   await sees(robin, new RegExp(`Ash asks for access ${said} `))
   assert.equal((await ash.page.context().cookies()).length, 0)
   await tap(robin, 'Approve')
@@ -62,13 +61,10 @@ check('from the first question to two parents in Today', async (kit) => {
   await sees(ash, /Choose your flower/)
   await ash.page.waitForTimeout(450)
   await tap(ash, 'Continue')
-  await sees(ash, /Choose a look/)
-  await ash.page.waitForTimeout(450)
-  await tap(ash, /^Use /)
   await sees(ash, /No feeds yet/)
 
-  await tap(ash, 'Wet')
-  await sees(robin, /Diaper just now/)
+  await logDiaper(ash)
+  await sees(robin, /Last diaper Just now/)
   const people = await kept(apiOf(robin.page), 'person')
   assert.deepEqual(people.map((one) => personOf(one as Entry<'person'>).name).sort(), ['Ash', 'Robin']) // Ash was named in setup, and stays one person.
 })
@@ -84,16 +80,18 @@ check('a helper sees their page and nothing else, until a parent ends it', async
 
   // What Jo logs is there for the parents, with Jo's name on it.
   await tap(jo, 'Log wet diaper')
-  await sees(robin, /Diaper just now/)
+  await sees(robin, /Last diaper Just now/)
   assert.equal((await kept(api, 'diaper'))[0]!.by, person)
 
   // A note from Jo says before it's sent who reads it, and the parents see on Today whom it's from.
   await tap(jo, 'Write a note to the parents')
-  await sees(jo, /Note to the parents[\s\S]*The parents see it on the Today screen of their app, as a note from Jo\. Other helpers can\u2019t read it\./)
+  await sees(jo, /Note to the parents[\s\S]*The parents see it at the top of More in their app, as a note from Jo\. Other helpers can\u2019t read it\./)
   await jo.page.getByRole('textbox', { name: 'Note to the parents' }).fill('Drank less than usual')
   await tap(jo, 'Send note')
   await sees(jo, /Note sent to the parents[\s\S]*Saved/)
   await robin.page.reload()
+  await robin.page.locator('.tabs .new').waitFor()
+  await tap(robin, /^More/)
   await sees(robin, /Note from Jo: \u201cDrank less than usual\u201d/)
 
   // Nothing of the family's opens, not even from an old link.
@@ -122,7 +120,7 @@ check('when a helper\u2019s time is over, their phone still says who to call, an
   await jo.page.goto(`${home}#join=${code}`)
   await sees(jo, /You can use this app until/)
   await tap(jo, 'Log wet diaper')
-  await sees(robin, /Diaper just now/)
+  await sees(robin, /Last diaper Just now/)
 
   const phone = (await api.access()).phones.find((one) => one.role === 'helper')!.phone
   await api.changePhone(phone, { ends: (await now()) + 3 })
@@ -276,18 +274,22 @@ check('a parent’s phone that somebody else let in is news on the other ones, u
   await tap(ash, /^New parent/)
   await sees(ash, /Jo has access now/)
   await tap(ash, 'Close')
-  await sees(robin, /New phone added for Jo/)
+  await robin.page.locator('.tabs .new').waitFor()
+  await tap(robin, /^More/)
+  for (const one of [ash, jo]) assert.equal(await one.page.locator('.tabs .new').count(), 0)
+  await tap(ash, /^More/)
+  await sees(ash, /Add past entry/)
   assert.doesNotMatch(await words(ash), /New phone/)
-  assert.doesNotMatch(await words(jo), /New phone/)
   await tap(robin, 'New phone added for Jo')
   await sees(robin, /People and phones/)
   await tap(robin, 'Close')
-  await robin.page.waitForTimeout(600)
+  await robin.page.locator('dialog').waitFor({ state: 'detached' })
   assert.doesNotMatch(await words(robin), /New phone/)
+  assert.equal(await robin.page.locator('.tabs .new').count(), 0)
   await robin.page.reload()
   await sees(robin, /Wren/)
   await robin.page.waitForTimeout(1500)
-  assert.doesNotMatch(await words(robin), /New phone/)
+  assert.equal(await robin.page.locator('.tabs .new').count(), 0)
 })
 
 check('who hasn’t got the code reads who has it, for how long it works, and where a new one comes from', async (kit) => {
@@ -332,14 +334,14 @@ check('a page that never gets its files says what to do', async (kit) => {
 check('the second half of the app gets lost on the way, and comes later', async (kit) => {
   await tellTime(kit.board)
   const { robin } = await family(kit)
-  for (const open of [/Days/, /More/]) {
+  for (const open of [/Journal/, /More/]) {
     robin.lose(/^\/a\/rest-/, 1)
     await robin.page.evaluate(() => sessionStorage.clear())
     await robin.page.goto('about:blank')
     await robin.page.goto(home)
-    await sees(robin, /Fed 2 h/)
+    await sees(robin, /Last feed 2 h/)
     await tap(robin, open)
-    await sees(robin, open.source === 'Days' ? /Today .* Yesterday|December/ : /Add past entry/, 20_000)
+    await sees(robin, open.source === 'Journal' ? /Today .* Yesterday|December/ : /Add past entry/, 20_000)
   }
 })
 
