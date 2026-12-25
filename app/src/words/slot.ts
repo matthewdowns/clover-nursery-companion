@@ -4,7 +4,7 @@ import { minutesOf, oneOf, title } from './entries.ts'
 import { ago, clockTime, long, since, type Local } from './time.ts'
 
 export const asks = {
-  side: 'Choose a side to start', left: 'Left', right: 'Right', bottle: 'Bottle', neither: 'Close', same: 'Merge into one', both: 'Keep both', still: 'Yes', ended: 'Set end time', stop: 'End', look: 'Review',
+  side: 'Choose a side to start', left: 'Left', right: 'Right', bottle: 'Bottle', neither: 'Close', same: 'Merge into one', both: 'Keep both', still: 'Yes', ended: 'Set end time', stop: 'End', look: 'Review', takeOver: 'Take over',
 } as const
 
 // `whose` is only said where it could be somebody else’s.
@@ -21,6 +21,8 @@ export function stillQuestion(entry: Entry, now: number, whose = ''): string {
 }
 
 export const atTheDoor = (name: string) => `${name || 'Someone'} asks for access to Clover`
+
+export const askedYou = (by: string) => `${by || 'Someone'} asked you to take\u00a0over`
 
 const soFar = (entry: Entry, now: number, waits: boolean) => long(minutesOf(entry, now)) + (waits ? ', not synced' : '')
 

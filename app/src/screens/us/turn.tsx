@@ -61,7 +61,9 @@ function Facts() {
 
 // ---- The sheet ----
 
-export function Turn({ id }: { id: string }) {
+// `turn/ID/take` takes it as it opens.
+export function Turn({ id: address }: { id: string }) {
+  const [id = '', act] = address.split('/')
   useEffect(() => {
     void clover.loadKinds('milk', 'note')
     const again = setInterval(askWho, 10_000)
@@ -71,7 +73,7 @@ export function Turn({ id }: { id: string }) {
   if (looking) return null
   if (id && !one) return <Missing title={us.turn} />
   if (!one && !others.value.length) return <Us id="" /> // Nobody to pass it on to
-  return one && isTheirs(one, me.value) ? <Taking turn={one} gone={gone} /> : <Passing id={id || waiting()} />
+  return one && isTheirs(one, me.value) ? <Taking turn={one} gone={gone} act={act} /> : <Passing id={id || waiting()} />
 }
 
 // One that they sent and nobody has answered. A second one beside it would leave open which of them counts.
@@ -116,7 +118,7 @@ function Passing({ id: known }: { id: string }) {
   )
 }
 
-function Taking({ turn, gone }: { turn: Entry<'turn'>; gone: boolean }) {
+function Taking({ turn, gone, act }: { turn: Entry<'turn'>; gone: boolean; act: string | undefined }) {
   const who = personAt(turn.by)
   const { text, takenAt, takenBy } = turn.d
   const [took, take] = useState(false)
@@ -127,6 +129,8 @@ function Taking({ turn, gone }: { turn: Entry<'turn'>; gone: boolean }) {
     if (you) void glow([you])
     take(true)
   }
+  // On Today the same button leads here.
+  useEffect(() => { if (act === 'take' && !takenAt && !gone) gotIt() }, [])
   // What's true now is only worth reading while the watch is being passed on.
   const live = (took || !takenAt) && !gone && now.value - turn.at < 86_400
   const taken = !!takenAt && (takenBy === me.value ? say.took(nameOf(turn.by), when(takenAt, now.value, local.value)) : `${say.taken(nameOf(takenBy))}, ${when(takenAt, now.value, local.value)}`)

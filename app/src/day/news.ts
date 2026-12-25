@@ -85,11 +85,18 @@ function lastNight({ visit: { at }, zone, quiet: { quietStartMinute: from, quiet
 // ---- The rules ----
 
 // Theirs waits until someone has it. That somebody has yours is good to know before lying down.
-const turn: Rule = ({ entries, me, now }) => {
-  const one = entries.find((each) => each.kind === 'turn')
-  if (one?.kind !== 'turn') return undefined
+const latestTurn = (entries: readonly Entry[]) => entries.find((one): one is Entry<'turn'> => one.kind === 'turn')
+export function asksMe({ entries, me, now }: Pick<Facts, 'entries' | 'me' | 'now'>): Entry<'turn'> | undefined {
+  const one = latestTurn(entries)
+  return one && one.by !== me && !one.d.takenAt && now - one.at < DAY ? one : undefined
+}
+const turn: Rule = (facts) => {
+  const { entries, me, now } = facts
+  const theirs = asksMe(facts)
+  if (theirs) return { is: 'turn', id: `turn:${theirs.id}`, turn: theirs }
+  const one = latestTurn(entries)
+  if (!one || one.by !== me) return undefined
   const { takenAt } = one.d
-  if (one.by !== me) return !takenAt && now - one.at < DAY ? { is: 'turn', id: `turn:${one.id}`, turn: one } : undefined
   return takenAt && now - takenAt < 2 * HOUR ? { is: 'taken', id: `taken:${one.id}`, turn: one } : undefined
 }
 

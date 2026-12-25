@@ -116,9 +116,23 @@
 .notice.many { flex-wrap: wrap; padding-block: 8px 4px; }
 .notice.many p { flex-basis: 70%; }
 .notice.many > div { flex-basis: 100%; margin-left: -10px; }
+.notice.arrives { position: absolute; inset: auto 0 100%; animation: appear .3s; } /* A finger on its way to a button still gets there. */
 .notice.passes { position: absolute; inset: auto 0 100%; touch-action: none; box-shadow: 0 6px 24px #3c221640; }
 [data-time=night] .notice.passes { box-shadow: 0 0 0 1px var(--line); }
-/* Above, where it's never over a button that logs: on a short screen, and with large text */
+/* Above, where it's never over a button that logs: on a short screen, and with large text. Below, it leaves room for the message about what was saved. */
+.notice.atop { display: none; position: absolute; z-index: 2; inset: var(--top) 0 auto; }
+@media (max-height: 800px) {
+  .notice.atop { display: flex; }
+  .notice.afoot { display: none; }
+}
+@media (max-height: 900px) { /* With several children the buttons are further down. */
+  .front:has(.between) .notice.atop { display: flex; }
+  .front:has(.between) .notice.afoot { display: none; }
+}
+[data-size=large] .notice.atop { display: flex; }
+[data-size=large] .notice.afoot { display: none; }
+[data-size=large] .notice.atop ~ .top:not(:focus-within) { clip-path: inset(50%); } /* Longer names would show below it. */
+.notice.atop ~ .top:has(:focus-visible) { z-index: 3; background: var(--plaster); }
 @media (max-height: 740px) { .front .messages { position: static; } .front .notice.passes { inset: var(--top) 0 auto; } }
 [data-size=large] .front .messages { position: static; }
 [data-size=large] .front .notice.passes { inset: var(--top) 0 auto; }
@@ -173,7 +187,7 @@
   .front .between + .arch .bloom { --f: clamp(150px, min(34cqw, 100cqh - 140px), 280px); }
   .front .hub h2 { font-size: max(13px, min(calc(15 * var(--px)), 2.1cqw)); } .front .hub .what { font-size: max(13px, min(calc(14 * var(--px)), 2cqw)); } .front .hub .time { font-size: max(13px, min(calc(17 * var(--px)), 2.5cqw)); }
   .front .hub { inset: 13%; }
-  [data-size=large] .front .dome { position: static; }
+  [data-size=large] .front .dome { position: relative; }
   .front .do { padding-top: calc(12px + var(--top)); }
   .front .notice.passes.passes { right: 50%; }
 }

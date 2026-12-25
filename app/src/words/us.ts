@@ -7,6 +7,7 @@ import type { Between, Ready } from '../day/us.ts'
 import { forOne, together } from './children.ts'
 import { amount, details, feedWords, lower, sentences, title } from './entries.ts'
 import { handOff, heartFor } from './more.ts'
+import { askedYou, asks } from './slot.ts'
 import { age, ageAt, clockTime, fullDate, many, shortDate, tied, when, type Local, type Piece } from './time.ts'
 import { diaperSay, feedSentence, sleepSay, type Here } from './today.ts'
 
@@ -113,7 +114,7 @@ export function whoIsIn(helpers: readonly { name: string; ends?: number | null |
 
 const atTime = (time: string) => (/^\d/.test(time) ? `at ${time}` : time) // Not before a day: "Mon 2:40 am"
 export const turn = {
-  known: 'Now', words: 'Note', hint: 'Add a note', gotIt: 'Take over', passed: 'Done', more: 'Send note', back: 'Cancel handoff',
+  known: 'Now', words: 'Note', hint: 'Add a note', gotIt: asks.takeOver, passed: 'Done', more: 'Send note', back: 'Cancel handoff',
   tell: handOff,
   told: (to: string) => (to ? `You asked ${to} to take\u00a0over` : 'Handoff'),
   unsent: 'Your note isn’t sent yet', // Only its button sends it.
@@ -124,7 +125,7 @@ export const turn = {
   later: (to: string) => `${to} will see this in the app`,
   taken: (by: string) => `${by} took over`,
   over: (by: string) => `${by || 'Someone'} canceled the handoff`,
-  asks: (name: string) => `${name || 'Someone'} asked you to take\u00a0over`,
+  asks: askedYou,
   from: (name: string) => (name ? `Handoff from ${name}` : 'Handoff'), // Once it's over
   wrote: (name: string, time: string) => `${name || 'Someone'} wrote ${atTime(time)}`,
   at: (time: string) => `Asked ${atTime(time)}`, // Where there's no note

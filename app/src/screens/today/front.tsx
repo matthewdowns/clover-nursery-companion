@@ -18,7 +18,7 @@ import { keys, lightsOn, room } from '../../words/today.ts'
 import { things } from '../things.ts'
 import { other, running, stop, stopFeed, switchSide, wakeUp } from './acts.ts'
 import { Petals } from './flower.tsx'
-import { Messages } from './told.tsx'
+import { Asked, Messages } from './told.tsx'
 
 const day = 86400
 
@@ -198,7 +198,7 @@ export function Today() {
   if (expecting.value) return (
     <section class="page front" aria-label={places.today}>
       <div class="scroll">
-        <div class="dome"><Who /><Bloom told={{ lead: '', time: due.value, more: '' }} feeds={[]} busy={false} /></div>
+        <div class="dome"><Asked above /><Who /><Bloom told={{ lead: '', time: due.value, more: '' }} feeds={[]} busy={false} /></div>
         <div class="do">
           <button class="main" onClick={() => open('letter')}>{keys.letter(theirs() || baby.value.bold)}</button>
           <button class="soft lone" onClick={() => open('born')}>{keys.born}</button>
@@ -215,7 +215,7 @@ export function Today() {
   return (
     <section class="page front" aria-label={places.today}>
       <div class="scroll">
-        <div class="dome"><Who /><Twins /><Bloom key={numberInView.value} told={noFeeds.value ? sleepTold(it) : feedTold(it)} feeds={noFeeds.value ? [] : feeds} busy={!!feeding.value} /></div>
+        <div class="dome"><Asked above /><Who /><Twins /><Bloom key={numberInView.value} told={noFeeds.value ? sleepTold(it) : feedTold(it)} feeds={noFeeds.value ? [] : feeds} busy={!!feeding.value} /></div>
         <div class="do">
           {!noFeeds.value && <FeedButtons />}
           <Cards />

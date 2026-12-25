@@ -282,6 +282,59 @@ describe('the flower', { concurrency: 3 }, () => {
 })
 
 // The numbers of WCAG, from the colors as they're painted
+describe('being asked to take over', { concurrency: 4 }, () => {
+  const ask = (page: Page) => page.evaluate(() => (window.demo as Demo).ash.log({ kind: 'turn', d: { text: 'She had half a bottle' } }))
+  const line = (page: Page) => page.locator('.notice.turn').filter({ visible: true })
+  const places = (page: Page) => page.evaluate(() => [...document.querySelectorAll('.front :is(.main, .soft)')].map((el) => {
+    const { left, right, top, bottom } = el.getBoundingClientRect()
+    const under = document.elementFromPoint((left + right) / 2, (top + bottom) / 2)
+    return { name: (el as HTMLElement).innerText.replace(/\s+/g, ' '), top: Math.round(top), pressed: under === el || el.contains(under) }
+  }))
+  for (const [width, height, state, at, text] of [
+    [390, 844, 'usual', times.day], [390, 844, 'twins', times.day], [430, 932, 'twins', times.day], [390, 760, 'usual', times.day], [390, 664, 'usual', times.day], [320, 568, 'usual', times.day],
+    [320, 568, 'twins', times.day], [320, 568, 'usual', times.night], [390, 844, 'twins', times.night], [390, 844, 'twins', times.night, 'largest'], [740, 360, 'usual', times.day], [844, 390, 'twins', times.night, 'largest'],
+  ] as const) test(`says who asks, and neither moves nor covers a button that logs: ${width} by ${height}, ${state}, ${at.slice(11)}${text ? `, ${text} text` : ''}`, { timeout: 60_000 * patience }, () => visit({ width, height }, async (page) => {
+    if (text) await page.addInitScript((text) => localStorage.setItem('clover.choices', JSON.stringify({ text })), text)
+    await open(page, state, at)
+    await page.waitForTimeout(500)
+    const before = await places(page)
+    assert.ok(before.some(({ pressed }) => pressed))
+    await ask(page)
+    await line(page).waitFor()
+    assert.deepEqual(await places(page), before, 'as it comes')
+    await page.waitForTimeout(1300)
+    assert.deepEqual(await places(page), before, 'when it can be pressed')
+    assert.equal(await line(page).count(), 1)
+    assert.match((await line(page).innerText()).replace(/\s+/g, ' '), /^Ash asked you to take over Take over$/)
+    const box = (await line(page).getByRole('button').boundingBox())!
+    assert.ok(box.height >= 44 && box.x >= 0 && box.x + box.width <= width, JSON.stringify(box))
+  }))
+
+  check('one tap takes over, says so and shows what they wrote, and the line goes', async (page) => {
+    await ask(page)
+    await line(page).getByRole('button', { name: 'Take over' }).tap()
+    await sheet(page).getByText('She had half a bottle').waitFor()
+    await sheet(page).getByText(/^You took over from Ash/).waitFor()
+    assert.ok(await page.evaluate(() => (window.demo as Demo).home.versions.findLast((one) => one.kind === 'turn')?.d.takenAt))
+    assert.equal(await sheet(page).getByRole('button', { name: 'Take over' }).count(), 0)
+    await tap(page, 'Close')
+    assert.equal(await line(page).count(), 0)
+  })
+  check('it isn’t there for the one who asks, nor once somebody else took over', async (page) => {
+    await page.evaluate(() => { const { clover } = window.demo as Demo; return clover.log({ kind: 'turn', at: clover.now() - 60, d: {} }) })
+    await page.waitForTimeout(600)
+    assert.equal(await line(page).count(), 0)
+    await ask(page)
+    await line(page).waitFor()
+    await page.evaluate(() => {
+      const { ash, clover } = window.demo as Demo
+      const { id, rev } = [...clover.entries.value.values()].map(({ entry }) => entry).filter(({ kind, by }) => kind === 'turn' && by === 2).sort((a, b) => b.at - a.at)[0]!
+      return ash.change({ op: 'edit', id, base: rev, set: { d: { takenAt: clover.now(), takenBy: 3 } } })
+    })
+    await line(page).waitFor({ state: 'detached' })
+  })
+})
+
 test('a light that’s on is clear of the flower’s arch', { timeout: 60_000 * patience }, async () => {
   for (const width of [375, 390, 430]) await visit({ width, height: 844 }, async (page) => {
     await open(page, 'feeding')

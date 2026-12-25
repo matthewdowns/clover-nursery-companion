@@ -1,16 +1,17 @@
 // What a tap led to, and what's wrong. What was saved goes by itself after some seconds. Whatever wasn't saved, or is
 // only on this phone, stays until that's over or somebody has seen to it.
 import { batch, computed, effect, signal, untracked } from '@preact/signals'
-import { useLayoutEffect, useRef } from 'preact/hooks'
+import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks'
 import { nameOfChild, several, whose } from '../../children.ts'
 import { childrenOf, maybeForgotten, type Entry } from '../../core/index.ts'
 import { isFamilys } from '../../day/log.ts'
-import { canChange, clover, items, local, nameOf, now } from '../../state.ts'
+import { asksMe } from '../../day/news.ts'
+import { canChange, clover, entries, items, local, me, nameOf, now } from '../../state.ts'
 import { Icon } from '../../ui/icons.tsx'
 import { open, place } from '../../ui/route.ts'
 import { together } from '../../words/children.ts'
 import { closeMessage, restore, savedSay, undo, undone, unsynced, type Message } from '../../words/log.ts'
-import { asks, atTheDoor, sameQuestion, stillQuestion } from '../../words/slot.ts'
+import { askedYou, asks, atTheDoor, sameQuestion, stillQuestion } from '../../words/slot.ts'
 import { when } from '../../words/time.ts'
 import { comingBack, notSaved, wrong, type Remedy, type Trouble } from '../../words/trouble.ts'
 import { asking as atDoor } from '../join/asking.ts'
@@ -146,6 +147,14 @@ const staying = computed((): Said | undefined => {
   return trouble && { is: 'trouble', one: trouble }
 })
 
+// Somebody asks this one to take over. It comes by itself, maybe while a finger is on its way to a button that this line would
+// lie over. So for a moment it can only be read, and taps go to what's below.
+const handoff = computed(() => {
+  const graver = staying.value && !['still', 'trouble'].includes(staying.value.is) || (staying.value?.is === 'trouble' && staying.value.one.grave)
+  return graver ? undefined : asksMe({ entries: entries.value, me: me.value, now: now.value })
+})
+const arriving = 900 // Milliseconds
+
 const twice = (theirs: Entry) => sameQuestion(theirs, nameOf(theirs.by), local.value, itemOf(theirs), whose(theirs))
 
 // Said once. How many entries wait and how long something has been on would have it said again and again.
@@ -157,8 +166,8 @@ const saying = computed(() => {
   const words = settled ? messageOf(what.number, what.one) : undefined
   return words ? [words.words, words.small].filter(Boolean).join(', ') : ''
 })
-const asking = computed(() => {
-  const what = staying.value
+const asking = computed(() => [handoff.value && askedYou(nameOf(handoff.value.by)), questionOf(staying.value)].filter(Boolean).join('. '))
+function questionOf(what: Said | undefined) {
   switch (what?.is) {
     case 'refusal': return what.words
     case 'door': return atTheDoor(what.name)
@@ -167,7 +176,7 @@ const asking = computed(() => {
     case 'trouble': return clover.waiting.value && !what.one.grave ? wrong(clover.state.value, clover.storage.value, now.value, local.value, 0)?.words ?? unsynced(1) : what.one.words
     default: return ''
   }
-})
+}
 
 function remedy(act: Remedy, n = 0) {
   switch (act) {
@@ -296,11 +305,28 @@ function Lasting({ what }: { what: Said }) {
   }
 }
 
+// Below, it has the same place as the other messages. Where that would cover a button that logs, on a short screen and with
+// large text, it's `above`, over the names.
+export const Asked = ({ above = false }: { above?: boolean }) => (handoff.value ? <Handoff key={handoff.value.id} one={handoff.value} above={above} /> : null)
+function Handoff({ one, above }: { one: Entry<'turn'>; above: boolean }) {
+  const [here, setHere] = useState(false)
+  useEffect(() => {
+    const soon = setTimeout(() => setHere(true), arriving)
+    return () => clearTimeout(soon)
+  }, [])
+  return (
+    <div class={`notice turn ${above ? 'atop' : 'afoot'} ${here ? '' : 'arrives'}`} inert={!here}>
+      <p>{askedYou(nameOf(one.by))}</p><button aria-haspopup="dialog" onClick={() => open(`turn/${one.id}/take`)}>{asks.takeOver}</button>
+    </div>
+  )
+}
+
 // On Today it's above the tabs. What stays takes its room from what scrolls, so no button moves, and what passes lies over it.
 export const Messages = () => (
   <div class="messages">
     {passes.value && <Fleeting key={passes.value.is === 'receipt' ? `${passes.value.one.id} ${passes.value.one.did} ${!!passes.value.one.removed}` : passes.value.made} what={passes.value} />}
     {staying.value && <Lasting what={staying.value} />}
+    <Asked />
   </div>
 )
 
