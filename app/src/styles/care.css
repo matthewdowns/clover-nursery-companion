@@ -116,6 +116,11 @@
   .sheet.paged.temperature > .body:has(+ .foot) > .ofwhom ~ .digits-pad { grid-row: 1 / -1; }
 }
 
+/* On a small one, too, unless it's about one of two. */
+@media (max-height: 600px) and (max-width: 539px) {
+  .sheet.paged.temperature > .body:not(:has(> .ofwhom)) > h2 { position: absolute; top: 16px; right: 16px; margin: 0; padding: 0; font-size: min(calc(24 * var(--px)), 8vw); line-height: 1.2; }
+}
+
 /* Two children's numbers take two lines. The button has them from the start, so that it doesn't push anything up. */
 .care:has(.ofwhom ~ :is(.sizes, .reading)) .foot .wide { min-height: calc(16px + 48 * var(--px)); }
 
