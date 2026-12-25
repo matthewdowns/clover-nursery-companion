@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { describe, test } from 'node:test'
 import type { Page } from 'playwright-core'
 import type { Demo } from '../../demo/open.ts'
-import { demo, tested, visit } from './demo.ts'
+import { demo, visit } from './demo.ts'
 
 const phone = { width: 390, height: 844 } as const
 
@@ -16,7 +16,7 @@ async function open(page: Page, at: string, state = 'usual') {
 }
 
 describe('Room', { concurrency: 4 }, () => {
-  for (const look of tested) test(`Today doesn't mention stuffy air at night in ${look}`, () => visit({ ...phone, look }, async (page) => {
+  test(`Today doesn't mention stuffy air at night`, () => visit(phone, async (page) => {
     for (const [at, words] of [['2026-12-22T14:20', /^Room\s+71\s°F\s+stuffy$/i], ['2026-12-23T02:40', /^Room\s+71\s°F$/]] as const) {
       await open(page, at)
       await page.evaluate(() => (window.demo as Demo).reading({ co2Ppm: 1400, stuffy: true }))
@@ -52,13 +52,11 @@ describe('Room', { concurrency: 4 }, () => {
     }
   }))
 
-  test('the graph says its lowest and highest, what’s behind it, and since when', () => visit(phone, async (page) => {
+  test('the graph says its lowest and highest, and since when', () => visit(phone, async (page) => {
     await open(page, '2026-12-22T14:20')
     await page.evaluate(() => { location.hash = '#/room' })
     const name = page.locator('dialog[open]').last().locator('.graphname')
     await name.getByText(/^Lowest \d+ °F, highest \d+ °F$/).waitFor()
-    // Only Hills drew the days before behind it.
-    assert.equal(await name.getByText('Behind it').count(), 0)
     await page.evaluate(() => {
       const { home } = window.demo as Demo
       home.since = home.utc - 20 * 86400

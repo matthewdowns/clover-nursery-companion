@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict'
 import { describe, test } from 'node:test'
 import type { Demo } from '../../demo/open.ts'
-import { demo, tested, visit } from './demo.ts'
+import { demo, visit } from './demo.ts'
 import { misfits } from './faults.ts'
 import { patience } from './phone.ts'
 
@@ -30,10 +30,10 @@ function around() {
 }
 
 describe('a long name', { concurrency: 6 }, () => {
-  for (const look of tested) for (const text of ['phone', 'larger'] as const) {
-    test(`${look}${text === 'larger' ? ', in larger text' : ''}`, { timeout: 60_000 * patience }, async () => {
+  for (const text of ['phone', 'larger'] as const) {
+    test(text === 'larger' ? 'in larger text' : 'in the phone’s own text', { timeout: 60_000 * patience }, async () => {
       const wrong: string[] = []
-      await Promise.all(phones.map((phone) => visit({ look, text, ...phone }, async (page) => {
+      await Promise.all(phones.map((phone) => visit({ text, ...phone }, async (page) => {
         for (const state of ['usual', 'twins']) for (const name of names) {
           await page.goto(`${demo}?state=${state}&at=2026-12-22T14:10`)
           await page.waitForSelector('.front .do')

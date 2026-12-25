@@ -1,19 +1,15 @@
 /* Today, and what every screen is made of. The rest comes in rest.css. */
 @import './fonts.css';
 @import './base.css';
+@import './colours.css';
 @import './today.css';
 @import './sheet.css';
 @import './kit.css';
 @import './place.css';
 @import './photo.css';
-@import './hills.css';
-@import './bloom.css';
-@import './blocks.css';
 @import './red.css';
 @import './fit.css';
 @import './large.css';
 @import './frame.css';
-@import './shelves.css';
-@import './bands.css';
 @import './front.css';
 @import './log.css';

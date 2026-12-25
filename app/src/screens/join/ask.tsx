@@ -1,4 +1,4 @@
-// One question on the look's picture, and its answers where Today has its buttons
+// One question on the picture, and its answers where Today has its buttons
 import { signal } from '@preact/signals'
 import { createContext, type ComponentChildren } from 'preact'
 import { useContext, useLayoutEffect, useRef } from 'preact/hooks'
@@ -56,8 +56,6 @@ export function Ask({ title, lead, why, children, answers }: AskProps) {
           </header>
           <h1 tabIndex={-1} ref={heading}>{lead && <span class="lead">{lead}</span>} {title && <span class="big">{title}</span>}</h1>
           {why && <p class="aside">{why}</p>}
-          {/* What the lights and the petals are to the other looks */}
-          {count && <p class="marks" aria-hidden="true">{Array.from({ length: count[1] }, (_, i) => <i key={i} class={i < count[0] ? 'given' : ''} />)}</p>}
         </div>
         {children}
       </section>
@@ -81,7 +79,7 @@ interface TypedProps extends Typing {
   note?: string | undefined // Small, under the names
 }
 
-// A name in the look's largest letters. They get smaller as it gets longer.
+// A name in the largest letters. They get smaller as it gets longer.
 export function TypedName({ onDone, own = false, also, note, ...first }: TypedProps) {
   const all = also ? [first, also] : [first]
   const next = (e: KeyboardEvent) => {

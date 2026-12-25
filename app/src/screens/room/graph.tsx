@@ -3,7 +3,7 @@ import { computed } from '@preact/signals'
 import { useRef } from 'preact/hooks'
 import { ease, Moves, still } from '../../look/canvas.ts'
 import { clamp, lerp } from '../../look/day.ts'
-import { clover, family, local, look, night, now, time as light } from '../../state.ts'
+import { clover, family, local, night, now, time as light } from '../../state.ts'
 import { choices } from '../../ui/choices.ts'
 import { usePicture, type Paint } from '../../ui/picture.ts'
 import { firstHeard, lastHeard, markSay, measureWords, noneYet, readingSay, type Band, type Range } from '../../words/room.ts'
@@ -15,22 +15,19 @@ import { bands, DAY, marksIn, partsOf, scaleOf, type Row } from './sums.ts'
 interface Shape {
   key: string
   curve: Row
-  parts: readonly (Band | null)[]
-  before: readonly Row[]
   band: Band
 }
 const shape = computed((): Shape => {
   const { from, to, count } = span.value
-  const [past, week] = [pasts.value[range.value], pasts.value.week]
+  const past = pasts.value[range.value]
   const measure = picked.value
   const band = bands(family.value.room)[measure]
   const parts = past ? partsOf(past[measure], past, from, to, count) : []
   const [low, high] = scaleOf(measure, band, parts)
   const k = (value: number) => clamp((value - low) / (high - low))
-  const curveOf = (one: typeof past, back: number, n: number) => (one ? partsOf(one[measure], one, from - back * DAY, to - back * DAY, n).map((part) => part && k(part.mean)) : [])
   return {
-    key: `${range.value} ${measure} ${past?.part ?? !past}`, band: [k(band[0]), k(band[1])], parts: parts.map((part) => part && [k(part.low), k(part.high)]),
-    curve: curveOf(past, 0, count * 6), before: range.value === 'day' && week ? [3, 2, 1].map((back) => curveOf(week, back, count * 4)) : [],
+    key: `${range.value} ${measure} ${past?.part ?? !past}`, band: [k(band[0]), k(band[1])],
+    curve: past ? partsOf(past[measure], past, from, to, count * 6).map((part) => part && k(part.mean)) : [],
   }
 })
 
@@ -40,8 +37,7 @@ function between(a: Shape, b: Shape, k: number): Shape {
   const row = (from: Row | undefined, to: Row) => to.map((v, i) => (v === null ? v : lerp(other(from, i, to.length) ?? 0, v, k)))
   const pair = (from: Band | undefined, to: Band): Band => [lerp(from?.[0] ?? 0, to[0], k), lerp(from?.[1] ?? 0, to[1], k)]
   return {
-    ...b, curve: row(a.curve, b.curve), before: b.before.map((one, i) => row(a.before[i], one)), band: pair(a.band, b.band),
-    parts: b.parts.map((one, i) => one && pair(other(a.parts, i, b.parts.length) ?? undefined, one)),
+    ...b, curve: row(a.curve, b.curve), band: pair(a.band, b.band),
   }
 }
 
@@ -53,7 +49,7 @@ function paint(canvas: HTMLCanvasElement): Paint {
   return (ctx, w, h, time) => {
     const next = shape.value
     if (next.key !== key) {
-      from = key ? shown : { ...next, curve: [], parts: [], before: [] }
+      from = key ? shown : { ...next, curve: [] }
       key = next.key
       moves.go('shape', 0, 1, 420, ease.both)
     }
@@ -61,13 +57,12 @@ function paint(canvas: HTMLCanvasElement): Paint {
     shown = k < 1 ? between(from, next, k) : next
     const { from: start, to } = span.value
     const zone = clover.zone.value
-    drawAir(ctx, look.value, {
+    drawAir(ctx, {
       ...shown, w, h, wide: w - margin, top: 36, base: h - 34, at: ((reading.value ?? rest.value) - start) / (to - start), dusk: light.value !== 'day',
-      reads: moves.follow('reads', reading.value === undefined ? 0 : 1, time, 180),
       paper: getComputedStyle(canvas).color,
       hours: `${range.value} ${start} ${to} ${zone.offsetAt(to)}`,
       hour: (x) => { const utc = start + x * (to - start); return range.value === 'year' ? 10 : ((((utc + zone.offsetAt(utc)) / 3600) % 24) + 24) % 24 },
-    }, night.value ? (choices.value.night === 'red' ? 'red' : 'amber') : 'no')
+    }, night.value ? choices.value.night : 'day')
     return moves.busy(time)
   }
 }
@@ -91,7 +86,7 @@ function read(at: number) {
 
 const strides: Record<Range, readonly [step: number, leap: number]> = { day: [900, 3600], week: [3 * 3600, DAY], year: [DAY, 14 * DAY] }
 export function Graph() {
-  const canvas = usePicture(paint, { watch: () => [shape.value, span.value, reading.value, rest.value, look.value] })
+  const canvas = usePicture(paint, { watch: () => [shape.value, span.value, reading.value, rest.value] })
   const from = useRef<number | undefined>(undefined)
   const { from: start, to } = span.value
   const at = (e: PointerEvent) => {

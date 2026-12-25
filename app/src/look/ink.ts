@@ -40,13 +40,6 @@ export function turned(hex: string, degrees: number): string {
   return hexOf([L, a * c - b * s, a * s + b * c])
 }
 
-// The colour a fraction of the way along a list of them
-export function ramp(colours: readonly string[], k: number): string {
-  const n = (colours.length - 1) * Math.min(1, Math.max(0, k))
-  const i = Math.min(colours.length - 2, Math.floor(n))
-  return mix(colours[i]!, colours[i + 1]!, n - i)
-}
-
 export function fade(hex: string, alpha: number): string {
   const n = parseInt(hex.slice(1), 16)
   return `rgba(${n >> 16},${(n >> 8) & 255},${n & 255},${+alpha.toFixed(3)})`

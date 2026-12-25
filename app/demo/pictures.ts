@@ -10,15 +10,13 @@ import { fileURLToPath, pathToFileURL } from 'node:url'
 import { chromium, type Browser, type Page } from 'playwright-core'
 import type { State } from './family.ts'
 import type { Demo } from './open.ts'
-import type { Choices } from '../src/ui/choices.ts'
 
 interface Shot {
-  look: Choices['look']
   state?: State
   address?: string // {bottle} is the newest bottle.
   taps?: string[] // Buttons, by what they say
   scroll?: number
-  night?: Omit<Shot, 'look' | 'night'> // What's different in the picture for the night
+  night?: Omit<Shot, 'night'> // What's different in the picture for the night
 }
 type Corner = [number, number]
 
@@ -28,14 +26,13 @@ const demo = pathToFileURL(join(root, 'app/build/demo.html')).href
 const times = { day: '2026-12-22T14:10', night: '2026-12-22T03:10' }
 type Time = keyof typeof times
 
-const all = (one: Omit<Shot, 'look'>): Shot[] => (['hills', 'bloom', 'blocks'] as const).map((look) => ({ look, ...one }))
 const rows: Record<string, Shot[]> = {
-  app: all({}),
-  days: all({ address: 'days' }),
-  twins: all({ state: 'twins' }),
-  family: [{ look: 'hills', address: 'away/1797904800', night: { address: 'away/1797885000' } }, { look: 'bloom', address: 'us' }, { look: 'blocks', state: 'helper' }],
-  book: [{ look: 'bloom', address: 'book' }, { look: 'hills', address: 'month/2' }, { look: 'blocks', address: 'poster/2' }],
-  doctor: [{ look: 'blocks', address: 'medicine' }, { look: 'hills', address: 'growth' }, { look: 'bloom', address: 'doctor' }],
+  app: [{}, { state: 'feeding' }, { address: 'log/diaper' }],
+  days: [{ address: 'days' }, { address: 'days/2026-12-19' }, { address: 'keep/2026-12-20' }],
+  twins: [{ state: 'twins' }, { state: 'twins', address: 'log/feed' }, { state: 'twins', address: 'days' }],
+  family: [{ address: 'away/1797904800', night: { address: 'away/1797885000' } }, { address: 'us' }, { state: 'helper' }],
+  book: [{ address: 'book' }, { address: 'month/2' }, { address: 'poster/2' }],
+  doctor: [{ address: 'medicine' }, { address: 'growth' }, { address: 'doctor' }],
 }
 
 // What an iPhone draws around an app from the Home Screen
@@ -65,10 +62,10 @@ async function open(address: string) {
 
 /** The app on one phone, with the signs of an iPhone in the colour that can be read there. */
 async function photograph(browser: Browser, shot: Shot, time: Time): Promise<string> {
-  const { look, state = 'usual', address = '', taps = [], scroll = 0 } = { ...shot, ...(time === 'night' ? shot.night : {}) }
+  const { state = 'usual', address = '', taps = [], scroll = 0 } = { ...shot, ...(time === 'night' ? shot.night : {}) }
   const context = await browser.newContext({ viewport: { width: screenWidth, height: screenHeight }, deviceScaleFactor: 2, hasTouch: true, isMobile: true, reducedMotion: 'reduce' })
   try {
-    await context.addInitScript((kept) => localStorage.setItem('clover.choices', kept), JSON.stringify({ look, text: 'phone', hand: 'right', night: 'amber', clock: '12' }))
+    await context.addInitScript((kept) => localStorage.setItem('clover.choices', kept), JSON.stringify({ text: 'phone', hand: 'right', night: 'amber', clock: '12' }))
     const page = await context.newPage()
     page.on('pageerror', (error) => { throw error })
     await page.goto(`${demo}?state=${state}&at=${times[time]}&days=78&still=true`)
@@ -149,7 +146,7 @@ async function home(browser: Browser, time: Time) {
   const base = join(root, 'hardware/v2/images')
   const places = JSON.parse(await readFile(join(base, 'home.json'), 'utf8')) as { size: Corner; screens: [Corner, Corner, Corner, Corner][] }
   const room = await readFile(join(base, time === 'day' ? 'home.jpg' : 'home-night.jpg'))
-  const phones = await Promise.all(all({ night: { state: 'feeding' } }).map((one) => photograph(browser, one, time)))
+  const phones = await Promise.all(([{ night: { state: 'feeding' } }, { address: 'days' }, { address: 'us' }] satisfies Shot[]).map((one) => photograph(browser, one, time)))
   const [width, height] = places.size
   const page = await browser.newPage({ viewport: { width, height }, deviceScaleFactor: 2 })
   await page.setContent(`<style>${phoneStyle}
@@ -164,13 +161,13 @@ async function home(browser: Browser, time: Time) {
 // ---- The moving picture ----
 
 const pace = 1000 / 20 // How long each frame of it stands
-interface Film { frames: { at: number; src: string }[]; taps: { at: number; x: number; y: number }[]; long: number; top: string; foot: string }
+interface Film { frames: { at: number; src: string }[]; taps: { at: number; x: number; y: number }[]; long: number; ink: string }
 
 // One phone while somebody uses it. Frames come as they're drawn, and only when something moves.
-async function film(browser: Browser, look: Choices['look'], time: Time): Promise<Film> {
+async function film(browser: Browser, time: Time): Promise<Film> {
   const context = await browser.newContext({ viewport: { width: screenWidth, height: screenHeight }, deviceScaleFactor: 2, hasTouch: true, isMobile: true })
   try {
-    await context.addInitScript((kept) => localStorage.setItem('clover.choices', kept), JSON.stringify({ look, text: 'phone', hand: 'right', night: 'amber', clock: '12' }))
+    await context.addInitScript((kept) => localStorage.setItem('clover.choices', kept), JSON.stringify({ text: 'phone', hand: 'right', night: 'amber', clock: '12' }))
     const page = await context.newPage()
     await page.goto(`${demo}?state=usual&at=${times[time]}&days=78`)
     await page.addStyleTag({ content: ':root { --top: 54px !important; --bottom: 26px !important }' })
@@ -187,7 +184,7 @@ async function film(browser: Browser, look: Choices['look'], time: Time): Promis
     })
     await cast.send('Page.startScreencast', { format: 'jpeg', quality: 95, everyNthFrame: 1 })
     await page.waitForTimeout(900)
-    for (const [name, rest] of [[/^Wet$/, 2600], [/^Breastfeed, start (left|right)/, 3300]] as const) {
+    for (const [name, rest] of [[/^Log diaper$/, 2000], [/^Save wet diaper$/, 4000]] as const) {
       const button = page.getByRole('button', { name }).first()
       const box = (await button.boundingBox())!
       const [x, y] = [box.x + box.width / 2, box.y + box.height / 2]
@@ -197,43 +194,38 @@ async function film(browser: Browser, look: Choices['look'], time: Time): Promis
       await page.waitForTimeout(rest)
     }
     await cast.send('Page.stopScreencast')
-    return { frames, taps, long: Date.now() - from * 1000, top: look === 'hills' || time === 'night' ? '#fff' : '#120d0a', foot: time === 'night' || look === 'hills' ? '#fff' : '#120d0a' }
+    return { frames, taps, long: Date.now() - from * 1000, ink: time === 'night' ? '#fff' : '#120d0a' }
   } finally {
     await context.close()
   }
 }
 
 async function moving(browser: Browser, time: Time) {
-  const films: Film[] = []
-  for (const look of ['hills', 'bloom', 'blocks'] as const) films.push(await film(browser, look, time)) // One after the other, for a steady hand
+  const { frames, taps, long, ink } = await film(browser, time)
   const page = await browser.newPage({ viewport: { width: 1420, height: 1000 }, deviceScaleFactor: 1 })
   const dim = time === 'night' ? '; opacity: .62' : ''
   await page.setContent(`<style>${phoneStyle}
-    #picture { display: flex; justify-content: space-between; width: 1400px; padding: 14px 40px 24px }
+    #picture { display: flex; justify-content: center; width: 1400px; padding: 14px 40px 24px }
     .phone { padding: 10px; border-radius: 60px; background: #08080a; box-shadow: 0 0 0 1.5px #55585f }
     .finger { position: absolute; width: 58px; height: 58px; margin: -29px; border-radius: 50%; background: rgb(${time === 'day' ? '40 40 48 / .34' : '255 214 170 / .3'}); box-shadow: 0 0 0 2px rgb(255 255 255 / .5) }
-  </style><div id="picture">${films.map((one) => `<div class="phone"><div class="screen"><img><i class="finger"></i><div class="status" style="color:${one.top}${dim}"><span>${time === 'day' ? '2:10' : '3:10'}</span>${signs}</div><i class="island"></i><i class="bar" style="color:${one.foot}${dim}"></i></div></div>`).join('')}</div>`)
+  </style><div id="picture"><div class="phone"><div class="screen"><img><i class="finger"></i><div class="status" style="color:${ink}${dim}"><span>${time === 'day' ? '2:10' : '3:10'}</span>${signs}</div><i class="island"></i><i class="bar" style="color:${ink}${dim}"></i></div></div></div>`)
   const folder = await mkdtemp(join(tmpdir(), 'clover-film-'))
-  const long = Math.min(...films.map((one) => one.long))
   const names: string[] = []
-  await page.evaluate((films) => { (window as unknown as { films: unknown }).films = films }, films)
+  await page.evaluate((film) => { (window as unknown as { film: unknown }).film = film }, { frames, taps })
   for (let at = 0; at < long; at += pace) {
     await page.evaluate(async (at) => {
-      const { films } = window as unknown as { films: Film[] }
-      await Promise.all([...document.querySelectorAll('.screen')].map(async (screen, i) => {
-        const { frames, taps } = films[i]!
-        const frame = frames.findLast((one) => one.at <= at) ?? frames[0]!
-        const image = screen.querySelector('img')!
-        if (image.src !== frame.src) {
-          image.src = frame.src
-          await image.decode()
-        }
-        const tap = taps.findLast((one) => one.at <= at)
-        const since = tap ? at - tap.at : Infinity
-        const finger = screen.querySelector<HTMLElement>('.finger')!
-        const there = Math.min(1, since / 200, Math.max(0, (760 - since) / 240))
-        Object.assign(finger.style, { left: `${tap?.x ?? 0}px`, top: `${tap?.y ?? 0}px`, opacity: `${Math.max(0, there)}`, scale: `${since > 240 && since < 420 ? 0.82 : 1}` })
-      }))
+      const { frames, taps } = (window as unknown as { film: Film }).film
+      const frame = frames.findLast((one) => one.at <= at) ?? frames[0]!
+      const image = document.querySelector('img')!
+      if (image.src !== frame.src) {
+        image.src = frame.src
+        await image.decode()
+      }
+      const tap = taps.findLast((one) => one.at <= at)
+      const since = tap ? at - tap.at : Infinity
+      const finger = document.querySelector<HTMLElement>('.finger')!
+      const there = Math.min(1, since / 200, Math.max(0, (760 - since) / 240))
+      Object.assign(finger.style, { left: `${tap?.x ?? 0}px`, top: `${tap?.y ?? 0}px`, opacity: `${Math.max(0, there)}`, scale: `${since > 240 && since < 420 ? 0.82 : 1}` })
     }, at)
     const name = join(folder, `${String(names.length).padStart(4, '0')}.png`)
     await page.locator('#picture').screenshot({ omitBackground: true, path: name })
@@ -243,7 +235,7 @@ async function moving(browser: Browser, time: Time) {
   const file = join(out, `tap-${time}.webp`)
   execFileSync('img2webp', ['-loop', '0', '-min_size', '-lossy', '-q', '88', '-m', '6', '-d', `${pace}`, ...names, '-o', file])
   await rm(folder, { recursive: true })
-  console.log(`tap-${time}.webp  ${Math.round((await readFile(file)).length / 1024)} KB, ${names.length} frames, ${films.map((one) => one.frames.length).join(' ')} filmed`)
+  console.log(`tap-${time}.webp  ${Math.round((await readFile(file)).length / 1024)} KB, ${names.length} frames, ${frames.length} filmed`)
 }
 
 const wanted = process.argv.slice(2)

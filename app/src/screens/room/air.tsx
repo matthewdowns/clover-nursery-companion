@@ -3,11 +3,11 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks'
 import { children, clover, expecting, family, local, now } from '../../state.ts'
 import { Choice } from '../../ui/kit.tsx'
 import { open } from '../../ui/route.ts'
-import { asList, bandSay, behindSay, changeRange, endsSay, graphSay, longer, measures, measureWords, noHistory, noReading, notDetected, ranges, rangeWords, waking } from '../../words/room.ts'
+import { asList, bandSay, changeRange, endsSay, graphSay, longer, measures, measureWords, noHistory, noReading, notDetected, ranges, rangeWords, waking } from '../../words/room.ts'
 import { feelForWarmth } from '../../words/health.ts'
 import { Graph } from './graph.tsx'
 import { ask, failed, pasts } from './history.ts'
-import { airSentence, daysBehind, ends, firstDay, freshness, heard, picked, pieceOf, range, reached, reading, whose } from './reading.ts'
+import { airSentence, ends, firstDay, freshness, heard, picked, pieceOf, range, reached, reading, whose } from './reading.ts'
 import { bands } from './sums.ts'
 
 export function Air() {
@@ -47,7 +47,6 @@ export function Air() {
           <p class="graphname">
             <b>{graphSay(picked.value, range.value, local.value, firstDay.value)}</b> {ends.value && <span>{endsSay(picked.value, ends.value, range.value, local.value)}</span>} {bandSay(picked.value, bands(family.value.room)[picked.value], local.value, whose.value)}
             {picked.value === 'temperatureC' && clover.state.value.you?.role === 'parent' && <> <button class="word" onClick={() => open('settings/sensor')}>{changeRange}</button></>}
-            {daysBehind.value > 0 && <> <span>{behindSay(daysBehind.value)}</span></>}
           </p>
           <Graph />
         </>

@@ -2,10 +2,8 @@
 import { childrenOf, dayAt, isFeed, type Entry, type Kind } from '../core/index.ts'
 import { countFeeds } from '../day/log.ts'
 import type { News } from '../day/news.ts'
-import type { LookName } from '../ui/choices.ts'
 import { forOne } from './children.ts'
 import { lower, oneOf, upper } from './entries.ts'
-import { pictureWords } from './looks.ts'
 import { clockTime, many, monthAndDay, when, type Local } from './time.ts'
 
 export interface Told {
@@ -92,7 +90,6 @@ export function newsWords(news: News, { nameOf, me, itemOf = () => '', baby, who
       if (more.length) return { pin: true, words: `${news.notes.length} pinned notes: ${news.notes.map(({ note }) => `“${note}”`).join(', ')}`, open: 'pinned' }
       return { ...(one!.d.pinned && { pin: true }), words: `${noteFrom(one!, { nameOf, me, whose, now, local })}: “${one!.note}”`, open: `entry/${one!.id}` }
     }
-    case 'picture': return { words: pictureWords[news.look as LookName].note }
     case 'letter': return { words: news.toYou ? `New letter from ${by(news.letter)}` : `Letter to ${news.letter.d.to || baby} is ready to open`, open: `letter/${news.letter.id}` }
     case 'heart': return { words: `${by(news.heart)} sent you a heart${news.heart.d.text ? `: “${news.heart.d.text}”` : ''}`, open: `heart/${news.heart.id}` }
     case 'taken': return { words: `${nameOf(news.turn.d.takenBy) || 'Someone'} took over at ${clockTime(news.turn.d.takenAt!, local)}`, open: `turn/${news.turn.id}` }

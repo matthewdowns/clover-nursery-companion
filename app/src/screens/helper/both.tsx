@@ -2,24 +2,23 @@
 import { forThem, markOf, nameOfChild, shelves } from '../../children.ts'
 import { childrenOf, type Entry } from '../../core/index.ts'
 import { isFamilys } from '../../day/log.ts'
-import { canChange, children, hereOf, hours, look, night, noFeeds, off, time as light } from '../../state.ts'
-import { choices } from '../../ui/choices.ts'
+import { canChange, children, hereOf, noFeeds, off } from '../../state.ts'
 import { Fit } from '../../ui/fit.tsx'
 import { Icon } from '../../ui/icons.tsx'
 import { Unseen } from '../../ui/kit.tsx'
-import { usePicture, type Paint } from '../../ui/picture.ts'
 import { open } from '../../ui/route.ts'
 import { InView } from '../../ui/whose.tsx'
 import { factsOf, forAll, helper, savedOf, type Fact } from '../../words/helper.ts'
+import type { Piece } from '../../words/time.ts'
 import type { Here } from '../../words/today.ts'
 import { diaper, fallAsleep, fix, receipts, wakeUp, wordsFor } from '../today/acts.ts'
-import { short } from '../today/blocks.tsx'
-import { feedsOf, press } from '../today/dock.tsx'
+import { feedsOf, press } from './feeds.tsx'
 import { entryOf } from '../today/receipts.ts'
-import { shown } from '../today/slot.tsx'
-import { Keys, Resting, sayings, Title } from './hero.tsx'
+import { Keys, Resting, Title } from './hero.tsx'
 import { others } from './keys.ts'
-import { besides, drawRidges } from './ridges.ts'
+
+// "1 h 02 min", so that the digits don't move from one minute to the next
+const short = ([first, then]: Piece[]) => (!first ? [] : then ? [first, { ...then, n: then.n.padStart(2, '0') }] : [first])
 
 // "Fed 12:55 pm, 3½ oz bottle", and below it how long ago that was
 const Said = ({ lead, pieces, ago, big, at, more }: Fact) => (
@@ -98,33 +97,9 @@ function Child({ number }: { number: number }) {
   )
 }
 
-// Hills: each of them stands on a hill of their own. There are no lights on it, because nothing here sets one beside the other.
-function hills(canvas: HTMLCanvasElement): Paint {
-  const hero = canvas.parentElement!
-  return (ctx, w, h) => {
-    const words = [...hero.querySelectorAll<HTMLElement>('h1 > span, .slot')]
-    const [right, bottom] = [Math.max(...words.map((one) => one.offsetLeft + one.offsetWidth)), Math.max(...words.map((one) => one.offsetTop + one.offsetHeight))]
-    // The room is a short word, and leaves the sun its place. What else can be said there doesn't.
-    const said = hero.querySelectorAll(`h1 > span, ${hero.querySelector('.resting') && !sayings.value.length ? '.resting > span' : '.slot'}`)
-    const middle = canvas.getBoundingClientRect().left + w * besides
-    const beside = Math.min(...[...said].map((one) => one.getBoundingClientRect()).map((one) => Math.max(middle - one.right, one.left - middle))) - 34
-    const sun = beside > 0 ? Math.min(1, 0.3 + beside / 40) : 0
-    drawRidges(ctx, {
-      w, h, words: { right, bottom }, full: true, sun, ground: h + 60, hour: hours.value % 24, night: night.value ? 1 : 0, red: choices.value.night === 'red', rise: 1,
-      ridges: [...hero.querySelectorAll<HTMLElement>('.kid')].map((one) => ({ y: one.offsetTop, ago: undefined, high: 0.62, breath: 0 })),
-    })
-    return false
-  }
-}
-function Land() {
-  const canvas = usePicture(hills, { watch: () => [light.value, Math.floor(hours.value * 4), shelves.value, sayings.value.length, shown.value?.is], beside: 'h1, .kid' })
-  return <canvas ref={canvas} aria-hidden="true" />
-}
-
 export function Both() {
   return (
     <section class="hero several">
-      {look.value === 'hills' && <Land />}
       <Title />
       <Resting apart />
       {(shelves.value.length ? shelves.value : children.value).map(({ number }) => <Child key={number} number={number} />)}

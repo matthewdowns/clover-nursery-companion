@@ -1,4 +1,4 @@
-// One day, week or year of air as a line across a picture: what's in the picture, and the lines and fills that every look draws it with
+// One day, week or year of air as a line across a picture: what's in the picture, and its lines and fills
 import type { Ctx } from '../../look/canvas.ts'
 import { lerp } from '../../look/day.ts'
 import type { Band } from '../../words/room.ts'
@@ -11,11 +11,8 @@ export interface AirScene {
   top: number // Where the highest value stands, and the lowest
   base: number
   curve: Row // Heights from 0 to 1, evenly up to now. Null is a gap.
-  parts: readonly (Band | null)[] // The lowest and the highest of each hour
-  before: readonly Row[] // The days before at the same hours, the oldest first
   band: Band
   at: number // The marker, from 0 to 1
-  reads: number // 1 while a finger reads along
   hour: (k: number) => number // The hour of the day at any place from 0 to 1
   hours: string // Differs whenever `hour` does
   paper: string
@@ -37,7 +34,8 @@ export function heightAt(curve: Row, k: number): number | null {
 }
 
 // Each unbroken piece of a curve. The first starts at the edge, and the last goes on to the other one.
-function pieces(s: AirScene, curve: Row): Point[][] {
+function pieces(s: AirScene): Point[][] {
+  const { curve } = s
   const step = s.wide / curve.length
   const out: Point[][] = []
   let last: Point[] | undefined
@@ -59,18 +57,18 @@ function trace(ctx: Ctx, points: readonly Point[]) {
   })
   ctx.lineTo(...points.at(-1)!)
 }
-export function land(ctx: Ctx, s: AirScene, curve: Row) {
+export function land(ctx: Ctx, s: AirScene) {
   ctx.beginPath()
-  for (const points of pieces(s, curve)) {
+  for (const points of pieces(s)) {
     trace(ctx, points)
     ctx.lineTo(points.at(-1)![0], s.h + 2)
     ctx.lineTo(points[0]![0], s.h + 2)
     ctx.closePath()
   }
 }
-export function line(ctx: Ctx, s: AirScene, curve: Row, wide: number) {
+export function line(ctx: Ctx, s: AirScene, wide: number) {
   ctx.beginPath()
-  for (const points of pieces(s, curve)) trace(ctx, points)
+  for (const points of pieces(s)) trace(ctx, points)
   ctx.lineWidth = wide
   ctx.lineJoin = 'round'
   ctx.stroke()

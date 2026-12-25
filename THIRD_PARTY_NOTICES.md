@@ -137,14 +137,13 @@ The v2 firmware is built with these, so the image that the install page carries 
 - https://github.com/espressif/arduino-esp32/tree/3.3.13, GNU Lesser General Public License 2.1 or later
 - https://github.com/espressif/esp-idf, Apache License 2.0. Its `COPYRIGHT.rst` names what it brings along.
 
-# Instrument Serif, Nunito and Bricolage Grotesque
+# Nunito and Instrument Serif
 
-The typefaces of the app's three looks. Clover carries a smaller set of their characters, made by
+The typefaces of the app and of the install page. Clover carries a smaller set of their characters, made by
 `app/src/styles/fonts/make.py`.
 
-Copyright 2022 The Instrument Serif Project Authors (https://github.com/Instrument/instrument-serif)
 Copyright 2014 The Nunito Project Authors (https://github.com/googlefonts/nunito)
-Copyright 2022 The Bricolage Grotesque Project Authors (https://github.com/ateliertriay/bricolage)
+Copyright 2022 The Instrument Serif Project Authors (https://github.com/Instrument/instrument-serif)
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
 This license is copied below, and is also available with a FAQ at:

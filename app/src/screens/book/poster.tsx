@@ -1,7 +1,7 @@
 // A poster to save or to print by itself: a month, the first year, or a single day
 import { render, type ComponentChildren } from 'preact'
 import { useEffect, useRef, useState } from 'preact/hooks'
-import { child, family, look } from '../../state.ts'
+import { child, family } from '../../state.ts'
 import { saveFile } from '../../ui/save.ts'
 import { Sheet } from '../../ui/sheet.tsx'
 import { Main } from '../../ui/kit.tsx'
@@ -33,7 +33,7 @@ export async function addressOf(file: Blob, urls: string[]): Promise<string> {
 }
 
 // First as large as the screen shows it, so that it's there at once, and then with 300 dots to the inch
-function usePoster({ plated, title, printed, hours, span }: Shown): { url: string; file?: Blob } | undefined {
+function usePoster({ plated, title, printed, span }: Shown): { url: string; file?: Blob } | undefined {
   const [made, setMade] = useState<{ url: string; file?: Blob }>()
   const { name = '' } = child.value ?? {}
   useEffect(() => {
@@ -43,7 +43,7 @@ function usePoster({ plated, title, printed, hours, span }: Shown): { url: strin
     const { ratio, wide } = paperFor(family.value.country)
     const make = async () => {
       for (const width of [900, wide]) {
-        const file = await picture({ ...plated, look: look.value, title, name, dates: printed, hours, some: plated.days.length < span }, width, ratio, () => on)
+        const file = await picture({ ...plated, title, name, dates: printed, span }, width, ratio, () => on)
         const url = file && await addressOf(file, urls)
         if (!url || !on) return
         setMade({ url, ...(width === wide && { file }) })
@@ -54,7 +54,7 @@ function usePoster({ plated, title, printed, hours, span }: Shown): { url: strin
       on = false
       urls.forEach(URL.revokeObjectURL)
     }
-  }, [plated, title, printed, name, look.value])
+  }, [plated, title, printed, name])
   return made
 }
 

@@ -6,7 +6,7 @@ import { children, clover, entries, family, flowers, items, local, may, me, name
 import { choices, choose, type Choices } from '../../ui/choices.ts'
 import { Icon } from '../../ui/icons.tsx'
 import { Choice, dial, Toggle } from '../../ui/kit.tsx'
-import { turnNight } from '../../ui/looks.ts'
+import { turnNight } from '../../ui/night.ts'
 import { open } from '../../ui/route.ts'
 import { callDoctor, callOutOfHours, signs } from '../../words/care.ts'
 import { tied } from '../../words/days.ts'

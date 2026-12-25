@@ -1,9 +1,7 @@
-// One plain graph: the family's own points, joined by a line. It's drawn as each look draws, and the Book prints it.
-import type { ComponentChildren } from 'preact'
+// One plain graph: the family's own points, joined by a line. The Book prints it too.
 import { useId, useLayoutEffect, useRef, useState } from 'preact/hooks'
 import { utcOf } from '../../core/index.ts'
-import { child, local, look, now } from '../../state.ts'
-import type { LookName } from '../../ui/choices.ts'
+import { child, local, now } from '../../state.ts'
 import { atHome, atVisit, bornMark, byAge, graphLabel, growth, readPoint, sizeWords } from '../../words/care.ts'
 import { shortDate } from '../../words/time.ts'
 import { agesOf, scaleOf, type Measure, type Point } from './points.ts'
@@ -14,7 +12,6 @@ interface Spot extends Point {
 }
 
 const n = (value: number) => Math.round(value * 10) / 10
-const straight = (all: readonly Spot[]) => all.map(({ x, y }, i) => `${i ? 'L' : 'M'}${n(x)} ${n(y)}`).join('')
 
 // A line that bends, but never past the points it joins, so it says nothing that wasn't measured
 function bending(all: readonly Spot[]): string {
@@ -35,18 +32,10 @@ function bending(all: readonly Spot[]): string {
 const petals = Array.from({ length: 6 }, (_, i) => <ellipse key={i} rx="3.1" ry="4.6" cy="-6.2" transform={`rotate(${i * 60})`} />)
 
 // A weight from a visit is a full sign, and one from home an open one.
-interface Drawing {
-  path: (all: readonly Spot[]) => string
-  mark: (home: boolean) => ComponentChildren // About 12 across
-}
-const drawings: Record<LookName, Drawing> = {
-  hills: { path: bending, mark: () => <circle r="5.5" /> },
-  bloom: { path: bending, mark: (home) => <>{petals}<circle class="eye" r={home ? 0 : 3} /></> },
-  blocks: { path: straight, mark: () => <rect x="-5.5" y="-5.5" width="11" height="11" /> },
-}
+const Flower = ({ home }: { home: boolean }) => <>{petals}<circle class="eye" r={home ? 0 : 3} /></>
 
 export function Mark({ home, size = 18 }: { home: boolean; size?: number }) {
-  return <svg class="graph-mark" width={size} height={size} viewBox="-12 -12 24 24" aria-hidden="true"><g class={home ? 'open' : 'full'}>{drawings[look.value].mark(home)}</g></svg>
+  return <svg class="graph-mark" width={size} height={size} viewBox="-12 -12 24 24" aria-hidden="true"><g class={home ? 'open' : 'full'}><Flower home={home} /></g></svg>
 }
 
 interface Props {
@@ -75,7 +64,6 @@ export function Graph({ points, measure, chosen, onChoose, width: given }: Props
 
   const { width, em } = room
   const { units, zone } = local.value
-  const drawing = drawings[look.value]
   const scale = scaleOf(points, measure, units)
   const height = Math.round(Math.min(300, Math.max(210, width * 0.62)) + em * 1.5)
   const [top, ground] = [em * 1.1, height - em * 2.5]
@@ -118,21 +106,21 @@ export function Graph({ points, measure, chosen, onChoose, width: given }: Props
           <linearGradient id={`${id}edge`}><stop offset=".84" stop-color="#fff" /><stop class="land-edge" offset="1" stop-color="#fff" /></linearGradient>
           <mask id={`${id}fade`} maskContentUnits="objectBoundingBox"><rect width="1" height="1" fill={`url(#${id}edge)`} /></mask>
         </defs>
-        {land.length > 1 && <path class="land" fill={`url(#${id}land)`} mask={`url(#${id}fade)`} d={`${drawing.path(land)}L${n(land.at(-1)!.x)} ${n(ground)}L${n(land[0]!.x)} ${n(ground)}Z`} />}
+        {land.length > 1 && <path class="land" fill={`url(#${id}land)`} mask={`url(#${id}fade)`} d={`${bending(land)}L${n(land.at(-1)!.x)} ${n(ground)}L${n(land[0]!.x)} ${n(ground)}Z`} />}
         <g class="lines">
           {scale.marks.map(({ value, text }) => (
             <g key={text} transform={`translate(0 ${n(up(value))})`}><path d={`M${n(left)} 0H${width}`} /><text x={em} y={em * 0.35}>{text}</text></g>
           ))}
         </g>
         <path class="now" d={`M${n(picked.x)} ${n(picked.y)}V${n(ground)}`} />
-        {lines.map((all, i) => all.length > 1 && <path key={i} class={i ? 'line home' : 'line'} pathLength="1" d={drawing.path(all)} />)}
+        {lines.map((all, i) => all.length > 1 && <path key={i} class={i ? 'line home' : 'line'} pathLength="1" d={bending(all)} />)}
         <g class="ages">
           {atBirth && <text x={left} y={height - em * 0.9}>{bornMark}</text>}
           {below.map((one) => <text key={one.text} x={n(one.x)} y={height - em * 0.9}>{one.text}</text>)}
         </g>
         {spots.map((one) => (
           <g key={one.id} transform={`translate(${n(one.x)} ${n(one.y)}) scale(${one === picked ? 1.35 : n(size)})`}>
-            <g class={`${one.home ? 'open' : 'full'} ${one === picked ? 'picked' : ''}`} style={{ animationDelay: `${Math.round(((one.x - left) / (right - left || 1)) * 700)}ms` }}><g class="ring">{drawing.mark(one.home)}</g>{drawing.mark(one.home)}</g>
+            <g class={`${one.home ? 'open' : 'full'} ${one === picked ? 'picked' : ''}`} style={{ animationDelay: `${Math.round(((one.x - left) / (right - left || 1)) * 700)}ms` }}><g class="ring"><Flower home={one.home} /></g><Flower home={one.home} /></g>
           </g>
         ))}
       </svg>

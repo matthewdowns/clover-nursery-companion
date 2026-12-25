@@ -3,25 +3,19 @@ import { useEffect, useRef, useState } from 'preact/hooks'
 import { drawBouquet } from '../../look/bouquet.ts'
 import { grain, type Ctx } from '../../look/canvas.ts'
 import { allHere, wholly, type PlateDay } from '../../look/plate.ts'
-import { drawRidge } from '../../look/range.ts'
-import { drawWeave } from '../../look/weave.ts'
-import { child, family, local, look, time } from '../../state.ts'
-import { choices, type LookName } from '../../ui/choices.ts'
+import { child, family, local, time } from '../../state.ts'
+import { choices } from '../../ui/choices.ts'
 import { open } from '../../ui/route.ts'
 import { addThings, book } from '../../words/book.ts'
-import { hoursOf } from '../../words/days.ts'
 import { fullDate } from '../../words/time.ts'
 import { dayOf } from '../days/model.ts'
 import { isNew, months } from './months.ts'
 import { useStretches } from './read.ts'
 import type { Numbered } from './stretch.ts'
 
-interface Cloth { spine: number; w: number; top: number; h: number; foil: string; cloth: string; fed: string } // The room between the name and the date
-export const stamps: Record<LookName, (ctx: Ctx, day: PlateDay, cloth: Cloth) => void> = {
-  hills: (ctx, day, { spine, w, top, h, foil }) => drawRidge(ctx, day, { x: spine, w: w - spine, base: top + h * 0.7, tall: h * 0.62, foil }),
-  bloom: (ctx, day, { spine, w, top, h, foil, cloth }) => wholly(drawBouquet(ctx, { x: (w + spine) / 2, y: top + h / 2, wide: Math.min(w - spine - 40, h - 20), light: { dusk: 0, night: 0, red: false }, month: 1, days: [day], come: allHere, foil: [foil, cloth] })),
-  blocks: (ctx, day, { spine, w, top, h, foil, fed }) => wholly(drawWeave(ctx, { x: spine, y: top + h / 2 - 40, w: w - spine, h: 80, rows: 1, number: '', days: [day], come: allHere, ink: { slept: foil, fed, number: '', over: 'multiply' } })),
-}
+interface Cloth { spine: number; w: number; top: number; h: number; foil: string; cloth: string } // The room between the name and the date
+export const stamp = (ctx: Ctx, day: PlateDay, { spine, w, top, h, foil, cloth }: Cloth) =>
+  wholly(drawBouquet(ctx, { x: (w + spine) / 2, y: top + h / 2, wide: Math.min(w - spine - 40, h - 20), light: { dusk: 0, night: 0, red: false }, month: 1, days: [day], come: allHere, foil: [foil, cloth] }))
 
 // The first day that was logged from morning to morning. It's in the oldest month, unless Clover came later.
 export function useFirstDay(): Numbered | undefined {
@@ -47,18 +41,18 @@ export function Cover({ day }: { day: PlateDay | undefined }) {
       el.height = Math.round(high * scale)
       const ctx = el.getContext('2d')!
       const style = getComputedStyle(el)
-      const [cloth, foil, fed, spine] = ['--cloth', '--foil', '--fed', '--spine'].map((one) => style.getPropertyValue(one).trim()) as [string, string, string, string]
+      const [cloth, foil, spine] = ['--cloth', '--foil', '--spine'].map((one) => style.getPropertyValue(one).trim()) as [string, string, string]
       const [title, date] = [...el.parentElement!.children].slice(1) as [HTMLElement, HTMLElement]
       const top = title.offsetTop + title.offsetHeight
       ctx.scale(scale, scale)
       ctx.fillStyle = cloth
       ctx.fillRect(0, 0, w, high)
-      if (day) stamps[look.value](ctx, day, { spine: parseFloat(spine), w, top, h: date.offsetTop - top, foil, cloth, fed })
+      if (day) stamp(ctx, day, { spine: parseFloat(spine), w, top, h: date.offsetTop - top, foil, cloth })
       if (time.value !== 'night') grain(ctx, w, high, 0.09)
     })
     sized.observe(el)
     return () => sized.disconnect()
-  }, [day, look.value, time.value, choices.value.night, name])
+  }, [day, time.value, choices.value.night, name])
   const called = name || book.baby
   const edit = () => open('cover')
   return (
@@ -69,7 +63,7 @@ export function Cover({ day }: { day: PlateDay | undefined }) {
         {first && <p>{book.born(fullDate(dayOf(first.from).from + 43200, local.value))}</p>}
         <p class="for">{dedication || book.dedicate}</p>
       </div>
-      {day && <p class="oncover">{book.shows(look.value, hoursOf(dayOf(first!.from), local.value))}</p>}
+      {day && <p class="oncover">{book.shows}</p>}
       {isNew.value && <p class="oncover">{book.comes}</p>}
       <div class="chips">
         {latest && <button onClick={() => open(`month/${latest.n}`)}>{addThings(true)}</button>}

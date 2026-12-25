@@ -8,7 +8,7 @@ import { forOne, together } from './children.ts'
 import { amount, details, feedWords, lower, sentences, title } from './entries.ts'
 import { handOff, heartFor } from './more.ts'
 import { age, ageAt, clockTime, fullDate, many, shortDate, tied, when, type Local, type Piece } from './time.ts'
-import { diaperTile, feedSentence, sleepTile, type Here } from './today.ts'
+import { diaperSay, feedSentence, sleepSay, type Here } from './today.ts'
 
 export const us = {
   title: 'Family', turn: 'Handoff', help: 'Helplines', send: 'Send message', here: 'online', baby: 'Baby',
@@ -143,7 +143,7 @@ const kindsOfDiaper = { wet: 'Wet', dirty: 'Dirty', both: 'Wet and dirty', unkno
 // another baby's stand next to them.
 export function factsOf(here: Here, night: boolean, beside = false): Fact[] {
   const { log, now, local, me, nameOf } = here
-  const [fed, changed, slept] = [feedSentence(here), diaperTile(here), sleepTile(here)]
+  const [fed, changed, slept] = [feedSentence(here), diaperSay(here), sleepSay(here)]
   const feed = during(log.feeds, now) ?? lastOf(log.feeds, now)
   const diaper = lastOf(log.diapers, now)
   const sleep = lastOf(log.sleeps, now)
@@ -154,8 +154,8 @@ export function factsOf(here: Here, night: boolean, beside = false): Fact[] {
     const small = !feed || feed.running ? fed.more : feedWords(feed, now, local, feed.by !== me ? nameOf(feed.by) : '')
     facts.push({ about: 'fed', name: fed.lead, big: past(fed.pieces, !!fed.ago), small })
   }
-  if (diaper) facts.push({ about: 'changed', name: changed.name, big: past(changed.pieces, !!changed.ago), small: [kindsOfDiaper[diaper.d.what ?? 'unknown'], at(diaper.at)].filter(Boolean).join(', ') })
-  if (sleep && slept.words) facts.push({ about: 'slept', name: slept.name, big: slept.pieces, small: night ? '' : `Since ${at(slept.asleep ? sleep.at : endOf(sleep))}` })
+  if (diaper) facts.push({ about: 'changed', name: changed.lead, big: past(changed.pieces, changed.ago), small: [kindsOfDiaper[diaper.d.what ?? 'unknown'], at(diaper.at)].filter(Boolean).join(', ') })
+  if (sleep && slept.pieces.length) facts.push({ about: 'slept', name: slept.lead, big: slept.pieces, small: night ? '' : `Since ${at(slept.asleep ? sleep.at : endOf(sleep))}` })
   return facts
 }
 

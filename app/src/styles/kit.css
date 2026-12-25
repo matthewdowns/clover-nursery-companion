@@ -83,13 +83,12 @@ legend { padding: 0; }
 :is([data-time=evening], [data-time=night]) [data-flower] { --petal: var(--dark); }
 [data-time=night] [data-flower]:not(.asking *, .bed *, .mine) { --petal: var(--chief); } /* Whoever picks a flower still sees its colour. */
 [data-flower] .flower { color: var(--petal); }
-.lamp { display: block; overflow: visible; }
+.lamp { display: block; overflow: visible; filter: drop-shadow(0 6px 10px rgb(84 44 24 / .22)); }
 .lamp stop, .lamp circle { stop-color: color-mix(in srgb, var(--petal) 12%, var(--hot, #fff)); fill: color-mix(in srgb, var(--petal) 12%, var(--hot, #fff)); transition: stop-color .5s, fill .5s; }
 .lamp stop:nth-child(2) { stop-color: color-mix(in srgb, var(--petal) 60%, var(--hot, #fff)); }
 .lamp stop:nth-child(3) { stop-color: var(--petal); }
 [data-time=night] [data-flower]:not(.asking *, .mine) > .lamp { --hot: var(--chief); --petal: color-mix(in srgb, var(--chief) 50%, #000); }
-[data-look=bloom] .lamp { filter: drop-shadow(0 6px 10px rgb(84 44 24 / .22)); }
-[data-look=bloom]:is([data-time=evening], [data-time=night]) .lamp { filter: drop-shadow(0 0 3px var(--petal)) drop-shadow(0 0 14px var(--petal)); }
+:is([data-time=evening], [data-time=night]) .lamp { filter: drop-shadow(0 0 3px var(--petal)) drop-shadow(0 0 14px var(--petal)); }
 /* At night all of them have one colour. Then half of them are only an outline, and each three differ in how bright they are, so that two with one shape are still two. */
 [data-time=night] :is([data-flower=peony], [data-flower=iris], [data-flower=sage]):not(.asking *, .bed *, .mine) > .flower { fill: none; stroke: currentColor; stroke-width: 2; }
 [data-time=night] :is([data-flower=peony], [data-flower=iris], [data-flower=sage]):not(.asking *, .mine) > .lamp :is(g, circle) { fill: none; stroke: var(--chief); stroke-width: 1; }

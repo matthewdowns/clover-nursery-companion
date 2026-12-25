@@ -7,7 +7,7 @@
 :where(.sheet.room, .aired) .air { container-type: inline-size; min-height: 0; display: flex; flex-direction: column; }
 :where(.sheet.room, .aired) .air > * { flex: none; }
 .sheet.room .air > :last-child { padding-bottom: 10px; } /* Clear of where the page fades above the lights */
-.airnow { display: flex; flex-wrap: wrap; gap: 2px; }
+.airnow { display: flex; flex-wrap: wrap; gap: 2px; --measure: 30; --weight: 600; }
 .airnow label { position: relative; min-width: 0; flex: 98 1 calc(98 * var(--px)); padding: 8px 4px 9px 10px; border-radius: calc(var(--corner) * .75); cursor: pointer; color: var(--sheet-soft); }
 .airnow label:nth-of-type(2) { flex: 78 1 calc(78 * var(--px)); }
 .airnow label:nth-of-type(3) { flex: 112 1 calc(112 * var(--px)); }
@@ -18,10 +18,6 @@
 .airnow b small { margin-left: .28em; font: 500 calc(15 * var(--px))/1 var(--font); letter-spacing: 0; }
 .airnow .silent { font: 600 calc(15 * var(--px))/calc(38 * var(--px)) var(--font); letter-spacing: 0; }
 .airnow span { display: block; font-weight: 600; font-size: calc(15 * var(--px)); line-height: calc(20 * var(--px)); letter-spacing: -.02em; }
-[data-look=hills] .airnow { --measure: 38; --weight: 400; --face: var(--serif); }
-[data-look=bloom] .airnow { --measure: 30; --weight: 600; }
-[data-look=blocks] .airnow { --measure: 38; --weight: 700 condensed; }
-[data-look=blocks]:not([data-time=night]) .airnow label:has(:checked) { background: var(--receipt); color: var(--receipt-ink); }
 @container (width < 340px) {
   .airnow label { flex-basis: calc(88 * var(--px)); padding: 8px 0 9px 8px; }
   .airnow label:nth-of-type(2) { flex-basis: calc(68 * var(--px)); }
@@ -31,12 +27,10 @@
   .airnow .silent { font-size: calc(13 * var(--px)); }
   .airnow span { font-size: calc(13 * var(--px)); }
 }
-@media (max-width: 340px) { [data-look=blocks] .sheet.room h2 { font-size: calc(31 * var(--px)); } }
 [data-size=large] .sheet.room h2 { font-size: min(calc(36 * var(--px)), 9.2vw); line-height: 1.14; }
-[data-size=large][data-look=hills] .sheet.room h2 { font-size: min(calc(36 * var(--px)), 12.4vw); }
 
 :where(.sheet.room, .aired) .air > .aircurve { flex: 0 1 180px; min-height: 136px; } /* It gives way before the words have to. */
-.aircurve { --on: #fff; position: relative; margin: 10px -14px 0; color: var(--on); }
+.aircurve { position: relative; margin: 10px -14px 0; color: var(--on); --on: var(--sheet-ink); }
 .aircurve canvas { position: absolute; inset: 0; width: 100%; height: 100%; color: var(--sheet); touch-action: pan-y; cursor: ew-resize; }
 @media (max-height: 500px) and (min-width: 540px) {
   .sheet:has(> .foot) .aircurve { margin-inline: 0; border-radius: var(--corner); overflow: hidden; } /* It ends before the lights begin. */
@@ -46,11 +40,8 @@
 .aircurve canvas:focus-visible { outline-color: var(--on); border-radius: 8px; }
 .readat { position: absolute; inset: 9px 24px auto; height: calc(20 * var(--px)); pointer-events: none; font-size: calc(16 * var(--px)); line-height: calc(20 * var(--px)); }
 .readat b { position: absolute; font-weight: 650; white-space: nowrap; }
-:where(.sheet.room, .aired) .axis { position: absolute; inset: auto 18px 0 0; height: 30px; pointer-events: none; font-weight: 500; font-size: min(calc(13 * var(--px)), 19px); line-height: 26px; }
+:where(.sheet.room, .aired) .axis { position: absolute; inset: auto 18px 0 0; height: 30px; pointer-events: none; font-weight: 500; font-size: min(calc(13 * var(--px)), 19px); line-height: 26px; color: var(--sheet-soft); }
 :where(.sheet.room, .aired) .axis span { position: absolute; translate: -50%; white-space: nowrap; }
-[data-look=bloom] .aircurve { --on: var(--sheet-ink); }
-[data-look=bloom] :where(.sheet.room, .aired) .axis { color: var(--sheet-soft); }
-[data-look=blocks] .aircurve { --on: var(--receipt-ink); }
 [data-time=night] .aircurve { --on: var(--sheet-soft); }
 
 .below { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; margin-top: 6px; }
@@ -119,7 +110,7 @@
 .lamps .which { margin-top: 10px; }
 .lamps .which .chips { display: grid; grid-template-columns: 1fr 1fr 1fr; justify-items: center; }
 .lamps .which label:has(:checked) { background: color-mix(in srgb, var(--sheet-ink) 15%, transparent); color: var(--sheet-ink); }
-[data-look=bloom][data-time=evening] .which label:has(:checked) { background: rgb(52 24 14 / .4); }
+[data-time=evening] .which label:has(:checked) { background: rgb(52 24 14 / .4); }
 .scenes { margin-top: 4px; }
 .lamps .scenes label { padding: 0 11px; }
 .hues, .offin { margin-top: 12px; }

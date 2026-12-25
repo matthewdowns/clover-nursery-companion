@@ -1,7 +1,7 @@
 // What the room is like now, what's picked of it, and where the finger is
 import { computed, signal } from '@preact/signals'
 import { clamp } from '../../look/day.ts'
-import { clover, family, local, look, now, said } from '../../state.ts'
+import { clover, family, local, now, said } from '../../state.ts'
 import { airNow, airSay, airWords, backThen, changedAt, figure, neither, noSensor, readingAt, silentSay, type AirSay, type Band, type Measure, type Range, type Whose } from '../../words/room.ts'
 import { pasts } from './history.ts'
 import { bands, changeIn, DAY, partsOf, spanAt, valueAt, type Past } from './sums.ts'
@@ -49,13 +49,6 @@ export const ends = computed((): Band | undefined => {
   const past = pasts.value[range.value]
   const all = past && partsOf(past[picked.value], past, span.value.from, span.value.to, 1)[0]
   return all ? [all.low, all.high] : undefined
-})
-// How many of the three days before there's anything from. Only Hills draws them.
-export const daysBehind = computed(() => {
-  const { week } = pasts.value
-  const { from, to } = span.value
-  if (look.value !== 'hills' || range.value !== 'day' || !week) return 0
-  return partsOf(week[picked.value], week, from - 3 * DAY, to - DAY, 3).filter((one) => one).length
 })
 export const rest = computed(() => clamp(air.value.is === 'silent' || air.value.is === 'old' ? air.value.at : now.value, span.value.from, now.value))
 

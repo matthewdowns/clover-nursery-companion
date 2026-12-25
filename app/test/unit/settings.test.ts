@@ -1,7 +1,5 @@
 // What Settings says before anyone opens a page of it, and the small sums behind its pages.
 import assert from 'node:assert/strict'
-import { readFileSync } from 'node:fs'
-import { join } from 'node:path'
 import { test } from 'node:test'
 import type { ErrorCode } from '../../src/core/api.ts'
 import type { Child, Contacts } from '../../src/core/shared.ts'
@@ -131,11 +129,8 @@ test('whatever Clover answers, there is a sentence for it', () => {
 
 // ---- Looks ----
 
-test('there is one look, and neither Settings nor setup offers another one', () => {
+test('the row of what this phone looks like says which night colour it has', () => {
   for (const night of ['amber', 'red'] as const) assert.match(lookSay({ night }), /^Night\smode: (warm amber|deep red)$/)
-  const screens = join(import.meta.dirname, '../../src/screens')
-  const read = (...file: string[]) => readFileSync(join(screens, ...file), 'utf8')
-  for (const file of [['join', 'setup.tsx'], ['settings', 'look.tsx'], ['helper', 'letter.tsx']]) assert.doesNotMatch(read(...file), /LookChooser|PickLook|pickLook/, file.join('/'))
 })
 
 // ---- Sums ----

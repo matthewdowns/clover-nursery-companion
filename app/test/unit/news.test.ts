@@ -173,16 +173,6 @@ test('a note comes first on the day it was pinned, and after the rest once it is
   assert.deepEqual(kinds({ entries: [heart, note('20')], visit }), ['heart', 'pinned'])
 })
 
-test('what the picture shows is said once for each look, as soon as there is something in it', () => {
-  const [feed, note] = [entry('breast', at('22T12:00')), entry('note', at('22T13:30'), { pinned: true }, { note: 'Size 2' })]
-  assert.deepEqual(kinds({ entries: [feed, note], look: 'hills' }), ['picture', 'written', 'pinned'])
-  assert.deepEqual(kinds({ entries: [note], look: 'hills' }), ['written', 'pinned'])
-  assert.deepEqual(kinds({ entries: [feed, note], look: 'hills', night: true }), ['written', 'pinned', 'picture'], 'also on the first evening')
-  const [hills, bloom] = ['hills', 'bloom'].map((look) => newsOf(facts({ entries: [feed], look }))[0]!)
-  assert.notEqual(hills!.id, bloom!.id)
-  assert.equal(noteOf([hills!], [hills!.id], [], false), undefined)
-})
-
 test('on this day: a first, or else a day they kept, or an open letter to a child, and never anything from caring', () => {
   const ago = Date.parse('2026-11-22T17:00:00Z') / 1000 // A month, to the day
   const memories = (...entries: Entry[]) => words({ entries }).map((one) => [one.words, one.open])

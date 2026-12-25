@@ -6,15 +6,10 @@ import { hourSay } from '../../words/time.ts'
 export const numberOf = (date: string) => Date.parse(date) / 864e5
 export const dateOf = (n: number) => new Date(n * 864e5).toISOString().slice(0, 10)
 
-// Days stand in rows, one in each or a whole week. A week starts on the day `start`, and 0 is Sunday.
-export interface Rows {
-  across: 1 | 7
-  start: number
-}
-const ahead = ({ across, start }: Rows) => (across === 7 ? 4 - start : 0) // Day 0 was a Thursday.
-export const rowOf = (n: number, rows: Rows) => Math.floor((n + ahead(rows)) / rows.across)
-export const daysIn = (last: number, count: number, rows: Rows) =>
-  Array.from({ length: count * rows.across }, (_, i) => (last - count + 1) * rows.across - ahead(rows) + i)
+// Days stand in rows of a week, which starts on the day `start`: 0 is Sunday.
+const ahead = (start: number) => 4 - start // Day 0 was a Thursday.
+export const rowOf = (n: number, start: number) => Math.floor((n + ahead(start)) / 7)
+export const daysIn = (last: number, count: number, start: number) => Array.from({ length: count * 7 }, (_, i) => (last - count + 1) * 7 - ahead(start) + i)
 
 // A day is drawn as 24 hours, however many it has.
 export const hourOn = (day: Day, utc: number) => ((utc - day.from) / (day.to - day.from)) * 24

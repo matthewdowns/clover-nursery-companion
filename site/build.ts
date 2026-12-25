@@ -101,7 +101,7 @@ await writeFile(join(install, 'index.html'), html)
 
 const door = await pack('site/door', 'main.ts', out, { target: ['safari16.4', 'chrome111'] })
 const front = door.fill(await readFile(join(root, 'site/index.html'), 'utf8'))
-  .replace('<!-- preload -->', `<link rel="preload" href="${door.font('instrument-serif')}" as="font" type="font/woff2" crossorigin>`)
+  .replace('<!-- preload -->', `<link rel="preload" href="${door.font('nunito')}" as="font" type="font/woff2" crossorigin>`)
   // The guides are beside the wiring guide.
   .replace(/<a class="build".*?<\/a>/, (link) => (guide ? link.replace('guides', new URL('README.md', guide).href) : ''))
 await writeFile(join(out, 'index.html'), front)

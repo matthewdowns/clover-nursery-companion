@@ -11,7 +11,7 @@ const at = (words: string) => Date.parse(`${words}-06:00`) / 1000
 // This phone was last used at `last`.
 async function open(page: Page, now: string, last: string) {
   page.setDefaultTimeout(5000)
-  await page.addInitScript((last) => { Object.assign((window.demo as Wishes).kept!, { 'clover.visit': { from: 0, at: last, last, dark: true }, 'clover.quiet': { from: 1320, to: 390 } }) }, at(last))
+  await page.addInitScript((last) => { Object.assign(window, { demo: { kept: { 'clover.visit': { from: 0, at: last, last, dark: true }, 'clover.quiet': { from: 1320, to: 390 } } } satisfies Wishes }) }, at(last))
   await page.goto(`${demo}?at=${now}`)
   await page.waitForSelector('.front')
   await page.evaluate(() => (window.demo as Demo).ready)

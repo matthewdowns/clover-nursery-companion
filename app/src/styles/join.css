@@ -1,33 +1,29 @@
-/* Letting a phone in, and setting up: one question on the look's picture, and the answers where Today has its buttons */
+/* Letting a phone in, and setting up: one question under the arch, and the answers where Today has its buttons */
 
-.asking { --main: var(--card); --main-ink: var(--card-ink); --other: var(--tile); --other-ink: var(--tile-ink); --large: 32px; position: absolute; inset: 0; padding-bottom: var(--keyboard, 0px); container: pane / size; display: grid; grid-template-rows: minmax(0, 1fr) auto; background: var(--ground, var(--page)); color: var(--ink); }
+.asking { --main: var(--card); --main-ink: var(--card-ink); --other: var(--tile); --other-ink: var(--tile-ink); position: absolute; inset: 0; padding-bottom: var(--keyboard, 0px); container: pane / size; display: grid; grid-template-rows: minmax(0, 1fr) auto; background: var(--ground, var(--page)); color: var(--ink); --large: 30px; }
 .asking > canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .asking .question, .asking .answers { --wide: min(100cqw, 480px); position: relative; width: 100%; max-width: var(--wide); margin: 0 auto; }
-.asking .question { min-height: 0; padding: var(--top) 24px 12px; display: flex; flex-direction: column; overflow: hidden auto; scrollbar-width: none; }
-.asking[data-step=look] .question { max-width: 900px; }
+.asking .question { min-height: 0; padding: var(--top) 24px 12px; display: flex; flex-direction: column; overflow: hidden auto; scrollbar-width: none; padding-bottom: 18px; text-align: center; }
 .asking .head { flex: none; }
 .asking .head header { min-height: 52px; display: flex; align-items: center; font-weight: 600; font-size: calc(16 * var(--px)); line-height: calc(20 * var(--px)); letter-spacing: -.2px; }
 .asking .head header button { min-height: 44px; margin-left: -8px; padding: 0 12px 0 2px; display: flex; align-items: center; gap: 4px; }
 .asking .head header span { margin-left: auto; }
-.asking .head .lead { display: block; font-size: calc(17 * var(--px)); line-height: calc(23 * var(--px)); text-wrap: balance; }
-.asking .head .big { display: block; text-wrap: balance; overflow-wrap: anywhere; animation: settle .32s cubic-bezier(.2, .9, .3, 1); }
-.asking .marks { display: none; }
+.asking .head .lead { display: block; font-size: calc(17 * var(--px)); line-height: calc(23 * var(--px)); text-wrap: balance; max-width: 15em; margin: 18px auto 0; color: var(--soft); }
+.asking .head .big { display: block; text-wrap: balance; overflow-wrap: anywhere; animation: settle .32s cubic-bezier(.2, .9, .3, 1); font: 700 min(calc(33 * var(--px)), var(--wide) * .114)/1.14 var(--font); letter-spacing: -.022em; max-width: 9.4em; margin: 20px auto 0; }
 .asking .aside { font-size: calc(17 * var(--px)); line-height: calc(23 * var(--px)); text-wrap: balance; }
 .asking :is(.question, .head) > .aside { margin-top: 12px; }
-.asking .answers > .aside { padding-inline: calc(24px - var(--edge)); }
+.asking .answers > .aside { padding-inline: calc(24px - var(--edge)); text-align: center; }
 .asking .aside button { display: block; min-height: 44px; margin: 0 auto; text-decoration: underline 1px; text-underline-offset: .2em; }
 .asking .aside .icon { margin-right: 5px; vertical-align: -.16em; }
-[data-look]:not([data-look=bloom]) .asking[data-step=others] .aside button { margin-inline: 0; }
 
 .asking :is(.naming, .phone) input { display: block; width: 100%; min-height: 56px; caret-color: var(--fed); text-overflow: ellipsis; }
 .asking :is(.naming, .phone) input:focus { outline-color: transparent; box-shadow: 0 3px; }
 .asking ::placeholder { color: inherit; opacity: .5; }
 .asking .body { flex: none; margin-top: 10px; animation: rise .36s cubic-bezier(.2, .9, .3, 1); }
-.asking:is([data-step=flower], [data-step=look], [data-step=glow]) .body { flex: 1 0 auto; display: flex; flex-direction: column; }
-.asking[data-step=look] .body { flex: 1 1 0; min-height: 230px; }
+.asking:is([data-step=flower], [data-step=glow]) .body { flex: 1 0 auto; display: flex; flex-direction: column; }
 .asking[data-step=flower] .body { flex: 1 1 0; min-height: 210px; }
 
-.asking .answers { display: grid; gap: var(--gap); padding: 0 var(--edge) calc(14px + var(--bottom)); }
+.asking .answers { display: grid; gap: var(--gap); padding: 0 var(--edge) calc(14px + var(--bottom)); padding-top: 6px; }
 .asking .answers > * { animation: rise .36s cubic-bezier(.2, .9, .3, 1) backwards; }
 .asking .answers > :nth-child(2) { animation-delay: .06s; }
 .asking :is(.main, .other) { width: 100%; min-height: 64px; padding: 10px 18px; border-radius: var(--large); display: flex; align-items: center; justify-content: center; text-align: center; background: var(--main); color: var(--main-ink); font-weight: 600; font-size: calc(19 * var(--px)); line-height: calc(24 * var(--px)); letter-spacing: -.3px; }
@@ -56,7 +52,6 @@
 .asking .bed button { min-height: 52px; display: grid; place-items: center; border-radius: 26px; }
 .asking .bed [aria-checked=true] { background: var(--petal); }
 .asking .bed [aria-checked=true] .flower { color: var(--main); }
-[data-look=hills][data-time=evening] .asking :is(.bed, .people) button { --petal: var(--light); }
 .asking .mine { align-items: center; text-align: center; }
 .asking .mine .lamp { flex: 1 1 0; min-height: 0; width: 100%; max-height: calc(250 * var(--px)); margin: auto 0; padding: 8px 0; }
 @media (max-height: 600px) { [data-size=large] .asking .mine .lamp { display: none; } } /* There's no room, and the chosen one is marked below. */
@@ -70,7 +65,7 @@
 .asking .truths p { font-size: calc(18 * var(--px)); line-height: calc(25 * var(--px)); text-wrap: balance; animation: rise .36s cubic-bezier(.2, .9, .3, 1) backwards; }
 .asking .truths p:nth-child(2) { animation-delay: .12s; }
 .asking .truths p:nth-child(3) { animation-delay: .24s; }
-.asking .truths strong { display: block; margin-bottom: 6px; text-wrap: balance; }
+.asking .truths strong { display: block; margin-bottom: 6px; text-wrap: balance; max-width: 10.5em; margin-inline: auto; font: 700 calc(27 * var(--px))/1.16 var(--font); letter-spacing: -.02em; }
 
 .asking[data-step=going] .big { animation-delay: .5s; animation-fill-mode: backwards; }
 .phrase > span { display: block; }
@@ -114,19 +109,12 @@
 /* Two names, one under the other, each on a line of its own */
 .asking .naming.twain { display: grid; }
 .asking .naming.twain .aside { margin-top: 10px; }
-[data-look=hills] .asking .naming.twain { border-bottom: 0; }
-[data-look=hills] .asking .naming.twain input { border-bottom: 1.5px solid rgb(255 255 255 / .5); }
-[data-look=hills] .asking .naming.twain input + input { margin-top: 6px; }
-[data-look=blocks] .asking .naming.twain { display: flex; flex-direction: column; }
-[data-look=blocks] .asking .naming.twain .aside { margin: 12px 0 0; }
-[data-look=blocks] .asking .naming.twain input { font-size: min(calc(84 * var(--px)), var(--wide) * 1.96 / var(--letters, 11)); }
 .asking .body .aside { margin-top: 8px; }
-.asking .calendar.aside { display: block; width: fit-content; margin-top: 0; padding: 11px 0; }
+.asking .calendar.aside { display: block; width: fit-content; margin-top: 0; padding: 11px 0; margin-inline: auto; }
 .asking .calendar.aside span { text-decoration: underline 1px; text-underline-offset: .2em; }
-[data-look=bloom] .asking .calendar.aside { margin-inline: auto; }
 
 /* The words of a birth card */
-.announced { padding: 4px 10px 0; font: 400 min(calc(46 * var(--px)), 12.4vw)/1.34 var(--serif); letter-spacing: -.012em; }
+.announced { padding: 4px 10px 0; font: 600 min(calc(34 * var(--px)), 9.4vw)/1.5 var(--font); text-align: center; letter-spacing: -.02em; }
 .announced p { white-space: nowrap; }
 .announced .calendar { display: inline-block; }
 .announced :is(input.blank, .blank input, .calendar span) { border-bottom: 2px dotted color-mix(in srgb, currentColor 45%, transparent); }
@@ -135,205 +123,55 @@
 .announced .blank input:not([type]) { width: calc(var(--letters) * .56em + .1em); min-width: 44px; text-align: center; }
 .announced .calendar span { display: inline-block; line-height: 1.18; }
 .announced input:focus { outline-color: transparent; border-bottom: 2px solid; box-shadow: 0 1px; }
-.announced > input { width: 100%; font-size: max(16px, min(1.5em, 150vw / var(--letters))); line-height: 1.2; letter-spacing: -.018em; }
-[data-look=bloom] .announced { font: 600 min(calc(34 * var(--px)), 9.4vw)/1.5 var(--font); text-align: center; letter-spacing: -.02em; }
-[data-look=bloom] .announced > input { text-align: center; }
-[data-look=blocks] .announced { padding: 14px 20px 18px; border-radius: 28px; background: var(--receipt); color: var(--receipt-ink); font: 700 min(calc(46 * var(--px)), 12vw)/1.26 var(--font); font-stretch: 84%; letter-spacing: -.025em; }
+.announced > input { width: 100%; font-size: max(16px, min(1.5em, 150vw / var(--letters))); line-height: 1.2; letter-spacing: -.018em; text-align: center; }
 
-/* The looks to choose from. The one in the middle is taken. */
-.looks { position: relative; display: flex; gap: 14px; height: 290px; margin-inline: -14px; overflow: auto hidden; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain; }
-.looks::before, .looks::after { content: ''; flex: 0 0 40%; }
-.asking .looks { flex: 1; height: auto; min-height: 0; margin: 9px -24px 3px; padding-block: 5px; } /* The ring around the chosen one needs those 5 px. */
-@media (min-height: 501px) { /* Large text scrolls, and the pictures stay large enough. */
-  [data-size=large] .asking[data-step=look] .body { flex: 1 0 auto; }
-  [data-size=large] .asking .looks { min-height: 190px; }
-}
-.look { flex: none; position: relative; border-radius: min(30px, 17.5%) / min(30px, 10.2%); height: 100%; max-height: min(430px, 112cqw); margin: auto 0; aspect-ratio: 9 / 15.4; scroll-snap-align: center; cursor: pointer; scale: .92; transition: scale .3s; }
-.look:has(:checked) { scale: .985; box-shadow: 0 0 0 3px currentColor; }
-.look:has(:focus-visible) { scale: .94; outline: 3px solid currentColor; outline-offset: 4px; }
-.look input { position: absolute; opacity: 0; }
-.look .picture { position: absolute; inset: 0; container-type: size; border-radius: inherit; overflow: hidden; color: var(--ink); background: var(--page); }
-.look canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
-.look .since { position: absolute; display: flex; white-space: nowrap; }
-.look .since small { font-size: 1em; margin: 0 .22em 0 .14em; }
-.look[data-look=hills] .since { left: 6cqw; top: 6cqw; font: 400 22cqw/1 var(--serif); letter-spacing: -.02em; }
-.look[data-look=bloom] .since { left: 0; right: 0; top: calc(50% - 16cqw); align-items: baseline; justify-content: center; font: 600 15cqw/1 var(--font); letter-spacing: -.03em; }
-.look[data-look=bloom] small { font-size: max(13px, 6cqw); letter-spacing: 0; }
-@container (max-width: 165px) { .look[data-look=bloom] span + span small { display: none; } } /* All of it stays inside the ring. */
-.look[data-look=blocks] .picture { display: grid; gap: 1.8%; padding: 1.8%; grid-template: 'a a' 1.75fr 'b c' 1fr / 1fr 1fr; }
-.look[data-look=blocks] .picture > * { position: relative; font: 700 58cqw/.74 var(--font); font-stretch: 84%; letter-spacing: -.03em; border-radius: 10cqw; display: flex; flex-direction: column; justify-content: flex-end; padding: 6cqw 5cqw; }
-.look .one { grid-area: a; background: var(--feeds); color: var(--feeds-ink); --front: var(--feeds-ink); }
-.look .two { background: var(--naps); color: var(--naps-ink); }
-.look .three { background: var(--diapers); color: var(--diapers-ink); }
-.look b { font: inherit; font-size: 27cqw; letter-spacing: -.03em; white-space: nowrap; }
-.look b small { margin-left: .2em; }
-.look[data-look=blocks] .since { position: static; align-items: baseline; margin-bottom: 7cqw; }
-.look[data-look=blocks] small { font: 700 max(13px, 6.4cqw)/1 var(--font); letter-spacing: 0; }
-.look .ago { margin: 0; }
-
-/* Hills */
-[data-look=hills] .asking .head .big { font: 400 min(calc(60 * var(--px)), var(--wide) * .156)/.98 var(--serif); letter-spacing: -.015em; margin-left: -2px; }
-[data-look=hills] .asking[data-step=home] .big { font-size: min(calc(48 * var(--px)), var(--wide) * .126); }
-[data-look=hills] .asking :is(.naming input, .phone input, .picked span) { font: 400 min(calc(60 * var(--px)), var(--wide) * .156, var(--wide) * 2.05 / var(--letters, 11))/1.2 var(--serif); letter-spacing: -.015em; }
-[data-look=hills] .asking :is(.naming, .phone) { border-bottom: 1.5px solid color-mix(in srgb, currentColor 50%, transparent); }
-[data-look=hills] .asking .naming { margin-top: 12px; }
-[data-look=hills] .asking .truths strong { font: 400 min(calc(40 * var(--px)), var(--wide) * .11)/1.02 var(--serif); letter-spacing: -.012em; }
-[data-look=hills] .asking .lamp { --petal: var(--dark); filter: drop-shadow(0 0 3px var(--petal)) drop-shadow(0 0 14px var(--petal)); }
-[data-look=hills] :where(.asking, .birth, .letin) .picked { margin-top: 10px; }
-
-[data-look=hills] .phrase { display: block; font-family: var(--serif); font-weight: 400; font-size: min(calc(112 * var(--px)), var(--wide) * 1.9 / var(--letters)); line-height: .92; margin: 10px 0 0 -3px; }
-
-/* Bloom */
-[data-look=bloom] .phrase { display: block; font-weight: 700; font-size: min(calc(66 * var(--px)), var(--wide) * 1.22 / var(--letters)); line-height: 1.05; margin-top: 14px; }
-[data-look=bloom] .asking .question { padding-bottom: 18px; text-align: center; }
-[data-look=bloom] .asking .head .big { font: 700 min(calc(33 * var(--px)), var(--wide) * .114)/1.14 var(--font); letter-spacing: -.022em; max-width: 9.4em; margin: 20px auto 0; }
-@container pane (min-height: 441px) { [data-look=bloom] .asking .head .big:first-child { max-width: 8em; } } /* The arch is narrow up there. */
-[data-look=bloom] .asking .head .lead { max-width: 15em; margin: 18px auto 0; color: var(--soft); }
-[data-look=bloom] .asking .lead + .big { margin-top: 2px; }
-[data-look=bloom] .asking .naming { margin: 16px 20px 0; }
-[data-look=bloom] .asking .body .other { --other: var(--side); --other-ink: var(--side-ink); }
-[data-look=bloom] .asking :is(.naming input, .phone input, .picked span) { text-align: center; font: 600 max(16px, min(calc(50 * var(--px)), var(--wide) * 1.38 / var(--letters, 11)))/1.3 var(--font); letter-spacing: -.025em; }
-[data-look=bloom] .asking { --large: 30px; }
-[data-look=bloom] .asking :is(.main, .bed, .body .other) { box-shadow: 0 1px 0 rgb(255 255 255 / var(--shine, .9)) inset, 0 10px 18px -10px rgb(84 44 24 / var(--cast, .55)), 0 1px 2px rgb(84 44 24 / var(--cast, .3)); }
-[data-look=bloom] .asking .answers { padding-top: 6px; }
-[data-look=bloom] .asking .answers > .aside { text-align: center; }
-[data-look=bloom] .asking .truths strong { max-width: 10.5em; margin-inline: auto; font: 700 calc(27 * var(--px))/1.16 var(--font); letter-spacing: -.02em; }
-
-/* Blocks: every part is a block of its own colour. */
-[data-look=blocks] .asking { --main: var(--chief); --main-ink: var(--chief-ink); --head: var(--feeds); --head-ink: var(--feeds-ink); --body: var(--air); --body-ink: var(--air-ink); --other: var(--receipt); --other-ink: var(--receipt-ink); --large: 34px; --gap: 5px; padding: calc(5px + var(--top)) 5px calc(5px + var(--bottom) + var(--keyboard, 0px)); gap: 5px; background: var(--page); }
-[data-look=blocks] .asking .question { padding: 0; gap: 5px; }
-[data-look=blocks] .asking .answers { padding: 0; }
-[data-look=blocks] .asking .answers > .aside { padding: 4px 20px; }
-[data-look=blocks] .asking :is(.head, .naming, .body) { border-radius: 34px; padding: 6px 20px 18px; background: var(--body); color: var(--body-ink); }
-[data-look=blocks] .asking .head { background: var(--head); color: var(--head-ink); }
-[data-look=blocks] .asking .head:only-child { flex: 1; display: flex; flex-direction: column; }
-[data-look=blocks] .asking .head:only-child .marks { margin-top: auto; }
-[data-look=blocks] .asking .head header { font-weight: 650; font-size: calc(19 * var(--px)); }
-[data-look=blocks] .asking .head .lead { font-weight: 650; }
-[data-look=blocks] .asking .head .big { font: 700 min(calc(68 * var(--px)), var(--wide) * .174)/.9 var(--font); font-stretch: 84%; letter-spacing: -.028em; margin-top: 8px; }
-[data-look=blocks] .asking[data-step=home] .big { font-size: min(calc(54 * var(--px)), var(--wide) * .138); }
-[data-look=blocks] .asking .marks { display: flex; gap: 4px; margin-top: 18px; }
-[data-look=blocks] .asking .marks i { flex: 1; height: 12px; border-radius: 4px; background: color-mix(in srgb, currentColor 16%, transparent); transition: background-color .4s; }
-[data-look=blocks] .asking .marks .given { background: currentColor; }
-[data-look=blocks] .asking .naming { flex: 1 0 auto; display: flex; justify-content: flex-end; }
-[data-look=blocks] .asking :is(.naming input, .phone input, .picked span) { font: 700 min(calc(150 * var(--px)), var(--wide) * 1.96 / var(--letters, 11))/1 var(--font); font-stretch: 84%; letter-spacing: -.025em; }
-[data-look=blocks] .asking .body { flex: 1 0 auto; margin: 0; padding-top: 18px; }
-[data-look=blocks] .asking:is([data-step=look], [data-step=flower]) .body { flex: 1 1 0; }
-[data-look=blocks] .asking .body.tocall { flex: none; padding: 5px 0 0; border-radius: 0; background: none; }
-[data-look=blocks] .asking[data-step=look] :is(.lead, .aside) { font-size: calc(15 * var(--px)); line-height: calc(20 * var(--px)); }
-[data-look=blocks] .asking[data-step=look] .big { font-size: min(calc(50 * var(--px)), var(--wide) * .13); }
-[data-look=blocks] .asking[data-step=glow] .big { font-size: min(calc(56 * var(--px)), var(--wide) * .144); }
-[data-look=blocks] .asking:is([data-step=name], [data-step=place]) { --head: var(--receipt); --head-ink: var(--receipt-ink); }
-[data-look=blocks] .asking:is([data-step=others], [data-step=doctors]) { --head: var(--naps); --head-ink: var(--naps-ink); }
-[data-look=blocks] .asking:is([data-step=look], [data-step=feeds]) { --head: var(--diapers); --head-ink: var(--diapers-ink); }
-[data-look=blocks] .asking .pick .main { min-height: 112px; justify-content: flex-start; align-items: flex-end; text-align: left; padding: 16px 18px; font-weight: 700; font-stretch: 84%; font-size: min(calc(30 * var(--px)), var(--wide) * .114); line-height: 1; letter-spacing: -.02em; background: var(--diapers); color: var(--diapers-ink); }
-[data-look=blocks] .asking .pick .main:nth-child(2) { background: var(--naps); color: var(--naps-ink); }
-[data-look=blocks] .asking .pick .main:nth-child(3) { background: var(--receipt); color: var(--receipt-ink); }
-[data-look=blocks] .asking .pick .main:nth-child(4) { background: var(--air); color: var(--air-ink); }
-[data-look=blocks] .asking .pick .main:nth-child(5) { background: var(--chief); color: var(--chief-ink); }
-[data-look=blocks] .phrase { display: block; font-weight: 700; font-stretch: 84%; letter-spacing: -.028em; font-size: min(calc(120 * var(--px)), var(--wide) * 1.86 / var(--letters)); line-height: .84; margin: 10px 0 4px -3px; }
-[data-look=blocks] .asking .question > .aside { flex: 1 0 auto; margin: 0; padding: 18px 20px; border-radius: 34px; background: var(--body); color: var(--body-ink); font-weight: 650; font-stretch: 92%; font-size: calc(27 * var(--px)); line-height: 1.12; letter-spacing: -.02em; }
-[data-look=blocks] .asking .naming { flex-direction: column; align-items: stretch; }
-[data-look=blocks] .asking .people .main:nth-child(n) { background: var(--petal); color: var(--on-petal, #fff); }
-[data-look=blocks] .asking .people .flower { color: currentColor; }
-[data-look=blocks]:is([data-time=evening], [data-time=night]) .asking .people { --on-petal: #1a110b; }
-[data-look=blocks][data-time=night] .asking .people .main:nth-child(n) { background: var(--body); color: var(--body-ink); }
-[data-look=blocks] .asking .phone input { font-size: min(calc(56 * var(--px)), var(--wide) * .15, var(--wide) * 2.1 / var(--letters)); }
-[data-look=blocks] .asking .bed { background: var(--body); }
-[data-look=blocks]:not([data-time=night]) .asking[data-step=glow] { --body: #1a110b; --body-ink: #fdeadb; }
-[data-look=blocks] .asking[data-step=glow] [data-flower] { --petal: var(--dark); }
-[data-look=blocks] .asking .bed [aria-checked=true] .flower { color: var(--body); }
-[data-look=blocks] .asking .mine { background: var(--petal); color: var(--on-petal, #fff); transition: background-color .4s; }
-[data-look=blocks] .asking .mine .lamp { --petal: color-mix(in srgb, var(--light) 22%, #fff); max-height: calc(300 * var(--px)); filter: none; }
-[data-look=blocks]:is([data-time=evening], [data-time=night]) .asking .mine { --on-petal: #1a110b; }
-[data-look=blocks][data-time=night] .asking .mine { background: var(--body); color: var(--body-ink); }
-[data-look=blocks][data-time=night] .asking .mine .lamp { --petal: var(--dark); }
+.phrase { display: block; font-weight: 700; font-size: min(calc(66 * var(--px)), var(--wide) * 1.22 / var(--letters)); line-height: 1.05; margin-top: 14px; }
+@container pane (min-height: 441px) { .asking .head .big:first-child { max-width: 8em; } } /* The arch is narrow up there. */
+.asking .lead + .big { margin-top: 2px; }
+.asking .naming { margin: 16px 20px 0; }
+.asking .body .other { --other: var(--side); --other-ink: var(--side-ink); }
+.asking :is(.naming input, .phone input, .picked span) { text-align: center; font: 600 max(16px, min(calc(50 * var(--px)), var(--wide) * 1.38 / var(--letters, 11)))/1.3 var(--font); letter-spacing: -.025em; }
+.asking :is(.main, .bed, .body .other) { box-shadow: 0 1px 0 rgb(255 255 255 / var(--shine, .9)) inset, 0 10px 18px -10px rgb(84 44 24 / var(--cast, .55)), 0 1px 2px rgb(84 44 24 / var(--cast, .3)); }
 [data-time=night] :is(.mine .lamp, .came .lamp, .bed) { opacity: .62; }
-[data-look=blocks] .asking .question:has(.truths) .head { padding: 0 20px; background: none; color: var(--ink); }
-[data-look=blocks] .asking .question:has(.truths) .lead { position: absolute; clip-path: inset(50%); }
-[data-look=blocks] .asking .truths { align-content: stretch; gap: 5px; }
-[data-look=blocks] .asking .truths p { border-radius: 34px; padding: 20px; display: flex; flex-direction: column; justify-content: flex-end; background: var(--receipt); color: var(--receipt-ink); }
-[data-look=blocks] .asking .truths p:nth-child(2) { background: var(--naps); color: var(--naps-ink); }
-[data-look=blocks] .asking .truths p:nth-child(3) { background: var(--feeds); color: var(--feeds-ink); }
-[data-look=blocks] .asking .truths strong { font: 700 min(calc(52 * var(--px)), var(--wide) * .136)/.9 var(--font); font-stretch: 84%; letter-spacing: -.025em; margin-bottom: 10px; }
 
 /* Short screens */
 @container pane (max-width: 345px) { .asking .tocall a { gap: 6px; padding-inline: 10px; } }
 @container pane (max-height: 700px) { .asking .answers:has(.tocall) :is(.main, .other) { min-height: 56px; padding-block: 6px; } }
 @container pane (max-height: 600px) {
   .asking:has(.tocall) .head header:empty { min-height: 14px; }
-  [data-look=blocks] .asking:has(.tocall) .question .aside { font-size: calc(17 * var(--px)); line-height: calc(21 * var(--px)); padding-block: 12px; }
   .asking[data-step=flower] .body { min-height: 0; margin-top: 4px; }
   .asking[data-step=flower] .mine .lamp { padding: 2px 0; }
   .asking[data-step=flower] .head header { min-height: 44px; }
-}
-@container pane (max-height: 700px) {
-  [data-look=blocks] .asking .pick .main { min-height: 78px; font-size: min(calc(26 * var(--px)), var(--wide) * .114); }
-  [data-look=blocks] .asking .head .big { font-size: min(calc(54 * var(--px)), var(--wide) * .144); }
-  [data-look=blocks] .asking .truths strong { font-size: min(calc(40 * var(--px)), var(--wide) * .11); margin-bottom: 6px; }
-  [data-look=blocks] .asking .truths p { padding: 14px 20px; }
-}
-@container pane (max-height: 600px) {
-  [data-look=blocks] :is(.marks, .asking[data-step=look] .body .aside) { display: none; }
-  [data-look=blocks] .asking .truths strong { font-size: min(calc(32 * var(--px)), var(--wide) * .1); margin-bottom: 3px; }
-  [data-look=blocks] .asking .truths p { padding: 10px 20px; font-size: calc(16 * var(--px)); line-height: calc(20 * var(--px)); }
 }
 
 /* What's left above a phone's keyboard: the question, and what's being typed */
 @container pane (max-height: 440px) {
   .asking .head header:empty { min-height: 16px; }
   .asking .main { min-height: 56px; }
-  [data-look=hills] .asking .head .big { font-size: min(calc(40 * var(--px)), var(--wide) * .108); }
-  [data-look=hills] .asking :is(.naming, .phone) input { font-size: min(calc(48 * var(--px)), var(--wide) * 2.05 / var(--letters, 11)); }
-  [data-look=bloom] .asking .head .big { margin-top: 8px; font-size: min(calc(28 * var(--px)), var(--wide) * .09); }
-  [data-look=bloom] .asking .naming { margin-top: 6px; }
-  [data-look=blocks] .asking .head .big { font-size: min(calc(38 * var(--px)), var(--wide) * .105); }
-  [data-look=blocks] .asking :is(.head, .naming, .body) { padding-bottom: 10px; }
-  [data-look=blocks] .asking .naming input { font-size: min(calc(60 * var(--px)), var(--wide) * 1.96 / var(--letters, 11)); }
-  [data-look=blocks] .asking .body { padding-top: 10px; }
-  [data-look=blocks] .asking .phone { margin: 0 0 6px; }
-  [data-look=blocks] .asking .phone input { font-size: min(calc(42 * var(--px)), var(--wide) * .12, var(--wide) * 2.1 / var(--letters)); }
-  [data-look=blocks] .asking .pick .main { min-height: 56px; padding: 12px 18px; }
+  .asking .head .big { margin-top: 8px; font-size: min(calc(28 * var(--px)), var(--wide) * .09); }
+  .asking .naming { margin-top: 6px; }
 }
 
 /* On large screens the letters grow with the room. */
 @media (min-width: 744px) and (min-height: 700px) {
   .asking { --px: min(var(--one) * var(--zoom) * 1.3, 2.1px); }
   .asking .question, .asking .answers { --wide: min(100cqw, 620px); }
-  .looks::before, .looks::after { flex: 1 0 0; }
 }
 
 /* On its side, a phone has the question on the left and the answers on the right. */
 @media (max-height: 500px) and (min-width: 540px) {
   .asking { --beside: clamp(306px, (100vw - var(--left) - var(--right)) * .47, 400px); grid-template: minmax(0, 1fr) / minmax(0, 1fr) var(--beside); padding-inline: var(--left) var(--right); }
-  [data-look=blocks] .asking { padding-inline: calc(5px + var(--left)) calc(5px + var(--right)); }
   .asking > canvas { width: calc(100% - var(--beside) - var(--right)); }
   .asking .question, .asking .answers { --wide: calc(100cqw - var(--beside)); max-width: none; }
-  .asking .answers { --wide: var(--beside); }
-  .asking .answers { align-content: end; }
-  [data-look] .announced { font-size: min(calc(46 * var(--px)), 8.2vw); }
-  [data-look=bloom] .announced { font-size: min(calc(34 * var(--px)), 6.6vw); }
+  .asking .answers { --wide: var(--beside); align-content: end; }
+  .announced { font-size: min(calc(34 * var(--px)), 6.6vw); }
   .letin .code { font-size: min(calc(60 * var(--px)), 8vw); }
   .asking .body { min-height: 0; }
-  :is([data-look=hills], [data-look=bloom]) .asking .question { padding-bottom: calc(12px + var(--bottom)); }
-  [data-look=bloom] .asking .question { --wide: calc(100cqw - var(--beside) - var(--left)); padding-right: var(--left); } /* In the middle of the flower */
+  .asking .question { padding-bottom: calc(12px + var(--bottom)); --wide: calc(100cqw - var(--beside) - var(--left)); padding-right: var(--left); } /* In the middle of the flower */
   .asking[data-step=home] .placed { display: none; }
-  @container pane (min-height: 300px) { [data-look=bloom] .asking .head header:empty { min-height: 42px; } } /* The words begin under the arch. */
-  .asking[data-step=look] { grid-template-columns: minmax(0, 1fr); }
-  .asking[data-step=look] > canvas { width: calc(var(--left) + var(--beside) + 24px); } /* As far as the first of the looks */
-  .asking[data-step=look] .question { flex-direction: row; gap: 24px; width: calc(100% + var(--right)); }
-  .asking[data-step=look] .head { width: var(--beside); }
-  :is([data-look=hills], [data-look=bloom]) .asking[data-step=look] .head { padding-right: 24px; }
-  .asking[data-step=look] .body .aside { display: none; }
-  [data-look=bloom] .asking[data-step=look] .looks { margin-right: 0; } /* Its page has no edge there. */
-  .asking[data-step=look] .lead { font-size: min(calc(17 * var(--px)), 4.1vw); line-height: 1.3; }
-  .asking[data-step=look] .answers { position: absolute; left: var(--left); bottom: 0; width: calc(var(--beside) + 24px); }
-  [data-look=blocks] .asking[data-step=look] .question { gap: 5px; }
-  [data-look=blocks] .asking[data-step=look] .head { margin-bottom: 69px; }
-  [data-look=blocks] .asking[data-step=look] .answers { left: calc(5px + var(--left)); bottom: calc(5px + var(--bottom)); width: var(--beside); }
+  @container pane (min-height: 300px) { .asking .head header:empty { min-height: 42px; } } /* The words begin under the arch. */
 }
 
 @media (forced-colors: active) {
-  .look { forced-color-adjust: none; } /* It's a picture of the look. */
   .asking :is(.naming, .phone) input { border-bottom: 2px solid; }
 }

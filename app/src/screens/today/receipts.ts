@@ -1,8 +1,7 @@
-// What was just written down for each child, until the next entry. The slot shows it with its quick fixes.
+// What was just written down for each child, until the next entry. A helper's page shows it with its quick fixes.
 import { computed, effect, signal, untracked } from '@preact/signals'
 import { childrenOf, isFeed, partsBetween, type Entry, type Outcome, type Receipt as Undoing, type WayToFeed } from '../../core/index.ts'
-import { nameOfChild, numberInView, several, shelves, twoRows } from '../../children.ts'
-import { canJoin } from '../../day/children.ts'
+import { nameOfChild, numberInView, several, shelves } from '../../children.ts'
 import { during, endOf, isFamilys, lastOf, type Log } from '../../day/log.ts'
 import { canChange, clover, entries, local, logFor, may, now } from '../../state.ts'
 import { together } from '../../words/children.ts'
@@ -34,7 +33,7 @@ export interface Taught {
 }
 // One for each child, so that a quick tap for one of them doesn't take away what another one's can still put right
 export const receipts = signal<ReadonlyMap<number, Receipt>>(new Map())
-// Whose the slot shows: that of whoever is in the picture, or a newer one of somebody who has no shelf there
+// Whose a helper's page shows: that of whoever is in view, or a newer one of somebody who isn't there
 export const numberInSlot = computed(() => {
   const here = numberInView.value
   const all = [...receipts.value].filter(([number]) => number === here || !shelves.value.some((one) => one.number === number))
@@ -83,14 +82,6 @@ export function made() {
   return time
 }
 
-// Who else could have had the same just now
-export function tooFor(number: number): number | undefined {
-  const one = receipts.value.get(number)
-  const entry = entryOf(one)
-  if (!one || !entry || one.removed || goesOn(one) || isFamilys(entry) || childrenOf(entry).length > 1) return undefined
-  return shelves.value.find((other) => other.number !== number && canJoin(one.did, entry, logFor(other.number), now.value))?.number
-}
-
 // When there was one just like it: a bottle within the hour, or a diaper a few minutes ago. It's a second one, or one tap too many.
 function lastLike(one: Entry): number | undefined {
   const within = one.kind === 'bottle' || one.kind === 'tube' ? 3600 : one.kind === 'diaper' ? 600 : 0
@@ -117,7 +108,7 @@ export function wordsFor(number: number, beside = false) {
   const one = receipts.value.get(number)
   const entry = entryOf(one)
   if (!one || !entry) return undefined
-  const [too, log] = [tooFor(number), logFor(number)]
+  const log = logFor(number)
   const all = clover.entries.value
   const sleep = all.get(one.slept ?? '')
   const slept = sleep?.entry.running ? undefined : sleep
@@ -130,8 +121,8 @@ export function wordsFor(number: number, beside = false) {
     did: one.did, entry, removed: one.removed, asleep: !!sleepOver(entry, log), woken: !!slept, steps: one.steps?.map(({ what }) => what) ?? [], last: lastLike(entry), earliest: earliestOf(entry, log),
     ...(!one.removed && !one.steps?.length && partsBetween(one.undo.after, entry).length ? { changed: true } : {}), ...(entry.kind === 'heart' || entry.kind === 'turn' ? { to: together(others.value.map((one) => one.name)) } : entry.kind === 'note' && may.value ? { to: 'the parents' } : {}),
     save: save === 'waiting' && (fixing.value || settled.value < one.made) ? undefined : save, itemName: item?.kind === 'item' ? item.d.name ?? '' : '',
-    ...(several.value && !beside && !isFamilys(entry) ? { name: together(childrenOf(entry).map(nameOfChild)), onShelf: shelves.value.length > 1 && !twoRows.value } : {}),
-    ...(too ? { too: nameOfChild(too) } : {}), ...(one.among ? { among: one.among.filter(({ id }) => all.has(id)).length } : {}), ...(sizes ? { left: details(sizes, now.value, local.value) } : isGone && one.along ? { left: '' } : {}),
+    ...(several.value && !beside && !isFamilys(entry) ? { name: together(childrenOf(entry).map(nameOfChild)) } : {}),
+    ...(one.among ? { among: one.among.filter(({ id }) => all.has(id)).length } : {}), ...(sizes ? { left: details(sizes, now.value, local.value) } : isGone && one.along ? { left: '' } : {}),
   }, local.value, now.value)
   // A helper may stop what a parent started, and no more.
   return canChange(entry) ? words : { ...words, fixes: words.fixes.filter(({ act }) => act === 'goOn' || act === 'undo').map((fix) => (fix.act === 'goOn' ? { ...fix, name: goesOnAnew(entry) } : fix)) }

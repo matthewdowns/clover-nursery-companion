@@ -2,7 +2,7 @@
 // never lies over a button that logs: by day and at night, at every size of text, with one child and with two.
 import assert from 'node:assert/strict'
 import { describe, test } from 'node:test'
-import { demo, tested, visit } from './demo.ts'
+import { demo, visit } from './demo.ts'
 import { patience } from './phone.ts'
 
 const times = { day: '2026-12-22T14:20', night: '2026-12-22T02:40' }
@@ -33,10 +33,10 @@ function covered() {
 }
 
 describe('what a thumb is on its way to', { concurrency: 6 }, () => {
-  for (const look of tested) for (const [time, at] of Object.entries(times)) {
-    test(`${look} by ${time}`, { timeout: 300_000 * patience }, async () => {
+  for (const [time, at] of Object.entries(times)) {
+    test(`by ${time}`, { timeout: 300_000 * patience }, async () => {
       const wrong: string[] = []
-      await Promise.all(phones.flatMap((phone) => texts.map(({ text, ...more }) => visit({ look, text, ...phone }, async (page) => {
+      await Promise.all(phones.flatMap((phone) => texts.map(({ text, ...more }) => visit({ text, ...phone }, async (page) => {
         for (const state of ['usual', 'twins', 'siblings', 'empty']) {
           await page.goto(`${demo}?state=${state}&at=${at}&still`)
           await page.waitForSelector('.front .main')

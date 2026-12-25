@@ -28,7 +28,7 @@ async function helper(kit: Kit, name = 'Jo') {
 }
 
 check('a parent’s phone has all of its pages after the first visit, away from home too', async (kit) => {
-  const { robin, api } = await family(kit, 'bloom', { disk: true })
+  const { robin, api } = await family(kit, { disk: true })
   await robin.setClock((await api.hello()).utc!)
   await settled(robin)
   assert.deepEqual(parts(files(robin)), ['app.js', 'everyone.css', 'everyone.js', 'rest.css', 'rest.js', 'style.css'])

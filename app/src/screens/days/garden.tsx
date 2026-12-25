@@ -1,4 +1,4 @@
-// Bloom: each day is a small flower in a calendar, with its date in the middle. They open one after another.
+// Each day is a small flower in a calendar, with its date in the middle. They open one after another.
 import { ease, Moves } from '../../look/canvas.ts'
 import { clamp, type Span } from '../../look/day.ts'
 import { drawFlower, drawPaper, type SmallFlower } from '../../look/bloom.ts'
@@ -73,7 +73,7 @@ function Leaf({ which }: { which: number }) {
   )
 }
 
-export function BloomDays() {
+export function Garden() {
   const canvas = usePicture(paper, { watch: () => Math.floor(hours.value * 12) })
   return (
     <>

@@ -4,7 +4,7 @@ import assert from 'node:assert/strict'
 import { describe, test } from 'node:test'
 import type { Page } from 'playwright-core'
 import type { Demo } from '../../demo/open.ts'
-import { demo, opened, tested, times, visit } from './demo.ts'
+import { demo, opened, times, visit } from './demo.ts'
 import { patience } from './phone.ts'
 
 // Safari leaves out a line that comes in together with its words, and nobody hears what's under an open sheet.
@@ -61,10 +61,10 @@ const stories: { state?: string; address?: string; steps: [Step, ...(string | Re
 ]
 
 describe('a screen reader', { concurrency: 3 }, () => {
-  for (const look of tested) test(`says each thing once in ${look}, and nothing as time passes`, { timeout: 120_000 * patience }, async () => {
+  test(`says each thing once, and nothing as time passes`, { timeout: 120_000 * patience }, async () => {
     const wrong: string[] = []
     const left = [...stories.entries()]
-    await Promise.all(Array.from({ length: 6 }, () => visit({ look, width: 390, height: 844 }, async (page) => {
+    await Promise.all(Array.from({ length: 6 }, () => visit({ width: 390, height: 844 }, async (page) => {
       page.setDefaultTimeout(6000 * patience)
       for (let next = left.shift(); next; next = left.shift()) {
         const [n, { state = 'usual', address = '', steps }] = next

@@ -1,13 +1,13 @@
 // By keyboard and by screen reader, Today goes from the baby and the room to the buttons, the last entries, a message and the tabs.
 import assert from 'node:assert/strict'
 import { describe, test } from 'node:test'
-import { demo, tested, visit } from './demo.ts'
+import { demo, visit } from './demo.ts'
 import { patience } from './phone.ts'
 
 const parts = { top: '.top', twins: '.between', feed: '.main', cards: '.factcard', recent: '.recent', message: '.messages', tabs: '.tabs' }
 
 describe('the order of Today', { concurrency: 3 }, () => {
-  for (const look of tested) test(look, { timeout: 60_000 * patience }, () => visit({ look, width: 390, height: 844, text: 'phone' }, async (page) => {
+  test('is the one in which it is read', { timeout: 60_000 * patience }, () => visit({ width: 390, height: 844, text: 'phone' }, async (page) => {
     await page.goto(`${demo}?at=2026-12-22T14:20&state=twins`)
     await page.getByRole('button', { name: /^Log diaper/ }).click()
     await page.getByRole('button', { name: /^Save wet diaper/ }).click()

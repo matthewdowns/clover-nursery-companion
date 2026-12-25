@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Make the app's fonts again from the originals at Google Fonts, cut down to what the app needs.
+"""Make the fonts of the app and of the install page again from the originals at Google Fonts, cut down to what they need.
 
     python3 -m venv build/fonts
     build/fonts/bin/pip install fonttools==4.69.1 brotli==1.2.1
@@ -18,11 +18,11 @@ from fontTools.pens.ttGlyphPen import TTGlyphPen
 from fontTools.subset import Options, Subsetter
 from fontTools.svgLib.path import parse_path
 from fontTools.ttLib import TTFont
-from fontTools.ttLib.tables.otTraverse import dfs_base_table
 from fontTools.varLib import build
 from fontTools.varLib.instancer import instantiateVariableFont
 
 HERE = Path(__file__).parent
+INSTALL = HERE.parents[3] / "site/install"
 FONTS = "https://raw.githubusercontent.com/google/fonts/ba5b6e57f9ba58c967fbe54dafb5eaa12fcc77c9/ofl/"
 
 # The app speaks English, but a name may have any Latin letter, those of Vietnamese included.
@@ -89,45 +89,34 @@ def join(axes, corners):
     return build(doc)[0]
 
 
-def save(font, name):
+def save(font, name, folder, parts):
     for number, text in ((1, name), (2, "Regular"), (4, name), (6, name.replace(" ", ""))):
         font["name"].setName(text, number, 3, 1, 0x409)
     whole = io.BytesIO()
     font.save(whole)
-    for part, wanted in (("", lambda one: one not in ACCENTED), ("-accents", lambda one: one in ACCENTED)):
+    for part, wanted in parts:
         cut_out = cut(whole.getvalue(), set(filter(wanted, font.getBestCmap())))
-        path = HERE / f"{name.lower().replace(' ', '-')}{part}.woff2"
+        path = folder / f"{name.lower().replace(' ', '-')}{part}.woff2"
         cut_out.flavor = "woff2"
         cut_out.save(path)
         print(f"{path.name}: {path.stat().st_size} bytes, {len(cut_out.getBestCmap())} characters")
 
 
+PLAIN = ("", lambda one: one not in ACCENTED)
+OTHERS = ("-accents", lambda one: one in ACCENTED)
+
+
 def main():
     serif = load("instrumentserif/InstrumentSerif-Regular.ttf")
-    save(widen(redraw(cut(serif, LETTERS | ACCENTS), "one", ONE, 276), "W", 28), "Instrument Serif")
+    save(widen(redraw(cut(serif, LETTERS | ACCENTS), "one", ONE, 276), "W", 28), "Instrument Serif", INSTALL, [PLAIN])
 
     # Nunito is nearly a straight line between these two weights. The bend puts 600 and 700 where they were.
     nunito = load("nunito/Nunito[wght].ttf")
     save(join([("wght", 500, 500, 800, [(500, 500), (600, 550), (700, 670), (800, 800)])],
-              [(cut(nunito, LETTERS | ACCENTS, wght=w), {"wght": w}) for w in (500, 800)]), "Nunito")
+              [(cut(nunito, LETTERS | ACCENTS, wght=w), {"wght": w}) for w in (500, 800)]), "Nunito", HERE, [PLAIN, OTHERS])
 
-    # Bricolage has an axis for the size of the text too. Only large text is narrow, so the axis for the width
-    # can bring the large size with it. Its accents by themselves stay out. The original already puts the grave
-    # beside the letter, and without them such a letter comes whole from the phone's own font.
-    bricolage = load("bricolagegrotesque/BricolageGrotesque[opsz,wdth,wght].ttf")
-    large = cut(bricolage, LETTERS, opsz=96, wdth=84, wght=700)
-    for path in dfs_base_table(large["GPOS"].table):
-        pair = getattr(path[-1].value, "Value1", None)
-        if pair:  # Even steps pack better, and are at most a quarter of a pixel off at 100 px.
-            pair.XAdvance = round(pair.XAdvance / 5) * 5
-    save(join([("wght", 500, 700, 700, []), ("wdth", 84, 100, 100, [])],
-              [(large, {"wght": 700, "wdth": 84}),
-               (cut(bricolage, LETTERS, opsz=20, wdth=100, wght=700), {"wght": 700, "wdth": 100}),
-               (cut(bricolage, LETTERS, opsz=15, wdth=100, wght=500), {"wght": 500, "wdth": 100})]),
-         "Bricolage Grotesque")
-
-    for file in ("instrument-serif", "nunito", "bricolage-grotesque"):
-        (HERE / f"{file}.OFL.txt").write_bytes(load(f"{file.replace('-', '')}/OFL.txt"))
+    for file, folder in (("nunito", HERE), ("instrument-serif", INSTALL)):
+        (folder / f"{file}.OFL.txt").write_bytes(load(f"{file.replace('-', '')}/OFL.txt"))
 
 
 if __name__ == "__main__":

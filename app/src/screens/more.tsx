@@ -4,7 +4,7 @@ import { nameChosen, names, several, unshelved, whose as whoseItIs } from '../ch
 import type { Kind } from '../core/index.ts'
 import { baby, bare, child, cries, expecting, items, local, night, now, off, roomNow } from '../state.ts'
 import { Icon, type IconName } from '../ui/icons.tsx'
-import { turnNight } from '../ui/looks.ts'
+import { turnNight } from '../ui/night.ts'
 import { go, shut, swap } from '../ui/route.ts'
 import { Sheet } from '../ui/sheet.tsx'
 import { InView } from '../ui/whose.tsx'

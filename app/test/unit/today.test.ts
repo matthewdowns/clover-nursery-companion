@@ -1,4 +1,4 @@
-// What Today and the forms behind its buttons say, and that a phone with another look gets the one there is
+// What Today and the forms behind its buttons say, and that a phone that once chose a look keeps its other choices
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { posixZone } from '../../src/core/time.ts'
@@ -67,10 +67,10 @@ test('a feed on both sides shares its time between them', () => {
   assert.deepEqual(one.d, { sides: [{ side: 'left', at: now - 20 * minute, end: now - 10 * minute }, { side: 'right', at: now - 10 * minute, end: now }] })
 })
 
-test('a phone that chose another look before has the one there is, and keeps its other choices', async () => {
+test('a phone that chose a look when there were three keeps its other choices', async () => {
   Object.assign(globalThis, { localStorage: { getItem: () => '{"look":"blocks","hand":"left","clock":"24"}', setItem: () => {} } })
   const { choices, choose } = await import('../../src/ui/choices.ts')
-  assert.deepEqual([choices.value.look, choices.value.hand, choices.value.clock], ['bloom', 'left', '24'])
-  choose({ look: 'hills', text: 'larger' })
-  assert.deepEqual([choices.value.look, choices.value.text], ['bloom', 'larger'])
+  assert.deepEqual([choices.value.hand, choices.value.clock, choices.value.text], ['left', '24', 'phone'])
+  choose({ text: 'larger' })
+  assert.deepEqual([choices.value.hand, choices.value.text], ['left', 'larger'])
 })

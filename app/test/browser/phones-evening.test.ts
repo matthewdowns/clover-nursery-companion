@@ -74,10 +74,12 @@ describe('An evening with two phones', { concurrency: true }, () => {
     const { robin, ash } = await family(kit)
     await robin.page.evaluate(() => { location.hash = '#/sleepy'; dispatchEvent(new PopStateEvent('popstate')) })
     await tap(robin, /Ask Ash to take.over/)
+    await sees(ash, /Robin asked you to take.over/)
+    // More has it too, and its button is on the page that this opens.
     await ash.page.locator('.tabs .new').waitFor()
     await tap(ash, /^More/)
     await tap(ash, /asked you to take over/)
-    await tap(ash, 'Take over')
+    await ash.page.locator('.sheet.turn').getByRole('button', { name: 'Take over' }).tap()
     await sees(ash, /You took over from Robin at \d/)
     await sees(robin, /Ash took over/)
     await tap(robin, 'Close')

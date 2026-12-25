@@ -8,7 +8,7 @@ import { codes } from '../../demo/family.ts'
 import type { Demo } from '../../demo/open.ts'
 import type { SingleKind } from '../../src/core/index.ts'
 import { odd, sensor } from '../../src/words/settings.ts'
-import { demo, tested, times, visit } from './demo.ts'
+import { demo, times, visit } from './demo.ts'
 
 const phone = { width: 390, height: 844 }
 async function open(page: Page, address: string, state = 'usual') {
@@ -49,14 +49,14 @@ describe('Settings', { concurrency: 4 }, () => {
     }
   }
   for (const [place, there] of Object.entries({ Settings: (page: Page) => open(page, 'settings/look'), setup: setUpTo })) {
-    test(`a look that was chosen before is ignored in ${place}, and nobody is asked for one`, () => visit({ ...phone, look: 'blocks' }, async (page) => {
+    test(`${place} opens on a phone that chose a look when there were three, and offers none`, () => visit(phone, async (page) => {
+      await page.addInitScript(() => localStorage.setItem('clover.choices', '{"look":"blocks","text":"larger"}'))
       const wrong: string[] = []
       page.on('pageerror', (error) => wrong.push(error.message))
       await there(page)
       await page.waitForTimeout(600)
-      assert.equal(await page.evaluate(() => document.documentElement.dataset.look), 'bloom')
-      assert.equal(await page.locator('.looks').count(), 0)
-      assert.equal(await page.getByText(/Hills|Blocks/).count(), 0)
+      assert.equal(await page.getByText(/Hills|Bloom|Blocks/).count(), 0)
+      assert.equal(await page.evaluate(() => document.documentElement.dataset.text), 'larger')
       assert.deepEqual(wrong, [])
     }))
   }
@@ -69,9 +69,7 @@ describe('Settings', { concurrency: 4 }, () => {
       await page.waitForTimeout(450)
       await page.getByRole('button', { name }).first().tap()
     }
-    // The bar has a piece for each page that's counted.
-    const [, nth, of] = /(\d+) of (\d+)/.exec(await page.locator('.asking header').innerText())!
-    assert.deepEqual([await page.locator('.marks .given').count(), await page.locator('.marks i').count()], [Number(nth), Number(of)])
+    assert.match(await page.locator('.asking header').innerText(), /\d+ of \d+/)
     await answer('Back')
     await answer('My box has no lights')
     assert.deepEqual((await pressed()).map((one) => one.trim()), ['My box has no lights'])
@@ -99,40 +97,36 @@ describe('Settings', { concurrency: 4 }, () => {
     assert.deepEqual(await pressed(), ['Bottle'])
   }))
 
-  for (const look of tested) {
-    test(`a doctor’s number is seen whole in setup, in ${look}`, () => visit({ width: 320, height: 568, look }, async (page) => {
-      page.setDefaultTimeout(5000)
-      await setUpTo(page)
-      for (const answer of ['Not born yet', 'Not sure', 'Skip', 'Breast and bottle', 'Continue']) {
-        await page.waitForTimeout(450)
-        await page.getByRole('button', { name: answer }).first().tap()
-      }
-      const field = page.getByLabel('Doctor or midwife')
-      await field.fill('+44 20 7946 0958')
-      assert.ok(await field.evaluate((it) => it.scrollWidth <= it.clientWidth))
-    }))
-  }
+  test(`a doctor’s number is seen whole in setup`, () => visit({ width: 320, height: 568 }, async (page) => {
+    page.setDefaultTimeout(5000)
+    await setUpTo(page)
+    for (const answer of ['Not born yet', 'Not sure', 'Skip', 'Breast and bottle', 'Continue']) {
+      await page.waitForTimeout(450)
+      await page.getByRole('button', { name: answer }).first().tap()
+    }
+    const field = page.getByLabel('Doctor or midwife')
+    await field.fill('+44 20 7946 0958')
+    assert.ok(await field.evaluate((it) => it.scrollWidth <= it.clientWidth))
+  }))
 
-  for (const look of tested) {
-    test(`Today has the two buttons that were chosen, in that order, in ${look}`, () => visit({ ...phone, look }, async (page) => {
-      await open(page, 'settings/track')
-      await sheet(page).getByRole('combobox', { name: 'First button' }).selectOption('medicine')
-      await sheet(page).getByRole('combobox', { name: 'Second button' }).selectOption('pump')
-      await page.waitForTimeout(300)
-      await page.evaluate(() => { location.hash = '#/' })
-      const today = page.locator('.front')
-      await today.getByRole('button', { name: 'Start pumping' }).tap()
-      await today.getByRole('button', { name: 'End pumping' }).waitFor()
-      const names = await today.locator('.factcard h2').allInnerTexts()
-      assert.deepEqual(names.map((one) => one.split(/\s/)[0]), ['Medicine', 'Pumping'])
-      assert.ok((await page.evaluate(() => (window.demo as Demo).home.versions.filter((one) => one.kind === 'pump').at(-1)))?.running)
-      await page.waitForTimeout(1600) // A second tap within a moment is the same one.
-      await today.getByRole('button', { name: 'End pumping' }).tap()
-      await today.getByRole('button', { name: 'Start pumping' }).waitFor()
-      await today.getByRole('button', { name: 'Add medicine' }).tap()
-      await page.locator('dialog[open]').getByText('Medicine').first().waitFor()
-    }))
-  }
+  test(`Today has the two buttons that were chosen, in that order`, () => visit(phone, async (page) => {
+    await open(page, 'settings/track')
+    await sheet(page).getByRole('combobox', { name: 'First button' }).selectOption('medicine')
+    await sheet(page).getByRole('combobox', { name: 'Second button' }).selectOption('pump')
+    await page.waitForTimeout(300)
+    await page.evaluate(() => { location.hash = '#/' })
+    const today = page.locator('.front')
+    await today.getByRole('button', { name: 'Start pumping' }).tap()
+    await today.getByRole('button', { name: 'End pumping' }).waitFor()
+    const names = await today.locator('.factcard h2').allInnerTexts()
+    assert.deepEqual(names.map((one) => one.split(/\s/)[0]), ['Medicine', 'Pumping'])
+    assert.ok((await page.evaluate(() => (window.demo as Demo).home.versions.filter((one) => one.kind === 'pump').at(-1)))?.running)
+    await page.waitForTimeout(1600) // A second tap within a moment is the same one.
+    await today.getByRole('button', { name: 'End pumping' }).tap()
+    await today.getByRole('button', { name: 'Start pumping' }).waitFor()
+    await today.getByRole('button', { name: 'Add medicine' }).tap()
+    await page.locator('dialog[open]').getByText('Medicine').first().waitFor()
+  }))
 
   test('a name is kept at once, and one that Clover refused goes back and can be tried again', () => visit(phone, async (page) => {
     await open(page, 'settings/family')
@@ -369,7 +363,7 @@ describe('Settings', { concurrency: 4 }, () => {
     }))
   }
   // A diaper's colors and a sleep's length come up right where the finger was.
-  for (const look of tested) test(`two quick taps on what it was choose nothing below it in ${look}`, () => visit({ ...phone, look }, async (page) => {
+  test(`two quick taps on what it was choose nothing below it`, () => visit(phone, async (page) => {
     await open(page, 'settings')
     const wet = await page.evaluate(() => [...(window.demo as Demo).clover.entries.value.values()].map((one) => one.entry)
       .filter((one) => one.kind === 'diaper' && one.d.what === 'wet').sort((a, b) => b.at - a.at)[0]!.id)

@@ -1,4 +1,4 @@
-// When the app goes dark. What that looks like is up to the looks.
+// When the app goes dark
 import { civil, utcOf, type Now, type Settings, type Zone } from '../core/index.ts'
 
 export type Quiet = Pick<Settings, 'quietStartMinute' | 'quietEndMinute'>

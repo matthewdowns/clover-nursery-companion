@@ -1,21 +1,18 @@
 // The receipt's fixes, and the question whether two phones wrote down the same thing
 import { batch, signal } from '@preact/signals'
-import { isFeed, stepVolume, type Entry, type NewEntry, type Outcome, type Receipt as Undoing } from '../../core/index.ts'
-import { turnTo } from '../../children.ts'
-import { alikeOf } from '../../day/children.ts'
-import { during, lastMilk, otherSide, sideOf } from '../../day/log.ts'
+import { stepVolume, type Entry, type NewEntry, type Outcome, type Receipt as Undoing } from '../../core/index.ts'
 import { canChange, childIn, clover, logFor, now, tick } from '../../state.ts'
 import { endsBack, startsBack, type FixAct } from '../../words/receipt.ts'
 import { refused } from '../../words/trouble.ts'
-import { add, keep, letTwice } from './acts.ts'
-import { earliestOf, entryOf, fixing, leaveReceipt, made, numberInSlot, placeFor, receiptEntry, receipts, refusal, running, sleepOver, stepped, tooFor, type Receipt } from './receipts.ts'
+import { keep, letTwice } from './acts.ts'
+import { earliestOf, entryOf, fixing, leaveReceipt, made, numberInSlot, placeFor, receiptEntry, receipts, refusal, running, sleepOver, stepped, type Receipt } from './receipts.ts'
 
 // What was deleted and then restored is deleted once more.
 const takeBack = (one: Undoing) => (one.after.removed ? clover.remove(one.id) : clover.undo(one))
 
 // The second of two quick taps would do the opposite of the first, or undo one thing more: what one of these did a moment
 // ago, or the tap that began or ended a timer where the line has its button now.
-const turning: readonly FixAct[] = ['undo', 'putBack', 'otherSide']
+const turning: readonly FixAct[] = ['undo', 'putBack']
 let turned = -1000
 
 export async function fix(act: FixAct, number = numberInSlot.value): Promise<void> {
@@ -77,41 +74,7 @@ export async function fix(act: FixAct, number = numberInSlot.value): Promise<voi
       if (slept) return again(clover.stop(slept.id, entry.at), { slept: slept.id }, canChange(slept) ? 'sleep' : undefined)
       return
     }
-    // The wrong button, or the wrong guess. It began when it began.
-    case 'otherSide': {
-      const side = entry.kind === 'breast' && sideOf(entry)
-      if (side) return again(clover.edit(one.id, { d: { sides: [{ side: otherSide(side), at: entry.at }] } }), {}, 'side')
-      return
-    }
-    case 'aBottle': {
-      const { ml, contents } = lastMilk(logFor(number), 'bottle', entry.at)
-      const d = { ...(ml === undefined ? {} : { ml }), ...(contents ? { contents } : {}) }
-      if ((await clover.undo(one.undo)).ok) await keep('bottle', clover.log({ ...its, kind: 'bottle', at: entry.at, d, ...(Object.keys(d).length ? { assumed: Object.keys(d) } : {}) } as NewEntry))
-      return
-    }
-    case 'too': return joinIn(one, entry, tooFor(number))
   }
-}
-
-// "Lark too" writes an entry of Lark's own: at the breast it's the other side, and each of them has their own amount and end.
-async function joinIn({ did }: Receipt, entry: Entry, number: number | undefined) {
-  if (!number) return
-  turnTo(number)
-  const { feeds, sleeps, others } = logFor(number)
-  const at = entry.at
-  if (did === 'woke' || did === 'stopped') {
-    const theirs = isFeed(entry.kind) || did === 'woke' ? during<Entry>(did === 'woke' ? sleeps : feeds, now.value) : alikeOf(entry, others).find((one) => one.running)
-    if (theirs) await keep(did, clover.stop(theirs.id, Math.max(theirs.at, entry.end ?? now.value)))
-    return
-  }
-  const as = { at, ...(entry.end === undefined ? {} : { end: entry.end }), ...(entry.running ? { running: true as const } : {}) }
-  if (entry.kind === 'sleep') await add(did, 'sleep', as)
-  else if (entry.kind === 'breast') {
-    const sides = entry.d.sides?.map((one) => ({ ...one, side: otherSide(one.side) }))
-    await add(did, 'breast', { ...as, d: sides ? { sides } : {}, ...(sides ? { assumed: ['sides'] } : {}) })
-  } else if (entry.kind === 'diaper') await add(did, 'diaper', { ...as, d: entry.d.what ? { what: entry.d.what } : {} })
-  else if (entry.kind === 'bottle' || entry.kind === 'tube') await add(did, entry.kind as 'bottle', { ...as, d: (entry as Entry<'bottle'>).d, assumed: Object.keys(entry.d) })
-  else await add(did, entry.kind as 'custom', { ...as, d: entry.d as Entry<'custom'>['d'], ...(entry.note ? { note: entry.note } : {}) })
 }
 
 // ---- Questions ----

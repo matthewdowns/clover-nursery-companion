@@ -10,13 +10,10 @@ import { after, describe, test } from 'node:test'
 import { chromium, firefox, webkit, type Browser, type BrowserContext, type Page } from 'playwright-core'
 import { gunzipSync } from 'node:zlib'
 import { Board } from '../sim/board.ts'
-import { looks } from '../../src/ui/choices.ts'
 
 const engines = { chromium, webkit, firefox }
 export type Engine = keyof typeof engines
 const wanted = (Object.keys(engines) as Engine[]).filter((one) => (process.env.ENGINE ? one === process.env.ENGINE : one !== 'firefox'))
-// What each look shows, which a phone says once
-export const readAlready = { gone: looks.map((look) => `picture:${look}`), day: '', shown: [] }
 export const patience = process.env.CI ? 6 : 1 // GitHub's machines have few cores, and draw without a graphics chip.
 
 // Where these families live, whatever the machine's own time zone: at ten past two in the afternoon there it's evening in Greenwich,

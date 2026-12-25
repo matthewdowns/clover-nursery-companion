@@ -59,6 +59,14 @@ check('a backup is the documented file, with every version in order', async ({ c
   assert.deepEqual([read.file.trouble, read.file.unreadable, read.file.versions.length, read.file.copy], [null, 0, clover.versions.length, null])
 })
 
+check('a backup whose records name a look, from when there were three, is read like any other', async ({ clover, phone, open }) => {
+  const page = await open(phone(1))
+  clover.versions.push(entry(0), entry(1, { kind: 'display', d: { json: '{"look":"blocks","tiles":["medicine","sleep"]}' } }))
+  const read = await readBackup((await page.backup()).file)
+  assert.ok(read.ok)
+  assert.deepEqual([read.file.trouble, read.file.unreadable, read.file.versions.length], [null, 0, 2])
+})
+
 check('a backup never mixes two sets of records', async ({ clover, phone, open }) => {
   const page = await open(phone(1))
   for (let i = 0; i < 700; i++) clover.versions.push(entry(i))

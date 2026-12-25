@@ -2,15 +2,14 @@
 import { batch, computed, effect, signal, untracked, type ReadonlySignal } from '@preact/signals'
 import { addressOf, childOf, familyOf, kinds, membersOf, offOf, personOf, type Clover, type Entry, type FlowerName, type Kind, type Person, type WayToFeed } from './core/index.ts'
 import { firstInView } from './day/children.ts'
-import { drawnOf, type Drawn } from './day/drawn.ts'
 import { daysBetween, lineAt } from './day/line.ts'
 import { during, logOf, nothing } from './day/log.ts'
 import { isEvening, isNight, nextTurn } from './day/night.ts'
 import { endAll, still } from './look/canvas.ts'
-import { choices, twelveHours, type LookName } from './ui/choices.ts'
+import { choices, twelveHours } from './ui/choices.ts'
 import { place } from './ui/route.ts'
 import type { Local } from './words/time.ts'
-import { entryAt, feedSentence, feedToTell, lookingBack, room, sleepSentence, sleepToTell, waitingFor, who, whoTheyAre, type Here, type Say } from './words/today.ts'
+import { room, waitingFor, who, whoTheyAre, type Here } from './words/today.ts'
 
 export let clover: Clover
 export const address = addressOf(location)
@@ -35,18 +34,12 @@ const opened = signal(0)
 export const line = computed(() => lineAt(opened.value, clover.zone.value))
 export const hours = computed(() => line.value.hours(now.value))
 
-export const furthest = 24
-export const back = signal(0) // How many hours someone is looking back
-export const atHours = computed(() => hours.value - back.value)
-export const at = computed(() => (back.value > 0.01 ? line.value.utc(atHours.value) : now.value))
-
 // The pictures count from the midnight before the app was opened, so they don't jump at the next one. They start
 // again once nobody is looking, or at six the next morning on a phone that stays open.
 const newDay = () => { if (daysBetween(opened.value, now.value, clover.zone.value)) opened.value = now.value }
 function comeBack() {
   batch(() => {
     tick()
-    back.value = 0
     newDay()
     const { tab, over } = place.value
     if (tab !== 'today' || over.length) return
@@ -67,10 +60,7 @@ const chosen = signal(recall<number>('clover.child'))
 export const child = computed(() => children.value.find((one) => one.number === chosen.value) ?? firstInView(children.value, now.value))
 // `stays` until somebody turns to another one. Otherwise only until the phone is put away.
 export function lookAt(number: number, stays = true) {
-  batch(() => {
-    if (number !== child.peek()?.number) back.value = 0
-    chosen.value = number
-  })
+  chosen.value = number
   if (stays) keep('clover.child', number)
 }
 // In an entry about them. Clover takes an entry that names nobody for the first one's, so with one child nothing is said.
@@ -89,10 +79,10 @@ export const off = computed((): ReadonlySet<Kind> => {
 })
 // Crying is one of the family's own kinds, but More always has it, so it can be switched off like the others.
 export const cries = said(() => !off.value.has('custom') && membersOf(clover.single('display')).crying !== false)
-// The two kinds below the feed button on Today, first the one on the left. Blocks has sleep there unless the family chose.
+// The two kinds below the feed button on Today, first the upper one
 export const tiles = said((): readonly string[] => {
   const { tiles } = membersOf(clover.single('display'))
-  return Array.isArray(tiles) ? (tiles as string[]) : look.value === 'blocks' ? ['sleep', 'diaper'] : ['diaper', 'sleep']
+  return Array.isArray(tiles) ? (tiles as string[]) : ['diaper', 'sleep']
 })
 export const me = computed(() => clover.state.value.you?.person)
 // A helper can only change what they wrote down themselves. What hasn't reached Clover yet is always from this phone.
@@ -134,23 +124,14 @@ export const local = computed((): Local => ({ zone: clover.zone.value, units: un
 const logs = computed(() => new Map(children.value.map(({ number }) => [number || 1, logOf(entries.value, number || 1)])))
 export const logFor = (number: number) => logs.value.get(number) ?? nothing
 export const log = computed(() => (child.value ? logFor(child.value.number || 1) : logOf(entries.value, 1)))
-export const drawing: ReadonlySignal<Drawn> = said(() => drawnOf(log.value, line.value))
-const drawings = computed(() => new Map(children.value.map(({ number }) => [number, drawnOf(logFor(number), line.value)])))
-export const drawingOf = (number: number) => (number === child.value?.number ? drawing.value : drawings.value.get(number)) ?? drawing.value
 export const feeding = computed(() => during(log.value.feeds, now.value))
 export const asleep = computed(() => during(log.value.sleeps, now.value))
 
 export const here = computed((): Here => ({ log: log.value, now: now.value, local: local.value, me: me.value, nameOf }))
 export const hereOf = (number: number): Here => ({ ...here.value, log: logFor(number) })
 export const noFeeds = computed(() => ['breast', 'bottle', 'tube'].every((kind) => off.value.has(kind as Kind)))
-export const sentence = (here: Here) => (noFeeds.value ? sleepSentence(here) : feedSentence(here))
-export const say = said((): Say =>
-  expecting.value ? waitingFor(awaited.value.find(({ due }) => due)?.due ?? undefined, local.value)
-  : back.value > 0.01 ? lookingBack(at.value, here.value)
-  : sentence(here.value))
-// The entry that it's about, to put it right
-export const told = computed((): Entry | undefined =>
-  expecting.value ? undefined : back.value > 0.01 ? entryAt(at.value, here.value) : noFeeds.value ? sleepToTell(here.value) : feedToTell(here.value))
+// What Today says while a family waits for the baby
+export const due = computed(() => waitingFor(awaited.value.find(({ due }) => due)?.due ?? undefined, local.value))
 
 export const baby = said(() => (expecting.value && awaited.value.length > 1 ? whoTheyAre(awaited.value.map(({ name }) => name)) : who(child.value, now.value, local.value, family.value.paused)))
 export const roomNow = said(() => room(clover.state.value.now, now.value, local.value))
@@ -160,7 +141,7 @@ export const lit = computed((): readonly FlowerName[] => (clover.state.value.lin
   return showing && (why !== 'cue' || scene !== 'off')
 })))
 
-// ---- Night, and the look ----
+// ---- Night ----
 
 // Kept on the phone for `first.ts`, which draws the page before Clover has answered.
 export function recall<T>(name: string): T | undefined {
@@ -220,8 +201,6 @@ export function setNight(on: boolean, ms = byTap) {
   keep('clover.night', byHand.value)
 }
 
-export const look = computed((): LookName => choices.value.look)
-
 // ---- Which part of the app this phone sees ----
 
 // Where setting up stopped. The setup screens keep it, and take it away at the end.
@@ -277,7 +256,7 @@ export function begin(one: Clover) {
   })
   setInterval(() => document.visibilityState === 'visible' && tick(), 5000)
   effect(() => {
-    if (hours.value > 30 && !back.value) untracked(newDay)
+    if (hours.value > 30) untracked(newDay)
   })
   document.addEventListener('visibilitychange', () => document.visibilityState === 'visible' && comeBack())
   window.addEventListener('pageshow', comeBack)

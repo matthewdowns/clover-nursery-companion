@@ -9,8 +9,8 @@ import { clockHour, dateOf, daysIn, hoursOn, numberOf, rowOf } from '../../src/s
 import { marked, matches, textsOf, wordsIn } from '../../src/screens/days/find.ts'
 import { milkOf, nursedOf, sleepOf, usualGap } from '../../src/screens/days/sums.ts'
 import {
-  averageWords, byWhom, countedWith, dateLine, dateName, dayLabel, dayName, gardenName, halfName, inList, isAfterMidnight, isAhead, lately, marks, monthName, nightBefore, ridgeName,
-  roomRanges, sentWords, spanName, tied, topName, totals, weekStart, type Share,
+  averageWords, byWhom, countedWith, dateLine, dateName, dayLabel, dayName, gardenName, halfName, inList, isAfterMidnight, isAhead, lately, monthName, nightBefore,
+  roomRanges, sentWords, tied, topName, totals, weekStart, type Share,
 } from '../../src/words/days.ts'
 import { clockTime, type Local } from '../../src/words/time.ts'
 
@@ -69,10 +69,9 @@ test('a day has a number, and a week starts where the family is used to', () => 
   assert.equal(numberOf('2027-01-01') - numberOf('2026-12-31'), 1)
   assert.deepEqual([weekStart('en-US'), weekStart('en-GB')], [0, 1])
   const tuesday = numberOf('2026-12-22')
-  const weeks = (start: number) => daysIn(rowOf(tuesday, { across: 7, start }), 2, { across: 7, start }).map(dateOf)
+  const weeks = (start: number) => daysIn(rowOf(tuesday, start), 2, start).map(dateOf)
   assert.deepEqual([weeks(0)[0], weeks(0).at(-1), weeks(0).length], ['2026-12-13', '2026-12-26', 14])
   assert.deepEqual([weeks(1)[0], weeks(1).at(-1)], ['2026-12-14', '2026-12-27'])
-  assert.deepEqual(daysIn(tuesday, 3, { across: 1, start: 0 }).map(dateOf), ['2026-12-20', '2026-12-21', '2026-12-22'])
 })
 
 test('hours stand where they were, also when the clocks change', () => {
@@ -107,18 +106,10 @@ test('a day in one line: how much by bottle, and how long at the breast', () => 
   assert.equal(dayLabel(now - 3 * day, 3, [], 1, false, us), 'Saturday, December 19, 1 entry')
 })
 
-test('every picture of days says what its marks mean', () => {
-  for (const [name, all] of Object.entries(marks)) {
-    assert.ok(all.some(([mark, words]) => mark === 'fed' && words === 'Feed'), name)
-    assert.ok(all.some(([mark, words]) => (mark === 'slept' && words === 'Sleep') || (mark === 'awake' && words === 'Awake')), name)
-  }
-})
-
 test('what a day is called', () => {
   assert.deepEqual([0, 1, 2].map((ago) => dayName(now - ago * day, ago, false, us)), ['Today', 'Yesterday', 'Sunday'])
   assert.deepEqual([dateName(now, now, us), dateName(now - 365 * day, now, us)], ['Dec 22', 'Dec 22, 2025'])
   assert.deepEqual([monthName, topName].flatMap((name) => [name(now, now, us), name(now - 365 * day, now, us)]), ['December', 'December 2025', 'December', 'Dec 2025'])
-  assert.deepEqual([ridgeName(now, 0, false, us), ridgeName(now - day, 1, false, us), ridgeName(now - day, 0, true, us)], ['Today', 'Mon 21', 'Mon 21'])
   assert.deepEqual([gardenName(now, us), gardenName(now - 21 * day, us)], ['22', 'Dec 1'])
 })
 
@@ -149,7 +140,6 @@ test('a day says from when to when it goes, and its list where the date changes'
   assert.deepEqual([late, late - 4 * hour].map((utc) => isAfterMidnight(utc, on('2026-12-21'), us)), [true, false])
   assert.deepEqual([true, false].map((after) => plain(halfName(after, on('2026-12-21'), us))), ['Tuesday, Dec 22, midnight to 6 am', 'Monday, Dec 21, 6 am to midnight'])
   assert.equal(plain(nightBefore(on('2026-12-22'), false, us)), 'Show last night, until 6 am')
-  assert.equal(spanName(on('2026-11-28').from, on('2026-12-05').from, us), 'Nov 28 to Dec 5')
 })
 
 test('what is usual, without a word about how it should be', () => {

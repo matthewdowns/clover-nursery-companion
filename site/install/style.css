@@ -1,5 +1,5 @@
-/* The app's Hills, on a computer: words on the sky, and paper for what's to be picked or read. See docs/v2/app.md. */
-@font-face { font-family: 'Instrument Serif'; src: url('../../app/src/styles/fonts/instrument-serif.woff2') format('woff2'); font-display: swap; }
+/* The land before sunrise: words on the sky, and paper for what's to be picked or read. See docs/v2/app.md. */
+@font-face { font-family: 'Instrument Serif'; src: url('./instrument-serif.woff2') format('woff2'); font-display: swap; }
 :root {
   color-scheme: light dark;
   --serif: 'Instrument Serif', ui-serif, Georgia, serif;

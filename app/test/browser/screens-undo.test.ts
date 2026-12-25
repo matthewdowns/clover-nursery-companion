@@ -40,7 +40,7 @@ async function ashChanges(page: Page, kind: Kind, set: EntrySet) {
 const onPage = (page: Page, address: string) => page.evaluate((to) => { location.hash = `#/${to}` }, address).then(() => pause(page))
 const sheet = (page: Page) => page.locator('dialog[open]').last()
 
-const check = (name: string, state: State, work: (page: Page) => Promise<void>, skip: string | false = false) => test(name, { skip, timeout: 60_000 * patience }, () => visit(phone, async (page) => {
+const check = (name: string, state: State, work: (page: Page) => Promise<void>) => test(name, { timeout: 60_000 * patience }, () => visit(phone, async (page) => {
   await open(page, state)
   await work(page)
 }))
@@ -145,19 +145,6 @@ describe('What the line says', { concurrency: 4 }, () => {
     await page.getByText(/^The sleep from .* wasn’t ended/).first().waitFor()
     assert.equal(await page.getByText(/sleep\sended, /i).count(), 0)
   })
-  check('“Same for” is there after a correction, and gone once it goes on', 'twinshelper', async (page) => {
-    await page.evaluate(async () => {
-      const { clover } = window.demo as Demo
-      for (const child of [1, 2]) await clover.log({ kind: 'sleep', at: clover.now() - 3000, running: true, child: [child], d: {} })
-    })
-    await tap(page, /^Wren.*end sleep$/i)
-    await act(page, 'End 5\u00a0min earlier'.replace('\u00a0', ' '))
-    assert.deepEqual(await offers(page), ['End 5 min earlier', 'Undo change', 'Same for Lark'])
-    await act(page, 'Undo change')
-    await act(page, 'Resume sleep')
-    assert.deepEqual(await offers(page), ['Undo'])
-    assert.deepEqual(await running(page), ['sleep', 'sleep'])
-  }, 'Nothing offers “Same for” any more: the form asks who it’s for')
   check('a helper who ended a parent’s sleep isn’t offered to undo that', 'helper', async (page) => {
     await page.evaluate(() => (window.demo as Demo).ash.log({ kind: 'sleep', at: (window.demo as Demo).clover.now() - 1800, running: true, d: {} }))
     await page.getByRole('button', { name: /End sleep$/i }).first().waitFor()
@@ -221,30 +208,3 @@ describe('Past entries', { concurrency: 4 }, () => {
   })
 })
 
-describe('Looking back in Blocks, and notes that were read', { skip: 'Today has no picture to look back on any more, and Blocks isn’t shown' }, () => {
-  test('with twins the whole strip looks back, and then the large time opens the entry it’s about', () => visit({ ...phone, look: 'blocks' }, async (page) => {
-    await open(page, 'twins')
-    const taken = await page.evaluate(() => [...document.querySelectorAll('.band')].map((band) => {
-      const [all, strip] = ['.lookback', '.ago'].map((one) => band.querySelector(one)!.getBoundingClientRect()) as [DOMRect, DOMRect]
-      let others = 0
-      for (let x = strip.left + 2; x < strip.right; x += 4) for (let y = all.top + 1; y < all.bottom; y += 2) if (document.elementFromPoint(x, y)?.closest('.opens')) others++
-      return others
-    }))
-    assert.deepEqual(taken, [0, 0])
-    const band = page.locator('.band').first()
-    const mark = (await band.locator('.strip .fed').nth(-3).boundingBox())!
-    await page.mouse.click(mark.x + mark.width / 2, mark.y + mark.height / 2)
-    await pause(page)
-    const time = (await band.locator('.fed .digits').first().boundingBox())!
-    await page.mouse.click(time.x + time.width * 0.8, time.y + time.height / 2)
-    await page.waitForFunction(() => location.hash.startsWith('#/entry/'))
-  }))
-  test('the note about the picture stays away after many others were read', () => visit(phone, async (page) => {
-    await page.addInitScript(() => { Object.assign(window, { demo: { kept: { 'clover.told': { gone: ['picture:hills', ...Array.from({ length: 79 }, (_, i) => `month:${i + 100}`)], day: '', shown: [] } } } }) })
-    await open(page)
-    await page.locator('.slot button.line').first().click()
-    await pause(page)
-    const { gone } = await page.evaluate(() => JSON.parse(localStorage.getItem('clover.told')!) as { gone: string[] })
-    assert.ok(gone.length > 80 && gone.includes('picture:hills'), gone.join())
-  }))
-})

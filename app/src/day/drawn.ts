@@ -1,6 +1,5 @@
 // The log in the hours that the pictures draw
 import type { Entry } from '../core/index.ts'
-import { rolling, stretches, writtenLand, type Land } from '../look/day.ts'
 import type { Line } from './line.ts'
 import { endOf, type Log } from './log.ts'
 
@@ -19,12 +18,3 @@ export function drawnOf(log: Log, { hours }: Pick<Line, 'hours'>): Drawn {
     diapers: log.diapers.map(({ id, at }) => ({ id, t: hours(at) })),
   }
 }
-
-// The land of the days before, oldest first, each moved to the hours of today
-export const landsBefore = ({ feeds, sleeps }: Drawn, days: number): Land[] =>
-  Array.from({ length: days }, (_, i) => {
-    const later = (days - i) * 24
-    const slept = sleeps.map((one) => [one.from + later, one.to + later] as const)
-    const fed = feeds.map((one) => one.t + later)
-    return rolling(writtenLand(stretches(slept, fed, -30, 54), -30, 54), slept, fed, -30, 54, i * 2.7 + 1.5)
-  })

@@ -6,11 +6,11 @@ import type { Flower, FlowerName } from '../../core/index.ts'
 import { ease, Moves } from '../../look/canvas.ts'
 import { clamp } from '../../look/day.ts'
 import { isQuiet } from '../../day/night.ts'
-import { clover, flowers, local, look, night, now, people, quiet } from '../../state.ts'
+import { clover, flowers, local, night, now, people, quiet } from '../../state.ts'
 import { choices } from '../../ui/choices.ts'
 import { Flower as Shape, Icon } from '../../ui/icons.tsx'
 import { Choice } from '../../ui/kit.tsx'
-import { usePicture, type Paint } from '../../ui/picture.ts'
+import { breathes, usePicture, type Paint } from '../../ui/picture.ts'
 import { open } from '../../ui/route.ts'
 import { Sheet } from '../../ui/sheet.tsx'
 import {
@@ -19,7 +19,6 @@ import {
 } from '../../words/room.ts'
 import { hourSay } from '../../words/time.ts'
 import { set as change } from '../settings/keep.ts'
-import { breathes } from '../today/picture.tsx'
 import { drawLamp, type Lit } from './glow.ts'
 import { darkForFeed, followLights, hold, isDarkForFeed, lights, minutesLeft, trouble, wishFor } from './lamp.ts'
 import { amber, candle, flowerLight, onScreen, sameLight, warm, type Wish } from './light.ts'
@@ -85,7 +84,7 @@ function paint(canvas: HTMLCanvasElement): Paint {
         shine: shine(name, one.showing / 100, breathesNow, time, finger === undefined ? 480 : 160),
       }]
     })
-    drawLamp(ctx, look.value, { w, h, floor: box.bottom - from.top, flowers: all }, night.value ? (choices.value.night === 'red' ? 'red' : 'amber') : 'no')
+    drawLamp(ctx, { w, h, floor: box.bottom - from.top, flowers: all }, night.value ? choices.value.night : 'day')
     return moves.busy(time) || breathing
   }
 }
@@ -142,7 +141,7 @@ function Flowers() {
     const alike = !right || (left.scene === right.scene && levelSay(left) === levelSay(right))
     chosen.value = alike ? 'both' : left.scene === 'off' ? 'right' : 'left'
   }, [])
-  const canvas = usePicture(paint, { watch: () => [lights.value, look.value, owners.value, under.value], beside: '.bud' })
+  const canvas = usePicture(paint, { watch: () => [lights.value, owners.value, under.value], beside: '.bud' })
   const stay = (e: TouchEvent) => e.stopPropagation() // Otherwise a drag down would pull the sheet along.
   return (
     <div class="hung" onTouchStart={stay} onTouchMove={stay}>
@@ -160,8 +159,8 @@ const note = computed(() =>
   : trouble.value === 'slow' ? waitingFor
   : lights.value ? limitSay(lights.value, isQuiet(now.value, clover.zone.value, quiet.value) ? hourSay(quiet.value.quietEndMinute, local.value) : undefined) : '')
 
-// The dusk of the look is around the flowers, whatever the hour. At night they have the night.
-export const dusk = () => (night.value ? {} : { 'data-look': look.value, 'data-time': 'evening' })
+// Dusk is around the flowers, whatever the hour. At night they have the night.
+export const dusk = () => (night.value ? {} : { 'data-time': 'evening' })
 
 // Always in sight at the foot of the room: the flowers themselves, and the way to everything they can do
 export const Strip = () => (

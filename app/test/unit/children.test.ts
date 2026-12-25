@@ -2,16 +2,16 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import type { Child, Entry } from '../../src/core/index.ts'
-import { alike, canJoin, firstInView, isOpen, sideBeside, youngest } from '../../src/day/children.ts'
+import { alike, firstInView, isOpen, sideBeside, youngest } from '../../src/day/children.ts'
 import { isDaily, isFamilys, logOf, type Log } from '../../src/day/log.ts'
 import { american } from '../../src/core/units.ts'
 import { posixZone } from '../../src/core/time.ts'
 import { forAll, forOne, nameFor, of, together } from '../../src/words/children.ts'
 import { newsWords } from '../../src/words/news.ts'
 import { receiptSay, type Did } from '../../src/words/receipt.ts'
-import { afterName, fedLine, feedKey, keyInFull, keyName, lately, onLine } from '../../src/words/shelf.ts'
+import { onLine } from '../../src/words/shelf.ts'
 import { goingOn, sameQuestion, sideQuestion, stillQuestion } from '../../src/words/slot.ts'
-import { type BelowAct, diaperTile, feedSay, type Here, type Say, sleepTile, waitingFor } from '../../src/words/today.ts'
+import { waitingFor } from '../../src/words/today.ts'
 import type { Local } from '../../src/words/time.ts'
 
 const now = Date.parse('2026-12-22T14:10-05:00') / 1000
@@ -92,43 +92,10 @@ test('while one of them feeds, the other one is offered the free side', () => {
   assert.equal(sideBeside([logs(both)], now), undefined) // Both sides are empty then.
 })
 
-test('“Lark too” is only offered for what Lark could have had, and hasn’t', () => {
-  const can = (did: Did, one: Entry, ...had: Entry[]) => canJoin(did, one, logs(...had), now)
-  assert.equal(can('started', breast('left', 0)), true)
-  assert.equal(can('started', breast('left', 0), breast('right', 3)), false)
-  assert.equal(can('bottle', entry('bottle', { at: now }), entry('bottle', { at: minutes(20) })), false)
-  assert.equal(can('diaper', entry('diaper', { at: now })), true)
-  assert.equal(can('diaper', entry('diaper', { at: now }), entry('diaper', { at: minutes(5) })), false)
-  assert.equal(can('asleep', entry('sleep', { at: now, running: true }), entry('sleep', { at: minutes(30), running: true })), false)
-  assert.equal(can('woke', entry('sleep', { at: minutes(60), end: now })), false)
-  assert.equal(can('woke', entry('sleep', { at: minutes(60), end: now }), entry('sleep', { at: minutes(50), running: true })), true)
-  assert.equal(can('stopped', breast('left', 20, 0), breast('right', 20)), true)
-  assert.equal(can('stopped', entry('pump', { at: minutes(20), end: now }), breast('right', 20)), false)
-  // Written down later
-  assert.equal(can('other', entry('sleep', { at: minutes(200), end: minutes(100) })), true)
-  assert.equal(can('other', entry('sleep', { at: minutes(200), end: minutes(100) }), entry('sleep', { at: minutes(120), end: minutes(20) })), false)
-  assert.equal(can('other', breast('left', 60, 40)), true)
-  // What they do together, or what's true for both
-  for (const kind of ['bath', 'tummy', 'note']) {
-    assert.equal(can('other', entry(kind, { at: now })), true, kind)
-    assert.equal(can('other', entry(kind, { at: now }), entry(kind, { at: minutes(5) })), false, kind)
-  }
-  const walk = (more: object = {}, what = 'walk') => entry('custom', { at: now, running: true, d: { what }, ...more })
-  assert.equal(can('other', walk()), true)
-  assert.equal(can('other', walk(), walk({ at: minutes(90) })), false)
-  assert.equal(can('other', walk(), walk({}, 'crying')), true)
-  assert.equal(can('stopped', walk({ at: minutes(20), end: now, running: undefined }), walk({ at: minutes(20) })), true)
-  assert.equal(can('stopped', walk({ at: minutes(20), end: now, running: undefined })), false)
-  assert.equal(can('other', walk({ d: { what: 'milliliters', value: 5 } })), false)
-  for (const kind of ['medicine', 'temperature', 'growth']) assert.equal(can('other', entry(kind, { at: now })), false)
-})
-
 // ---- What stands there ----
 
 const us: Local = { zone: posixZone('EST5EDT,M3.2.0,M11.1.0')!, units: american, twelve: true, language: 'en-US' }
-const here = (...entries: Entry[]): Here => ({ log: logs(...entries), now, local: us, me: 1, nameOf: () => 'Robin' })
 const say = (did: Did, one: Entry, more: object = {}) => receiptSay({ did, entry: one, name: 'Wren', ...more }, us)
-const fixes = (did: Did, one: Entry, more: object = {}) => say(did, one, more).fixes.map((fix) => fix.name.replaceAll('\u00a0', ' '))
 
 test('every receipt says whose it is', () => {
   assert.equal(say('started', breast('left', 0)).title, 'Wren: Breastfeed started')
@@ -143,44 +110,6 @@ test('every receipt says whose it is', () => {
   assert.equal(receiptSay({ did: 'started', entry: breast('left', 0) }, us).title, 'Breastfeed started')
 })
 
-test('on a shelf, the receipt first offers what the shelf has no button for', () => {
-  assert.deepEqual(fixes('started', breast('left', 0), { onShelf: true, too: 'Lark' }), ['Right', 'Bottle', 'Same for Lark', 'Undo'])
-  assert.deepEqual(fixes('started', breast('right', 0), { onShelf: true }), ['Left', 'Bottle', 'Undo'])
-  assert.deepEqual(fixes('diaper', entry('diaper', { d: { what: 'wet' } }), { onShelf: true, too: 'Lark' }), ['Also dirty', 'Same for Lark', 'Undo'])
-  // A name that's too long for a small phone has a short form, and whoever hears it gets the name.
-  const also = (too: string) => say('diaper', entry('diaper', { d: { what: 'both' } }), { too }).fixes[0]!
-  assert.deepEqual([also('Maxwell').name, also('Maxwell').tiny, also('Maxwell').label], ['Same\u00a0for Maxwell', undefined, 'Same for Maxwell'])
-  assert.deepEqual([also('Nightingale').name, also('Nightingale').tiny, also('Nightingale').label], ['Same\u00a0for Nightingale', 'Same\u00a0for both', 'Same for Nightingale'])
-})
-
-test('a key says what it does and whose it is, and beside the name stands how long ago they were fed', () => {
-  const key = (feeds: 'breast' | 'bottle' | 'tube', ...entries: Entry[]) => {
-    const { before, name, after, small } = feedKey('Wren', feedSay(here(...entries), { feeds }, 'right'), here(...entries))
-    return `${before}[${name}]${after} (${small}) ${fedLine(here(...entries))}`
-  }
-  assert.equal(key('breast', breast('left', 95, 75)), 'Wren: [Breastfeed] (Start right side) fed 1 h 35 min ago')
-  assert.equal(key('breast', breast('left', 31, 1)), 'Wren: [Breastfeed] (Start right side) feed started 31 min ago') // It ended just now.
-  assert.equal(key('breast', breast('left', 0.4, 0)), 'Wren: [Breastfeed] (Start right side) fed just now')
-  assert.equal(key('breast', breast('left', 12)), 'Wren: [End feed] (Left side) feeding 12 min')
-  assert.equal(key('breast'), 'Wren: [Breastfeed] (Start right side) ')
-  const milk = (kind: 'bottle' | 'tube', ml?: number) => entry(kind, { at: minutes(70), d: { what: 'formula', ...(ml && { ml }) } })
-  assert.equal(key('bottle', milk('bottle', 90)), 'Wren: [Log bottle] (3 oz) fed 1 h 10 min ago')
-  assert.equal(key('bottle', milk('bottle')), 'Wren: [Log bottle] () fed 1 h 10 min ago')
-  assert.equal(key('tube', milk('tube', 45)), 'Wren: [Log tube] feed (1½ oz) fed 1 h 10 min ago')
-})
-
-test('a shelf says the diaper and the sleep in one breath', () => {
-  const words = (...entries: Entry[]) => [diaperTile(here(...entries)), sleepTile(here(...entries))].map(lately).join(', ')
-  assert.equal(words(entry('diaper', { at: minutes(55) }), entry('sleep', { at: minutes(200), end: minutes(86) })), 'diaper 55 min, awake 1 h 26 min')
-  assert.equal(words(entry('diaper', { at: now }), entry('sleep', { at: minutes(27), running: true })), 'diaper just now, asleep 27 min')
-})
-
-test('a button on a shelf names what it logs, and says for whom to somebody who can’t see it', () => {
-  const said = (act: BelowAct, thing: string) => `${keyName(act, thing)}: ${keyInFull('Wren', act, thing)}`
-  assert.deepEqual([said('wet', 'Diaper'), said('asleep', 'Awake'), said('awake', 'Sleep')], ['Wet: Wren, wet diaper', 'Start sleep: Wren, start sleep', 'End sleep: Wren, end sleep'])
-  assert.deepEqual([said('add', 'Medicine'), said('stop', 'Tummy time')], ['Medicine: Wren, add medicine', 'End: Wren, end tummy time'])
-})
-
 test('an older one’s line says how old they are, and that they’re ill as long as it matters', () => {
   const line = (one: Child, ...entries: Entry[]) => onLine(one, logs(...entries), now, us)
   const wren = child(1, '2024-06-20', { name: 'Wren' })
@@ -191,11 +120,6 @@ test('an older one’s line says how old they are, and that they’re ill as lon
   assert.equal(line(wren, entry('temperature', { at: minutes(25 * 60), d: { value: 101.2, unit: 'F' } })), '2 years')
   assert.equal(line(child(2, null, { due: '2027-01-03' })), 'due January 3')
   assert.equal(line(child(2, null)), 'not born yet')
-})
-
-test('over the picture, the name begins the sentence', () => {
-  const after = (lead: string) => `Wren${afterName({ lead } as Say)}`
-  assert.deepEqual([after('Fed'), after('Last feed started'), after('Fed last night at'), after('')], ['Wren: fed', 'Wren: last feed started', 'Wren: fed last night at', 'Wren'])
 })
 
 test('every question says whom it means', () => {
@@ -219,8 +143,8 @@ test('what happened meanwhile says whom it happened to', () => {
 })
 
 test('before the birth it says when they are due', () => {
-  assert.equal(waitingFor('2027-01-14', us).big, 'Due Jan\u00a014')
-  assert.equal(waitingFor(undefined, us).big, 'Not born yet')
+  assert.equal(waitingFor('2027-01-14', us), 'Due Jan\u00a014')
+  assert.equal(waitingFor(undefined, us), 'Not born yet')
   assert.equal(forOne('Medicine', 'Wren'), 'Medicine for Wren')
   assert.equal(forOne('Medicine', ''), 'Medicine')
 })

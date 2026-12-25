@@ -218,13 +218,9 @@ jobs:
           - {part: phones in Chromium, files: phones, engine: chromium}
           - {part: phones in WebKit, files: phones, engine: webkit}
           - {part: phones in Firefox, files: phones, engine: firefox}
-          - {part: Hills, files: screens, engine: chromium, look: hills, letter: Roboto}
-          - {part: Hills in wide letters, files: every, engine: chromium, look: hills}
-          - {part: Bloom, files: screens, engine: chromium, look: bloom}
-          - {part: Blocks, files: screens, engine: chromium, look: blocks}
-          - {part: Hills in WebKit, files: every, engine: webkit, look: hills, letter: Roboto}
-          - {part: Bloom in WebKit, files: every, engine: webkit, look: bloom}
-          - {part: Blocks in WebKit, files: every, engine: webkit, look: blocks}
+          - {part: screens in Chromium, files: screens, engine: chromium}
+          - {part: every screen in WebKit, files: every, engine: webkit}
+          - {part: every screen in an Android phone's letters, files: every, engine: chromium, letter: Roboto}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
@@ -240,7 +236,6 @@ jobs:
         working-directory: app
         env:
           ENGINE: ${{ matrix.engine }}
-          LOOK: ${{ matrix.look }}
           LETTER: ${{ matrix.letter }}
         run: |
           npm ci

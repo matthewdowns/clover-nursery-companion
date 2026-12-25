@@ -1,11 +1,7 @@
 /* The helper's page: the facts and the buttons fill the first screen, then comes a sheet of paper with everything to
    read. The parents' numbers stay at the bottom, where the tabs are for everyone else. */
-.helper { --bar: calc(max(62px, 38 * var(--px)) + var(--bottom)); --tall: min(100cqh - var(--bar) - var(--peek), 740px); }
+.helper { --bar: calc(max(62px, 38 * var(--px)) + var(--bottom)); --tall: min(100cqh - var(--bar) - var(--peek), 740px); --peek: calc(33 * var(--px)); --on-leaf: #2d2520; }
 /* As much of the paper as shows its title */
-[data-look=hills] .helper { --peek: calc(48 * var(--px)); }
-[data-look=bloom] .helper { --peek: calc(33 * var(--px)); }
-[data-look=blocks] .helper { --peek: calc(41 * var(--px)); }
-@media (max-height: 700px) { [data-look=hills] .helper { --peek: calc(42 * var(--px)); } }
 @media (max-height: 600px) and (max-width: 539px) { .helper .hero:not(.several) h1 { position: absolute; clip-path: inset(50%); } } /* What there is to read shows in its place. */
 .helper:not(:has(.callbar)) { --bar: var(--bottom); }
 .helper .scroll { position: absolute; inset: 0 0 var(--bar); overflow: hidden auto; scroll-padding: 8px 0; overscroll-behavior: contain; scrollbar-width: none; background: linear-gradient(var(--sky) 50%, var(--sheet) 50%); }
@@ -13,25 +9,24 @@
 .helper .hero { position: relative; display: flex; flex-direction: column; min-height: var(--tall); padding: var(--top) 0 calc(10px + var(--curve)); background: var(--ground); }
 .helper .hero canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .helper .hero > * { position: relative; }
-.helper .hero h1 { font: var(--title); letter-spacing: var(--title-space); color: var(--ink); }
-.helper .glance { flex: 1; display: grid; grid-auto-rows: 1fr; }
-.helper .glance li { display: flex; flex-direction: column; }
-.helper .hero .lead { font-size: min(calc(18 * var(--px)), 5.6cqw); line-height: calc(23 * var(--px)); letter-spacing: -.1px; }
+.helper .hero h1 { font: var(--title); letter-spacing: var(--title-space); color: var(--ink); padding: 12px 20px 0; font-size: calc(27 * var(--px)); line-height: 1.22; }
+.helper .glance { flex: 1; grid-auto-rows: 1fr; display: block; min-height: 262px; margin: 12px 0 -14px; }
+.helper .glance li { display: flex; flex-direction: column; position: absolute; translate: -50% -50%; align-items: center; text-align: center; color: var(--on-leaf); font-weight: 600; font-size: max(13px, var(--leaf) * .115); line-height: 1.2; transition: color var(--fade); }
+.helper .hero .lead { font-size: inherit; line-height: inherit; letter-spacing: 0; }
 .helper .hero .lead b, .helper .resting b { font-weight: 650; }
-.helper .hero .resting { display: flex; justify-content: space-between; align-items: center; gap: 28px; text-align: left; text-wrap: balance; font-size: calc(17 * var(--px)); line-height: calc(22 * var(--px)); }
+.helper .hero .resting { display: flex; justify-content: space-between; align-items: center; gap: 28px; text-align: left; text-wrap: balance; font-size: calc(17 * var(--px)); line-height: calc(22 * var(--px)); margin: 0 8px; }
 .helper .hero .slot .resting:has(.saying) { display: block; align-content: center; font-size: min(calc(17 * var(--px)), 5.6vw); }
-[data-look=bloom]:not([data-size=large]) .helper .hero:not(.several) .resting:has(.saying) { display: flex; } /* The stem comes up between them. */
+:root:not([data-size=large]) .helper .hero:not(.several) .resting:has(.saying) { display: flex; } /* The stem comes up between them. */
 .helper .resting .saying { flex: 0 1 42%; display: inline-block; }
 .sheet.notes .howto p { margin-top: 0; padding: 0 10px; font: inherit; letter-spacing: normal; white-space: pre-line; }
 @container pane (max-width: 345px) { .helper .resting .saying + .saying { display: none; } } /* The sheet below says all of it. */
 :root:not([data-size=usual]) .helper .resting .saying + .saying { display: none; }
 .helper .helps { display: flex; flex-wrap: wrap; gap: var(--gap); }
-.helper .helps button { flex: 1 1 0; min-width: 0; min-height: 62px; padding: 6px; background: var(--tile); color: var(--tile-ink); font-weight: 600; font-size: calc(16 * var(--px)); line-height: calc(19 * var(--px)); letter-spacing: -.2px; text-wrap: balance; overflow-wrap: anywhere; }
+.helper .helps button { flex: 1 1 0; min-width: 0; min-height: 62px; padding: 6px; background: var(--tile); color: var(--tile-ink); font-weight: 600; font-size: calc(16 * var(--px)); line-height: calc(19 * var(--px)); letter-spacing: -.2px; text-wrap: balance; overflow-wrap: anywhere; border-radius: 22px; }
 @container dock (max-width: 330px) { .helper .helps button { padding: 6px 2px; font-size: min(calc(16 * var(--px)), 5.9cqw); } }
 .helper .helps.lots button { flex-basis: calc(33.3% - var(--gap)); min-height: 56px; }
 @media (min-height: 750px) {
   [data-time=night] .helper .helps button { min-height: 70px; }
-  [data-look=hills][data-time=night] .helper .glance { margin-top: 18px; } /* Then the title of what's below shows whole. */
 }
 
 .helper .callbar { position: absolute; inset: auto 0 0; height: var(--bar); padding: 6px var(--edge) calc(9px + var(--bottom)); display: flex; gap: var(--gap); background: var(--sheet); color: var(--sheet-ink); }
@@ -78,86 +73,23 @@
 .helper .options .row { padding: 9px 0; }
 .helper :is(.wrote button:focus-visible, .options .row:has(:focus-visible)) { outline-offset: 2px; border-radius: 6px; }
 
-/* Hills */
-[data-look=hills] .helper .hero h1 { padding: 10px 24px 0; font-size: calc(46 * var(--px)); line-height: 1.045; }
-[data-look=hills] .helper .glance { margin-top: 34px; container: glance / inline-size; --figures: min(calc(38 * var(--px)), (100cqh - var(--top) - var(--bottom) - 420px) * .107); }
-[data-look=hills] .helper .glance li { padding: 4px 24px 0; color: var(--ink); }
-[data-look=hills] .helper .hero .lead { color: var(--soft); }
-[data-look=hills] .helper .glance li .big { display: block; margin-left: -2px; font: 400 min(var(--figures), (100cqw - 48px) / 7.6)/.92 var(--serif); letter-spacing: -.01em; white-space: nowrap; }
-[data-look=hills] .helper .glance li .big b { font: inherit; font-size: 2em; letter-spacing: -.025em; margin-right: -.02em; }
-[data-look=hills] .helper .glance li .unwritten { font-size: min(var(--figures) * 1.25, 12cqw); line-height: 1.2; }
-[data-look=hills] .helper .hero .slot { margin-bottom: 8px; }
-[data-look=hills] .helper .hero .resting { align-self: center; margin: 0 14px; }
-[data-look=hills] .helper .helps button { border-radius: 26px; }
-[data-look=hills] .helper .leaflet h2 { font-size: calc(46 * var(--px)); line-height: calc(48 * var(--px)); }
-[data-look=hills] .helper .leaflet > section:first-child h2 { font-size: min(calc(46 * var(--px)), 9.8cqw); line-height: 1.05; }
-@media (max-height: 700px) {
-  [data-look=hills] .helper .hero h1 { padding-top: 5px; font-size: calc(40 * var(--px)); }
-  [data-look=hills] .helper .glance { margin-top: 30px; }
-  [data-look=hills] .helper .leaflet h2 { font-size: calc(40 * var(--px)); line-height: calc(42 * var(--px)); }
-}
-
-/* Bloom. Each leaf of the clover has its own words: the drawing says where, and how large they may be. */
-[data-look=bloom] .helper { --on-leaf: #2d2520; }
-[data-look=bloom][data-time=evening] .helper { --on-leaf: #fff0e6; }
-[data-look=bloom][data-time=night] .helper { --on-leaf: var(--ink); }
-[data-look=bloom] .helper .hero h1 { padding: 12px 20px 0; font-size: calc(27 * var(--px)); line-height: 1.22; }
-[data-look=bloom] .helper .glance { display: block; min-height: 262px; margin: 12px 0 -14px; }
-[data-look=bloom] .helper .glance li { position: absolute; translate: -50% -50%; align-items: center; text-align: center; color: var(--on-leaf); font-weight: 600; font-size: max(13px, var(--leaf) * .115); line-height: 1.2; transition: color var(--fade); }
-[data-look=bloom] .helper .hero .lead { font-size: inherit; line-height: inherit; letter-spacing: 0; }
-:root:not([data-size=large])[data-look=bloom] .helper .hero .lead span:not(.unseen) { display: block; font-weight: 500; }
-[data-look=bloom] .helper .glance li .big { display: flex; flex-wrap: wrap; justify-content: center; align-items: baseline; gap: 0 .22em; }
-[data-look=bloom] .helper .glance li .big b { font-weight: 650; font-size: calc(var(--leaf) * .28); line-height: .98; letter-spacing: -.04em; }
-[data-look=bloom] .helper .glance li .two b { font-size: calc(var(--leaf) * .255); }
-[data-look=bloom] .helper .glance li small { flex: 0 0 100%; }
-[data-look=bloom] .helper .helps button { border-radius: 22px; }
-[data-look=bloom][data-time=day] .helper .numbers .chief { background: #c2542a; } /* Its number is too small for the usual one. */
-[data-look=bloom] .helper .hero .resting { margin: 0 8px; }
-
-/* Blocks: three stripes, with the number on one side and its buttons on the other */
-[data-look=blocks] .helper .hero { padding: calc(4px + var(--top)) 5px calc(8px + var(--curve)); gap: 5px; }
-[data-look=blocks] .helper .hero h1 { padding: 4px 13px 5px; font-size: calc(34 * var(--px)); line-height: 1.12; }
-[data-look=blocks] .helper .glance { gap: 5px; }
-.helper .glance .block { grid-area: auto; display: grid; grid-template: 'lead buttons' auto 'look buttons' minmax(66px, 1fr) / minmax(0, 1fr) var(--two); gap: 0 8px; padding: 8px; --two: min(38cqw, 190px); }
-.helper .glance .block:not(:has(.buttons)) { grid-template-columns: 1fr 0; }
-.helper .glance .block .lead { grid-area: lead; margin: 5px 0 0 11px; line-height: calc(26 * var(--px)); letter-spacing: -.2px; text-wrap: balance; }
-.helper .glance .block .lead b { font-size: calc(21 * var(--px)); letter-spacing: -.3px; }
-.helper .glance .block .digits { grid-area: look; margin: 8px 4px 7px 9px; }
-.helper .glance .block .buttons { grid-area: buttons; margin: 0; grid-template-columns: 1fr; grid-auto-flow: row; grid-auto-rows: 1fr; }
-.helper .glance .block .buttons button { min-height: 56px; padding: 4px 8px; border-radius: 27px; font-size: calc(18 * var(--px)); line-height: calc(21 * var(--px)); white-space: normal; text-wrap: balance; }
-.helper .glance .block .buttons:has(:nth-child(3)) { grid-template-columns: 1fr 1fr; }
-.helper .glance .block .buttons:has(:nth-child(3)) .main { grid-column: 1 / -1; }
-@container pane (max-width: 345px) {
-  .helper .glance .block { --two: 36cqw; }
-  .helper .glance .block .lead { margin-left: 9px; font-size: calc(15 * var(--px)); }
-  .helper .glance .block .lead b { font-size: calc(19 * var(--px)); }
-  .helper .glance .block .buttons button { font-size: calc(16 * var(--px)); line-height: calc(19 * var(--px)); }
-}
-[data-look=blocks] .helper .hero .slot { --slot: 56px; }
-[data-look=blocks] .helper .hero .resting { background: none; color: var(--ink); font-size: calc(18 * var(--px)); }
-[data-look=blocks] .helper .helps { --gap: 5px; }
-[data-look=blocks] .helper .helps button { border-radius: 27px; background: var(--air); color: var(--air-ink); }
-[data-look=blocks] .helper .leaflet h2 { font-size: calc(38 * var(--px)); line-height: calc(41 * var(--px)); }
-[data-look=blocks] .helper .leaflet > section:first-child h2 { font-size: min(calc(38 * var(--px)), 7cqw); line-height: 1.1; }
-[data-hand=left] .helper .glance .block { grid-template-areas: 'buttons lead' 'buttons look'; grid-template-columns: var(--two) minmax(0, 1fr); }
-
-@media (max-height: 700px) {
-  [data-look=blocks] .helper .hero h1 { padding: 1px 13px 2px; font-size: calc(30 * var(--px)); }
-  [data-look=blocks] .helper .hero .slot { --slot: 46px; }
-  .helper .glance .block { padding: 5px; }
-}
+/* Each leaf of the clover has its own words: the drawing says where, and how large they may be. */
+[data-time=evening] .helper { --on-leaf: #fff0e6; }
+[data-time=night] .helper { --on-leaf: var(--ink); }
+:root:not([data-size=large]) .helper .hero .lead span:not(.unseen) { display: block; font-weight: 500; }
+.helper .glance li .big { display: flex; flex-wrap: wrap; justify-content: center; align-items: baseline; gap: 0 .22em; }
+.helper .glance li .big b { font-weight: 650; font-size: calc(var(--leaf) * .28); line-height: .98; letter-spacing: -.04em; }
+.helper .glance li .two b { font-size: calc(var(--leaf) * .255); }
+.helper .glance li small { flex: 0 0 100%; }
+[data-time=day] .helper .numbers .chief { background: #c2542a; } /* Its number is too small for the usual one. */
 @media (max-height: 650px) {
-  [data-look=bloom] .helper .hero h1 { padding-top: 8px; }
-  [data-look=bloom] .helper .glance { min-height: 236px; margin-top: 8px; }
-}
-@media (max-height: 600px) {
-  [data-look=hills] .helper .hero h1 { padding-top: 2px; font-size: calc(36 * var(--px)); }
-  [data-look=hills] .helper .glance { margin-top: 24px; --figures: 4.4cqh; }
+  .helper .hero h1 { padding-top: 8px; }
+  .helper .glance { min-height: 236px; margin-top: 8px; }
 }
 
 /* Text so large that a row can't hold it: everything takes the room it needs, and the page scrolls. */
 [data-size=large] .helper { --tall: 0px; }
-[data-size=large][data-look] .helper .hero h1 { font-size: min(34 * var(--px), 15cqw); line-height: 1.1; }
+[data-size=large] .helper .hero h1 { font-size: min(34 * var(--px), 15cqw); line-height: 1.1; padding: 14px 20px 0; }
 [data-size=large] .helper .hero .lead, [data-size=large] .helper .hero .resting { font-size: min(calc(17 * var(--px)), 30px); line-height: 1.25; }
 [data-size=large] .helper .hero .resting { flex-wrap: wrap; gap: 0 1em; }
 [data-size=large] .helper .helps button { flex-basis: calc(50% - var(--gap)); min-height: 56px; padding: 8px; font-size: min(calc(16 * var(--px)), 28px); line-height: 1.15; }
@@ -168,31 +100,22 @@
 [data-size=large] .helper .leaflet :is(h2, .howto.short p) { font-size: min(calc(38 * var(--px)), 13cqw); line-height: 1.1; }
 [data-size=large] .helper .leaflet h3 { font-size: min(calc(22 * var(--px)), 38px); line-height: 1.2; }
 [data-size=large] .helper .wrote li button { flex-wrap: wrap; }
-[data-size=large][data-look=hills] .helper .glance { --figures: 40px; }
-[data-size=large][data-look=hills] .helper .glance li { padding-bottom: 14px; }
-[data-size=large][data-look=bloom] .helper .hero h1 { padding: 14px 20px 0; }
-[data-size=large][data-look=bloom] .helper .glance { display: grid; gap: 7px; min-height: 0; margin: 16px 12px 10px; }
-[data-size=large][data-look=bloom] .helper .glance li { position: static; translate: none; align-items: flex-start; text-align: left; padding: 11px 22px 13px; border-radius: 40px 40px 40px 14px; font-size: min(calc(17 * var(--px)), 30px); --leaf: 190px; }
-[data-size=large][data-look=bloom] .helper .glance li .big { justify-content: flex-start; }
-[data-size=large][data-look=bloom] .helper .glance li small { flex: none; }
-[data-size=large][data-look=bloom] .helper .fed { background: #f9cdb4; }
-[data-size=large][data-look=bloom] .helper .changed { background: #cfe0c8; }
-[data-size=large][data-look=bloom] .helper .slept { background: #cdd2f0; }
-[data-size=large][data-look=bloom][data-time=evening] .helper .fed { background: #8a4a32; }
-[data-size=large][data-look=bloom][data-time=evening] .helper .changed { background: #4a6443; }
-[data-size=large][data-look=bloom][data-time=evening] .helper .slept { background: #4c5590; }
-[data-size=large][data-look=bloom][data-time=night] .helper .glance li { background: var(--tile); }
-[data-size=large] .helper .glance .block { grid-template: 'lead' auto 'look' minmax(72px, 1fr) 'buttons' auto / minmax(0, 1fr); }
-[data-size=large] .helper .glance .block .lead b { font-size: min(calc(21 * var(--px)), 36px); line-height: 1.2; }
-[data-size=large] .helper .glance .block .buttons { grid-template-columns: 1fr 1fr; }
-[data-size=large] .helper .glance .block .buttons button { font-size: min(calc(18 * var(--px)), 28px); line-height: 1.1; padding: 10px 6px; }
+[data-size=large] .helper .glance { display: grid; gap: 7px; min-height: 0; margin: 16px 12px 10px; }
+[data-size=large] .helper .glance li { position: static; translate: none; align-items: flex-start; text-align: left; padding: 11px 22px 13px; border-radius: 40px 40px 40px 14px; font-size: min(calc(17 * var(--px)), 30px); --leaf: 190px; }
+[data-size=large] .helper .glance li .big { justify-content: flex-start; }
+[data-size=large] .helper .glance li small { flex: none; }
+[data-size=large] .helper .fed { background: #f9cdb4; }
+[data-size=large] .helper .changed { background: #cfe0c8; }
+[data-size=large] .helper .slept { background: #cdd2f0; }
+[data-size=large][data-time=evening] .helper .fed { background: #8a4a32; }
+[data-size=large][data-time=evening] .helper .changed { background: #4a6443; }
+[data-size=large][data-time=evening] .helper .slept { background: #4c5590; }
+[data-size=large][data-time=night] .helper .glance li { background: var(--tile); }
 
 /* On its side, a phone has the facts on the left and the buttons on the right. */
 @media (max-height: 500px) and (min-width: 540px) {
-  .helper { left: 0; --bar: calc(56px + var(--bottom)); }
-  [data-look] .helper { --peek: -16px; }
-  [data-look] .helper .hero { padding-inline: var(--left) var(--right); padding-bottom: calc(6px + var(--curve)); }
-  [data-look=blocks] .helper .hero { padding-inline: calc(5px + var(--left)) calc(5px + var(--right)); }
+  .helper { left: 0; --bar: calc(56px + var(--bottom)); --peek: -16px; }
+  .helper .hero { padding-inline: var(--left) var(--right); padding-bottom: calc(6px + var(--curve)); }
   .helper .hero:not(.several):has(canvas) { display: grid; grid-template: 'title .' auto 'glance .' minmax(0, 1fr) 'glance slot' auto 'glance dock' auto / minmax(0, 1fr) var(--beside); column-gap: 8px; }
   .helper .hero:not(.several):has(canvas) h1 { grid-area: title; }
   .helper .hero:not(.several) canvas { width: calc(100% - var(--beside) - var(--right) - 8px); }
@@ -201,29 +124,18 @@
   .helper .hero:not(.several):has(canvas) .dock { grid-area: dock; }
   .helper .callbar { padding: 5px calc(var(--edge) + var(--right)) calc(7px + var(--bottom)) calc(var(--edge) + var(--left)); }
   .helper .leaflet { padding-left: calc(24px + var(--left)); padding-right: calc(24px + var(--right)); border-radius: 18px 18px 0 0; } /* All of its curve shows above the numbers to call. */
-  [data-look=hills] .helper .glance { margin-top: 14px; --figures: 6.9cqh; }
-  [data-look=bloom] .helper .glance { min-height: 200px; margin: 0; }
-  [data-look=bloom] .helper .hero .resting { color: var(--tile-ink); }
-  [data-look=blocks] .helper .glance { grid-auto-flow: column; grid-auto-columns: 1fr; }
-  .helper .glance .block, [data-hand=left] .helper .glance .block { grid-template: 'lead' auto 'look' minmax(60px, 1fr) 'buttons' auto / minmax(0, 1fr); }
-  .helper .glance .block .buttons { grid-template-columns: 1fr 1fr; }
-  [data-size^=large] .helper .glance .block .buttons button { font-size: min(calc(18 * var(--px)), 3.2vw); }
+  .helper .glance { min-height: 200px; margin: 0; }
+  .helper .hero .resting { color: var(--tile-ink); }
 }
 
 /* On large screens the facts and the buttons stay on the left, with the paper beside them. */
 @media (min-width: 744px) and (min-height: 501px) {
   .helper { left: 0; --bar: calc(78px + var(--bottom)); }
   .helper .scroll { inset: 0; overflow: hidden; display: grid; grid-template: minmax(0, 1fr) / var(--first) minmax(0, 1fr); background: var(--sheet); }
-  [data-look] .helper .hero.hero { overflow: hidden auto; scrollbar-width: none; padding-bottom: calc(var(--bar) + 4px); }
+  .helper .hero.hero { overflow: hidden auto; scrollbar-width: none; padding-bottom: calc(var(--bar) + 4px); }
   .helper .callbar { right: auto; width: var(--first); padding: 8px var(--edge) calc(14px + var(--bottom)); background: none; color: var(--tile-ink); }
   .helper .callbar a { background: var(--tile); }
-  [data-size=large][data-look=blocks] .helper .hero .slot { --slot: calc(66px + 37 * var(--px)); }
-  [data-look=blocks] .helper .callbar { padding: 5px 5px calc(14px + var(--bottom)); gap: 5px; color: var(--air-ink); }
-  [data-look=blocks] .helper .callbar a { background: var(--air); }
   .helper .leaflet { overflow: hidden auto; margin: 0; padding: 60px clamp(36px, 8cqw, 110px) 80px; border-radius: 0; gap: 72px; }
-  [data-look=hills] .helper .glance { --figures: min(calc(56 * var(--px)), 5cqh); }
-  .helper .glance .block, [data-hand=left] .helper .glance .block { grid-template: 'lead' auto 'look' minmax(60px, 1fr) 'buttons' auto / minmax(0, 1fr); }
-  .helper .glance .block .buttons { grid-template-columns: 1fr 1fr; }
 }
 
 @media (forced-colors: active) {
@@ -233,15 +145,14 @@
 }
 
 /* ---- With more than one child: everyone under their own name, and each fact beside the buttons that change it ---- */
-.helper .hero.several { padding-bottom: calc(8px + var(--curve)); }
-.helper .several h1 { padding-top: 7px; font-size: calc(30 * var(--px)); line-height: 1.12; }
+.helper .several { padding-bottom: calc(8px + var(--curve)); background: var(--niche, linear-gradient(#cfd2c3, #bfc4b2)); }
 .helper .hero.several .slot { align-content: center; min-height: calc(40 * var(--px)); margin: 0; padding: 0; font-size: calc(15 * var(--px)); line-height: calc(19 * var(--px)); color: var(--soft); }
-.helper .hero.several .slot .line { margin: 0; padding: 0 24px; text-align: left; justify-content: flex-start; }
+.helper .hero.several .slot .line { margin: 0; padding: 0 20px; text-align: left; justify-content: flex-start; }
 /* What's in the way of saving something covers the title of the page, and never a name. */
 .helper .hero.several .slot:not(:has(> .line)) { margin-top: calc(-44 * var(--px)); min-height: calc(84 * var(--px)); }
-.kid { container: kid / inline-size; padding: 0 var(--edge); font-size: calc(16 * var(--px)); }
-.kid + .kid { margin-top: 10px; }
-.kid header { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: calc(62 * var(--px)); padding: 0 calc(24px - var(--edge)); } /* As high as what was just logged is with three lines */
+.kid { container: kid / inline-size; font-size: calc(16 * var(--px)); padding: 6px 8px 8px; border-radius: 42px 42px 0 0; background: linear-gradient(var(--wall, #fbf6ec), var(--wall2, #efe6d8)); }
+.kid + .kid { margin-top: 0; }
+.kid header { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: calc(62 * var(--px)); padding: 0 8px 0 18px; } /* As high as what was just logged is with three lines */
 .kid h2 { flex: 1; min-width: 0; font: var(--title); font-size: calc(28 * var(--px)); line-height: calc(29 * var(--px)); letter-spacing: var(--title-space); }
 .kid h2 small { display: block; font: 500 calc(15 * var(--px))/calc(18 * var(--px)) var(--font); letter-spacing: -.1px; color: var(--soft); }
 .took { flex: none; max-width: 72%; display: flex; align-items: center; border-radius: 24px; background: var(--receipt); color: var(--receipt-ink); font-size: min(calc(16 * var(--px)), 5.2cqi); line-height: 1.2; }
@@ -250,8 +161,8 @@
 .took small { font-size: max(13px, .875em); font-weight: 500; }
 .took b .icon { margin-right: 5px; vertical-align: -.1em; }
 .took > :last-child { flex: none; min-height: 48px; padding: 0 14px; border-radius: 24px; background: var(--receipt-key, var(--key)); font-weight: 650; }
-.deed { display: grid; grid-template-columns: minmax(0, 1fr) 45%; align-items: center; gap: 8px; padding: 3px 0; }
-.kid .howlong { min-width: 0; padding: 0 0 0 calc(24px - var(--edge)); }
+.deed { display: grid; grid-template-columns: minmax(0, 1fr) 45%; align-items: center; gap: 8px; margin-top: 5px; padding: 5px; border-radius: 46px 32px 32px 46px; color: var(--on-petal, #2d2520); background: linear-gradient(90deg, var(--petal), var(--petal2) 62%); }
+.kid .howlong { min-width: 0; padding: 0 0 0 calc(24px - var(--edge)); padding-left: 17px; }
 /* What kind it was wraps out of sight where there's no room beside the time. */
 .kid .whenat { height: 1lh; display: flex; flex-wrap: wrap; gap: 0 .3em; overflow: hidden; font-size: calc(15 * var(--px)); line-height: calc(19 * var(--px)); letter-spacing: -.2px; }
 .kid .whenat > * { white-space: nowrap; }
@@ -261,19 +172,19 @@
 .kid .figure small { font-size: max(13px, .62em); }
 .kid .figure.none { font-size: calc(17 * var(--px)); line-height: calc(20 * var(--px)); }
 .kid .buttons { display: flex; gap: 6px; }
-.kid .buttons button { flex: 1 1 0; min-width: 0; min-height: 56px; padding: 4px; border-radius: 26px; background: var(--tile); color: var(--tile-ink); font-weight: 650; font-size: min(calc(16 * var(--px)), 4.45cqi); line-height: 1.15; letter-spacing: -.2px; white-space: normal; }
+.kid .buttons button { flex: 1 1 0; min-width: 0; min-height: 56px; padding: 4px; border-radius: 26px; color: var(--tile-ink); font-weight: 650; font-size: min(calc(16 * var(--px)), 4.45cqi); line-height: 1.15; letter-spacing: -.2px; white-space: normal; background: color-mix(in srgb, var(--card) 72%, transparent); }
 .kid .buttons .main:not(:only-child) { flex-grow: 1.35; }
-.kid .buttons .main { background: var(--card); color: var(--card-ink); }
+.kid .buttons .main { color: var(--card-ink); background: var(--card); }
 .kid .buttons small { display: block; font-size: max(13px, .9em); font-weight: 550; }
 [data-time=night] .kid .buttons button { min-height: 62px; }
 @container kid (max-width: 21.9em) { .deed { grid-template-columns: minmax(0, 1fr) 48%; } }
 /* In large text they stand one below the other. */
 @container kid (max-width: 17.5em) {
-  .deed { grid-template-columns: minmax(0, 1fr); gap: 4px; padding: 5px 0; }
+  .deed { grid-template-columns: minmax(0, 1fr); gap: 4px; }
   .kid .buttons button { font-size: min(calc(16 * var(--px)), 6.4cqi); }
 }
 .further { padding: 18px var(--edge) 0; }
-.further h2 { padding: 0 calc(24px - var(--edge)) 8px; font: var(--title); font-size: calc(22 * var(--px)); line-height: calc(26 * var(--px)); }
+.further h2 { padding: 0 calc(24px - var(--edge)) 8px; font: var(--title); font-size: calc(22 * var(--px)); line-height: calc(26 * var(--px)); padding-left: calc(20px - var(--edge)); }
 @media (max-height: 500px) and (min-width: 540px) { /* On its side, a phone has them beside each other. */
   .helper .hero.several { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(300 * var(--px))), 1fr)); align-content: start; }
   .several > :is(h1, .slot) { grid-area: 1 / 1 / 2 / -1; }
@@ -281,56 +192,19 @@
   .kid + .kid { margin-top: 0; }
   .several > .further { grid-column: 1 / -1; }
 }
+.several { --whose: color-mix(in srgb, var(--ink) 8%, transparent); --whose-on: var(--card); --whose-on-ink: var(--card-ink); }
+[data-time=night] .several { --whose-on: var(--disc); --whose-on-ink: var(--disc-ink); --niche: #000; }
 
-[data-look=hills] .several { --whose: var(--tile); --whose-ink: var(--tile-ink); --whose-on: var(--card); --whose-on-ink: var(--card-ink); }
-[data-look=bloom] .several { --whose: color-mix(in srgb, var(--ink) 8%, transparent); --whose-on: var(--card); --whose-on-ink: var(--card-ink); }
-[data-time=night]:not([data-look=blocks]) .several { --whose-on: var(--disc); --whose-on-ink: var(--disc-ink); }
-[data-look=hills] .kid h2 { font: 400 calc(33 * var(--px))/calc(33 * var(--px)) var(--serif); }
-[data-look=hills] .kid .howlong { color: var(--ink); }
-[data-look=hills] .kid .figure b { font: 400 1.3em/.9 var(--serif); }
-[data-look=hills] .kid .whenat { color: var(--soft); }
+/* Each fact on a petal of its own colour */
+@container kid (max-width: 17.5em) { .deed { border-radius: 32px; } }
+.about-fed { --petal: #f19a77; --petal2: #f8cdb6; }
+.about-changed { --petal: #b3cd9c; --petal2: #d8e5c8; }
+.about-slept { --petal: #b0b6ea; --petal2: #d7daf4; }
+[data-time=evening] .several { --niche: linear-gradient(#4a3c3b, #3a2e2d); }
+[data-time=evening] .kid { --wall: #69554d; --wall2: #5b4841; --on-petal: #fff0e6; }
+[data-time=evening] .about-fed { --petal: #a2563b; --petal2: #7c412b; }
+[data-time=evening] .about-changed { --petal: #5a7651; --petal2: #415a3b; }
+[data-time=evening] .about-slept { --petal: #5d67a6; --petal2: #444c82; }
+[data-time=night] .kid { --wall: #0a0502; --wall2: #0a0502; --on-petal: var(--ink); }
+[data-time=night] .deed { --petal: #3a1d0e; --petal2: #190d06; }
 
-/* Each fact on a petal of its own color */
-[data-look=bloom] .several { background: var(--niche, linear-gradient(#cfd2c3, #bfc4b2)); }
-[data-look=bloom] .several h1 { color: var(--ink); }
-[data-look=bloom] .helper .hero.several .slot .line { padding: 0 20px; }
-[data-look=bloom] .further h2 { padding-left: calc(20px - var(--edge)); }
-[data-look=bloom] .kid { padding: 6px 8px 8px; border-radius: 42px 42px 0 0; background: linear-gradient(var(--wall, #fbf6ec), var(--wall2, #efe6d8)); }
-[data-look=bloom] .kid + .kid { margin-top: 0; }
-[data-look=bloom] .kid header { padding: 0 8px 0 18px; }
-[data-look=bloom] .deed { margin-top: 5px; padding: 5px; border-radius: 46px 32px 32px 46px; color: var(--on-petal, #2d2520); background: linear-gradient(90deg, var(--petal), var(--petal2) 62%); }
-[data-look=bloom] .kid .howlong { padding-left: 17px; }
-@container kid (max-width: 17.5em) { [data-look=bloom] .deed { border-radius: 32px; } }
-[data-look=bloom] .about-fed { --petal: #f19a77; --petal2: #f8cdb6; }
-[data-look=bloom] .about-changed { --petal: #b3cd9c; --petal2: #d8e5c8; }
-[data-look=bloom] .about-slept { --petal: #b0b6ea; --petal2: #d7daf4; }
-[data-look=bloom] .kid .buttons button { background: color-mix(in srgb, var(--card) 72%, transparent); }
-[data-look=bloom] .kid .buttons .main { background: var(--card); }
-[data-look=bloom][data-time=evening] .several { --niche: linear-gradient(#4a3c3b, #3a2e2d); }
-[data-look=bloom][data-time=evening] .kid { --wall: #69554d; --wall2: #5b4841; --on-petal: #fff0e6; }
-[data-look=bloom][data-time=evening] .about-fed { --petal: #a2563b; --petal2: #7c412b; }
-[data-look=bloom][data-time=evening] .about-changed { --petal: #5a7651; --petal2: #415a3b; }
-[data-look=bloom][data-time=evening] .about-slept { --petal: #5d67a6; --petal2: #444c82; }
-[data-look=bloom][data-time=night] .several { --niche: #000; }
-[data-look=bloom][data-time=night] .kid { --wall: #0a0502; --wall2: #0a0502; --on-petal: var(--ink); }
-[data-look=bloom][data-time=night] .deed { --petal: #3a1d0e; --petal2: #190d06; }
-
-/* A block for each fact */
-[data-look=blocks] .helper .hero.several .slot .line { padding: 0 13px; }
-[data-look=blocks] .further { padding-inline: 0; }
-[data-look=blocks] .further h2 { padding: 0 13px 8px; }
-[data-look=blocks] .kid { padding: 0; }
-[data-look=blocks] .kid header { padding: 0 6px 0 13px; }
-[data-look=blocks] .deed { margin-top: 5px; padding: 6px; border-radius: 31px; background: var(--back); color: var(--front); }
-[data-look=blocks] .deed:first-of-type { margin-top: 0; }
-[data-look=blocks] .kid .about-fed { --back: var(--feeds); --front: var(--feeds-ink); --main: var(--feeds-main); --main-ink: var(--feeds-main-ink); }
-[data-look=blocks] .kid .about-slept { --back: var(--naps); --front: var(--naps-ink); --main: var(--naps-main); --main-ink: var(--naps-main-ink); }
-[data-look=blocks] .kid .about-slept.awake { --back: var(--up); --front: var(--up-ink); --main: var(--up-main); --main-ink: var(--up-main-ink); }
-[data-look=blocks][data-time=night] .kid .about-slept.awake { box-shadow: inset 0 0 0 2px var(--naps); }
-[data-look=blocks] .kid .about-changed { --back: var(--diapers); --front: var(--diapers-ink); }
-[data-look=blocks] .kid .howlong { padding-left: 11px; }
-[data-look=blocks] .kid .figure { font-size: calc(30 * var(--px)); line-height: 1; }
-[data-look=blocks] .kid .figure b { font-weight: 700; font-stretch: 84%; }
-[data-look=blocks] .kid .figure small { font-size: max(13px, .5em); }
-[data-look=blocks] .kid .buttons button { background: color-mix(in srgb, var(--front) 13%, transparent); color: inherit; border-radius: 25px; }
-[data-look=blocks] .kid .buttons .main { background: var(--main); color: var(--main-ink); }

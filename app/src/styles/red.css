@@ -3,11 +3,8 @@
 @media (color-gamut: p3) { :root { --red: color(display-p3 1 0 0); } }
 [data-amber=red][data-time=night] {
   --ink: var(--red); --soft: var(--red); --card: #230000; --card-ink: var(--red); --card-soft: var(--red); --disc: #e00000; --disc-ink: #140000; --side: #330000; --side-ink: var(--red);
-  --tile: #170000; --tile-ink: var(--red); --tile-soft: var(--red); --key: #270000; --tab: #ec0000; --tab-on: var(--red);
+  --tile: #170000; --tile-ink: var(--red); --tile-soft: var(--red); --key: #270000;
   --sheet: #0d0000; --sheet-ink: var(--red); --sheet-soft: var(--red); --line: #240000; --fed: var(--red); --slept: #850000; --changed: #b40000;
   --receipt: #250000; --receipt-ink: var(--red); --receipt-soft: var(--red); --receipt-key: #390000; --chief: #e00000; --chief-ink: #140000;
-  --feeds: #180000; --feeds-ink: var(--red); --feeds-main: #d80000; --feeds-main-ink: #140000; --naps: #180000; --naps-ink: var(--red); --naps-main: #2a0000; --naps-main-ink: var(--red);
-  --up: #000; --up-ink: var(--red); --up-main: #2a0000; --up-main-ink: var(--red);
-  --diapers: #180000; --diapers-ink: var(--red); --air: #180000; --air-ink: var(--red); --hand: var(--red); --number: #ec0000; --faint: var(--red);
 }
 [data-amber=red][data-time=night] .tabs [aria-current] { background: #270000; }

@@ -1,79 +1,19 @@
 /* On large screens, and on a phone that lies on its side, the tabs stand at the left edge. */
 @media (min-width: 744px), (max-height: 500px) and (min-width: 540px) {
   :root { --rail: 78px; --left: env(safe-area-inset-left, 0px); --right: env(safe-area-inset-right, 0px); --tabs: 0px; }
-  .tabs { inset: 0 auto 0 0; width: calc(var(--rail) + var(--left)); height: auto; padding: var(--top) 0 var(--bottom) var(--left); flex-direction: column; justify-content: center; gap: 14px; background: var(--ground); }
-  .app[data-tab=days] .tabs { background: var(--ground); --tab: inherit; --tab-on: inherit; }
-  .app .tabs::before { display: none; }
-  .tabs button { flex: 0 1 58px; width: 68px; }
+  .tabs { inset: 0 auto 0 0; width: calc(var(--rail) + var(--left)); height: auto; padding: var(--top) 0 var(--bottom) var(--left); flex-direction: column; justify-content: center; gap: 14px; border: 0; border-right: 1px solid var(--rim-low); }
+  .tabs button { flex: 0 1 58px; align-self: center; width: 68px; margin: 0; }
   .app .tabs .fully { width: min-content; white-space: normal; } /* Two words are as wide as the rail. */
   .pane { left: calc(var(--rail) + var(--left)); }
   .over { padding-inline: var(--left) var(--right); }
-  [data-size=large] .page.today { bottom: 0; padding-bottom: calc(8px + var(--bottom)); }
 }
 
-/* On its side, a phone has the picture on the left and the buttons on the right. */
+/* On its side, a phone has what's to read on the left and the buttons on the right. */
 @media (max-height: 500px) and (min-width: 540px) {
   :root { --beside: clamp(306px, 47cqw, 400px); --pill: 64px; --round: 46px; --keys: 56px; --slot: 56px; --gap: 7px; --edge: 10px; }
   :root[data-size=larger] { --slot: calc(14px + 40 * var(--px)); } /* Two lines of a note */
-  .page.today { --wide: calc(100cqw - var(--beside) - var(--right)); display: grid; grid-template: 'picture .' minmax(0, 1fr) 'picture slot' max-content 'picture dock' auto / minmax(0, 1fr) var(--beside); padding: 0 var(--right) 0 0; background: var(--ground); }
-  [data-size=large] .page.today { padding-bottom: 0; }
-  [data-size=large] .today .picture { align-self: start; min-height: 100cqh; }
-  /* Over the buttons there's no room that what was just written down could reach up into. It stands at the foot of the picture
-     then, so that no button moves. */
-  [data-size=large]:not([data-look=blocks]) .page.today { grid-template-rows: minmax(0, 1fr) minmax(calc(40 * var(--px) + 12px + var(--gap)), max-content) auto; }
-  [data-size=large] .today .slot { height: auto; }
-  [data-size=large] .today .line { font-size: min(calc(15 * var(--px)), 7.6cqw); line-height: 1.28; }
-  [data-size=large] .shelved .slot { --most: 2; }
-  [data-size=large]:not([data-look=blocks]) .today .slot:has(> :is(.receipt, .timers)) { grid-area: picture; align-self: end; position: sticky; bottom: calc(10px + var(--bottom)); height: 0; margin: 0 14px calc(10px + var(--bottom)) 10px; }
-  [data-size=large]:not([data-look=blocks]) .today .receipt { max-height: calc(100cqh - 20px - var(--bottom)); overflow: hidden auto; }
-  .page.today canvas { width: calc(100% - var(--beside) - var(--right)); }
-  .today .picture { grid-area: picture; }
-  .today .slot { grid-area: slot; }
-  .today .dock { grid-area: dock; padding-bottom: calc(8px + var(--bottom)); }
-  [data-look=bloom] .plain .words .lead { font-size: min(calc(16 * var(--px)), var(--wide) * .11); }
-  :root:not([data-size=large])[data-look=bloom] .plain .words:not(.ready) .big { font-size: min(calc(20 * var(--px)), var(--wide) * .1); }
-  :root:not([data-size=large])[data-look=bloom] .plain .words:not(.ready) .big b { font-size: min(calc(56 * var(--px)), var(--wide) * .24); }
-  [data-look=bloom] .plain .ready .big { font-size: min(calc(38 * var(--px)), var(--wide) * .17); }
-  [data-look=blocks] .page.today { gap: 5px; grid-template: 'fed left right' minmax(0, 1fr) 'fed slot slot' auto / minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, 1fr); padding: calc(5px + var(--top)) calc(5px + var(--right)) calc(5px + var(--bottom)) 0; background: none; }
-  [data-size=large][data-look=blocks] .page.today { grid-template-rows: minmax(max-content, 1fr) max-content; }
-  [data-size=large][data-look=blocks] .page.today:has(> .olders) { grid-template-rows: max-content minmax(max-content, 1fr) max-content; }
-  [data-look=blocks][data-size=larger] .today .line:not(.long):has(+ .room .lighted) { font-size: calc(15.5 * var(--px)); line-height: calc(19 * var(--px)); } /* On two lines beside "Right light on" */
-  [data-look=blocks] .page.fewer { grid-template: 'fed left' minmax(0, 1fr) 'fed slot' auto / minmax(0, 1fr) minmax(0, 1fr); }
-  [data-look] .waiting .block.fed { grid-area: 1 / 1 / 2 / -1; grid-template: 'look buttons' minmax(0, 1fr) / minmax(0, 1fr) minmax(0, 1fr); }
-  .waiting .buttons { align-self: end; }
-  [data-look] .block .buttons button { font-size: min(calc(17 * var(--px)), 26px, 3.5vw); }
-  [data-look=blocks] .waiting .slot { grid-column: 1 / -1; }
-  [data-size=large][data-look=blocks] .today:not(.shelved) > .slot { min-height: calc(45px + 52 * var(--px)); }
-  .block.fed { grid-template: 'lead name' auto 'look look' minmax(0, 1fr) 'detail detail' auto 'buttons buttons' auto / minmax(calc(19px + min(var(--lead) * var(--px), 14.7vw)), auto) minmax(0, 1fr); }
-  .fed .detail { margin: 0 11px; padding: 0 0 10px; }
-  [data-size=large] .today > .block:not(.thing) :is(h1, h2, .baby) { font-size: min(calc(21 * var(--px)), 6vw); }
-  [data-size=large] .fed .digits small { font-size: max(.115em, min(calc(13 * var(--px)), 3.1vw)); }
-  .block :is(h1, h2), .fed .baby { font-size: min(calc(21 * var(--px)), 25px, 3.4vw); }
-  .fed .baby { max-width: calc(100% - 11px); }
-  .fed .baby span { display: none; }
-  .ago { margin-bottom: 8px; }
-  .block.fed .buttons button { padding-inline: 8px; font-size: min(calc(17 * var(--px)), 26px, 3.6vw); white-space: normal; }
-  .quilt .block.fed .buttons .main { padding-inline: 4px; font-size: min(calc(17 * var(--px)), 26px, 3.1vw); }
-  :is([data-size=larger], [data-size=large]) .today > .fed .buttons button { font-size: min(calc(17 * var(--px)), 2.7vw); }
-  :is([data-size=larger], [data-size=large]) .today > .fed .buttons small { font-size: clamp(13px, 2.3vw, calc(13 * var(--px))); }
-  .fed .buttons.buttons { grid-template-columns: 1fr 1fr; grid-auto-flow: row; }
-  .fed .buttons :is(.main, .main + :last-child) { grid-column: 1 / -1; }
-  [data-size=large] .fed .baby { display: none; }
-  [data-size=large] .fed .detail { font-size: min(calc(16 * var(--px)), 3cqw); line-height: 1.3; }
-}
-/* In Blocks on a small phone, a note or what was just written down can need more lines. The room for them is there from the start. */
-@media (max-height: 500px) and (min-width: 540px) and (max-width: 700px) {
-  [data-look=blocks] .today:not(.shelved) > .slot { min-height: calc(38px + 61 * var(--px)); }
-  [data-size=large][data-look=blocks] .today:not(.shelved) > .slot { min-height: calc(54px + 61 * var(--px)); }
-  :root:not([data-size=large]) .band ~ .slot .fixable .about { flex: 1 1 0; }
-  :root:not([data-size=large]) .band ~ .slot .fixable .about b { font-size: clamp(13px, 3cqw, calc(17 * var(--px))); line-height: 1.15; }
-  :root:not([data-size=large]) .band ~ .slot .fixable .about small { font-size: clamp(13px, 2.8cqw, calc(14 * var(--px))); line-height: 1.2; }
-  :root:not([data-size=large]) .band ~ .slot .fixable button:not(.about) { flex: none; font-size: clamp(13px, 2.9cqw, calc(15 * var(--px))); }
-  .band ~ .slot .fixable > .icon { display: none; }
-  [data-size=large] .fed .detail { min-height: calc(2lh + 12px); }
 }
 @media (max-height: 500px) and (min-width: 540px) { @container dock (min-width: 18em) and (max-width: 310px) { .feed .text small { display: none; } } } /* The round sign says the side. */
-@media (max-height: 310px) and (min-width: 540px) { .shows { display: none; } }
 @media (max-height: 340px) { .sheet { max-height: calc(100% - var(--top) - 6px); } }
 
 /* A sheet has its buttons on the right too, so that they never cover what they're about. */
@@ -84,8 +24,7 @@
   .sheet.sheet > .body.body:has(+ .foot) { padding-bottom: calc(20px + var(--bottom)); }
   .sheet > .foot { align-self: end; }
   [data-size=large] .sheet:not(:has(.digits-pad)) > .foot { max-height: 100%; overflow: hidden auto; } /* It never covers the title. */
-  :where([data-size=large][data-look=hills]) .sheet > header h2 { font-size: min(calc(36 * var(--px)), 5.8vw); line-height: 1.05; }
-  :where([data-size=large][data-look=bloom]) .sheet > header h2 { font-size: min(calc(27 * var(--px)), 5.8vw); line-height: 1.2; }
+  :where([data-size=large]) .sheet > header h2 { font-size: min(calc(27 * var(--px)), 5.8vw); line-height: 1.2; }
   [data-size=large] .wide.chief { font-size: min(calc(19 * var(--px)), 3.8vw); }
   .sheet > .foot::before { display: none; }
   .kinds { grid-template-columns: repeat(auto-fit, minmax(max(18%, calc(100 * var(--px))), 1fr)); }
@@ -114,12 +53,9 @@
 }
 @media (max-height: 500px) and (min-width: 640px) {
   [data-size=large] .sheet.table { grid-template-columns: 1fr 1fr; }
-  [data-size=large] .days .picked h2 { font-size: min(calc(32 * var(--px)), 6.4vw); }
-  [data-size=large][data-look=bloom] .days .picked h2 { font-size: min(calc(27 * var(--px)), 6.4vw); }
+  [data-size=large] .days .picked h2 { font-size: min(calc(27 * var(--px)), 6.4vw); }
 }
 @media (max-height: 340px) and (min-width: 540px) {
-  /* What stays for longer goes over the buttons here. The time since the last feed needs the picture. (Shelves say it themselves.) */
-  [data-size=large]:not([data-look=blocks]) .today:not(.shelved) .slot:has(> :is(.timers, .apart, .trouble)) { grid-area: slot; position: static; height: auto; margin: 0 var(--edge) 10px; }
   [data-size=large] .there p { font-size: 6.4vw; }
 }
 
@@ -142,11 +78,9 @@
 }
 
 @media (prefers-contrast: more) {
-  :root[data-look][data-time] { --soft: var(--ink); --card-soft: var(--card-ink); --tile-soft: var(--tile-ink); --tab: var(--tab-on); --sheet-soft: var(--sheet-ink); --receipt-soft: var(--receipt-ink); --side-ink: var(--card-ink); --faint: var(--front); --number: var(--front); }
+  :root[data-time] { --soft: var(--ink); --card-soft: var(--card-ink); --tile-soft: var(--tile-ink); --sheet-soft: var(--sheet-ink); --receipt-soft: var(--receipt-ink); --side-ink: var(--card-ink); }
   /* Whatever has a ground of its own, but no bare words */
-  :is(.tile, .feed, .receipt, .block, .pair, .kinds, .also, .doors, .adds, .three, .sides, .turns, .digits-pad, .palette, .helps, .buttons, .answers) button:not(.feed .main, .opens, .turn, .baby, .mail, .about, .erase, .spoken button),
-  :is(.ending, .removed li, .pumped, .sure, .whole, [data-look=blocks] .slot) button, .settings .body .quiet, :is(.callbar, .numbers) a, .day .turn,
-  .tile, .feed, .receipt, .row.at, .fact, .wide, .shut, .cell, .half, .round, .takes-off, .told, .older, .us .second { border: 1px solid; }
+  :is(.tile, .feed, .receipt, .pair, .kinds, .also, .doors, .adds, .three, .sides, .turns, .digits-pad, .palette, .helps, .buttons, .answers) button:not(.feed .main, .turn, .baby, .mail, .about, .erase, .spoken button), :is(.ending, .removed li, .pumped, .sure, .whole) button, .settings .body .quiet, :is(.callbar, .numbers) a, .day .turn, .tile, .feed, .receipt, .row.at, .fact, .wide, .shut, .cell, .half, .round, .takes-off, .told, .us .second { border: 1px solid; }
 }
 
 /* The chosen one of several has a thick edge, and each of them a thin one. */
@@ -155,13 +89,11 @@
   :is([aria-pressed=true], label:has(input:checked)):not(.toggle) { border: 3px solid; }
 }
 
-/* The phone's own colours, for those who need them. The drawing goes, and the words stay. */
+/* The phone's own colours, for those who need them. */
 @media (forced-colors: active) {
-  .page canvas { visibility: hidden; }
-  button, .tile, .feed, .block, .receipt, .sheet, .slot .room { border: 1px solid; }
-  .feed .main, .receipt .about, .today header button, .tabs button, .opens { border: 0; }
-  .digits p, .strip i { forced-color-adjust: none; }
-  .digits p { color: CanvasText; --faint: CanvasText; }
+  button, .tile, .feed, .receipt, .sheet { border: 1px solid; }
+  .feed .main, .receipt .about, .tabs button { border: 0; }
+  .strip i { forced-color-adjust: none; }
   .tabs [aria-current] { border: 1px solid Highlight; }
   :is([aria-pressed=true], label:has(input:checked)):not(.toggle) { border: 3px solid Highlight; }
 }

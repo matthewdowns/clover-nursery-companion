@@ -1,14 +1,14 @@
-// Another look, and night by hand: what's new grows in a circle from the finger until it fills the screen. Colours that
+// Night by hand: what's new grows in a circle from the finger until it fills the screen. Colours that
 // change into each other would meet halfway, where nothing can be read.
 import { options } from 'preact'
 import { still } from '../look/canvas.ts'
 import { setNight } from '../state.ts'
-import { choices, choose, type LookName } from './choices.ts'
 import { lastFinger } from './press.ts'
 
 let latest: ViewTransition | undefined
 
-function reveal(turn: () => void, { x, y } = lastFinger()) {
+function reveal(turn: () => void) {
+  const { x, y } = lastFinger()
   const page = document.documentElement
   // Everything is drawn before this returns, so the picture of what's new is whole.
   const change = () => {
@@ -34,10 +34,6 @@ function reveal(turn: () => void, { x, y } = lastFinger()) {
     done()
     for (const name of Object.keys(circle)) page.style.removeProperty(name)
   })
-}
-
-export function pickLook(look: LookName, from?: { x: number; y: number }) {
-  if (choices.value.look !== look) reveal(() => choose({ look }), from)
 }
 
 // `also` is what goes at the same time, like the sheet that had the button.

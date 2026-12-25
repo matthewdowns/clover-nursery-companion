@@ -1,4 +1,4 @@
-// The whole app: which part of it this phone sees, the look someone picked, the tabs, and the sheets on top
+// The whole app: which part of it this phone sees, the tabs, and the sheets on top
 import '@preact/signals'
 import { computed, effect, untracked } from '@preact/signals'
 import { render } from 'preact'

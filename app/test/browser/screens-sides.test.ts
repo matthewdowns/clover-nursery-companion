@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict'
 import { describe, test } from 'node:test'
 import type { Demo } from '../../demo/open.ts'
-import { demo, tested, visit } from './demo.ts'
+import { demo, visit } from './demo.ts'
 import { misfits, unfair } from './faults.ts'
 import { patience } from './phone.ts'
 
@@ -18,8 +18,8 @@ async function long() {
 }
 
 describe('the sides of a long feed', { concurrency: 6 }, () => {
-  for (const look of tested) for (const [width, height] of [[320, 568], [390, 844]] as const) for (const text of ['phone', 'largest'] as const) {
-    test(`${look}, ${width} by ${height}, text ${text}`, { timeout: 60_000 * patience }, () => visit({ look, width, height, text }, async (page) => {
+  for (const [width, height] of [[320, 568], [390, 844]] as const) for (const text of ['phone', 'largest'] as const) {
+    test(`${width} by ${height}, text ${text}`, { timeout: 60_000 * patience }, () => visit({ width, height, text }, async (page) => {
       await page.goto(`${demo}?at=2026-12-22T14:20`)
       await page.evaluate(long)
       const sides = page.getByRole('button', { name: /^(Left|Right) 8 min$/ })

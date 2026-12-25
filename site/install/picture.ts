@@ -1,9 +1,9 @@
-// The land behind the page: the app's Hills, from before dawn to a bright morning. The sun comes up as Clover is written
+// The land behind the page, from before dawn to a bright morning. The sun comes up as Clover is written
 // to the board, and each part that's done leaves a light on its hill.
 import { ease, grain, Moves, Painter, still, type Ctx } from '../../app/src/look/canvas.ts'
-import { clamp, landOf, lerp, random, smooth, type Land, type Span } from '../../app/src/look/day.ts'
-import { crescent, disc, fall, glow, lamp, paints, skyOf } from '../../app/src/look/hills.ts'
+import { clamp, lerp, random, smooth, type Span } from '../../app/src/look/day.ts'
 import { fade } from '../../app/src/look/ink.ts'
+import { crescent, disc, fall, glow, lamp, landOf, paints, skyOf, type Land } from './sky.ts'
 
 export interface Scene {
   hour: number
@@ -100,8 +100,7 @@ function draw(ctx: Ctx, w: number, h: number, s: Scene, shine: (i: number) => nu
   for (let i = 0; i < places; i++) {
     const open = shine(i)
     const [x, y] = [((i + 0.5) / places) * w, horizon - own(middle(i)) * tall + 19 * k]
-    lamp(ctx, { t: 0, open: ease.out(open), last: 0.6, breath: 0 }, x, y, 1, '255,217,166', '#fff0d6')
-    ctx.globalAlpha = 1
+    lamp(ctx, x, y, ease.out(open))
   }
 }
 

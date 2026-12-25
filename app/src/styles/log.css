@@ -24,16 +24,15 @@
 .counter .much { flex: 1; min-width: 0; min-height: 52px; display: grid; align-content: center; justify-items: center; border-radius: 14px; font-variant-numeric: lining-nums; }
 .counter .much b { font-weight: 700; font-size: min(calc(26 * var(--px)), 9vw); line-height: 1.15; letter-spacing: -.02em; }
 .counter .much small { font-weight: 500; font-size: calc(13 * var(--px)); line-height: calc(16 * var(--px)); color: var(--sheet-soft); }
-.logs .opener { min-height: 44px; display: flex; align-items: center; gap: 6px; font-weight: 600; color: var(--link); }
+.logs .opener { min-height: 44px; display: flex; align-items: center; gap: 6px; font-weight: 600; color: var(--link); outline-width: 4px; }
 .logs .extras .its { display: grid; gap: 16px; padding: 6px 0 4px; }
 .logs .extras .its > * { margin: 0; }
-.logs .opener { outline-width: 4px; }
 .logs .colours button { outline-offset: 5px; }
 .logs .amiss { padding: 0 2px 8px; font-weight: 600; color: var(--alarm); }
-[data-look=bloom] { --soft-tint: #f7e6d9; --alarm: #a3282c; }
-[data-look=bloom][data-time=evening] { --soft-tint: #4a3831; --alarm: #ffab98; }
-[data-look=bloom][data-time=night] { --soft-tint: #2c190d; --alarm: #ff8a6a; }
-[data-look=bloom][data-amber=red][data-time=night] { --soft-tint: #270000; --alarm: #ff2a2a; }
+:root { --soft-tint: #f7e6d9; --alarm: #a3282c; }
+[data-time=evening] { --soft-tint: #4a3831; --alarm: #ffab98; }
+[data-time=night] { --soft-tint: #2c190d; --alarm: #ff8a6a; }
+[data-amber=red][data-time=night] { --soft-tint: #270000; --alarm: #ff2a2a; }
 /* At night a full color for what's chosen would glare, so it has a line around it too. */
 [data-time=night] .chips :is(button[aria-pressed=true], label:has(:checked)) { box-shadow: inset 0 0 0 1.5px var(--chief-ink); }
 [data-size=large] .logs .times .chips label { flex-basis: 40%; }

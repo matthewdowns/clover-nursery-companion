@@ -1,6 +1,6 @@
 // More than one child: whom a phone looks at first, and whose buttons stand on Today
-import { isFeed, type Child, type Entry, type Side } from '../core/index.ts'
-import { bothSides, during, endOf, otherSide, sideOf, type Log } from './log.ts'
+import type { Child, Side } from '../core/index.ts'
+import { bothSides, endOf, otherSide, sideOf, type Log } from './log.ts'
 
 const DAY = 86400
 const midnight = (day: string) => Date.parse(day) / 1000
@@ -35,30 +35,4 @@ export function sideBeside(others: readonly Log[], now: number): Side | undefine
   const had = running[0] ?? lately.filter((one) => !bothSides(one)).sort((a, b) => endOf(b) - endOf(a))[0]
   const side = had && sideOf(had)
   return side && otherSide(side)
-}
-
-// What two children do together, or what's true for both. A dose or a measure is one child's own.
-const together = (one: Entry) => ['bath', 'tummy', 'note'].includes(one.kind) || (one.kind === 'custom' && one.d.value === undefined)
-export const alikeOf = (entry: Entry, others: readonly Entry[]) => others.filter((one) =>
-  one.kind === entry.kind && (one.kind !== 'custom' || entry.kind !== 'custom' || one.d.what === entry.d.what) && (one.kind !== 'note' || one.note === entry.note))
-
-// Whether somebody can say "the other one too" about what was just written down: it has to be possible, and not on their
-// log already.
-export function canJoin(did: string, entry: Entry, { feeds, sleeps, diapers, others }: Log, now: number): boolean {
-  const none = (all: readonly Entry[], minutes: number) => !all.some((one) => Math.abs(one.at - entry.at) < minutes * 60)
-  switch (did) {
-    case 'started':
-    case 'bottle': return !during(feeds, now) && none(feeds, 30)
-    case 'stopped': return isFeed(entry.kind) ? !!during(feeds, now) : together(entry) && alikeOf(entry, others).some((one) => one.running)
-    case 'diaper': return none(diapers, 15)
-    case 'asleep': return !during(sleeps, now)
-    case 'woke': return !!during(sleeps, now)
-    // Written down later, with its end
-    case 'other':
-      if (together(entry)) return !alikeOf(entry, others).some((one) => one.running) && none(alikeOf(entry, others), 30)
-      if (entry.running) return false
-      if (entry.kind === 'sleep') return !sleeps.some((one) => one.at < endOf(entry) && endOf(one) > entry.at)
-      return isFeed(entry.kind) ? none(feeds, 30) : entry.kind === 'diaper' && none(diapers, 15)
-    default: return false
-  }
 }

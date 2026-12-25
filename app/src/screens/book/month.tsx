@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from 'preact/hooks'
 import { edited, type Entry } from '../../core/index.ts'
 import { isTheirs } from '../../day/log.ts'
-import { local, look, me, nameOf, now } from '../../state.ts'
+import { local, me, nameOf, now } from '../../state.ts'
 import { Group, Row } from '../../ui/kit.tsx'
 import { Photo } from '../../ui/photos.tsx'
 import { open } from '../../ui/route.ts'
@@ -67,7 +67,7 @@ export function MonthSheet({ id }: { id: string }) {
   const last = month.over ? month.to - 1 : Math.max(month.from, today.value - 1)
   return (
     <Sheet title={words.ofWhom(whose.value, words.monthTitle(month.n))}>
-      {!!shown?.plated?.days.length && <><Proof of={shown.plated} what={n} each={words.each[look.value]} /><InDays show="month" to={month.to} /></>}
+      {!!shown?.plated?.days.length && <><Proof of={shown.plated} what={n} each={words.each} /><InDays show="month" to={month.to} /></>}
       {shown?.plated?.days.length === 0 && <p class="note">{shown.all ? words.noPicture(month.n) : book.away}</p>}
       {month.n > 0 && <Lines month={month} first={how === 'line'} />}
       <fieldset class="choice">

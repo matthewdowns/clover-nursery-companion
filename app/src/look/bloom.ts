@@ -1,15 +1,14 @@
-// Bloom: a clock that remembers. Each feed is a petal where the hour hand was, and sleep is a band around the dial.
-// The petals' shapes say who fed: round for one parent, pointed for the other.
+// A flower as a clock that remembers. Each feed is a petal where the hour hand was, and sleep is a band around the dial.
+// The petals' shapes say who fed: round for one parent, pointed for the other. In setup, its petals are the answers.
 import { ease, grain, layer, type Ctx } from './canvas.ts'
 import { clamp, lerp, smooth, type Span } from './day.ts'
 import { byHour, fade, mix, redden } from './ink.ts'
 
 export type Shape = 'round' | 'pointed'
 
-const text = 'ui-rounded, "Nunito Variable", Nunito, system-ui, sans-serif'
 const ring = 99
 const wide = 15
-export const reach = 183 // from the middle of the dial to the outside of its numbers
+export const reach = 183 // from the middle of the dial to where it's clear of the petals
 
 // Pointing up, with the middle of the dial at 0, 0. Everything inside the ring is hidden behind the face.
 const leaves: Record<Shape, string> = {
@@ -32,7 +31,6 @@ export const room = byHour([
 
 // The same room with the lights low, whatever the hour
 const low = { wall: ['#4a3c3b', '#3a2e2d'], paper: ['#69554d', '#5b4841', '#4c3b36'], clay: ['#74432f', '#653a2b', '#532f24'] }
-type Room = Pick<BloomScene, 'at' | 'dusk'>
 function roomAt({ at, dusk }: Room) {
   const p = room(at)
   const lit = (name: keyof typeof low) => p[name].map((one, i) => mix(one, low[name][i]!, dusk))
@@ -44,25 +42,30 @@ export const edgesAt = (s: Room): [wall: string, clay: string] => {
 }
 
 const byDay = {
-  track: '#e2dace', high: '#ffffff', low: 'rgba(105,80,58,.26)', number: '#7d7064', dot: '#c3b7a9',
+  track: '#e2dace', high: '#ffffff', low: 'rgba(105,80,58,.26)',
   petal: ['#ffe6d6', '#f4a988'], last: ['#ffcfae', '#ec7f4e'], glow: '#ee8250', glowing: 0.75, thick: 0.92, blend: 'multiply',
-  face: ['#fffefb', '#f3ede4'], cast: 'rgba(138,90,60,.26)', sleep: '#7f8ac9', diaper: '#86a47d', knob: '#fffdf9', vein: '#c8583a', age: 0.55,
+  face: ['#fffefb', '#f3ede4'], cast: 'rgba(138,90,60,.26)', sleep: '#7f8ac9', vein: '#c8583a',
 } as const
 const byDusk = {
-  track: '#735d54', high: 'rgba(255,232,216,.2)', low: 'rgba(24,12,8,.5)', number: '#d9c3b5', dot: '#94796c',
+  track: '#735d54', high: 'rgba(255,232,216,.2)', low: 'rgba(24,12,8,.5)',
   petal: ['#9c5640', '#dc8b6b'], last: ['#ffb48c', '#ff9767'], glow: '#ff9a68', glowing: 0.5, thick: 0.92, blend: 'source-over',
-  face: ['#5f4c45', '#503f39'], cast: 'rgba(24,12,8,.55)', sleep: '#a3aae2', diaper: '#a4c698', knob: '#ffe9d8', vein: '#ffd9c2', age: 0.55,
+  face: ['#5f4c45', '#503f39'], cast: 'rgba(24,12,8,.55)', sleep: '#a3aae2', vein: '#ffd9c2',
 } as const
 const byNight = {
-  track: '#1c110a', high: '#25160c', low: '#000000', number: '#a3622f', dot: '#4a2b15',
+  track: '#1c110a', high: '#25160c', low: '#000000',
   petal: ['#3a1d0a', '#8a4517'], last: ['#c76a24', '#f59a4c'], glow: '#e07a28', glowing: 0.6, thick: 0.95, blend: 'lighten',
-  face: ['#0c0604', '#080403'], cast: 'rgba(0,0,0,.8)', sleep: '#7c4a26', diaper: '#b56c31', knob: '#ffb469', vein: '#e07a28', age: 0.68,
+  face: ['#0c0604', '#080403'], cast: 'rgba(0,0,0,.8)', sleep: '#7c4a26', vein: '#e07a28',
 } as const
 
 // `open` is how far it has opened, and `last` how much it's the latest one: 0 to 1, as one takes over from another.
-export interface Petal { t: number; shape: Shape; open: number; last: number; breath: number }
+interface Petal { t: number; shape: Shape; open: number; last: number; breath: number }
 
-export interface BloomScene {
+interface Room {
+  at: number // The hour that its light is of
+  dusk: number // 0 to 1, as the evening comes
+}
+
+export interface BloomScene extends Room {
   w: number
   h: number
   top: number // the top of the arch
@@ -70,17 +73,10 @@ export interface BloomScene {
   x: number
   y: number // the middle of the dial
   size: number // 1 is the size it was drawn at. Without a size there's only the room.
-  at: number // the moment in view
-  knob: number // 0 to 1, for the one that marks it
-  dusk: number // 0 to 1, as the evening comes
   night: number
   red: boolean // The night is red, and not amber.
   petals: readonly Petal[]
   bud: number // 1 while the flower is still closed. It opens and is gone at 0.
-  sleeps: readonly Span[]
-  asleep: number // 0 to 1
-  diapers: readonly { t: number; open: number }[]
-  timeless?: boolean // Without the hours around it, where it's a flower and tells no time
 }
 
 const turn = (t: number) => ((((t % 12) + 12) % 12) / 6 - 0.5) * Math.PI
@@ -172,28 +168,9 @@ export function drawRoom(ctx: Ctx, s: Pick<BloomScene, 'w' | 'h' | 'top' | 'dock
 
 function drawDial(ctx: Ctx, s: BloomScene, c: typeof byDay | typeof byDusk | typeof byNight) {
   const px = ctx.getTransform().a
-  const age = (t: number) => (s.at - t) / 12
-  const faded = (t: number) => 1 - c.age * clamp(age(t))
   ctx.save()
   ctx.translate(s.x, s.y)
   ctx.scale(s.size, s.size)
-
-  ctx.textAlign = 'center'
-  ctx.textBaseline = 'middle'
-  ctx.font = `600 ${14 / Math.min(1, s.size * 1.04)}px ${text}`
-  for (let i = 0; i < 12 && !s.timeless; i++) {
-    const a = turn(i)
-    const [x, y] = [175 * Math.cos(a), 175 * Math.sin(a)]
-    if (i % 3) {
-      ctx.fillStyle = c.dot
-      ctx.beginPath()
-      ctx.arc(x, y, 1.6, 0, Math.PI * 2)
-      ctx.fill()
-    } else {
-      ctx.fillStyle = c.number
-      ctx.fillText(String(i || 12), x, y + 0.5)
-    }
-  }
 
   const shade = ([near, far]: readonly [string, string], end = 160) => {
     const g = ctx.createRadialGradient(0, 0, 0, 0, 0, end)
@@ -229,7 +206,7 @@ function drawDial(ctx: Ctx, s: BloomScene, c: typeof byDay | typeof byDusk | typ
     if (one.last < 1) {
       ctx.save()
       ctx.globalCompositeOperation = c.blend
-      ctx.globalAlpha = faded(one.t) * c.thick * there * (1 - one.last)
+      ctx.globalAlpha = c.thick * there * (1 - one.last)
       ctx.fillStyle = older
       ctx.fill(leaf(one.shape))
       ctx.restore()
@@ -275,57 +252,16 @@ function drawDial(ctx: Ctx, s: BloomScene, c: typeof byDay | typeof byDusk | typ
   loop(ring, wide, c.track)
   loop(ring + wide / 2, 1.1, lines(c.low, c.high))
   loop(ring - wide / 2, 1.1, lines(c.high, c.low))
-
-  const pad = 0.075 // the round end of a band
-  ctx.lineCap = 'round'
-  ctx.lineWidth = wide
-  ctx.strokeStyle = c.sleep
-  for (const [from, to] of s.sleeps) {
-    const [a, b] = [Math.max(from, s.at - 11.74), Math.min(to, s.at)]
-    if (b - a <= 0) continue
-    const long = ((b - a) / 6) * Math.PI
-    const start = turn(a) + Math.min(pad, long / 2)
-    const end = turn(a) + long - (to >= s.at ? 0 : pad)
-    ctx.globalAlpha = faded(b)
-    ctx.beginPath()
-    ctx.arc(0, 0, ring, start, Math.max(start + 0.001, end))
-    ctx.stroke()
-  }
-  ctx.fillStyle = c.diaper
-  for (const one of s.diapers) {
-    if (one.open <= 0) continue
-    ctx.globalAlpha = faded(one.t) * clamp(one.open)
-    ctx.beginPath()
-    ctx.arc(ring * Math.cos(turn(one.t)), ring * Math.sin(turn(one.t)), 4.4 * ease.open(clamp(one.open)), 0, Math.PI * 2)
-    ctx.fill()
-  }
-  ctx.globalAlpha = s.knob
-  ctx.shadowColor = 'rgba(91,58,34,.45)'
-  ctx.shadowBlur = 6 * px * s.size
-  ctx.shadowOffsetY = 2 * px * s.size
-  ctx.fillStyle = c.knob
-  ctx.beginPath()
-  ctx.arc(ring * Math.cos(turn(s.at)), ring * Math.sin(turn(s.at)), 11, 0, Math.PI * 2)
-  ctx.fill()
-  if (s.asleep > 0) {
-    ctx.shadowColor = 'transparent'
-    ctx.fillStyle = c.sleep
-    ctx.beginPath()
-    ctx.arc(ring * Math.cos(turn(s.at)), ring * Math.sin(turn(s.at)), 6 * s.asleep, 0, Math.PI * 2)
-    ctx.fill()
-  }
   ctx.restore()
 }
 
-// `other` is a second flower in the same room, while one makes way for the next.
-export function drawBloom(ctx: Ctx, s: BloomScene, other?: BloomScene) {
+export function drawBloom(ctx: Ctx, s: BloomScene) {
   drawRoom(ctx, s)
   const px = ctx.getTransform().a
   if (s.size) for (const [name, colours, alpha] of [['day', byDay, (1 - s.night) * (1 - s.dusk)], ['dusk', byDusk, (1 - s.night) * s.dusk], ['ember', byNight, s.night]] as const) {
     if (alpha <= 0) continue
     const one = alpha < 1 ? layer(name, 0, 0, s.w, s.dock, px) : undefined
     drawDial(one?.ctx ?? ctx, s, colours)
-    if (other) drawDial(one?.ctx ?? ctx, other, colours)
     one?.onto(ctx, alpha)
   }
   if (s.red && s.night > 0) redden(ctx, s.w, s.h, s.night)

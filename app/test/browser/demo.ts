@@ -5,30 +5,24 @@ import type { State } from '../../demo/family.ts'
 import type { Demo } from '../../demo/open.ts'
 import type { Kind } from '../../src/core/types.ts'
 import type { Choices } from '../../src/ui/choices.ts'
-import { type Engine, browser, patience, readAlready } from './phone.ts'
+import { type Engine, browser, patience } from './phone.ts'
 
-// The app always shows Bloom. The code of the two other looks goes in a later step, and until then nothing here looks at them.
-export const tested: Choices['look'][] = ['bloom']
 export const demo = pathToFileURL(fileURLToPath(new URL('../../build/demo.html', import.meta.url))).href
 
 // What a real phone keeps for its camera and its round corners is 0 here, unless a visit has margins.
-type Visit = Partial<Choices> & { width: number; height: number; fresh?: boolean; margins?: Partial<Record<'left' | 'right' | 'top' | 'bottom', number>> }
+type Visit = Partial<Choices> & { width: number; height: number; margins?: Partial<Record<'left' | 'right' | 'top' | 'bottom', number>> }
 
 // The pictures rest at once, as when someone has asked for less motion.
-export async function visit({ width, height, fresh = false, margins = {}, ...wanted }: Visit, work: (page: Page) => Promise<void>) {
+export async function visit({ width, height, margins = {}, ...wanted }: Visit, work: (page: Page) => Promise<void>) {
   const engine = (process.env.ENGINE || 'chromium') as Engine
   const context = await (await browser(engine)).newContext({ viewport: { width, height }, hasTouch: true, ...(engine === 'firefox' ? {} : { isMobile: true }), reducedMotion: 'reduce' })
   context.setDefaultTimeout(30_000 * patience)
   try {
-    const choices = { look: 'bloom', text: 'phone', hand: 'right', night: 'amber', clock: '12', ...wanted } satisfies Choices
-    // This phone has read already what the picture shows. A `fresh` one hasn't.
-    await context.addInitScript(({ choices, kept }) => {
-      localStorage.setItem('clover.choices', choices)
-      Object.assign(window, { demo: { kept } })
-    }, { choices: JSON.stringify(choices), kept: fresh ? {} : { 'clover.told': readAlready } })
+    const choices = { text: 'phone', hand: 'right', night: 'amber', clock: '12', ...wanted } satisfies Choices
+    await context.addInitScript((choices) => localStorage.setItem('clover.choices', choices), JSON.stringify(choices))
     const own = Object.entries(margins).map(([side, px]) => `--${side}: ${px}px !important;`)
-    // Hills is set in the phone's own letters. `LETTER=Verdana` stands for a phone with wide ones: Android lets people choose.
-    if (process.env.LETTER && choices.look === 'hills') own.push(`--font: ${process.env.LETTER}, sans-serif !important;`)
+    // `LETTER=Verdana` stands for a phone that couldn't load the app's font, and has wide letters itself.
+    if (process.env.LETTER) own.push(`--font: ${process.env.LETTER}, sans-serif !important;`)
     await context.addInitScript((own) => addEventListener('DOMContentLoaded', () => {
       document.head.append(Object.assign(document.createElement('style'), { textContent: `:root { ${own} }` }))
     }), own.join(' '))

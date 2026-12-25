@@ -9,7 +9,7 @@ const script = async ({ page }: Awaited<ReturnType<Kit['phone']>>) => {
 }
 
 check('a closed app opens away from home, and what was logged there comes home with it', async (kit) => {
-  const { robin, ash, api, ashApi } = await family(kit, 'bloom', { disk: true })
+  const { robin, ash, api, ashApi } = await family(kit, { disk: true })
   await robin.setClock((await api.hello()).utc!)
   await settled(robin)
   robin.away(true)
@@ -27,7 +27,7 @@ check('a closed app opens away from home, and what was logged there comes home w
 })
 
 check('a phone finds out by itself that Clover has a newer app, and nobody is interrupted for it', async (kit) => {
-  const { robin } = await family(kit, 'bloom', { disk: true })
+  const { robin } = await family(kit, { disk: true })
   const turns = async (name: string) => {
     for (let i = 0; i < 60 && (await script(robin).catch(() => '')) !== name; i++) await robin.page.waitForTimeout(250)
     assert.equal(await script(robin), name)

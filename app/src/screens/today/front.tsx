@@ -5,7 +5,7 @@ import { batch } from '@preact/signals'
 import { markOf, nameOfChild, numberInView, onLines, several, shelves, turnTo } from '../../children.ts'
 import { childrenOf, type Child, type Entry, type Kind } from '../../core/index.ts'
 import { isFamilys, joined, otherSide, sideOf } from '../../day/log.ts'
-import { asleep, baby, canChange, clover, expecting, family, feeding, flowers, here, hereOf, items, lit, local, log, logFor, lookAt, nameOf, noFeeds, night, now, off, said, say, tiles } from '../../state.ts'
+import { asleep, baby, canChange, clover, due, expecting, family, feeding, flowers, here, hereOf, items, lit, local, log, logFor, lookAt, nameOf, noFeeds, night, now, off, said, tiles } from '../../state.ts'
 import { Icon, type IconName } from '../../ui/icons.tsx'
 import { open } from '../../ui/route.ts'
 import { nameFor, together } from '../../words/children.ts'
@@ -37,6 +37,7 @@ const known = said(() => {
 })
 
 const Lights = () => (lit.value.length ? <small>{lightsOn(lit.value, flowers.value.length)}</small> : null)
+
 function Room() {
   const air = known.value
   if (!air) return null
@@ -197,7 +198,7 @@ export function Today() {
   if (expecting.value) return (
     <section class="page front" aria-label={places.today}>
       <div class="scroll">
-        <div class="dome"><Who /><Bloom told={{ lead: '', time: say.value.big, more: '' }} feeds={[]} busy={false} /></div>
+        <div class="dome"><Who /><Bloom told={{ lead: '', time: due.value, more: '' }} feeds={[]} busy={false} /></div>
         <div class="do">
           <button class="main" onClick={() => open('letter')}>{keys.letter(theirs() || baby.value.bold)}</button>
           <button class="soft lone" onClick={() => open('born')}>{keys.born}</button>

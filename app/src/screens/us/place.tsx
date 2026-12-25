@@ -3,7 +3,7 @@ import { useEffect, useMemo } from 'preact/hooks'
 import type { Entry } from '../../core/index.ts'
 import { arrived, isFor, lettersOf } from '../../day/letters.ts'
 import { between } from '../../day/us.ts'
-import { children, clover, entries, expecting, family, local, look, me, nameOf, night, now, personAt } from '../../state.ts'
+import { children, clover, entries, expecting, family, local, me, nameOf, night, now, personAt } from '../../state.ts'
 import { Icon } from '../../ui/icons.tsx'
 import { open, place } from '../../ui/route.ts'
 import { Sheet } from '../../ui/sheet.tsx'
@@ -15,7 +15,7 @@ import { useHeart, type Sent } from './acts.ts'
 import { begun } from './letter.tsx'
 import { Letters } from './letters.tsx'
 import { OnItsWay, Said } from './said.tsx'
-import { longest, Scene, type Act, type Cell } from './scene.tsx'
+import { Scene, type Act, type Cell } from './scene.tsx'
 import { askWho, helpers, isHere, others, writeTo } from './who.ts'
 
 export const Us = ({ id }: { id: string }) => (id === 'letters' ? <Letters /> : id === 'helplines' ? <Helplines /> : <Home />)
@@ -58,8 +58,6 @@ function Home() {
     ...(you ? [{ who: you, go: page(you.number) }] : []),
   ]
 
-  const door = (name: string, go: () => void) => <button onClick={go}>{name}<Icon name="later" size={22} /></button>
-
   // A letter comes first for whoever waits for the baby, and for a parent alone.
   const writes = expecting.value || !to
   const readers = [...new Set([...children.value.map((one) => one.name || 'your baby'), ...others.value.map((one) => one.name)])]
@@ -79,17 +77,10 @@ function Home() {
   return (
     <Sheet title={us.title} kind="us">
       <Scene cells={cells} lit={lit} names words={<Latest sent={sent} to={to} letter={unread} />} acts={acts} />
-      {look.value === 'blocks' ? (
-        <>
-          <section class="block kept"><h3 style={{ '--n': longest(names) }}>{door(names, details)}{letters}</h3>{doors}</section>
-          <section class="block you" data-flower={you?.colour}><h3 style={{ '--n': longest(you?.name ?? '') }}>{you && door(you.name, page(you.number))}</h3><div class="buttons">{calls}{helping}</div></section>
-        </>
-      ) : (
-        <div class="dock">
-          <section class="tile"><h2>{names}{letters}</h2>{doors}</section>
-          <div class="pair">{calls}{helping}</div>
-        </div>
-      )}
+      <div class="dock">
+        <section class="tile"><h2>{names}{letters}</h2>{doors}</section>
+        <div class="pair">{calls}{helping}</div>
+      </div>
     </Sheet>
   )
 }

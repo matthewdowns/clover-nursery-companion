@@ -6,7 +6,7 @@ import { amount, amountOf, contentsWords, details, diaperWords, lower, minutesOf
 import { clockTime, long, monthAndDay, monthDay, shortDate, spanWords, tied, type Local } from './time.ts'
 
 export type Did = 'diaper' | 'bottle' | 'started' | 'switched' | 'stopped' | 'asleep' | 'woke' | 'born' | 'other' | 'changed'
-export type FixAct = 'undo' | 'putBack' | 'dirtyToo' | 'wetToo' | 'earlier' | 'endedEarlier' | 'change' | 'less' | 'more' | 'amount' | 'goOn' | 'stop' | 'endSleep' | 'otherSide' | 'aBottle' | 'too' | 'signs'
+export type FixAct = 'undo' | 'putBack' | 'dirtyToo' | 'wetToo' | 'earlier' | 'endedEarlier' | 'change' | 'less' | 'more' | 'amount' | 'goOn' | 'stop' | 'endSleep' | 'signs'
 export interface Fix {
   act: FixAct
   name: string
@@ -34,9 +34,7 @@ export interface Done {
   last?: number | undefined // When there was one just like it, if that wasn't long ago
   earliest?: number // When the one before it ended
   name?: string // Whose it is, with more than one child
-  onShelf?: boolean // Their buttons are on a shelf, which has no other side and no bottle.
   among?: number // It's the last of so many that were added together.
-  too?: string // Somebody who could have had the same
   left?: string // What was measured at a visit that's deleted, if it stays. It's an entry of its own. Empty if it's deleted too.
 }
 
@@ -140,18 +138,6 @@ function milk({ kind, d, child }: Entry<'bottle'> | Entry<'tube'>, local: Local)
 
 // With more than one child, whose it is comes first. It's the one thing that nobody may have to look for.
 const titleOf = (entry: Entry, name: string, plain: string) => (['heart', 'turn', 'letter', 'child'].includes(entry.kind) ? plain : `${name}: ${plain}`)
-// A long name would push the last button into a row of its own.
-const alsoFor = (name: string): Fix => ({ act: 'too', name: `Same\u00a0for ${name}`, ...(name.length > 7 && { tiny: 'Same\u00a0for both' }), label: `Same for ${name}` })
-function fixesOf({ did, entry, onShelf, too }: Done, plain: readonly Fix[]): Fix[] {
-  const side = entry.kind === 'breast' && did === 'started' ? sideOf(entry) : undefined
-  const first: Fix[] = onShelf && entry.kind === 'breast' && did === 'started'
-    ? [...(side ? [{ act: 'otherSide' as const, ...(side === 'left' ? { name: 'Right', label: 'Change to right' } : { name: 'Left', label: 'Change to left' }) }] : []), { act: 'aBottle', name: 'Bottle', label: 'Change to bottle' }]
-    // With "Same for Lark", Undo and End the row is full. Its page has the start too.
-    : plain.filter((one) => one !== undo && !(too && did === 'other' && entry.running && one.act !== 'endSleep'))
-  // Who isn't awake yet by the log has "End sleep" there, and the other one has the same button in their own row.
-  return [...first, ...(too && !first.some(({ act }) => act === 'endSleep') ? [alsoFor(too)] : []), ...(plain.includes(undo) ? [undo] : [])]
-}
-
 // The day itself stays in Days.
 const drawn = (entry: Entry, local: Local) => `Drawing of ${monthDay(entry.at, local)}`
 
@@ -172,7 +158,8 @@ export function receiptSay(one: Done, local: Local, now = one.entry.end ?? one.e
   }
   const plain = said(one, local, now)
   const { small } = plain
-  const [name, all] = one.name ? [titleOf(one.entry, one.name, plain.title), fixesOf(one, plain.fixes)] : [plain.title, plain.fixes]
+  const name = one.name ? titleOf(one.entry, one.name, plain.title) : plain.title
+  const all = plain.fixes
   // Its last button takes back the last tap. Before the first of them, that's the entry, or the end of a timer.
   const step = one.steps?.at(-1)
   const last = step && step !== 'goOn' ? undoChange : (one.changed || one.woken) && all.at(-1) === undo && !['switched', 'born', 'changed'].includes(one.did) ? remove : undefined

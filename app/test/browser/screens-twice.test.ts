@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { describe, test } from 'node:test'
 import type { Locator, Page } from 'playwright-core'
 import type { Demo } from '../../demo/open.ts'
-import { demo, tested, visit } from './demo.ts'
+import { demo, visit } from './demo.ts'
 import { patience } from './phone.ts'
 
 const kinds = () => {
@@ -20,7 +20,7 @@ async function twice(page: Page, button: Locator) {
 }
 
 describe('two quick taps', { concurrency: 3 }, () => {
-  for (const look of tested) test(look, { timeout: 60_000 * patience }, () => visit({ look, width: 390, height: 844, text: 'phone' }, async (page) => {
+  test('do what one does', { timeout: 60_000 * patience }, () => visit({ width: 390, height: 844, text: 'phone' }, async (page) => {
     await page.emulateMedia({ reducedMotion: 'no-preference' }) // On its way up, a sheet isn't under the finger yet.
     await page.goto(`${demo}?at=2026-12-22T14:20`)
     await page.waitForSelector('.front')

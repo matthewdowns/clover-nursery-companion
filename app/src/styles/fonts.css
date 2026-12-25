@@ -1,28 +1,12 @@
-/* One font for each look, made by fonts/make.py. A phone only loads the one its look uses. Letters with accents have a file of
-   their own, for the names that people type: the app's own words have none. */
-@font-face { font-family: 'Instrument Serif'; src: url('./fonts/instrument-serif.woff2') format('woff2'); font-weight: 400; font-display: swap; }
-@font-face { font-family: 'Instrument Serif'; src: url('./fonts/instrument-serif-accents.woff2') format('woff2'); font-weight: 400; font-display: swap; unicode-range: U+C0-D6, U+D8-F6, U+F8-24F, U+300-36F, U+1E00-1EFF; }
+/* The app's font, made by fonts/make.py. Letters with accents have a file of their own, for the names that people type: the
+   app's own words have none. */
 @font-face { font-family: 'Nunito'; src: url('./fonts/nunito.woff2') format('woff2'); font-weight: 500 800; font-display: swap; }
 @font-face { font-family: 'Nunito'; src: url('./fonts/nunito-accents.woff2') format('woff2'); font-weight: 500 800; font-display: swap; unicode-range: U+C0-D6, U+D8-F6, U+F8-24F, U+300-36F, U+1E00-1EFF; }
-@font-face { font-family: 'Bricolage Grotesque'; src: url('./fonts/bricolage-grotesque.woff2') format('woff2'); font-weight: 500 700; font-stretch: 84% 100%; font-display: swap; }
-@font-face { font-family: 'Bricolage Grotesque'; src: url('./fonts/bricolage-grotesque-accents.woff2') format('woff2'); font-weight: 500 700; font-stretch: 84% 100%; font-display: swap; unicode-range: U+C0-D6, U+D8-F6, U+F8-24F, U+300-36F, U+1E00-1EFF; }
 
-/* Instrument Serif has no ½, and no letters such as ọ. The phone's serif lends them, as tall as the letters beside them. */
-@font-face { font-family: 'Instrument Serif Before'; src: local('TimesNewRomanPSMT'); size-adjust: 114%; }
-@font-face { font-family: 'Instrument Serif Before'; src: local('NotoSerif'); size-adjust: 95%; }
-
-/* Until a look's font is there, one of the phone's own stands in. Android's are Noto Serif and Roboto, whose bold has no file
-   to name any more, so there bold text waits in system-ui. size-adjust is how wide the app's words are in the look's font,
-   against the phone's. The overrides are the look's own, divided by it, and keep the words on the same line. The names are
-   PostScript names, since Safari takes a plain 'Arial' for all its weights. */
-@font-face { font-family: 'Instrument Serif Before'; src: local('TimesNewRomanPSMT'); size-adjust: 81.2%; ascent-override: 121.9%; descent-override: 38.2%; line-gap-override: 0%; unicode-range: U+20-7E, U+B0, U+C0-FF, U+2013-2026; }
-@font-face { font-family: 'Instrument Serif Before'; src: local('NotoSerif'); size-adjust: 69.6%; ascent-override: 142.2%; descent-override: 44.5%; line-gap-override: 0%; unicode-range: U+20-7E, U+B0, U+C0-FF, U+2013-2026; }
-
+/* Until it's there, one of the phone's own stands in. Android's is Roboto, whose bold has no file to name any more, so there
+   bold text waits in system-ui. size-adjust is how wide the app's words are in Nunito, against the phone's. The overrides are
+   Nunito's own, divided by it, and keep the words on the same line. The names are PostScript names, since Safari takes a plain
+   'Arial' for all its weights. */
 /* Nunito is light, so up to 650 a regular font is closer to it than a bold one. */
 @font-face { font-family: 'Nunito Before'; src: local('ArialMT'), local('Roboto-Regular'); font-weight: 500 650; size-adjust: 103.2%; ascent-override: 98%; descent-override: 34.2%; line-gap-override: 0%; unicode-range: U+20-7E, U+B0, U+C0-FF, U+2013-2026; }
 @font-face { font-family: 'Nunito Before'; src: local('Arial-BoldMT'); font-weight: 700 800; size-adjust: 98%; ascent-override: 103.2%; descent-override: 36%; line-gap-override: 0%; unicode-range: U+20-7E, U+B0, U+C0-FF, U+2013-2026; }
-
-/* The last one is for Today's narrow numbers. */
-@font-face { font-family: 'Bricolage Grotesque Before'; src: local('ArialMT'), local('Roboto-Regular'); font-weight: 500; size-adjust: 105%; ascent-override: 88.6%; descent-override: 25.7%; line-gap-override: 0%; unicode-range: U+20-7E, U+B0, U+C0-FF, U+2013-2026; }
-@font-face { font-family: 'Bricolage Grotesque Before'; src: local('Arial-BoldMT'); font-weight: 600 700; size-adjust: 99.7%; ascent-override: 93.3%; descent-override: 27.1%; line-gap-override: 0%; unicode-range: U+20-7E, U+B0, U+C0-FF, U+2013-2026; }
-@font-face { font-family: 'Bricolage Grotesque Before'; src: local('HelveticaNeue-CondensedBold'); font-weight: 700; font-stretch: 84%; size-adjust: 98.3%; ascent-override: 94.6%; descent-override: 27.5%; line-gap-override: 0%; unicode-range: U+20-7E, U+B0, U+C0-FF, U+2013-2026; }

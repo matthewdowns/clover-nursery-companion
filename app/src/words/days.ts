@@ -2,7 +2,6 @@
 import { addVolumes, civil, type Entry, type Kind, type RoomHistory } from '../core/index.ts'
 import type { Feed } from '../day/log.ts'
 import type { Counted } from '../screens/care/sums.ts'
-import type { LookName } from '../ui/choices.ts'
 import { milkADay, tenths } from './care.ts'
 import { together } from './children.ts'
 import { amount, contentsWords, details, diaperWords, feedWords, lower, minutesOf, title, whereWords } from './entries.ts'
@@ -17,11 +16,7 @@ export const addTo = 'Add entry'
 export const noRoom = 'No room data'
 
 // What the marks in a picture of days mean. Around a flower there's no room for the hours, so it says where noon is.
-export const marks: Record<LookName, readonly (readonly [mark: 'awake' | 'slept' | 'fed' | 'noon', words: string])[]> = {
-  hills: [['awake', 'Awake'], ['fed', 'Feed']],
-  bloom: [['fed', 'Feed'], ['slept', 'Sleep'], ['noon', 'Noon at the top']],
-  blocks: [['slept', 'Sleep'], ['fed', 'Feed']],
-}
+export const marks: readonly (readonly [mark: 'slept' | 'fed' | 'noon', words: string])[] = [['fed', 'Feed'], ['slept', 'Sleep'], ['noon', 'Noon at the top']]
 
 // The day of the week that a calendar starts with: 0 is Sunday.
 export function weekStart(language: string): number {
@@ -67,9 +62,6 @@ export const halfName = (after: boolean, { from, to }: From, local: Local) =>
 // In the morning, last night's entries are on the page of the day before.
 export const nightBefore = ({ from }: From, ahead: boolean, local: Local) =>
   `Show ${ahead ? `the night before, until ${longWeekday(from, local)}` : 'last night, until'} ${hourAt(from, local)}`
-// The days that a page of the picture has
-export const spanName = (from: number, to: number, local: Local) => `${shortDate(from, local)} to ${shortDate(to, local)}`
-export const ridgeName = (from: number, ago: number, ahead: boolean, local: Local) => (ago || ahead ? `${weekday(from, local)} ${dateIn(from, local)}` : 'Today')
 export const stripName = (utc: number, local: Local): [date: string, weekday: string] => [String(dateIn(utc, local)), weekday(utc, local)]
 // Where a month begins, its name stands with the 1.
 export const gardenName = (utc: number, local: Local) => (dateIn(utc, local) === 1 ? shortDate(utc, local) : String(dateIn(utc, local)))

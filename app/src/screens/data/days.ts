@@ -1,6 +1,5 @@
 // The log as a row of days, each as high as what's in it. It shows how much there is, and what a backup adds.
 import { kinds, type Entry, type Kind, type Zone } from '../../core/index.ts'
-import type { LookName } from '../../ui/choices.ts'
 
 const DAY = 86400
 const mostDays = 120 // With more, each shape is a week.
@@ -41,19 +40,6 @@ export function rowOf(here: readonly Entry[], added: readonly Entry[], zone: Zon
   return { weekly: step > 1, first: from, here: high(few), all: high(count(added.slice(0, back), [...few])) }
 }
 
-// One path for all of them, on a field that's one wide for each and 100 high, drawn as the look draws a day
+// One path for all of them, on a field that's one wide for each and 100 high. Each is a petal.
 const y = (h: number) => Math.round(1000 - h * 1000) / 10
-export const shapes: Record<LookName, (heights: readonly number[]) => string> = {
-  hills: (all) => {
-    const at = (i: number) => [i + 0.5, y(all[i]!)] as const
-    let d = `M0 100V${y(all[0] ?? 0)}`
-    for (let i = 0; i < all.length; i++) {
-      const [x, high] = at(i)
-      const [then, next] = i + 1 < all.length ? at(i + 1) : [all.length, high]
-      d += `Q${x} ${high} ${i + 1 < all.length ? (x + then) / 2 : then} ${i + 1 < all.length ? (high + next) / 2 : next}`
-    }
-    return `${d}V100Z`
-  },
-  bloom: (all) => all.map((h, i) => (h ? `M${i + 0.5} 100C${i - 0.3} ${y(h * 0.55)} ${i - 0.1} ${y(h)} ${i + 0.5} ${y(h)}S${i + 1.3} ${y(h * 0.55)} ${i + 0.5} 100Z` : '')).join(''),
-  blocks: (all) => all.map((h, i) => (h ? `M${i + 0.08} 100V${y(h)}h.84V100Z` : '')).join(''),
-}
+export const petalsOf = (all: readonly number[]) => all.map((h, i) => (h ? `M${i + 0.5} 100C${i - 0.3} ${y(h * 0.55)} ${i - 0.1} ${y(h)} ${i + 0.5} ${y(h)}S${i + 1.3} ${y(h * 0.55)} ${i + 0.5} 100Z` : '')).join('')

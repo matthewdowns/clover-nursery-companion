@@ -1,23 +1,22 @@
-// One place between the picture and the buttons, for one thing at a time: a question, what was just saved with its
-// quick fixes, what's wrong, or a note.
-import { computed, signal } from '@preact/signals'
+// One place on a helper's page for one thing at a time: a question, what was just saved with its quick fixes, what's wrong,
+// or a note.
+import { computed } from '@preact/signals'
 import type { ComponentChildren } from 'preact'
 import { useLayoutEffect, useRef } from 'preact/hooks'
-import { nameInView, numberInView, several, shelved, shelves, twoRows, whose } from '../../children.ts'
-import { isFeed, maybeForgotten, type Entry, type Kind, type Side } from '../../core/index.ts'
-import { otherSide, sideOf } from '../../day/log.ts'
-import { canChange, clover, feeding, items, local, may, nameOf, now } from '../../state.ts'
+import { nameInView, numberInView, several, whose } from '../../children.ts'
+import { isFeed, maybeForgotten, type Entry, type Kind } from '../../core/index.ts'
+import { canChange, clover, items, local, may, nameOf, now, off } from '../../state.ts'
 import { Icon, type IconName } from '../../ui/icons.tsx'
 import { go, open, place } from '../../ui/route.ts'
 import { forOne } from '../../words/children.ts'
 import { lower } from '../../words/entries.ts'
-import { asks, atTheDoor, goingOn, onSide, sameQuestion, sideQuestion, stillQuestion, switchTo } from '../../words/slot.ts'
+import { asks, atTheDoor, goingOn, sameQuestion, sideQuestion, stillQuestion } from '../../words/slot.ts'
 import type { FixAct } from '../../words/receipt.ts'
 import { when } from '../../words/time.ts'
 import { comingBack, notSaved, wrong, type Remedy, type Trouble } from '../../words/trouble.ts'
-import { answer, answered, asking, feed, fix, isNew, receipt, receiptEntry, receiptWords, refusal, sameOne, stop, switchSide } from './acts.ts'
+import { answer, answered, asking, feed, fix, isNew, receipt, receiptEntry, receiptWords, refusal, sameOne, stop } from '../today/acts.ts'
 import { asking as waiting } from '../join/asking.ts'
-import { note, opened, type Note } from './notes.ts'
+import { note, opened, type Note } from '../today/notes.ts'
 
 type Shown =
   | { is: 'refusal'; words: string; fine?: boolean | undefined }
@@ -27,7 +26,7 @@ type Shown =
   | { is: 'door'; name: string }
   | { is: 'same'; theirs: Entry }
   | { is: 'still'; one: Entry }
-  | { is: 'going'; all: readonly Entry[]; fed?: { one: Entry; side: Side } | undefined }
+  | { is: 'going'; all: readonly Entry[] }
   | { is: 'note'; one: Note }
 
 const icons: Partial<Record<Kind, IconName>> = { pump: 'pump', bath: 'bath', tummy: 'tummy' }
@@ -49,7 +48,7 @@ function troubleWith(waiting: number): Trouble | undefined {
   return wrong(clover.state.value, clover.storage.value, now.value, local.value, waiting) ?? (job && job.state !== 'over' ? comingBack(job.state) : undefined)
 }
 
-// Feeds and sleeps have places of their own on Today. A pump or a walk has its End here.
+// Feeds and sleeps have places of their own. A pump or a walk has its End here.
 const timers = computed(() => clover.running.value.map((one) => one.entry).filter((one) => one.kind !== 'sleep' && !isFeed(one.kind)))
 
 export const shown = computed((): Shown | undefined => {
@@ -75,11 +74,7 @@ export const shown = computed((): Shown | undefined => {
   const long = clover.running.value.map((one) => one.entry).find((one) => maybeForgotten(one, now.value) && canChange(one) && unanswered(one.id))
   if (long) return { is: 'still', one: long }
 
-  const going = timers.value
-  // Where the key on a shelf only stops the feed, changing sides comes here.
-  const fed = shelves.value.length > 1 && !twoRows.value ? feeding.value : undefined
-  const side = fed && canChange(fed) ? sideOf(fed) : undefined
-  if ((going.length || side) && !(mine && younger(mine.made, 20))) return { is: 'going', all: going, fed: side && { one: fed!, side } }
+  if (timers.value.length && !(mine && younger(mine.made, 20))) return { is: 'going', all: timers.value }
 
   if (mine && (isNew.value || !(trouble || note.value))) return { is: 'receipt' }
   if (trouble) return { is: 'trouble', one: trouble }
@@ -100,18 +95,13 @@ export const asked = computed(() => {
 })
 export const troubled = computed(() => troubleWith(clover.storage.value === 'kept' ? 0 : clover.waiting.value)?.words)
 
-// As the app opens, it takes a moment until it's known what there is to say. The picture doesn't fill that place before.
-const opening = signal(true)
-setTimeout(() => { opening.value = false }, 900)
-export const empty = computed(() => !opening.value && !shown.value)
-
-// Away from Today, only what someone just did shows, above the tabs and for a while.
+// On a sheet, only what someone just did shows, and for a while.
 const passing = computed(() => {
   const what = shown.value
   const now = what?.is === 'refusal' || what?.is === 'side' || (what?.is === 'trouble' && what.one.grave) || (what?.is === 'receipt' && stays(receipt.value!))
   return now ? what : undefined
 })
-// On a sheet, only what came from another one above it: `since` that covered this one.
+// And only what came from another one above it: `since` that covered this one.
 export function Passing({ since = 0 }: { since?: number }) {
   const what = passing.value
   const made = what?.is === 'receipt' ? receipt.value!.made : what?.is === 'refusal' ? refusal.value!.made : since ? 0 : Infinity
@@ -135,25 +125,7 @@ function remedy(act: Remedy, n = 0) {
   }
 }
 
-// The buttons stay where they are, so what was just written down can reach up over the words of the picture, and on a
-// small phone the words down to it. The lines that it would cut through aren't shown as long as it's there.
-const topOf = (one: HTMLElement): number => one.offsetTop + (one.offsetParent ? topOf(one.offsetParent as HTMLElement) : 0)
-function keepWhole(slot: HTMLElement) {
-  const [what, picture] = [slot.firstElementChild as HTMLElement | null, slot.previousElementSibling as HTMLElement | null]
-  const words = picture?.querySelector<HTMLElement>('.words')
-  if (!words) return
-  // In Bloom it stands 7 px higher, and in the flower the words are centered on its middle.
-  const bloom = document.documentElement.dataset.look === 'bloom'
-  const up = bloom && !slot.parentElement!.classList.contains('plain') ? words.offsetHeight / 2 : 0
-  const over = what && slot.offsetLeft < picture!.offsetLeft + picture!.offsetWidth // On its side, a phone can have it beside the picture.
-  const ends = over ? topOf(slot) - Math.max(0, what.offsetHeight - slot.offsetHeight) - (bloom ? 7 : 0) + 2 : Infinity
-  const cut = (line: HTMLElement | null) => !!line && topOf(line) - up + line.offsetHeight > ends
-  // The words before a time say nothing without it.
-  const time = cut(words.querySelector<HTMLElement>('.big'))
-  for (const line of words.querySelectorAll<HTMLElement>('.lead, .big, .detail, .more')) line.style.opacity = time || cut(line) ? '0' : ''
-}
-
-// `children` is what a look puts here when there's nothing to say. Where each child has a place for their own receipt,
+// `children` is what stands here when there's nothing to say. Where each child has a place for their own receipt,
 // it's `apart`.
 export function Slot({ children, apart = false }: { children?: ComponentChildren; apart?: boolean }) {
   const box = useRef<HTMLDivElement>(null)
@@ -167,28 +139,6 @@ export function Slot({ children, apart = false }: { children?: ComponentChildren
     if (pressed.current && !box.current!.contains(document.activeElement)) box.current!.querySelector<HTMLElement>('button:last-of-type')?.focus({ preventScroll: true })
     pressed.current = false
   }, [key, mine?.made])
-  // In large text the page scrolls, and Safari loses its place there as the words of the picture change. A finger that
-  // comes down a moment later would be on the other child's button.
-  const at = useRef(0)
-  useLayoutEffect(() => {
-    const page = box.current!.parentElement!
-    const keep = () => {
-      at.current = page.scrollTop
-      keepWhole(box.current!)
-    }
-    page.addEventListener('scroll', keep, { passive: true })
-    const sized = new ResizeObserver(() => keepWhole(box.current!))
-    for (const one of page.querySelectorAll('.words')) sized.observe(one)
-    return () => {
-      page.removeEventListener('scroll', keep)
-      sized.disconnect()
-    }
-  }, [])
-  useLayoutEffect(() => {
-    const page = box.current!.parentElement!
-    if (page.scrollTop < at.current) page.scrollTop = at.current
-    keepWhole(box.current!)
-  })
   // The other timers keep their places around the one that ended, or a finger on its way to the next End would meet Resume.
   const ended = receiptEntry.value
   const [above, below] = [true, false].map((first) => (what?.is === 'receipt' && mine?.did === 'stopped' && ended && !isFeed(ended.kind)
@@ -233,11 +183,11 @@ function Row({ what }: { what: Shown }) {
     case 'receipt': return <Receipt />
     case 'refusal': return <div class="receipt"><Icon name={what.fine ? 'check' : 'warning'} size={24} /><Told words={what.words} /></div>
     case 'side': return (
-      <div class={shelved.value ? 'receipt fixable asks' : 'receipt asks'} role="group" aria-label={sideQuestion(itsName())}>
+      <div class={several.value ? 'receipt fixable asks' : 'receipt asks'} role="group" aria-label={sideQuestion(itsName())}>
         <p><b>{sideQuestion(itsName())}</b></p>
         <button onClick={() => feed('left')}>{asks.left}</button>
         <button onClick={() => feed('right')}>{asks.right}</button>
-        {shelved.value && <button onClick={() => feed('bottle')}>{asks.bottle}</button>}
+        {several.value && !off.value.has('bottle') && <button onClick={() => feed('bottle')}>{asks.bottle}</button>}
         <button class="round" aria-label={asks.neither} onClick={() => (asking.value = undefined)}><Icon name="close" /></button>
       </div>
     )
@@ -263,11 +213,6 @@ function Row({ what }: { what: Shown }) {
     )
     case 'going': return (
       <div class="timers">
-        {what.fed && (
-          <Going one={what.fed.one} sign="switch" {...onSide(what.fed.one, what.fed.side, now.value, itsName(), waits(what.fed.one))}>
-            <button onClick={() => switchSide()}>{switchTo(otherSide(what.fed.side))}</button>
-          </Going>
-        )}
         {what.all.map((one) => <Timer key={one.id} one={one} />)}
       </div>
     )
@@ -311,7 +256,7 @@ function Receipt({ brief = false }: { brief?: boolean }) {
   const opens = !receipt.value?.removed && canChange(entry)
   const text = <><b>{title}{opens && <More />}</b> <small><span>{from && <span class="began-at">{from}</span>}{at}</span>{rest.map((one) => <span key={one}><i> · </i>{one}</span>)}</small></>
   return (
-    <div data-own class={`receipt ${shelved.value && fixes.length > 1 ? 'fixable' : ''} ${full ? 'packed' : ''}`}>
+    <div data-own class={`receipt ${several.value && fixes.length > 1 ? 'fixable' : ''} ${full ? 'packed' : ''}`}>
       <Icon name={!receipt.value?.removed && is ? signs[is] : 'none'} size={26} width={2.4} />
       {opens ? <button class="about" aria-haspopup="dialog" onClick={() => open(`entry/${entry.id}`)}>{text}</button> : <p>{text}</p>}
       {(brief ? fixes.slice(-1) : fixes).map((one) => (

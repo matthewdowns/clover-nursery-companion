@@ -9,7 +9,7 @@ import type { SyncState } from '../../src/core/sync.ts'
 import { posixZone } from '../../src/core/time.ts'
 import type { Details, Entry, Kind, Room } from '../../src/core/types.ts'
 import { american, metric } from '../../src/core/units.ts'
-import { logged, rowOf, shapes } from '../../src/screens/data/days.ts'
+import { logged, rowOf } from '../../src/screens/data/days.ts'
 import { daysLeft, ills, partNames, stopped, waves, type Health, type Ill } from '../../src/screens/data/health.ts'
 import { endsOf, nextQuestion } from '../../src/screens/data/questions.ts'
 import { cameOf, sumUp, type Sums } from '../../src/screens/data/sums.ts'
@@ -208,16 +208,6 @@ test('each day is a shape as high as what’s in it, and each week once there ar
   assert.equal(rowOf(on(-1), [], us.zone, now).here.at(-1), 1) // From a phone whose clock is ahead
   // Late in the evening is still that day here, though it's the next one in UTC.
   assert.equal(rowOf([entry('bath', at('2026-12-21T23:30-05:00'))], [], us.zone, now).here[5], 1)
-})
-
-test('every look draws any row of days without a hole', () => {
-  for (const draw of Object.values(shapes)) {
-    for (const heights of [[0], [1], [0, 0, 1], Array.from({ length: 120 }, (_, i) => (i * 7 % 11) / 10)]) {
-      const path = draw(heights)
-      assert.doesNotMatch(path, /undefined|NaN|e-/)
-      assert.match(path, /^(M[\d. ].*Z)?$/)
-    }
-  }
 })
 
 // ---- The spreadsheet ----

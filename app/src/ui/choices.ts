@@ -1,25 +1,20 @@
 // What this phone chose for itself. Nobody else sees it, and Clover doesn't know.
 import { effect, signal } from '@preact/signals'
 
-export const looks = ['hills', 'bloom', 'blocks'] as const
-export type LookName = (typeof looks)[number]
-
 export interface Choices {
-  look: LookName
   clock: 'phone' | '12' | '24'
   hand: 'right' | 'left'
   night: 'amber' | 'red'
   text: 'phone' | 'larger' | 'largest'
 }
-// There's one look now. A phone that chose another one before gets it too, and its other choices stay.
-const only: LookName = 'bloom'
-const first: Choices = { look: only, clock: 'phone', hand: 'right', night: 'amber', text: 'phone' }
+// A phone may still have the `look` that it once chose. Nothing reads it.
+const first: Choices = { clock: 'phone', hand: 'right', night: 'amber', text: 'phone' }
 const place = 'clover.choices' // `first.ts` reads it too, before anything is drawn.
 
 function read(): Choices {
   try {
     const kept = JSON.parse(localStorage.getItem(place) ?? '{}') as Partial<Choices>
-    return { ...first, ...kept, look: only }
+    return { ...first, ...kept }
   } catch {
     return first
   }
@@ -28,7 +23,7 @@ function read(): Choices {
 export const choices = signal(read())
 
 export function choose(change: Partial<Choices>) {
-  choices.value = { ...choices.value, ...change, look: only }
+  choices.value = { ...choices.value, ...change }
   try {
     localStorage.setItem(place, JSON.stringify(choices.value))
   } catch {
@@ -41,6 +36,6 @@ export const twelveHours = ({ clock }: Choices) => (clock === 'phone' ? twelveHe
 
 // The styles read them from the page itself.
 export const showChoices = () => effect(() => {
-  const { look, hand, night, text } = choices.value
-  Object.assign(document.documentElement.dataset, { look, hand, amber: night, text })
+  const { hand, night, text } = choices.value
+  Object.assign(document.documentElement.dataset, { hand, amber: night, text })
 })

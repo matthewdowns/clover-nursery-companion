@@ -5,12 +5,11 @@ import { dayAt, dayNamed, posixZone } from '../../src/core/time.ts'
 import type { Details, Entry, Kind } from '../../src/core/types.ts'
 import { american, metric } from '../../src/core/units.ts'
 import { fedOn, inside } from '../../src/look/plate.ts'
-import { skyOver } from '../../src/look/range.ts'
 import { paperFor, papers } from '../../src/screens/book/paper.ts'
 import { firstTastes, isDay, isEmpty, keptFor, keyOf, monthsBy, pageOf, photosOn, startOf, type Around, type Month, type Whom } from '../../src/screens/book/pages.ts'
 import { around, stretchOf, type Whose } from '../../src/screens/book/stretch.ts'
 import { dateOf, numberOf } from '../../src/screens/days/calendar.ts'
-import { addThings, book, came, dates, dedicationHint, drawingOf, each, fileName, gladly, justOver, lineFor, monthTitle, noPicture, ofWhom, photosElsewhere, posterOf, reads, writtenBy } from '../../src/words/book.ts'
+import { addThings, book, came, dates, dedicationHint, drawingOf, fileName, gladly, justOver, lineFor, monthTitle, noPicture, ofWhom, photosElsewhere, posterOf, reads, writtenBy } from '../../src/words/book.ts'
 import type { Local } from '../../src/words/time.ts'
 
 const at = (text: string) => Date.parse(text) / 1000
@@ -244,14 +243,6 @@ test('two years of a log are gone through once', () => {
   assert.ok(performance.now() - start < 2000, `${performance.now() - start} ms`)
 })
 
-test('each month of a year has a sky of its own, and the next year begins again', () => {
-  const skies = Array.from({ length: 12 }, (_, i) => skyOver(i + 1))
-  assert.deepEqual(skies, skies.toSorted((a, b) => a - b), 'the hours of one day')
-  assert.equal(new Set(skies).size, 12)
-  assert.equal(skyOver(13), skyOver(1))
-  assert.ok(!skies.includes(skyOver(0)), 'the whole year has one more')
-})
-
 // ---- Words ----
 
 test('months have a number', () => {
@@ -314,21 +305,15 @@ test('a note says whose words it is, and a page without a drawing says why', () 
   assert.equal(noPicture(), 'Clover draws the year from its feeds and sleep. None were logged yet.')
 })
 
-test('every look says how to read its picture', () => {
-  for (const words of Object.values(each)) assert.match(words, /^Each .* is a day$/)
-  for (const look of ['hills', 'bloom', 'blocks'] as const) {
-    assert.match(reads(look, 1), /\bfeeds?\b/)
-    assert.match(reads(look, 1), /\bsleep\b|\bawake\b/)
-  }
-  assert.equal(each.hills, 'Each row of hills is a day')
-  assert.equal(reads('blocks', 18), 'Each row is a day. Long blocks are sleep, and short ones are feeds.')
-  assert.equal(reads('hills', 79, '', true), 'Each row of hills is a day with feeds or sleep. Hills are time awake, and lights are feeds.', 'and who counts them knows why there are fewer')
-  assert.equal(reads('hills', 1, '6 am to 6 am'), 'Hills are time awake, and lights are feeds, from 6 am to 6 am.', 'a day by itself says its hours')
-})
-
 test('paper by country', () => {
   for (const one of ['US', 'CA', 'MX', null]) assert.equal(paperFor(one), papers.letter, String(one))
   for (const one of ['GB', 'DE', 'AU', 'JP', 'BR']) assert.equal(paperFor(one), papers.a4, one)
   assert.equal(Math.round(papers.a4.wide / (210 / 25.4)), 300)
   assert.equal(papers.letter.wide / 8.5, 300)
+})
+
+test('a picture says how to read it', () => {
+  assert.equal(reads(1), 'Petals are feeds, and blue is sleep.')
+  assert.equal(reads(18), 'Each flower is a day. Petals are feeds, and blue is sleep.')
+  assert.equal(reads(79, true), 'Each flower is a day with feeds or sleep. Petals are feeds, and blue is sleep.', 'and who counts them knows why there are fewer')
 })

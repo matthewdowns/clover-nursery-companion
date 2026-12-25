@@ -9,7 +9,7 @@ import { other, stop } from './today/acts.ts'
 export interface Thing {
   kind: keyof typeof thingNames // As Settings can switch it off
   icon: IconName
-  tone: 'fed' | 'slept' | 'changed' | 'written' // Whose color it has, where a look gives it one
+  tone: 'fed' | 'slept' | 'changed' | 'written' // Whose color it has, where it has one
   sheet?: string // Without one, a tap logs it at once.
   entry?: NewEntry
 }

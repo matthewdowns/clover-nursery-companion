@@ -3,13 +3,13 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { posixZone, utcOf } from '../../src/core/time.ts'
 import type { Details, Entry, Kind, Now } from '../../src/core/types.ts'
-import { drawnOf, landsBefore } from '../../src/day/drawn.ts'
+import { drawnOf } from '../../src/day/drawn.ts'
 import { daysBetween, lineAt, wallDate } from '../../src/day/line.ts'
 import {
   awakeSince, bothSides, countFeeds, during, endOf, lastMilk, lastOf, logOf, nextSide, nothing, otherSide, sideOf, type Log,
 } from '../../src/day/log.ts'
 import { isEvening, isNight, isQuiet, nextTurn } from '../../src/day/night.ts'
-import { landUntil, random, stretches, type Land } from '../../src/look/day.ts'
+import { random } from '../../src/look/day.ts'
 
 const newYork = posixZone('EST5EDT,M3.2.0,M11.1.0')!
 const london = posixZone('GMT0BST,M3.5.0/1,M10.5.0')!
@@ -187,50 +187,6 @@ test('nothing in the picture ends before it begins, also in the hour that comes 
   assert.ok(feeds[0]!.to >= feeds[0]!.t)
 })
 
-test('a feed without written sleep has a small hill of its own, and without feeds the land is flat', () => {
-  assert.deepEqual(stretches([], [], 0, 24), [])
-  assert.deepEqual(stretches([], [10], 0, 24), [[8.7, 11.8]])
-  assert.deepEqual(stretches([], [10, 12], 0, 24), [[8.7, 11], [11, 13.8]]) // They meet halfway.
-  assert.deepEqual(stretches([], [0.5, 23.5], 0, 24), [[0, 2.3], [22.2, 24]])
-  // Awake for 8 hours is one hill, whatever they ate. For longer, a sleep wasn't written down.
-  assert.deepEqual(stretches([[0, 8], [16, 24]], [9, 12], 0, 24), [[8, 16]])
-  assert.deepEqual(stretches([[0, 8], [17, 24]], [12], 0, 24), [[10.7, 13.8]])
-  // Three feeds while the clocks go back, as the wall clock has them
-  for (const [a, b] of stretches([], [1.9, 1, 1.1], 0, 24)) assert.ok(b >= a, `${a} to ${b}`)
-})
-
-const heights = (land: Land, from: number, to: number) => Array.from({ length: Math.round((to - from) * 10) }, (_, i) => land(from + i / 10))
-const highest = (land: Land, from: number, to: number) => Math.max(...heights(land, from, to))
-
-test('the land up to now is flat with nothing written, and a feed raises it', () => {
-  assert.equal(highest(landUntil([], [], -48, 15, false), -48, 20), 0)
-  const fed = landUntil([], [10], -48, 15, false)
-  assert.ok(fed(10.2) > 0.8)
-  assert.ok(highest(fed, -48, 0) < 0.01)
-  assert.ok(highest(landUntil([], [10, 18], -48, 15, false), 16.5, 24) < 0.01) // Still to come
-  // The first feed of the day is there at once.
-  assert.ok(landUntil([], [15], -48, 15, false)(15) > 0.8)
-})
-
-test('the land is a valley during a sleep, and goes on a little past now while they are awake', () => {
-  const sleeps = [[2, 6], [9, 11], [14, 30]] as const
-  const asleep = landUntil(sleeps, [], -48, 15, true)
-  assert.ok(asleep(10) < asleep(7.5) && asleep(10) < asleep(12.5))
-  assert.ok(asleep(15) < asleep(12.5) / 2)
-  const awake = landUntil([[2, 6], [9, 11]], [], -48, 15, false)
-  assert.ok(awake(15.5) > 0.2)
-  assert.ok(awake(21) < awake(15.5) / 5)
-})
-
-test('the days before stand at the same hours as today', () => {
-  const line = lineAt(now, newYork)
-  const lands = landsBefore(drawnOf(log(entry('bottle', line.utc(-14)), entry('bottle', line.utc(-62))), line), 4)
-  const top = (land: Land) => heights(land, 0, 24).reduce((best, v, i, all) => (v > all[best]! ? i : best), 0) / 10
-  assert.equal(lands.length, 4)
-  assert.deepEqual(lands.map((land) => highest(land, 0, 24) > 0.5), [false, true, false, true]) // Oldest first
-  assert.ok(Math.abs(top(lands[3]!) - 10) < 0.3 && Math.abs(top(lands[1]!) - 10) < 0.3)
-})
-
 // ---- Night ----
 
 const usual = { quietStartMinute: 19 * 60, quietEndMinute: 7 * 60 }
@@ -304,7 +260,7 @@ test('between now and the next turn, quiet hours never change', () => {
 
 // ---- Any log ----
 
-test('whatever was logged, no length in the pictures is below zero and the land stays on the page', () => {
+test('whatever was logged, no length in the pictures is below zero', () => {
   for (let seed = 1; seed <= 300; seed++) {
     const draw = random(seed)
     const pick = <T>(all: readonly T[]) => all[Math.floor(draw() * all.length)]!
@@ -324,14 +280,6 @@ test('whatever was logged, no length in the pictures is below zero and the land 
     const said = `with seed ${seed}`
     for (const one of drawn.feeds) assert.ok(one.to >= one.t, said)
     for (const one of drawn.sleeps) assert.ok(one.to >= one.from, said)
-    const [sleeps, feeds] = [drawn.sleeps.map((one) => [one.from, one.to] as const), drawn.feeds.map((one) => one.t)]
-    let end = -48
-    for (const [a, b] of stretches(sleeps, feeds, -48, line.hours(t))) {
-      assert.ok(b >= a && a >= end, said)
-      end = b
-    }
-    const land = landUntil(sleeps, feeds, -48, line.hours(t), !!during(all.sleeps, t))
-    for (const one of [land, ...landsBefore(drawn, 4)]) assert.ok(heights(one, -30, 54).every((v) => v >= 0 && v <= 1.15), said)
     const awake = awakeSince(all, t)
     assert.ok(awake === undefined || awake <= t, said)
   }

@@ -99,7 +99,7 @@ export function endsSay(measure: Measure, [low, high]: Band, range: Range, local
   const [least, most] = [low, high].map((one) => inWords([figure(measure, one, local)]))
   return `${range === 'year' ? 'Daily averages: lowest' : 'Lowest'} ${least === most ? `and highest ${least}` : `${least}, highest ${most}`}`
 }
-export const behindSay = (days: number) => `Behind it: the ${days === 1 ? 'day' : `${days} days`} before`
+
 export const longer = 'Show week'
 export const asList = 'Show as numbers'
 export const waking = 'Warming up'

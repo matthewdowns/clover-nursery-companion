@@ -1,15 +1,11 @@
-// Who this phone belongs to: a name, a flower, and a look
+// Who this phone belongs to: a name and a flower
 import { useEffect, useState } from 'preact/hooks'
 import { clover, lampless, wall } from '../../state.ts'
-import { choices, looks, type LookName } from '../../ui/choices.ts'
 import { Lamp } from '../../ui/flowers.tsx'
 import { Flower, Icon } from '../../ui/icons.tsx'
-import { pickLook } from '../../ui/looks.ts'
 import { open } from '../../ui/route.ts'
-import { flowerName, flowerWhy, hadOne, hello, howLook, lookUp, lookWhy, nameFirst, nameWhy, noLights, pickFlower, thatsMe, thisOne, use, whoIsThis, yourName } from '../../words/join.ts'
-import { lookWords } from '../../words/looks.ts'
+import { flowerName, flowerWhy, hadOne, hello, lookUp, nameFirst, nameWhy, noLights, pickFlower, thatsMe, thisOne, whoIsThis, yourName } from '../../words/join.ts'
 import { Ask, startTyping, TypedName } from './ask.tsx'
-import { LookChooser } from './looks.tsx'
 import { petal } from './picture.tsx'
 import { picks, type Pick } from './rules.ts'
 import { light, lit, mine, ownerOf, saveMe } from './save.ts'
@@ -99,18 +95,6 @@ export function PickFlower({ done }: Step) {
         <Lamp shape={shape} key={shape} />
         <p class="aside"><span role="status">{lit.value && lights ? lookUp : ''}</span>{!lampless.value && <button aria-pressed={!lights} onClick={() => void clover.share('family', { flowers: !lights })}>{!lights && <Icon name="check" size={18} width={2.6} />}{noLights}</button>}</p>
       </div>
-    </Ask>
-  )
-}
-
-export function PickLook({ done }: Step) {
-  const [near, setNear] = useState<LookName>(choices.value.look ?? looks[0])
-  return (
-    <Ask
-      title={howLook} why={lookWhy}
-      answers={<button class="main" onClick={(e) => { pickLook(near, { x: e.clientX, y: e.clientY }); done() }}>{use(lookWords[near].name)}</button>}
-    >
-      <div class="body"><LookChooser near={setNear} /><p class="aside">{lookWords[near].note}</p></div>
     </Ask>
   )
 }

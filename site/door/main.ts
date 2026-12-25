@@ -1,8 +1,7 @@
-// The page around the phone. In the phone is the real app, and the page wears whatever look that has.
-import type { Phone } from '../../app/demo/main.ts'
+// The page around the phone. In the phone is the real app, and the page has the same light.
+import type { Demo } from '../../app/demo/open.ts'
 import { civil } from '../../app/src/core/time.ts'
 import { still } from '../../app/src/look/canvas.ts'
-import type { LookName } from '../../app/src/ui/choices.ts'
 import { beside, picture } from './picture.ts'
 
 const page = document.documentElement
@@ -12,7 +11,7 @@ const status = screen.querySelector<HTMLElement>('.status')!
 const edge = document.querySelector<HTMLMetaElement>('meta[name=theme-color]')!
 const draw = picture(document.querySelector('canvas')!)
 
-let shown: { frame: HTMLIFrameElement; phone: Phone; follow: () => void } | undefined
+let shown: { frame: HTMLIFrameElement; phone: Demo; follow: () => void } | undefined
 
 // What's chosen here is what the demo's address asks for. Wren's whole life so far is in it.
 const address = () => `try/?${new URLSearchParams([...new FormData(form), ['days', '78']] as [string, string][])}`
@@ -36,37 +35,38 @@ function open() {
     const more = new view.CSSStyleSheet()
     more.replaceSync(':root { --bottom: 26px; } * { scrollbar-width: none; }')
     inside.adoptedStyleSheets = [more]
-    const phone = view.demo as Phone
+    const phone = (view as unknown as { demo: Demo }).demo
     await phone.ready
     if (!frame.isConnected) return
-    if (address() !== wanted) return open() // Another look was chosen in the meantime.
+    if (address() !== wanted) return open() // Another hour was chosen in the meantime.
     begin(frame, phone, inside)
   })
   screen.prepend(frame)
 }
 
-function begin(frame: HTMLIFrameElement, phone: Phone, inside: Document) {
+function begin(frame: HTMLIFrameElement, phone: Demo, inside: Document) {
   const own = inside.documentElement
   const tint = inside.querySelector<HTMLMetaElement>('meta[name=theme-color]')!
 
+  const clock = () => civil(phone.clover.now(), phone.clover.zone.value)
   const bar = () => {
-    const { hour, minute } = civil(phone.clover.now(), phone.clover.zone.value)
+    const { hour, minute } = clock()
     status.firstElementChild!.textContent = `${hour % 12 || 12}:${String(minute).padStart(2, '0')}`
     screen.style.setProperty('--top', tint.content)
     const [r = 0, g = 0, b = 0] = getComputedStyle(status).backgroundColor.match(/[\d.]+/g)!.map(Number)
     status.classList.toggle('bright', r * 0.3 + g * 0.6 + b * 0.1 > 150)
   }
   const wear = () => {
-    const { look, time, amber } = own.dataset
-    Object.assign(page.dataset, { look, time, amber })
-    ;(form.elements.namedItem('look') as RadioNodeList).value = look!
+    const { time, amber } = own.dataset
+    Object.assign(page.dataset, { time, amber })
     for (const one of document.querySelectorAll<HTMLAnchorElement>('a[href^="try/"]')) one.href = address()
     edge.content = tint.content
     bar()
-    draw(phone)
+    const { hour, minute } = clock()
+    draw(hour + minute / 60)
   }
   const follow = () => {
-    if ((['look', 'time', 'amber'] as const).every((one) => page.dataset[one] === own.dataset[one])) return bar()
+    if ((['time', 'amber'] as const).every((one) => page.dataset[one] === own.dataset[one])) return bar()
     const circle = !!own.style.getPropertyValue('--x')
     page.classList.toggle('circle', circle)
     if (circle) {
@@ -88,10 +88,8 @@ function begin(frame: HTMLIFrameElement, phone: Phone, inside: Document) {
     wear()
   }, first)
   const changes = new MutationObserver(follow)
-  changes.observe(own, { attributeFilter: ['data-look', 'data-time', 'data-amber'] })
+  changes.observe(own, { attributeFilter: ['data-time', 'data-amber'] })
   changes.observe(tint, { attributes: true })
-  phone.clover.entries.subscribe(() => draw(phone))
-  for (const one of document.fonts) if (/^U\+0-10FFFF$/i.test(one.unicodeRange)) one.load().catch(() => undefined) // Then the next look has its letters right away.
 }
 
 function turn(change: () => void, now = still()) {
@@ -99,13 +97,7 @@ function turn(change: () => void, now = still()) {
   document.startViewTransition(change).ready.catch(() => undefined) // Another one began before this one had.
 }
 
-form.addEventListener('change', ({ target }) => {
-  const { name, value, labels } = target as HTMLInputElement
-  if (name !== 'look' || !shown) return open()
-  const [chip, phone] = [labels![0]!, shown.frame].map((one) => one.getBoundingClientRect()) as [DOMRect, DOMRect]
-  // In the phone's own pixels, though it's outside the phone
-  shown.phone.look(value as LookName, { x: (chip.left + chip.width / 2 - phone.left) / scale(), y: (chip.top + chip.height / 2 - phone.top) / scale() })
-})
+form.addEventListener('change', open)
 beside.addEventListener('change', () => {
   for (const one of screen.querySelectorAll('iframe')) one.inert = !beside.matches
 })

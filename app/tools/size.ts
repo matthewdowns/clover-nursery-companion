@@ -3,12 +3,11 @@ import { readdir, readFile, stat } from 'node:fs/promises'
 import { join } from 'node:path'
 import { dist } from './bundle.ts'
 
-// In KB. What a phone downloads on its first visit, without the font of its look
-const limits = { 'First load': [120, 130], 'All of a parent’s phone': [325, 345], 'All of a helper’s phone': [235, 250], 'Everything Clover keeps': [455, 480] } as const
+// In KB. What a phone downloads on its first visit, without the font
+const limits = { 'First load': [105, 112], 'All of a parent’s phone': [285, 300], 'All of a helper’s phone': [207, 220], 'Everything Clover keeps': [357, 375] } as const
 const parts: Record<string, readonly (keyof typeof limits)[]> = {
   everyone: ['All of a parent’s phone', 'All of a helper’s phone'], rest: ['All of a parent’s phone'], helper: ['All of a helper’s phone'],
 }
-const fonts = { Hills: 'instrument-serif', Bloom: 'nunito', Blocks: 'bricolage-grotesque' }
 
 const html = await readFile(join(dist, 'index.html'), 'utf8')
 const kb = (bytes: number) => `${(bytes / 1024).toFixed(1)} KB`
@@ -34,6 +33,5 @@ for (const [name, [goal, most]] of Object.entries(limits)) {
   if (over) process.exitCode = 1
   console.log(`${name}: ${kb(bytes)}. Goal ${goal}, limit ${most}. ${over ? 'TOO BIG' : bytes > goal * 1024 ? 'over the goal' : 'ok'}`)
 }
-// An iPhone has a font for Bloom already, and loads none. A name such as Zoë takes a second file.
-const extra = Object.entries(fonts).map(([look, font]) => `${look} ${kb(sizes[font]!)}, and ${kb(sizes[`${font}-accents`]!)} for accents`)
-console.log(`A first visit also loads its look's font: ${extra.join('; ')}.`)
+// An iPhone has a rounded font of its own, and loads none. A name such as Zoë takes a second file.
+console.log(`A first visit also loads the font: ${kb(sizes.nunito!)}, and ${kb(sizes['nunito-accents']!)} for accents.`)

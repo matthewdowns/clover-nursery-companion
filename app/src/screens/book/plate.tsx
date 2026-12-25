@@ -2,13 +2,12 @@
 import { useEffect, useRef, useState } from 'preact/hooks'
 import type { RefObject } from 'preact'
 import { drawBouquet, turnOf } from '../../look/bouquet.ts'
+import type { Lamp } from '../../look/bloom.ts'
 import { ease, still, type Ctx } from '../../look/canvas.ts'
 import { clamp } from '../../look/day.ts'
 import { allHere, wholly, type Come, type Drawing, type PlateDay } from '../../look/plate.ts'
-import { drawRange, skyOver } from '../../look/range.ts'
-import { drawWeave, numberFont, type WeaveInk } from '../../look/weave.ts'
-import { local, look, night, time, untouched } from '../../state.ts'
-import { choices, type LookName } from '../../ui/choices.ts'
+import { local, night, time, untouched } from '../../state.ts'
+import { choices } from '../../ui/choices.ts'
 import { Means } from '../../ui/means.tsx'
 import { goBeyond, open } from '../../ui/route.ts'
 import { book } from '../../words/book.ts'
@@ -19,9 +18,7 @@ import { today } from '../days/model.ts'
 // The days in one picture, and what it says besides
 export interface Plated {
   days: readonly PlateDay[]
-  number: string // Blocks prints it over the days
-  rows: number // How many days Blocks has room for
-  month: number // Which one it's from, for the sky in Hills and the flowers in Bloom. 0 is the whole first year.
+  month: number // Which one it's from, for the colour of its flowers. 0 is the whole first year.
 }
 
 export interface Room {
@@ -29,9 +26,8 @@ export interface Room {
   y: number
   w: number
   h: number
-  words: number // How far down the words on the sky go
 }
-export interface Air { dusk: number; night: number; red: boolean; ground: string; label: string; words: string; ink: WeaveInk } // `label` is the font of small words, and `words` is their colour.
+export interface Air extends Lamp { label: string; words: string } // `label` is the font of small words, and `words` is their colour.
 
 // A flower by itself says which way its day goes around. The one on Today goes around twice a day.
 function atPoles(ctx: Ctx, x: number, y: number, h: number, { label, words }: Air) {
@@ -41,14 +37,10 @@ function atPoles(ctx: Ctx, x: number, y: number, h: number, { label, words }: Ai
   ctx.fillText(hourSay(0, local.value), x, y + h - 4)
 }
 
-export const drawings: Record<LookName, (ctx: Ctx, of: Plated, at: Room, air: Air, come: Come) => Drawing> = {
-  hills: (ctx, { days, month }, { w, h, words }, air, come) => drawRange(ctx, { w, h, words, top: Math.max(h * 0.35, words + w * 0.1), sky: skyOver(month), night: !!air.night, red: air.red, ground: air.ground, days, come }),
-  bloom: (ctx, { days, month }, { x, y, w, h }, light, come) => {
-    const alone = days.length === 1
-    if (alone) atPoles(ctx, x + w / 2, y, h, light)
-    return drawBouquet(ctx, { x: x + w / 2, y: y + h / 2, wide: Math.min(w, h - (alone ? 38 : 0)), light, month, days, come })
-  },
-  blocks: (ctx, { days, number, rows }, at, { ink }, come) => drawWeave(ctx, { ...at, rows, number, ink, days, come }),
+export function drawPlate(ctx: Ctx, { days, month }: Plated, { x, y, w, h }: Room, light: Air, come: Come): Drawing {
+  const alone = days.length === 1
+  if (alone) atPoles(ctx, x + w / 2, y, h, light)
+  return drawBouquet(ctx, { x: x + w / 2, y: y + h / 2, wide: Math.min(w, h - (alone ? 38 : 0)), light, month, days, come })
 }
 
 // Every font that a drawing writes these words with. A canvas doesn't ask for them by itself, and letters such as é have a file of
@@ -80,13 +72,11 @@ export function useNear<E extends Element>(): [RefObject<E | null>, boolean] {
   return [box, near]
 }
 
-export function airNow(canvas: Element): Air {
+function airNow(canvas: Element): Air {
   const style = getComputedStyle(canvas)
-  const [ground, slept, fed, number] = ['--sheet', '--slept', '--fed', '--print'].map((name) => style.getPropertyValue(name).trim()) as [string, string, string, string]
   return {
-    dusk: time.value === 'evening' ? 1 : 0, night: night.value ? 1 : 0, red: night.value && choices.value.night === 'red', ground,
+    dusk: time.value === 'evening' ? 1 : 0, night: night.value ? 1 : 0, red: night.value && choices.value.night === 'red',
     label: `600 ${Math.max(13, parseFloat(style.fontSize) * 0.85)}px ${style.fontFamily}`, words: style.color,
-    ink: { slept, fed, number, over: time.value === 'day' ? 'multiply' : 'screen' },
   }
 }
 
@@ -110,14 +100,11 @@ export function Plate({ of, near = true, comes = false }: PlateProps) {
       const on = () => mine === run
       const { offsetWidth: w, offsetHeight: h, width: before } = el
       if (!w || !h) return
-      if (look.value === 'blocks') await fontsReady('0', `700 condensed 40px ${numberFont}`)
-      if (!on()) return
-      const above = el.parentElement!.querySelector('header')?.offsetHeight ?? 0
       const draw = (to: HTMLCanvasElement, scale: number, come: Come) => {
         Object.assign(to, { width: Math.round(w * scale), height: Math.round(h * scale) })
         const ctx = to.getContext('2d')!
         ctx.scale(scale, scale)
-        return drawings[look.value](ctx, of, { x: 0, y: 0, w, h, words: above }, airNow(el), come)
+        return drawPlate(ctx, of, { x: 0, y: 0, w, h }, airNow(el), come)
       }
       const start = performance.now()
       for (let t = 0; !came.current; t = performance.now() - start) {
@@ -138,15 +125,15 @@ export function Plate({ of, near = true, comes = false }: PlateProps) {
     const sized = new ResizeObserver(() => void paint())
     sized.observe(el)
     return () => { run = -1; sized.disconnect() }
-  }, [of, near, look.value, time.value, choices.value.night])
+  }, [of, near, time.value, choices.value.night])
   return <canvas ref={canvas} width={0} height={0} aria-hidden="true" />
 }
 
 // A picture on a sheet, with how to read it. A tap makes a poster of it.
-export const Proof = ({ of, what, each, span }: { of: Plated | undefined; what: string; each?: string; span?: string }) => (
+export const Proof = ({ of, what, each }: { of: Plated | undefined; what: string; each?: string }) => (
   <button class="proof" style={{ '--turn': turnOf(of?.month ?? 0) }} onClick={() => open(`poster/${what}`)}>
     <Plate of={of} />
-    <Means {...each && { each }} {...span && { span }} />
+    <Means {...each && { each }} />
     <span>{book.takeOut}</span>
   </button>
 )

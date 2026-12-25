@@ -3,32 +3,19 @@
 .entry.fed { --tone: var(--fed); }
 .entry.slept { --tone: var(--slept); --on: var(--sheet); }
 .entry.changed { --tone: var(--changed); }
-[data-look=bloom][data-time=day] .entry.changed { --tone: #76966e; }
+[data-time=day] .entry.changed { --tone: #76966e; }
 :is([data-time=evening], [data-time=night]) .entry:is(.fed, .changed) { --on: var(--sheet); --on-other: var(--sheet-ink); }
 [data-time=night] .entry.slept { --on: var(--sheet-ink); }
 
-/* In Blocks the whole sheet has the color of what it's about, as the blocks in Today do. */
-[data-look=blocks] .entry:is(.fed, .slept, .changed, .written) { --sheet-soft: color-mix(in srgb, var(--sheet-ink) 80%, var(--sheet)); --line: color-mix(in srgb, var(--sheet-ink) 13%, var(--sheet)); --chief: var(--sheet-ink); --chief-ink: var(--sheet); --tone: var(--sheet-ink); --on: var(--sheet); }
-[data-look=blocks] .entry.fed { --sheet: var(--feeds); --sheet-ink: var(--feeds-ink); --other: var(--hand); --on-other: #1f1410; }
-[data-look=blocks] .entry.slept { --sheet: var(--naps); --sheet-ink: var(--naps-ink); }
-[data-look=blocks] .entry.changed { --sheet: var(--diapers); --sheet-ink: var(--diapers-ink); }
-[data-look=blocks] .entry.written { --sheet: var(--receipt); --sheet-ink: var(--receipt-ink); }
-[data-look=blocks][data-time=evening] .entry.fed { --other: color-mix(in srgb, var(--sheet-ink) 45%, var(--sheet)); --on-other: #1f1410; }
-[data-look=blocks][data-time=evening] .entry { --sheet-soft: color-mix(in srgb, var(--sheet-ink) 90%, var(--sheet)); }
-[data-look=bloom][data-time=evening] .entry.fed { --other: color-mix(in srgb, var(--tone) 48%, var(--sheet)); }
+[data-time=evening] .entry.fed { --other: color-mix(in srgb, var(--tone) 48%, var(--sheet)); }
 
 /* A dark room needs no large bright shapes. */
 [data-time=night] .entry.fed { --tone: color-mix(in srgb, var(--fed) 34%, var(--sheet)); --on: var(--sheet-ink); --other: color-mix(in srgb, var(--fed) 19%, var(--sheet)); --on-other: var(--sheet-ink); }
-[data-look=blocks][data-time=night] .entry.fed { --tone: color-mix(in srgb, var(--fed) 27%, var(--sheet)); --other: color-mix(in srgb, var(--fed) 14%, var(--sheet)); --on-other: var(--sheet-ink); }
-[data-look=blocks][data-time=night] .entry.slept { --tone: var(--slept); --on: var(--sheet-ink); }
-[data-look=blocks][data-time=night] .entry.changed { --tone: var(--changed); }
 [data-time=night] .entry .put { background: var(--chief); }
 
 /* The headline. A fact with a ground and a pencil can be typed over. */
 .sheet.entry > header { align-items: flex-start; padding: 20px 14px 0 24px; }
-.sheet.entry > header h2 { font-size: min(calc(42 * var(--px)), 15vmin); line-height: 1.1; }
-[data-look=hills] .sheet.entry > header h2 { font-size: min(calc(54 * var(--px)), 17vmin, (100vw - 92px) / 4.6); line-height: 1; } /* "Tummy time," ends before the close button. */
-[data-look=bloom] .sheet.entry > header h2 { font-size: min(calc(38 * var(--px)), 14vmin, (100vw - 92px) / 6); line-height: 1.18; }
+.sheet.entry > header h2 { font-size: min(calc(38 * var(--px)), 14vmin, (100vw - 92px) / 6); line-height: 1.18; }
 .sheet.entry.long > header h2 { font-size: min(calc(30 * var(--px)), 11vmin); line-height: 1.16; }
 .told { padding: 0 .24em; margin-left: -.24em; border-radius: .34em; background: var(--line); }
 .told .icon { width: .5em; height: .5em; margin-left: .22em; }
@@ -82,12 +69,9 @@
 .slim .hold { height: 56px; }
 .slim .spell { border-radius: 28px; }
 .knob { position: absolute; top: 50%; width: 0; height: 0; transition: left .3s cubic-bezier(.2, .8, .2, 1); }
-.knob i { left: -10px; top: -10px; width: 20px; height: 20px; border-radius: 50%; background: var(--sheet-ink); box-shadow: 0 0 0 5px var(--sheet); transition: scale .15s; }
+.knob i { border-radius: 50%; transition: scale .15s; left: -13px; top: -13px; width: 26px; height: 26px; background: #fff; box-shadow: 0 2px 7px rgb(60 30 10 / .38), 0 0 0 .5px rgb(60 30 10 / .16); }
 .knob.on i { scale: 1.3; }
-[data-look=bloom] .knob i { left: -13px; top: -13px; width: 26px; height: 26px; background: #fff; box-shadow: 0 2px 7px rgb(60 30 10 / .38), 0 0 0 .5px rgb(60 30 10 / .16); }
-[data-look=bloom][data-time=night] .knob i { background: var(--sheet-ink); box-shadow: 0 0 0 4px var(--sheet); }
-[data-look=blocks] .knob i { left: -4px; top: -26px; width: 8px; height: 52px; border-radius: 4px; }
-[data-look=blocks] .slim .knob i { top: -20px; height: 40px; }
+[data-time=night] .knob i { background: var(--sheet-ink); box-shadow: 0 0 0 4px var(--sheet); }
 .knob input { position: absolute; left: -22px; top: -22px; width: 44px; height: 44px; margin: 0; opacity: 0; pointer-events: none; }
 .knob input:focus-visible + i { outline: 3px solid currentColor; outline-offset: 3px; box-shadow: 0 0 0 9px var(--sheet) !important; }
 
@@ -178,9 +162,6 @@
 .tint { background: color-mix(in srgb, var(--fed) 34%, var(--sheet)) !important; }
 .tint.slept { background: color-mix(in srgb, var(--slept) 34%, var(--sheet)) !important; }
 .tint.changed { background: color-mix(in srgb, var(--changed) 34%, var(--sheet)) !important; }
-[data-look=blocks] .tint { background: var(--feeds) !important; color: var(--feeds-ink); }
-[data-look=blocks] .tint.slept { background: var(--naps) !important; color: var(--naps-ink); }
-[data-look=blocks] .tint.changed { background: var(--diapers) !important; color: var(--diapers-ink); }
 
 /* The last hours, to put something in its place */
 .hour { bottom: 0; top: 0; width: 1px !important; background: color-mix(in srgb, var(--sheet-ink) 14%, transparent); }
@@ -188,12 +169,10 @@
 .hold:has(.hour) { margin-bottom: calc(24 * var(--px) + 12px); }
 .put { min-width: 24px; border-radius: 12px !important; }
 .put.dot { margin-left: -12px; }
-[data-look=blocks] .hold:has(.put) .knob i { background: none; box-shadow: none; }
 /* Each has a shape of its own. At night, and for some eyes, the colours are much the same. */
 .was { top: 30px; height: 44px; min-width: 7px; border-radius: 5px; background: var(--fed); opacity: .65; }
 .was.slept { top: 45px; height: 14px; border-radius: 7px; background: var(--slept); }
 .was.changed { top: 12px; width: 10px !important; height: 10px; margin-left: -5px; border-radius: 50%; background: var(--changed); }
-[data-look=blocks] .was { background: var(--sheet-ink); opacity: .42; }
 .beside-it { display: flex; flex-wrap: wrap; gap: 0 16px; padding: 0 10px; font-weight: 500; font-size: calc(15 * var(--px)); line-height: calc(20 * var(--px)); color: var(--sheet-soft); }
 .beside-it + .said { margin-top: 10px; }
 .beside-it span { display: flex; align-items: center; gap: 6px; }

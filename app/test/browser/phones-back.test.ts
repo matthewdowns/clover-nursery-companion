@@ -93,7 +93,7 @@ async function letIn(robin: Handset, name: string) {
 }
 
 check('started over by mistake: the file brings everything back, and the other phone goes on', async (kit) => {
-  const { robin, ash, api, ashApi } = await family(kit, 'bloom', { disk: true })
+  const { robin, ash, api, ashApi } = await family(kit, { disk: true })
   await log(api, { kind: 'letter', d: { text: 'For the day you can read this.' } } as NewEntry)
   await takePhoto(robin, 'First bath')
   await takePhoto(ash, 'Asleep on Ash')

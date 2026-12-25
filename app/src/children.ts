@@ -2,11 +2,10 @@
 import { computed, effect, signal, untracked } from '@preact/signals'
 import { childrenOf, membersOf, type Child, type Entry, type Kind, type NewEntry, type Outcome } from './core/index.ts'
 import { alike, isOpen, sideBeside, youngest } from './day/children.ts'
-import { isFamilys, nextSide, ofUsAll } from './day/log.ts'
-import { canChange, child, children, clover, entries, expecting, log, logFor, lookAt, may, now, recall, said, tiles } from './state.ts'
+import { isFamilys, nextSide } from './day/log.ts'
+import { canChange, child, children, clover, entries, expecting, log, logFor, lookAt, may, now, recall, said } from './state.ts'
 import { columns } from './ui/columns.ts'
 import { place } from './ui/route.ts'
-import { height, textSize } from './ui/size.ts'
 import { nameFor, together } from './words/children.ts'
 
 export const several = computed(() => children.value.length > 1)
@@ -41,21 +40,11 @@ export const babies = computed(() => {
 
 // Who has buttons of their own on Today, in the order they were born. Clover has to know them first.
 export const shelves = said(() => children.value.filter((one) => one.number && isOpen(one, logFor(one.number), now.value)))
-// One shelf whose child is in the picture is simply Today, with all its buttons.
-export const shelved = computed(() => several.value && (shelves.value.length > 1 || (shelves.value.length === 1 && shelves.value[0]!.number !== numberInView.value)))
 // Whoever is in view without one has their buttons somewhere else.
 export const unshelved = computed(() => several.value && !shelves.value.some((one) => one.number === numberInView.value))
 // The others stand on a line.
 export const onLines = computed(() =>
   children.value.filter((one) => one.number !== child.value?.number && !(expecting.value && !one.born) && !shelves.value.some((two) => two.number === one.number)))
-
-// Every way to feed has a button on their shelf, in a row of its own. On a low phone, or with a third child, there's only
-// room for the one that's next, and what it just wrote down offers the others. In large text the page scrolls anyway.
-const forTwo = { usual: 640, larger: 730, large: 560 }
-export const twoRows = computed(() => {
-  const lines = onLines.value.length + tiles.value.filter((kind) => ofUsAll.has(kind)).length
-  return height.value >= forTwo[textSize.value] + 180 * (shelves.value.length - 2) + 57 * lines
-})
 
 // Somebody who looked at the older one's day must not log tonight's feed for them. So that only lasts until the phone is
 // put away.

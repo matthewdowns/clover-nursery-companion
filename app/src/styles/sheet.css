@@ -17,7 +17,6 @@
 
 .sheet > header { flex: none; display: flex; align-items: center; gap: 8px; padding: 16px 12px 6px 24px; }
 .sheet > header h2 { flex: 1; min-width: 0; font: var(--title); letter-spacing: var(--title-space); text-wrap: balance; overflow-wrap: anywhere; }
-:where([data-look=blocks]) .sheet > header h2 { font-stretch: 84%; font-size: min(calc(42 * var(--px)), 13vmin); line-height: 1; }
 .shut { flex: none; width: 48px; height: 48px; display: grid; place-items: center; border-radius: 50%; background: var(--line); }
 .shut.named { flex: 0 1 auto; width: auto; padding: 0 14px 0 12px; display: flex; gap: 6px; border-radius: 24px; text-align: left; font-weight: 600; font-size: min(calc(15 * var(--px)), 4.4vw); line-height: 1.2; }
 .named .icon { flex: none; }
@@ -32,11 +31,6 @@
 .sheet :is(h3, legend) { padding: 0 10px 8px; font-weight: 600; font-size: calc(15 * var(--px)); line-height: calc(20 * var(--px)); color: var(--sheet-soft); text-wrap: balance; }
 .sheet .body > * + * { margin-top: 20px; }
 .kinds { display: grid; grid-template-columns: repeat(auto-fit, minmax(max(30%, calc(88 * var(--px))), 1fr)); gap: 8px; }
-/* Blocks gives each kind the tile it has in the log. */
-[data-look=blocks]:not([data-time=night]) .kinds .fed { background: var(--feeds); color: var(--feeds-ink); }
-[data-look=blocks]:not([data-time=night]) .kinds .slept { background: var(--naps); color: var(--naps-ink); }
-[data-look=blocks]:not([data-time=night]) .kinds .changed { background: var(--diapers); color: var(--diapers-ink); }
-[data-look=blocks]:not([data-time=night]) .kinds .written { background: var(--receipt); color: var(--receipt-ink); }
 .doors, .ways { display: grid; grid-template-columns: repeat(auto-fit, minmax(max(40%, calc(72 * var(--px))), 1fr)); gap: 8px; }
 .doors button { min-height: 60px; padding: 8px 16px; border-radius: var(--corner); background: var(--line); text-align: left; }
 .doors button:last-child:nth-child(odd) { grid-column: 1 / -1; }

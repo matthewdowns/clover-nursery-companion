@@ -1,10 +1,9 @@
-// What Today says: the sentence, the tiles, the feed button and the corners
-import { civil, isFeed, minutesBetween, sideMinutes, type Child, type Entry, type Family, type FlowerName, type Kind, type Now, type Side } from '../core/index.ts'
-import { daysBetween } from '../day/line.ts'
+// What's said about right now: the last feed, diaper and sleep, the feed button, and the corners of the page
+import { minutesBetween, sideMinutes, type Child, type Entry, type Family, type FlowerName, type Kind, type Now, type Side } from '../core/index.ts'
 import { awakeSince, bothSides, during, endOf, lastMilk, lastOf, nextSide, otherSide, sideOf, type Feed, type Log } from '../day/log.ts'
 import { together } from './children.ts'
-import { amount, details, diaperWords, feedTimes, feedWords, kindWords, lower, sideWords, title } from './entries.ts'
-import { age, ago, clockPiece, clockTime, inWords, lengthPieces, long, monthAndDay, since, when, whenPiece, type Local, type Piece } from './time.ts'
+import { amount, feedTimes, feedWords, lower, sideWords } from './entries.ts'
+import { age, ago, clockTime, inWords, lengthPieces, long, monthAndDay, since, when, whenPiece, type Local, type Piece } from './time.ts'
 
 export interface Here {
   log: Log
@@ -31,13 +30,12 @@ export const rightNow: Piece = { n: 'Just now', unit: '' }
 const plain = (big: string): Say => ({ lead: '', pieces: [], ago: false, big, more: '', time: false })
 // What stands on the buttons
 export const keys = {
-  bottle: 'Log bottle', wet: 'Wet', dirty: 'Dirty', asleep: 'Start sleep', awake: 'End sleep', add: 'Add', start: 'Start', stop: 'End', letter: (name: string) => (name ? `Write ${name} a\u00a0letter` : 'Write a letter'), room: 'Room', born: 'Enter birth date',
+  bottle: 'Log bottle', letter: (name: string) => (name ? `Write ${name} a\u00a0letter` : 'Write a letter'), room: 'Room', born: 'Enter birth date',
 } as const
-export type BelowAct = 'wet' | 'dirty' | 'asleep' | 'awake' | 'add' | 'start' | 'stop'
 
 export const ready = plain('No feeds yet')
 export const noSleep = plain('No sleep yet')
-export const waitingFor = (due: string | undefined, local: Local) => plain(due ? `Due ${monthAndDay(due, local, 'short').replace(' ', '\u00a0')}` : 'Not born yet')
+export const waitingFor = (due: string | undefined, local: Local) => (due ? `Due ${monthAndDay(due, local, 'short').replace(' ', '\u00a0')}` : 'Not born yet')
 
 // What the sentence is about, to open it and put it right. A bottle given during a breastfeed doesn't end it.
 export const feedToTell = ({ log, now }: Pick<Here, 'log' | 'now'>): Feed | undefined => during(log.feeds, now) ?? lastOf(log.feeds, now)
@@ -94,84 +92,22 @@ export function sleepSentence({ log, now, local }: Here): Say {
   return woke === undefined ? noSleep : timed('Slept until', whenPiece(woke, now, local), '')
 }
 
-const isNight = (hour: number) => hour >= 18 || hour < 6
-function thatTime(at: number, now: number, { zone }: Local) {
-  // Days that change at six in the morning, so a night is in one of them
-  const evenings = daysBetween(at, now, { offsetAt: (utc) => zone.offsetAt(utc) - 6 * 3600 })
-  const [then, today] = [civil(at, zone).hour, civil(now, zone).hour]
-  if (isNight(then) && isNight(today) && !evenings) return 'Earlier tonight'
-  if (isNight(then) && evenings === 1) return 'Last night'
-  return daysBetween(at, now, zone) ? 'Yesterday' : 'Earlier today'
-}
+// ---- The last diaper and sleep, beside the last feed ----
 
-// What was going on at a moment that someone looks back to
-export function entryAt(at: number, { log, now }: Pick<Here, 'log' | 'now'>): Entry | undefined {
-  const off = (one: Entry) => Math.abs(one.at - at)
-  const near = (list: readonly Entry[], within: number) => list.filter((one) => one.at <= now && off(one) < within).sort((a, b) => off(a) - off(b))[0]
-  // A tap on a feed or a diaper goes right to it. It tells about that one, also if it's a bottle given during another feed.
-  return near(log.feeds, 30) ?? near(log.diapers, 30) ?? during(log.feeds, at) ?? near(log.feeds, 420) ?? near(log.diapers, 300) ?? near(log.others, 300) ?? during(log.sleeps, at)
+const rounded = (minutes: number) => (minutes ? lengthPieces(minutes) : [rightNow])
+export function diaperSay(here: Here): Pick<Say, 'lead' | 'pieces' | 'ago'> {
+  const { now, local } = here
+  const one = diaperToTell(here)
+  const minutes = one && since(one.at, now)
+  if (!one) return { lead: 'Diaper', pieces: [], ago: false }
+  return minutes === undefined ? { lead: 'Diaper', pieces: [whenPiece(one.at, now, local)], ago: false } : { lead: 'Diaper', pieces: rounded(minutes), ago: minutes > 0 }
 }
-// While someone looks back in the picture, it says so: "Fed yesterday at 12:02 pm", and what it was. A feed or a diaper has
-// its own time, also a few minutes beside it.
-export function lookingBack(at: number, here: Here): Say {
-  const { log, now, local, me, nameOf } = here
-  const one = entryAt(at, here)
-  const then = (what: string, more: string, when = at) => {
-    const day = thatTime(when, now, local)
-    return timed(what ? `${what} ${lower(day)} at` : day, clockPiece(when, local), more)
-  }
-  if (!one) {
-    const up = upSince(log, at)
-    return up === undefined ? then('', '') : then('Awake', `Since ${clockTime(up, local)}`)
-  }
-  if (isFeed(one.kind)) return then('Fed', feedWords(one as Feed, Math.min(now, endOf(one)), local, one.by !== me ? nameOf(one.by) : ''), one.at)
-  if (one.kind === 'diaper') return then('Changed', diaperWords(one), one.at)
-  if (one.kind === 'sleep') return then('Asleep', `Since ${clockTime(one.at, local)}`)
-  return then('', [title(one), details(one, now, local)].filter(Boolean).join(', '), one.at)
-}
-
-// ---- The tiles ----
-
-export interface Tile {
-  name: string
-  pieces: Piece[]
-  ago: boolean
-  words: string
-  what?: string // The second line, where there's room for one: "Wet, 12:51 pm" and "Since 12:43 pm"
-  at?: string
-}
-const bare = (name: string): Tile => ({ name, pieces: [], ago: false, words: '' })
-const diaperTypes = { wet: 'Wet', dirty: 'Dirty', both: 'Wet and dirty', unknown: '' }
-function second(one: Entry, local: Local): Pick<Tile, 'what' | 'at'> {
-  const what = one.kind === 'diaper' ? diaperTypes[(one as Entry<'diaper'>).d.what ?? 'unknown'] : one.kind === 'medicine' ? title(one) : ''
-  const time = one.timeQuality === 'unknown' ? '' : clockTime(one.at, local)
-  return { what, at: what || !time ? time : `At ${time}` }
-}
-
-function lastTile(name: string, one: Entry | undefined, { now, local }: Here): Tile {
-  if (!one) return bare(name)
-  const minutes = since(one.at, now)
-  if (minutes === undefined) {
-    const piece = whenPiece(one.at, now, local)
-    return { name, pieces: [piece], ago: false, words: inWords([piece]), ...second(one, local), at: '' }
-  }
-  return { name, pieces: minutes ? lengthPieces(minutes) : [rightNow], ago: minutes > 0, words: ago(minutes), ...second(one, local) }
-}
-const from = (start: number, local: Local) => `Since ${clockTime(start, local)}`
-const goingOn = (name: string, minutes: number): Tile => ({ name, pieces: minutes ? lengthPieces(minutes) : [rightNow], ago: false, words: minutes ? long(minutes) : 'Just now' })
-
-export const diaperTile = (here: Here) => lastTile('Diaper', diaperToTell(here), here)
-
-export function otherTile(kind: Kind, here: Here): Tile {
-  const one = otherToTell(kind, here)
-  return one?.running ? { ...goingOn(kindWords(kind), minutesBetween(one.at, here.now)), what: from(one.at, here.local) } : lastTile(kindWords(kind), one, here)
-}
-
-export function sleepTile({ log, now, local }: Here): Tile & { asleep: boolean } {
+// Without pieces, nobody knows since when they've been awake.
+export function sleepSay({ log, now }: Here): Pick<Say, 'lead' | 'pieces'> & { asleep: boolean } {
   const one = during(log.sleeps, now)
   const start = one?.at ?? upSince(log, now)
-  if (start === undefined) return { ...bare('Sleep'), asleep: false }
-  return { ...goingOn(one ? 'Asleep' : 'Awake', minutesBetween(start, now)), what: from(start, local), asleep: !!one }
+  if (start === undefined) return { lead: 'Sleep', pieces: [], asleep: false }
+  return { lead: one ? 'Asleep' : 'Awake', pieces: rounded(minutesBetween(start, now)), asleep: !!one }
 }
 
 // ---- The feed button ----
@@ -186,8 +122,7 @@ export interface FeedButton {
   line?: string // Name and side or amount in one
   full?: string // All of it, where a small key shows less
 }
-// What a screen reader says for it. Whoever talks to their phone says what they see, so those words are in it, in the same order: Blocks
-// has the amount below the word.
+// What a screen reader says for it. Whoever talks to their phone says what they see, so those words are in it, in the same order.
 export const inFull = ({ act, name, small, why, full }: FeedButton, below = false) =>
   below && act === 'bottle' && small ? `${name}, ${small}` : full ?? [name, small && lower(small), why].filter(Boolean).join(', ')
 export interface FeedSay {

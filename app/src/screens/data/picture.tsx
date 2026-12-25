@@ -1,10 +1,10 @@
 // The log as a picture, and what this phone has of it
 import { useEffect, useMemo, useState } from 'preact/hooks'
 import { readBackup, type Entry, type PhoneBackup } from '../../core/index.ts'
-import { clover, local, look, now } from '../../state.ts'
+import { clover, local, now } from '../../state.ts'
 import { dataWords } from '../../words/data.ts'
 import { shortDate } from '../../words/time.ts'
-import { logged, rowOf, shapes } from './days.ts'
+import { logged, petalsOf, rowOf } from './days.ts'
 
 interface Copy {
   backup: PhoneBackup
@@ -34,12 +34,11 @@ interface Props {
 export function Days({ here, added = [], back }: Props) {
   const zone = clover.zone.value
   const row = useMemo(() => rowOf(here, added, zone, now.value, back), [here, added, zone, back, Math.floor(now.value / 3600)])
-  const draw = shapes[look.value]
   return (
     <div class="clover-wall log-days">
       <svg viewBox={`0 0 ${row.here.length} 100`} preserveAspectRatio="none" aria-hidden="true">
-        {added.length > 0 && <path class="added" d={draw(row.all)} />}
-        <path class="have" d={draw(row.here)} />
+        {added.length > 0 && <path class="added" d={petalsOf(row.all)} />}
+        <path class="have" d={petalsOf(row.here)} />
       </svg>
       <p><span>{shortDate(row.first, local.value)}</span><span>{row.weekly ? dataWords.perWeek : dataWords.perDay}</span><span>{dataWords.today}</span></p>
     </div>

@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict'
 import { describe, test } from 'node:test'
 import { codes } from '../../demo/family.ts'
-import { demo, tested, times, visit } from './demo.ts'
+import { demo, times, visit } from './demo.ts'
 import { faint, misfits, unfair, unnamed, unseen } from './faults.ts'
 import { patience } from './phone.ts'
 
@@ -17,8 +17,8 @@ const answers: Record<string, [button: string | RegExp | undefined, typed?: stri
 const again: typeof answers = { born: ['Continue'], others: ['Continue'] } // These stay for what follows from the answer.
 
 describe('setting up', { concurrency: 3 }, () => {
-  for (const [state, all] of [['new', ['code', 'name', 'flower', 'child', 'born', 'others', 'feeds', 'place', 'doctors', 'glow', 'truths']], ['join', ['who', 'asked']]] as const) for (const look of tested) for (const [time, phone] of [['day', { width: 390, height: 844 }], ['night', { width: 390, height: 844 }], ['day', { width: 320, height: 568, text: 'largest' }], ['day', { width: 844, height: 390 }]] as const) {
-    test(`${state}, ${look} by ${time}, ${phone.width} by ${phone.height}`, { timeout: 120_000 * patience }, () => visit({ look, ...phone }, async (page) => {
+  for (const [state, all] of [['new', ['code', 'name', 'flower', 'child', 'born', 'others', 'feeds', 'place', 'doctors', 'glow', 'truths']], ['join', ['who', 'asked']]] as const) for (const [time, phone] of [['day', { width: 390, height: 844 }], ['night', { width: 390, height: 844 }], ['day', { width: 320, height: 568, text: 'largest' }], ['day', { width: 844, height: 390 }]] as const) {
+    test(`${state}, by ${time}, ${phone.width} by ${phone.height}`, { timeout: 120_000 * patience }, () => visit(phone, async (page) => {
       const wrong: string[] = []
       const seen: string[] = []
       page.setDefaultTimeout(8000 * patience)

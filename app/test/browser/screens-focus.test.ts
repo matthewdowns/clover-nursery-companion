@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict'
 import { describe, test } from 'node:test'
 import type { Page } from 'playwright-core'
-import { demo, opened, screens, tested, times, visit } from './demo.ts'
+import { demo, opened, screens, times, visit } from './demo.ts'
 import { edgeless, tab, unmarked, unnamed, unseen } from './faults.ts'
 import { patience } from './phone.ts'
 
@@ -67,15 +67,13 @@ const arrows = async (page: Page, known: Set<string>) => {
 describe('the focus', { concurrency: 3 }, () => {
   test('stays with what the arrow keys change', { timeout: 300_000 * patience }, () => everywhere({ width: 390, height: 844 }, 'day', arrows))
 
-  for (const look of tested) {
-    for (const time of ['day', 'night'] as const) {
-      test(`shows and tells where it is in ${look} by ${time}`, { timeout: 300_000 * patience }, () => everywhere({ look, width: 390, height: 844 }, time, async (page, known) => [...await unseen(page, known), ...await unnamed(page)]))
-    }
-    test(`is never covered in ${look}, in the largest text and on a phone on its side`, { timeout: 300_000 * patience }, async () => {
-      await everywhere({ look, width: 320, height: 568, text: 'largest' }, 'day', (page) => unseen(page))
-      await everywhere({ look, width: 844, height: 390 }, 'day', (page) => unseen(page))
-    })
+  for (const time of ['day', 'night'] as const) {
+    test(`shows and tells where it is in by ${time}`, { timeout: 300_000 * patience }, () => everywhere({ width: 390, height: 844 }, time, async (page, known) => [...await unseen(page, known), ...await unnamed(page)]))
   }
+  test(`is never covered, in the largest text and on a phone on its side`, { timeout: 300_000 * patience }, async () => {
+    await everywhere({ width: 320, height: 568, text: 'largest' }, 'day', (page) => unseen(page))
+    await everywhere({ width: 844, height: 390 }, 'day', (page) => unseen(page))
+  })
 
   // What's pressed one after the other, and what has the focus then. Each of these takes away what had it.
   const ways: { state?: string; address?: string; keys: (string | RegExp)[]; then: string | RegExp }[] = [
@@ -107,7 +105,7 @@ describe('the focus', { concurrency: 3 }, () => {
     { address: 'cover', keys: ['Show the first full day in Journal'], then: /^Thursday, December 10, 9 breastfeeds/ },
     { address: 'poster/year', keys: ['Show this year in Journal'], then: /^Today, December 22, 3 breastfeeds/ },
   ]
-  for (const look of tested) test(`goes on from what goes away in ${look}`, { timeout: 120_000 * patience }, () => visit({ look, width: 390, height: 844 }, async (page) => {
+  test(`goes on from what goes away`, { timeout: 120_000 * patience }, () => visit({ width: 390, height: 844 }, async (page) => {
     const at = () => page.evaluate(() => { const one = document.activeElement as HTMLElement; return one === document.body ? '' : (one.ariaLabel || one.textContent)!.replace(/\s+/g, ' ').trim() })
     const wrong: string[] = []
     page.setDefaultTimeout(6000 * patience)
@@ -126,7 +124,7 @@ describe('the focus', { concurrency: 3 }, () => {
   }))
 
   // As the last question of the setup does. Nothing hidden can have the focus.
-  for (const look of tested) test(`goes to something that shows at night, once a whole page is gone, in ${look}`, { timeout: 60_000 * patience }, () => visit({ look, width: 390, height: 844 }, async (page) => {
+  test(`goes to something that shows at night, once a whole page is gone`, { timeout: 60_000 * patience }, () => visit({ width: 390, height: 844 }, async (page) => {
     await page.goto(`${demo}?state=usual&at=${times.night}`)
     await page.waitForSelector('.front')
     await page.waitForTimeout(1000)
@@ -141,7 +139,7 @@ describe('the focus', { concurrency: 3 }, () => {
     assert.ok(await page.evaluate(() => document.activeElement!.matches('.front :is(button, h1)') && document.activeElement!.checkVisibility({ visibilityProperty: true })))
   }))
 
-  for (const look of tested) test(`is at the page's heading after a sheet that was opened by its address, in ${look}`, { timeout: 60_000 * patience }, () => visit({ look, width: 390, height: 844 }, async (page) => {
+  test(`is at the page's heading after a sheet that was opened by its address`, { timeout: 60_000 * patience }, () => visit({ width: 390, height: 844 }, async (page) => {
     for (const address of ['note', 'settings', 'letter']) {
       await page.goto('about:blank')
       await page.goto(`${demo}?state=usual&at=${times.day}#/${address}`)
@@ -200,8 +198,8 @@ describe('the focus', { concurrency: 3 }, () => {
 describe('the chosen one of several', { concurrency: 3 }, () => {
   // Words say which one it is: those above it, or its own.
   const said = ['button. in div.trio', 'button.turn in div.byname', 'button.turn in h1.', 'button.day  in div.leaf', ...['fed', 'slept', 'changed', 'written'].map((kind) => `label.${kind} in div.kinds`)]
-  for (const look of tested) test(`looks it in ${look}, by day, at night, with more contrast and in a phone's own colours`, { timeout: 300_000 * patience }, async () => {
-    const phone = { look, width: 390, height: 844 }
+  test('looks it, by day, at night, with more contrast and in a phone’s own colours', { timeout: 300_000 * patience }, async () => {
+    const phone = { width: 390, height: 844 }
     for (const time of ['day', 'night'] as const) await everywhere(phone, time, unmarked, new Set(said))
     await everywhere(phone, 'day', async (page, known) => [...await unmarked(page, known), ...await edgeless(page)], new Set(), { contrast: 'more' })
     if (process.env.ENGINE !== 'webkit') await everywhere(phone, 'day', unmarked, new Set(), { forcedColors: 'active' }) // Safari has no such colours.

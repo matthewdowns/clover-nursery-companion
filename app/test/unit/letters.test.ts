@@ -8,10 +8,7 @@ import { fileURLToPath } from 'node:url'
 test('no word of the app takes the font for accents', () => {
   const source = fileURLToPath(new URL('../../src/', import.meta.url))
   const css = readFileSync(`${source}styles/fonts.css`, 'utf8')
-  const ranges = [...css.matchAll(/-accents\.woff2.*unicode-range: ([^;]+);/g)].map((one) => one[1]!)
-  assert.equal(ranges.length, 3)
-  assert.equal(new Set(ranges).size, 1)
-  const spans = ranges[0]!.split(', ').map((one) => one.slice(2).split('-').map((end) => parseInt(end, 16)) as [number, number])
+  const spans = /-accents\.woff2.*unicode-range: ([^;]+);/.exec(css)![1]!.split(', ').map((one) => one.slice(2).split('-').map((end) => parseInt(end, 16)) as [number, number])
   const accented = (letter: string) => spans.some(([from, to]) => letter.codePointAt(0)! >= from && letter.codePointAt(0)! <= to)
   assert.ok(accented('é') && accented('ọ') && !accented('e') && !accented('½'))
   for (const file of readdirSync(source, { recursive: true, encoding: 'utf8' }).filter((one) => /\.(tsx?|html)$/.test(one))) {

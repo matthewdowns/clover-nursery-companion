@@ -52,7 +52,7 @@ export function KeepSheet({ id }: { id: string }) {
       </div>
       {shown.plated?.days.length === 0
         ? <p class="aside">{shown.all ? noPicture('day') : book.away}</p>
-        : <><p class="aside">{book.drawnFrom}</p><Proof of={shown.plated} what={dateOf(n)} span={shown.hours} /></>}
+        : <><p class="aside">{book.drawnFrom}</p><Proof of={shown.plated} what={dateOf(n)} /></>}
       <InDays show="day" to={n + 1} />
       {entry
         ? <Written key={entry.id} id={entry.id} long name={book.oneLine} value={entry.d.text ?? ''} most={100} onSave={(words, was) => void rewrite(edited(entry, { d: { text: was || null } }), { d: { text: words || null } })} />

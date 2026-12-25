@@ -1,11 +1,10 @@
 // A page of the Book: a picture, its name, and what the family put on it. Its name leads to it, and so does the button at
 // the end. A tap anywhere on the page does the same, only a photo opens by itself.
 import type { ComponentChildren } from 'preact'
-import { useLayoutEffect, useMemo } from 'preact/hooks'
+import { useLayoutEffect } from 'preact/hooks'
 import type { Entry } from '../../core/index.ts'
 import { turnOf } from '../../look/bouquet.ts'
-import { skyBehind } from '../../look/range.ts'
-import { clover, local, look, nameOf, now, people } from '../../state.ts'
+import { clover, local, nameOf, now, people } from '../../state.ts'
 import { Icon } from '../../ui/icons.tsx'
 import { Means } from '../../ui/means.tsx'
 import { holder, Photo } from '../../ui/photos.tsx'
@@ -25,23 +24,23 @@ import { useShown, type Shown } from './shown.ts'
 const onDay = (utc: number, at: Local = local.value) => monthDay(utc, at)
 
 const Title = ({ shown, month, near, comes = false, onClick }: { shown: Shown; month: number; near: boolean; comes?: boolean; onClick: () => void }) => (
-  <div class="plate" style={{ '--behind': skyBehind(month), '--turn': turnOf(month) }}>
+  <div class="plate" style={{ '--turn': turnOf(month) }}>
     {shown.plated?.days.length !== 0 && <Plate of={shown.plated} near={near} comes={comes} />}
     <header>
       <h2><button onClick={onClick}>{words.ofWhom(whose.value, shown.title)}<Icon name="later" size={24} /></button></h2>
       <p>{shown.dates}</p>
-      {shown.plated?.days.length !== 0 && <Means each={words.each[look.value]} />}
+      {shown.plated?.days.length !== 0 && <Means each={words.each} />}
     </header>
   </div>
 )
 
 function KeptDay({ day, near }: { day: Entry<'pressed'>; near: boolean }) {
   const shown = useShown(dateOf(dayNumber(day.at)), near)
-  const plated = useMemo(() => shown?.plated && { ...shown.plated, number: '' }, [shown?.plated]) // Until it has been read, its picture's place is kept.
+  const plated = shown?.plated // Until it has been read, its picture's place is kept.
   return (
     <figure>
       {plated?.days.length !== 0 && <Plate of={plated} near={near} />}
-      <figcaption>{day.d.text && <b>{day.d.text}</b>} <span>{words.drawingOf(tied(onDay(day.at)))}{shown?.hours && !!plated?.days.length && `, ${tied(shown.hours)}`}</span></figcaption>
+      <figcaption>{day.d.text && <b>{day.d.text}</b>} <span>{words.drawingOf(tied(onDay(day.at)))}</span></figcaption>
     </figure>
   )
 }

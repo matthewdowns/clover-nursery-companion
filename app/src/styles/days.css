@@ -1,78 +1,45 @@
 /* Days: many of them in one picture, and the picked one on a sheet that slides over it */
 .days { --in: 24px; --row: 44px; isolation: isolate; scroll-padding-top: calc(var(--top) + 60 * var(--px)); } /* A day's name stays above its list. */
-.days .picture { container-type: inline-size; position: sticky; top: 0; color: var(--ink); }
+.days .picture { container-type: inline-size; position: sticky; top: 0; color: var(--ink); padding-bottom: 12px; }
 .days .picture > canvas { position: absolute; inset: calc(-1 * var(--top)) 0 auto; width: 100%; height: calc(100% + var(--top) + 60px); pointer-events: none; }
 .days .picture > header { position: relative; z-index: 1; display: flex; align-items: center; min-height: 62px; padding: 10px 8px 0 var(--in); }
 /* The longest month and its arrow fit beside the buttons. */
 .days h1 { flex: 1; min-width: 0; display: flex; gap: 6px; align-items: baseline; overflow: hidden; white-space: nowrap; font-size: min(calc(27 * var(--px)), (100cqi - 188px) / 5); line-height: 1.16; }
-[data-look=hills] .days h1 { font-size: min(calc(46 * var(--px)), (100cqi - 188px) / 3.6); line-height: 1.16; }
-[data-look=blocks] .days h1 { font-size: min(calc(42 * var(--px)), (100cqi - 188px) / 5.2); line-height: 1.16; }
 /* A calendar lies over the month, and the phone opens it. */
 .days h1 .icon { align-self: center; rotate: -90deg; opacity: .7; }
 .days header input { position: absolute; left: 0; bottom: 0; width: calc(100% - 140px); height: calc(100% - 6px); opacity: 0; cursor: pointer; }
 .days header input::-webkit-calendar-picker-indicator { position: absolute; inset: 0; width: auto; height: auto; cursor: pointer; }
 .days h1.ringed { outline: 3px solid currentColor; outline-offset: 4px; border-radius: 6px; } /* When a key led there */
 .days .means { position: relative; z-index: 1; margin: 0 8px 0 var(--in); }
-[data-size=large] .days .span { display: none; } /* It would take the room of a day. */
 .days .picture > header button { flex: none; width: 44px; height: 48px; display: grid; place-items: center; border-radius: 50%; }
 
 /* Whose days they are */
-.days .ofwhom { z-index: 1; margin: 6px 12px 10px; }
-[data-look=hills] .days .ofwhom { --whose: var(--tile); --whose-ink: var(--tile-ink); --whose-on: var(--card); --whose-on-ink: var(--card-ink); }
-[data-look=hills][data-time=day] .days .ofwhom { --whose: rgb(14 32 74 / .46); } /* It stands on the brightest of the sky. */
-[data-look=bloom] .days .ofwhom { margin-bottom: 14px; --whose: color-mix(in srgb, var(--ink) 8%, transparent); --whose-on: var(--card); --whose-on-ink: var(--card-ink); }
-[data-look=bloom] .days .ofwhom label:has(:checked) { box-shadow: 0 1px 0 rgb(255 255 255 / var(--shine, .9)) inset, 0 6px 12px -7px rgb(84 44 24 / var(--cast, .55)), 0 1px 2px rgb(84 44 24 / var(--cast, .3)); }
-[data-look=blocks] .days .ofwhom { margin: 2px 4px 12px; }
-[data-time=night]:not([data-look=blocks]) .days .ofwhom { --whose-on: var(--disc); --whose-on-ink: var(--disc-ink); }
+.days .ofwhom { z-index: 1; margin: 6px 12px 10px; margin-bottom: 14px; --whose: color-mix(in srgb, var(--ink) 8%, transparent); --whose-on: var(--card); --whose-on-ink: var(--card-ink); }
+.days .ofwhom label:has(:checked) { box-shadow: 0 1px 0 rgb(255 255 255 / var(--shine, .9)) inset, 0 6px 12px -7px rgb(84 44 24 / var(--cast, .55)), 0 1px 2px rgb(84 44 24 / var(--cast, .3)); }
+[data-time=night] .days .ofwhom { --whose-on: var(--disc); --whose-on-ink: var(--disc-ink); }
 
 .pages { position: relative; display: flex; direction: rtl; overflow: auto hidden; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; scrollbar-width: none; font-size: calc(15 * var(--px)); }
-.leaf { position: relative; flex: 0 0 100%; direction: ltr; scroll-snap-align: start; height: calc(var(--rows) * var(--row)); display: grid; grid-auto-rows: minmax(0, 1fr); }
+.leaf { position: relative; flex: 0 0 100%; direction: ltr; scroll-snap-align: start; height: calc(var(--rows) * var(--row)); display: grid; grid-auto-rows: minmax(0, 1fr); padding: 0 6px; grid-template-columns: repeat(7, minmax(0, 1fr)); } /* A flower at the edge needs those 6 px. */
 .pages:not(.turning) .leaf[inert] { visibility: hidden; }
 :where(.days) .day { min-width: 0; -webkit-tap-highlight-color: transparent; }
 .face { display: contents; }
 .leaf [data-words]::before { content: attr(data-words); } /* The button's label says it in full. */
 :where(.days) .day[data-pressed] { scale: none; }
-:where(.days) .day:focus-visible { outline-offset: -3px; border-radius: 14px; }
+:where(.days) .day:focus-visible { outline-offset: -3px; border-radius: 14px; outline-color: var(--ink); }
 
-[data-look=hills] .pages { font-size: min(calc(15 * var(--px)), var(--row) / 2); margin-top: calc(var(--row) * (.6 + .8 * max(0, 4 - var(--rows)))); }
-[data-look=hills] :where(.days) .day [data-words] { display: none; } /* The drawing has the names. */
-[data-look=hills] :where(.days) .day:focus-visible { box-shadow: inset 0 0 0 5px rgb(14 32 74 / .6); } /* On the light hills too */
-[data-look=hills] .days .picture { padding-bottom: calc(4px + var(--row) * .6); background: var(--ground); } /* The hours stand below the days. */
-
-[data-look=bloom] .leaf { padding: 0 6px; grid-template-columns: repeat(7, minmax(0, 1fr)); } /* A flower at the edge needs those 6 px. */
-[data-look=bloom] .leaf > canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
-[data-look=bloom] .days .picture { padding-bottom: 12px; }
+.leaf > canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .weekdays { position: relative; display: grid; grid-template-columns: repeat(7, 1fr); margin: 2px 6px 0; text-align: center; font-size: calc(13 * var(--px)); line-height: calc(18 * var(--px)); color: var(--soft); }
-[data-look=bloom] .leaf > :is(.day, .none) { position: relative; display: grid; place-items: center; font-weight: 600; font-size: min(calc(14 * var(--px)), 5.2cqi); line-height: 1; letter-spacing: -.02em; }
-[data-look=bloom] :where(.days) .day[aria-pressed=true] { font-weight: 800; color: var(--sheet); transition: color .2s; }
-[data-look=bloom] :where(.days) .day.bare:not([aria-pressed=true]) { font-weight: 500; }
-[data-look=bloom] :where(.days) .day:focus-visible { outline-color: var(--ink); }
-[data-look=bloom][data-time=night] :where(.days) .day:focus-visible { box-shadow: inset 0 0 0 6px var(--ground); } /* The petals have the ring's colour. */
-[data-look=bloom] .leaf small { font-size: .93em; white-space: nowrap; }
+.leaf > :is(.day, .none) { position: relative; display: grid; place-items: center; font-weight: 600; font-size: min(calc(14 * var(--px)), 5.2cqi); line-height: 1; letter-spacing: -.02em; }
+:where(.days) .day[aria-pressed=true] { font-weight: 800; color: var(--sheet); transition: color .2s; }
+:where(.days) .day.bare:not([aria-pressed=true]) { font-weight: 500; }
+[data-time=night] :where(.days) .day:focus-visible { box-shadow: inset 0 0 0 6px var(--ground); } /* The petals have the ring's colour. */
+.leaf small { font-size: .93em; white-space: nowrap; }
 /* "Dec 1" is wider than the middle of a flower, so it brings a piece of that with it. */
-[data-look=bloom] :where(.days) .day:not(.bare) small { display: block; padding: .52em .42em; border-radius: 1.1em; background: var(--sheet); }
-[data-look=bloom] :where(.days) .day[aria-pressed=true] small { padding: .64em .5em; background: var(--ink); }
-[data-look=bloom] :where(.days) .none { color: var(--soft); font-weight: 400; }
-[data-look=bloom][data-time=day] .days { --soft: #5a5048; }
-
-[data-look=blocks] .days { --date: min(calc(32 * var(--px)), 40px); --week: min(calc(34 * var(--px)), 46px); }
-[data-look=blocks] .days .picture { background: var(--page); padding-bottom: 8px; }
-[data-look=blocks] .leaf { padding: 0 6px; }
-[data-look=blocks] :where(.days) .day { display: grid; grid-template-columns: var(--date) var(--week) 1fr; align-items: center; padding: 0 12px; text-align: left; border-radius: 16px; transition: background-color .2s, color .2s; }
-[data-look=blocks] :where(.days) .day b { font-weight: 700; font-stretch: condensed; font-size: min(calc(27 * var(--px)), 33px); letter-spacing: -.01em; }
-[data-look=blocks] :where(.days) .day small { font-size: min(calc(13 * var(--px)), 19px); opacity: .72; }
-[data-look=blocks] :where(.days) .day .strip { height: calc(var(--row) - 14px); }
-[data-look=blocks]:not([data-time=night]) :where(.days) .day .strip { animation: pass .8s cubic-bezier(.3, .6, .2, 1); }
+:where(.days) .day:not(.bare) small { display: block; padding: .52em .42em; border-radius: 1.1em; background: var(--sheet); }
+:where(.days) .day[aria-pressed=true] small { padding: .64em .5em; background: var(--ink); }
+:where(.days) .none { color: var(--soft); font-weight: 400; }
+[data-time=day] .days { --soft: #5a5048; }
 @keyframes pass { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
-[data-look=blocks] :where(.days) .day .strip i { top: 0; height: 100%; }
-[data-look=blocks] :where(.days) .day .strip .fed { width: auto; min-width: 5px; border-radius: 2px; }
-[data-look=blocks] :where(.days) .day .strip .changed { display: none; }
-[data-look=blocks] :where(.days) .day[aria-pressed=true] { background: var(--ink); color: var(--page); --line: color-mix(in srgb, var(--page) 16%, transparent); --slept: #8f8be6; }
-[data-look=blocks][data-time=night] :where(.days) .day { --slept: #4d2d17; --fed: #b8692f; }
-[data-look=blocks][data-time=night] :where(.days) .day[aria-pressed=true] { background: #28160b; color: var(--ink); --line: #3a2010; --slept: #8a5128; --fed: #f09a4e; }
-[data-look=blocks][data-amber=red][data-time=night] :where(.days) .day { --slept: #4a0000; --fed: #a80000; }
-[data-look=blocks][data-amber=red][data-time=night] :where(.days) .day[aria-pressed=true] { background: #2a0000; --line: #3c0000; --slept: #8a0000; --fed: var(--red); }
-[data-look=blocks] :where(.days) .picture > .at { margin: 0 18px 2px calc(18px + var(--date) + var(--week)); }
 
 :where(.days) .at { container-type: inline-size; position: relative; height: calc(18 * var(--px)); font-size: calc(13 * var(--px)); line-height: calc(18 * var(--px)); color: var(--sheet-soft); }
 :where(.days) .at span { position: absolute; translate: -50%; }
@@ -86,7 +53,6 @@
 :where(.days) .picked > header::after { content: ''; position: absolute; inset: 100% 0 auto; height: 6px; background: linear-gradient(var(--sheet), transparent); pointer-events: none; }
 :where(.days) .picked h2 { font: var(--title); letter-spacing: var(--title-space); }
 :where(.days) .picked .since { font-size: min(calc(30 * var(--px)), 8vmin); line-height: 1.12; } /* "Since Wednesday 6 am" in one line */
-[data-look=hills] :where(.days) .picked .since { font-size: min(calc(36 * var(--px)), 9.4vmin); }
 :where(.days) .picked > header p { font-size: calc(15 * var(--px)); color: var(--sheet-soft); }
 :where(.days) .picked > header b { font-weight: 600; color: var(--sheet-ink); }
 :where(.days) .picked .old { margin-left: auto; }
@@ -106,7 +72,7 @@
 .usual { font-size: calc(15 * var(--px)); color: var(--sheet-soft); text-wrap: balance; }
 :not(.usual) + .usual { margin-top: 10px; }
 .late { animation: appear .2s .4s both; }
-:where(.days) .about > .strip { margin-top: 12px; }
+:where(.days) .about > .strip { margin-top: 12px; height: 42px; }
 .room-lines { display: block; width: 100%; height: 34px; margin: 2px 0; overflow: visible; color: var(--sheet-soft); }
 .room-lines, .room-words { transition: opacity .2s; }
 .to-come { opacity: 0; }
@@ -156,28 +122,21 @@
 .log + .quiet { margin-top: 10px; }
 .add { display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 20px; }
 .log + .quiet + .add { margin-top: 10px; }
-
-[data-look=hills] :is(.days, .search) { --loud: 400 calc(26 * var(--px))/calc(30 * var(--px)) var(--serif); --band: #ece2f1; }
-[data-look=bloom] :is(.days, .search) { --loud: 700 calc(20 * var(--px))/calc(26 * var(--px)) var(--font); --band: #e9eaf7; }
-[data-look=blocks] :is(.days, .search) { --loud: 650 calc(21 * var(--px))/calc(26 * var(--px)) var(--font); --band: var(--naps); }
-[data-look=hills][data-time=evening] .days { --band: #393062; }
-[data-look=bloom][data-time=evening] .days { --band: #3b374f; }
-[data-look][data-time=night] .days { --band: #1f1108; }
-[data-look][data-amber=red][data-time=night] .days { --band: #1c0000; }
+:is(.days, .search) { --loud: 700 calc(20 * var(--px))/calc(26 * var(--px)) var(--font); --band: #e9eaf7; }
+[data-time=evening] .days { --band: #3b374f; }
+[data-time=night] .days { --band: #1f1108; }
+[data-amber=red][data-time=night] .days { --band: #1c0000; }
 .log .slept :is(time, small) { color: color-mix(in oklab, var(--sheet-ink) 78%, var(--band)); }
 [data-amber=red][data-time=night] .log .slept :is(time, small) { color: var(--red); }
-[data-look=blocks]:not([data-time=night]) .log .slept :is(button, time, b, small, .icon) { color: var(--naps-ink); }
 
-[data-look=bloom] .sums .fed::before { width: 11px; height: 17px; border-radius: 0; vertical-align: -.17em; clip-path: path('M5.5 17C2.4 13.4-.2 9 .3 5.1.7 1.6 2.9 0 5.5 0S10.3 1.6 10.7 5.1C11.2 9 8.6 13.4 5.5 17Z'); }
-[data-look=bloom] :where(.days) .about > .strip { height: 42px; }
-[data-look=bloom] :where(.days) .about > .strip :is(.track, .slept) { top: 21px; border-radius: 8px; }
-[data-look=bloom] :where(.days) .about > .strip .mark { top: 19px; }
-[data-look=bloom] :where(.days) .about > .strip .fed { width: 11px !important; height: 17px; margin-left: -5px; border-radius: 0; clip-path: path('M5.5 17C2.4 13.4-.2 9 .3 5.1.7 1.6 2.9 0 5.5 0S10.3 1.6 10.7 5.1C11.2 9 8.6 13.4 5.5 17Z'); }
-[data-look=bloom] :where(.days) .about > .strip .pointed { clip-path: path('M5.5 17C2.4 13.4-.2 9.8.2 6.6.6 3.6 3.6 2.5 5.5 0 7.4 2.5 10.4 3.6 10.8 6.6 11.2 9.8 8.6 13.4 5.5 17Z'); }
+.sums .fed::before { width: 11px; height: 17px; border-radius: 0; vertical-align: -.17em; clip-path: path('M5.5 17C2.4 13.4-.2 9 .3 5.1.7 1.6 2.9 0 5.5 0S10.3 1.6 10.7 5.1C11.2 9 8.6 13.4 5.5 17Z'); }
+:where(.days) .about > .strip :is(.track, .slept) { top: 21px; border-radius: 8px; }
+:where(.days) .about > .strip .mark { top: 19px; }
+:where(.days) .about > .strip .fed { width: 11px !important; height: 17px; margin-left: -5px; border-radius: 0; clip-path: path('M5.5 17C2.4 13.4-.2 9 .3 5.1.7 1.6 2.9 0 5.5 0S10.3 1.6 10.7 5.1C11.2 9 8.6 13.4 5.5 17Z'); }
+:where(.days) .about > .strip .pointed { clip-path: path('M5.5 17C2.4 13.4-.2 9.8.2 6.6.6 3.6 3.6 2.5 5.5 0 7.4 2.5 10.4 3.6 10.8 6.6 11.2 9.8 8.6 13.4 5.5 17Z'); }
 
 @media (forced-colors: active) {
   .days canvas { visibility: hidden; }
-  [data-look=hills] :where(.days) .day [data-words] { padding-left: 14px; display: grid; align-items: center; }
 }
 
 /* On a phone that lies on its side, the picked day stands beside the picture. */
@@ -185,8 +144,8 @@
   .days { display: grid; grid-template-columns: minmax(320px, 1fr) minmax(0, 1fr); align-items: start; padding-right: var(--right, 0px); }
   .days .picture { height: calc(100cqh - var(--top) - var(--bottom)); }
   .days .picture > canvas { height: 100cqh; }
-  [data-look=bloom] .days .picture:has(.ofwhom) > header { min-height: 52px; padding-top: 4px; } /* Five weeks still end above the edge. */
-  [data-look=bloom] .days .ofwhom { margin-block: 0 8px; }
+  .days .picture:has(.ofwhom) > header { min-height: 52px; padding-top: 4px; } /* Five weeks still end above the edge. */
+  .days .ofwhom { margin-block: 0 8px; }
   :where(.days) .picked { margin-right: calc(-1 * var(--right, 0px)); padding-right: var(--right, 0px); } /* Its paper reaches the edge, and nothing else does. */
   :where(.days) .picked, :where(.days) .picked > header { border-radius: 0; }
   :where(.days) .picked .old { display: none; }
@@ -215,7 +174,7 @@
 .diary span b { font-weight: 600; }
 .diary small { font-size: calc(15 * var(--px)); color: var(--sheet-soft); }
 .diary .none .wide { margin-top: 14px; }
-.diary .aside { text-wrap: pretty; }
+.diary .aside { padding: 28px 10px; text-align: center; text-wrap: balance; color: var(--sheet-soft); }
 .diary q { quotes: none; }
 .diary h3:not(:first-child) { padding-top: 30px; }
 .diary mark { border-radius: 4px; background: color-mix(in oklab, var(--fed) 38%, transparent); color: inherit; }
@@ -226,5 +185,4 @@
   .diary time { display: flex; align-items: baseline; gap: 8px; }
   .diary > .same { padding-left: 10px; }
 }
-.diary .aside { padding: 28px 10px; text-align: center; text-wrap: balance; color: var(--sheet-soft); }
 .diary .aside + .aside { padding-top: 0; }

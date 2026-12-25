@@ -3,7 +3,7 @@
 import type { Shape } from './bloom.ts'
 import type { Span } from './day.ts'
 
-// Hours count from the day's own start. What was logged shortly before and after it is here too, for hills that reach over.
+// Hours count from the day's own start. What was logged shortly before and after it is here too.
 export interface PlateDay {
   start: number // The hour on the clock when the day begins
   until: number // Nothing is known after this hour.

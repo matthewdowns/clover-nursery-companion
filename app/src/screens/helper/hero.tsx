@@ -1,13 +1,13 @@
 // What someone sees first: the three facts and the buttons
 import { computed } from '@preact/signals'
 import { howToOf } from '../../core/index.ts'
-import { baby, clover, here, local, look, noFeeds, now, off, roomNow, said } from '../../state.ts'
+import { baby, clover, here, local, noFeeds, now, off, roomNow, said } from '../../state.ts'
 import { closing, factsOf, helper, type Fact } from '../../words/helper.ts'
 import type { Corner } from '../../words/today.ts'
-import { FeedButtons } from '../today/dock.tsx'
-import { Slot } from '../today/slot.tsx'
+import { FeedButtons } from './feeds.tsx'
+import { Slot } from './slot.tsx'
 import { changes, naps, others, type Key } from './keys.ts'
-import { clover as leaves, ridges, useFacts } from './pictures.ts'
+import { useLeaves } from './pictures.ts'
 
 export const facts = said(() => factsOf(here.value, off.value))
 
@@ -45,9 +45,8 @@ function Number({ pieces, ago, big }: Fact) {
   )
 }
 
-// Hills and Bloom draw the facts. Blocks has its own way: see stripes.tsx.
 export function Hero() {
-  const canvas = useFacts(look.value === 'bloom' ? leaves : ridges)
+  const canvas = useLeaves()
   return (
     <section class="hero">
       <canvas ref={canvas} aria-hidden="true" />
@@ -55,7 +54,7 @@ export function Hero() {
       <ul class="glance">
         {facts.value.map((one) => (
           <li key={one.is} class={one.is}>
-            <p class="lead"><b>{one.lead}</b> {one.at && <span>{one.at}</span>}{one.more && <span class={look.value === 'bloom' ? 'unseen' : undefined}>{one.at && ', '}{one.more}</span>}</p>
+            <p class="lead"><b>{one.lead}</b> {one.at && <span>{one.at}</span>}{one.more && <span class="unseen">{one.at && ', '}{one.more}</span>}</p>
             <p><Number {...one} /></p>
           </li>
         ))}

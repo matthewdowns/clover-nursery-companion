@@ -1,8 +1,8 @@
 // A canvas that's drawn again when something it shows has changed, and rests in between.
 import { effect } from '@preact/signals'
 import { useLayoutEffect, useRef } from 'preact/hooks'
-import { Painter, type Ctx, type Moving } from '../look/canvas.ts'
-import { time as light } from '../state.ts'
+import { Painter, still, type Ctx, type Moving } from '../look/canvas.ts'
+import { night, time as light } from '../state.ts'
 import { choices } from './choices.ts'
 
 // Draws one picture, `time` milliseconds into its life
@@ -35,3 +35,7 @@ export function usePicture(make: (canvas: HTMLCanvasElement) => Paint, { watch, 
   }, [])
   return canvas
 }
+
+// What's running breathes, unless it's night or the phone asks for stillness.
+export const breathes = () => !night.value && !still()
+export const breathAt = (time: number) => 0.5 - 0.5 * Math.cos((time / 3600) * Math.PI * 2)

@@ -4,7 +4,7 @@ import type { ComponentChildren } from 'preact'
 import { useEffect, useState } from 'preact/hooks'
 import { childrenOf, type Entry } from '../../core/index.ts'
 import type { PlateDay } from '../../look/plate.ts'
-import { child, clover, entries, family, local, look, nameOf } from '../../state.ts'
+import { child, clover, entries, family, local, nameOf } from '../../state.ts'
 import { Photo } from '../../ui/photos.tsx'
 import { Sheet } from '../../ui/sheet.tsx'
 import { Main } from '../../ui/kit.tsx'
@@ -16,7 +16,7 @@ import { Graph, GraphKey } from '../care/graph.tsx'
 import { pointsOf } from '../care/points.ts'
 import { dateOf } from '../days/calendar.ts'
 import { dayNumber, dayOf } from '../days/model.ts'
-import { longest, stamps } from './cover.tsx'
+import { longest, stamp } from './cover.tsx'
 import { before, chosenPhotos, firstYear, gladOf, insideOf, loadKept, months } from './months.ts'
 import { isEmpty, type Inside, type Month } from './pages.ts'
 import { paperFor } from './paper.ts'
@@ -65,7 +65,7 @@ function usePictures(): { made: Pictures; ready: boolean } {
         const found = []
         for (const one of shows.parts) found.push(await read(one))
         const plated = platedOf(shows, found)
-        const file = plated.days.length ? await picture({ ...plated, look: look.value, title: shows.title, name: child.value?.name ?? '', dates: shows.printed, hours: shows.hours, some: plated.days.length < shows.span }, wide, ratio, () => on) : undefined
+        const file = plated.days.length ? await picture({ ...plated, title: shows.title, name: child.value?.name ?? '', dates: shows.printed, span: shows.span }, wide, ratio, () => on) : undefined
         if (file && !all.has('front')) all.set('front', { url: await addressOf(await stampOn(plated.days), urls) })
         all.set(what, { stretch: found[0], ...(file && { url: await addressOf(file, urls) }) })
         if (!on) return urls.forEach(URL.revokeObjectURL)
@@ -105,7 +105,7 @@ async function stampOn(days: readonly PlateDay[]): Promise<Blob> {
   ctx.fillStyle = '#fff'
   ctx.fillRect(0, 0, 1440, 640)
   ctx.scale(4, 4)
-  stamps[look.value](ctx, days[1] ?? days[0]!, { spine: 0, w: 360, top: 0, h: 160, foil: '#1f1410', cloth: '#ffffff', fed: '#ff7f50' })
+  stamp(ctx, days[1] ?? days[0]!, { spine: 0, w: 360, top: 0, h: 160, foil: '#1f1410', cloth: '#ffffff' })
   return new Promise((then) => canvas.toBlob((blob) => then(blob!), 'image/png'))
 }
 

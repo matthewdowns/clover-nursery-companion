@@ -9,7 +9,7 @@ import { amber, candle, flowerLight, foreseen, holds, onScreen, warm } from '../
 import { bands, changeIn, marksIn, partsOf, scaleOf, spanAt, valueAt, type Past } from '../../src/screens/room/sums.ts'
 import { feelForWarmth } from '../../src/words/health.ts'
 import {
-  airNow, airSay, backThen, bandSay, behindSay, changedAt, endsSay, figure, firstHeard, graphSay, lampSay, limitSay, listTitle, markSay, neither, readingSay, silentSay, stretchSay, timeSay,
+  airNow, airSay, backThen, bandSay, changedAt, endsSay, figure, firstHeard, graphSay, lampSay, limitSay, listTitle, markSay, neither, readingSay, silentSay, stretchSay, timeSay,
 } from '../../src/words/room.ts'
 import type { Local } from '../../src/words/time.ts'
 
@@ -83,7 +83,6 @@ test('words around the picture', () => {
   assert.equal(endsSay('temperatureC', [20.6, 21.9], 'day', us), 'Lowest 69 °F, highest 71 °F')
   assert.equal(endsSay('temperatureC', [20.6, 20.6], 'week', us), 'Lowest and highest 69 °F')
   assert.equal(endsSay('co2Ppm', [512, 1104], 'year', us), 'Daily averages: lowest 510 ppm, highest 1,100 ppm')
-  assert.deepEqual([behindSay(1), behindSay(3)], ['Behind it: the day before', 'Behind it: the 3 days before'])
   assert.equal(bandSay('temperatureC', band, us), 'Your limits: 68 to 72\u00a0°F')
   assert.equal(bandSay('temperatureC', band, uk), 'Your limits: 20 to 22.2\u00a0°C')
   assert.equal(bandSay('temperatureC', band, us, 'the suggested'), 'The suggested limits: 68 to 72\u00a0°F')

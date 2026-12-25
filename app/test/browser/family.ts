@@ -7,8 +7,7 @@ import { newId } from '../../src/core/id.ts'
 import { singleIds } from '../../src/core/kinds.ts'
 import { creation, makeCreated } from '../../src/core/model.ts'
 import type { Entry, NewEntry } from '../../src/core/types.ts'
-import type { LookName } from '../../src/ui/choices.ts'
-import { patience, readAlready, zone, type Kit } from './phone.ts'
+import { patience, zone, type Kit } from './phone.ts'
 
 type Handset = Awaited<ReturnType<Kit['phone']>>
 export const home = 'http://clover.local/'
@@ -54,7 +53,7 @@ export async function kept(api: Api, ...kinds: Entry['kind'][]) {
 // The other parts of the app come after Today. A phone that leaves the house or the page before that has none yet.
 export const whole = ({ page }: Handset, ...parts: string[]) => page.waitForFunction((parts) => parts.every((part) => ['js', 'css'].every((kind) => performance.getEntriesByType('resource').some(({ name }) => name.includes(`/a/${part}-`) && name.endsWith(kind)))), ['everyone', ...parts])
 
-export async function family({ board, phone }: Kit, look: LookName = 'bloom', shape?: Parameters<Kit['phone']>[0]) {
+export async function family({ board, phone }: Kit, shape?: Parameters<Kit['phone']>[0]) {
   const robin = await phone(shape)
   const ash = await phone(shape)
   await tellTime(board)
@@ -77,10 +76,6 @@ export async function family({ board, phone }: Kit, look: LookName = 'bloom', sh
   await first.allow(asked.request, 2)
   await second.checkJoin(asked.request, asked.secret)
   await Promise.all([robin, ash].map(async (one) => {
-    await one.page.evaluate(({ look, told }) => {
-      localStorage.setItem('clover.choices', JSON.stringify({ look }))
-      localStorage.setItem('clover.told', told)
-    }, { look, told: JSON.stringify(readAlready) })
     await one.page.goto(home)
     await sees(one, /2 h 1\d min ago/)
     await whole(one, 'rest')

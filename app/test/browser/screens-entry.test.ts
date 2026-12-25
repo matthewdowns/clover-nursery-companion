@@ -6,9 +6,9 @@ import type { Locator, Page } from 'playwright-core'
 import type { State } from '../../demo/family.ts'
 import type { Demo } from '../../demo/open.ts'
 import type { Kind } from '../../src/core/types.ts'
-import { demo, tested, visit } from './demo.ts'
+import { demo, visit } from './demo.ts'
 
-const phone = { look: 'hills', width: 390, height: 844 } as const
+const phone = { width: 390, height: 844 } as const
 // A page that has just opened takes no taps for a moment. On a busy computer that's a long one.
 async function calm(page: Page) {
   await page.waitForTimeout(200)
@@ -233,7 +233,7 @@ const inSight = (one: Locator) => one.evaluate((el) => {
 })
 
 describe('An entry’s page', { concurrency: 4 }, () => {
-  for (const look of tested) test(`has Done where Save was, and what ends it further up, in ${look}`, () => visit({ ...phone, look }, async (page) => {
+  test(`has Done where Save was, and what ends it further up`, () => visit(phone, async (page) => {
     for (const [kind, ends] of [['sleep', 'End sleep'], ['breast', 'End feed'], ['tummy', 'End tummy time']] as const) {
       await open(page, '')
       const id = await start(page, kind)
@@ -258,8 +258,8 @@ describe('An entry’s page', { concurrency: 4 }, () => {
     }
   }))
 
-  for (const look of tested) for (const [width, height, text] of [[390, 844, 'phone'], [320, 568, 'phone'], [390, 844, 'largest']] as const) {
-    test(`says Deleted and offers Restore right where Delete was tapped, in ${look} at ${width}×${height}, ${text}`, () => visit({ look, width, height, text }, async (page) => {
+  for (const [width, height, text] of [[390, 844, 'phone'], [320, 568, 'phone'], [390, 844, 'largest']] as const) {
+    test(`says Deleted and offers Restore right where Delete was tapped, at ${width}×${height}, ${text}`, () => visit({ width, height, text }, async (page) => {
       await open(page, '')
       await page.evaluate(() => {
         const all = [...(window.demo as Demo).clover.entries.value.values()].map((one) => one.entry)
@@ -374,8 +374,8 @@ describe('Nothing that can be tapped moves because of the last tap', { concurren
     assert.deepEqual(after.map(({ name }) => name), before.map(({ name }) => name))
     assert.deepEqual(after.filter(({ x, y }, i) => Math.hypot(x - before[i]!.x, y - before[i]!.y) > 2), []) // One digit may be a little wider.
   }
-  for (const look of tested) for (const [width, height] of [[390, 844], [320, 568]] as const) {
-    test(`while a temperature is typed, in ${look} at ${width}×${height}`, () => visit({ look, width, height }, async (page) => {
+  for (const [width, height] of [[390, 844], [320, 568]] as const) {
+    test(`while a temperature is typed, at ${width}×${height}`, () => visit({ width, height }, async (page) => {
       await open(page, 'temperature')
       const before = await places(page)
       await type(page, '1009')
@@ -383,7 +383,7 @@ describe('Nothing that can be tapped moves because of the last tap', { concurren
     }))
   }
   // Save says more and more, on a phone where the page isn't as tall as it could be.
-  for (const look of tested) test(`while both twins get their numbers, in ${look}`, () => visit({ look, width: 430, height: 932 }, async (page) => {
+  test(`while both twins get their numbers`, () => visit({ width: 430, height: 932 }, async (page) => {
     for (const [address, one, two] of [['temperature', '1009', '991'], ['growth/new', '9', '8']] as const) {
       await open(page, address, 'twins')
       await turn(page, 'Wren')

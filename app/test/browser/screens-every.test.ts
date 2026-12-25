@@ -1,11 +1,11 @@
-// Every screen in every look, by day, in the evening and at night, on phones upright and on their side, and with large text:
+// Every screen by day, in the evening and at night, on phones upright and on their side, and with large text:
 // nothing sticks out, is cut off, faint, too small to read or touch, or in the margins that a phone keeps, and axe finds nothing.
 // The demo page has a pretend Clover inside, so any state is an address away.
 import assert from 'node:assert/strict'
 import { describe, test } from 'node:test'
 import type { State } from '../../demo/family.ts'
 import type { Demo } from '../../demo/open.ts'
-import { demo, opened, screens, tested, times, visit } from './demo.ts'
+import { demo, opened, screens, times, visit } from './demo.ts'
 import { faint, misfits, silent, unfair } from './faults.ts'
 import { patience } from './phone.ts'
 
@@ -29,10 +29,10 @@ const sizes = [
 ] as const
 
 describe('every screen', { concurrency: 6 }, () => {
-  for (const look of tested) for (const [time, at] of Object.entries(times)) {
-    test(`${look} by ${time}`, { timeout: 300_000 * patience }, async () => {
+  for (const [time, at] of Object.entries(times)) {
+    test(`by ${time}`, { timeout: 300_000 * patience }, async () => {
       const wrong: string[] = []
-      await Promise.all(sizes.map(({ of, ...phone }) => visit({ look, ...phone }, async (page) => {
+      await Promise.all(sizes.map(({ of, ...phone }) => visit(phone, async (page) => {
         // Safari says it when a new size changes another one. That one comes with the next frame.
         page.on('pageerror', ({ message }) => message.startsWith('ResizeObserver loop') || wrong.push(message))
         for (const [state, addresses] of Object.entries(of)) {
@@ -44,7 +44,7 @@ describe('every screen', { concurrency: 6 }, () => {
               wrong.push(`${address} (${state}): the demo has none`)
               continue
             }
-            await page.waitForTimeout(address === 'settings/look' ? 4700 : 200) // In the small pictures of the looks, a day goes by first.
+            await page.waitForTimeout(200)
             for (const one of [...await misfits(page), ...await faint(page), ...await unfair(page), ...await silent(page)]) {
               wrong.push(`${address || 'today'} (${state}) at ${phone.width} by ${phone.height}, text ${phone.text}: ${one}`)
             }
@@ -56,7 +56,7 @@ describe('every screen', { concurrency: 6 }, () => {
   }
 })
 
-test('a main button that can’t act yet says why, also while the Clover box is offline', { timeout: 120_000 * patience }, () => visit({ look: 'hills', width: 390, height: 844 }, async (page) => {
+test('a main button that can’t act yet says why, also while the Clover box is offline', { timeout: 120_000 * patience }, () => visit({ width: 390, height: 844 }, async (page) => {
   const wrong: string[] = []
   const seen = new Set<string>()
   for (const [state, addresses] of Object.entries(screens)) {

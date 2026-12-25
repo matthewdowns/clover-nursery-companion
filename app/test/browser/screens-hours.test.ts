@@ -2,12 +2,12 @@
 import assert from 'node:assert/strict'
 import { describe, test } from 'node:test'
 import type { Demo } from '../../demo/open.ts'
-import { demo, tested, visit } from './demo.ts'
+import { demo, visit } from './demo.ts'
 import { faint } from './faults.ts'
 import { patience } from './phone.ts'
 
 describe('all day', { concurrency: 3 }, () => {
-  for (const look of tested) test(look, { timeout: 200_000 * patience }, () => visit({ look, width: 390, height: 844, text: 'phone' }, async (page) => {
+  test('every word can be read', { timeout: 200_000 * patience }, () => visit({ width: 390, height: 844, text: 'phone' }, async (page) => {
     await page.goto(`${demo}?at=2026-12-22T00:00&still`)
     await page.waitForSelector('.front')
     const wrong: string[] = []

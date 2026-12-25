@@ -10,7 +10,7 @@ import type { Demo } from '../../demo/open.ts'
 import { canRun, isSingle, kinds } from '../../src/core/kinds.ts'
 import { flowerColours, flowerShapes, waysToFeed } from '../../src/core/shared.ts'
 import type { Kind } from '../../src/core/types.ts'
-import { demo, tested, visit } from './demo.ts'
+import { demo, visit } from './demo.ts'
 import { patience } from './phone.ts'
 
 const [seed, runs, steps] = [process.env.CHANCE_SEED ?? 1, process.env.CHANCE_RUNS ?? 12, process.env.CHANCE_STEPS ?? 40].map(Number) as [number, number, number]
@@ -154,10 +154,10 @@ describe('whatever happens', { concurrency: 4 }, () => {
       const any = chances(seed, run)
       const pick = <T>(of: readonly T[]) => of[Math.floor(any() * of.length)]!
       const [width, height] = pick([[320, 568], [390, 844], [390, 844], [844, 390], [820, 1180]] as const)
-      const [state, look, text, night] = [pick(states), pick(tested), pick(['phone', 'phone', 'larger', 'largest'] as const), pick(['amber', 'red'] as const)]
+      const [state, text, night] = [pick(states), pick(['phone', 'phone', 'larger', 'largest'] as const), pick(['amber', 'red'] as const)]
       const at = `2026-12-22T${String(Math.floor(any() * 24)).padStart(2, '0')}:${String(Math.floor(any() * 60)).padStart(2, '0')}`
-      const trail = [`?state=${state}&at=${at} in ${look}, ${width} by ${height}, text ${text}`]
-      await visit({ look, text, night, hand: pick(['right', 'left'] as const), clock: pick(['12', '24'] as const), width, height }, async (page) => {
+      const trail = [`?state=${state}&at=${at}, ${width} by ${height}, text ${text}`]
+      await visit({ text, night, hand: pick(['right', 'left'] as const), clock: pick(['12', '24'] as const), width, height }, async (page) => {
         const wrong: string[] = []
         page.on('pageerror', ({ message, stack }) => message.startsWith('ResizeObserver loop') || wrong.push(`${message} ${(stack ?? '').split('\n').slice(0, 4).join(' ').slice(0, 300)}`))
         // A photo's address ends with its page, also while the photo is still on its way there.

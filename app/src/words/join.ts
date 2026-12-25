@@ -47,10 +47,6 @@ export const colourNames: Record<FlowerColour, string> = {
 export const shapeNames: Record<FlowerShape, string> = { round: 'round petals', pointed: 'pointed petals' }
 export const flowerName = (colour: FlowerColour, shape: FlowerShape, of?: string) => `${colourNames[colour]}, ${shapeNames[shape]}${of ? `, used by ${of}` : ''}`
 
-export const howLook = 'Choose a look'
-export const lookWhy = 'Only for this phone. You can change it later in Settings. The pictures show an example day.'
-export const use = (look: string) => `Use ${look}`
-
 // ---- The family ----
 
 export const whoFor = (two: boolean) => (two ? 'About your babies' : 'About your baby')

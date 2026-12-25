@@ -8,27 +8,14 @@ import { posixZone, utcOf } from '../../src/core/time.ts'
 import type { AccessList } from '../../src/core/types.ts'
 import { american, metric } from '../../src/core/units.ts'
 import { endOf, fresh, likely, mays, otherShape, phoneName, picks, safariOf, sameName, stopOf, unitsIn } from '../../src/screens/join/rules.ts'
-import { looks } from '../../src/ui/choices.ts'
 import { drawn, qr } from '../../src/ui/qr.ts'
 import * as words from '../../src/words/join.ts'
-import { lookWords } from '../../src/words/looks.ts'
 
 const read = (path: string) => readFile(new URL(`../../${path}`, import.meta.url), 'utf8')
 
 // What nobody should ever read: something missing, a judgement, a question nobody can answer, or British spelling
 const odd = /undefined|NaN|null|\[object|\s\s|^[\s,]|[\s,]$|\s,|!|\b(colour|litre|any more|are you sure|submit|invalid|error|missing|failed|please)\b/i
 const fine = (said: string, about?: string) => assert.doesNotMatch(said, odd, about)
-
-test('each look is offered, with words and a picture of its own', async () => {
-  const [page, styles] = await Promise.all([read('src/screens/join/looks.tsx'), read('src/styles/join.css')])
-  assert.match(page, /\{looks\.map\(/, 'The page takes the list from `looks`.')
-  for (const one of looks) {
-    fine(lookWords[one].name)
-    fine(lookWords[one].note)
-    assert.match(page, new RegExp(`^  ${one}: \\(`, 'm'), `${one} has a picture.`)
-    assert.ok(styles.includes(`.look[data-look=${one}] `), `${one} has its own letters.`)
-  }
-})
 
 test('an iPhone’s Safari is known by its version, and nothing else is taken for it', () => {
   const iPhone = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko)'
@@ -125,7 +112,7 @@ test('everything reads well, with a name and without one', () => {
       words.whenBorn(name), words.whenDue(name), words.add(name), words.howFed(name, true), words.howFed(name, false),
       words.lookingAfter(name), words.old('1 day'), words.old('Born today'), words.dueOn('January 9'),
       words.counted(2, 9), words.waitFor(1), words.waitFor(59), words.stillHolds(1, true, false), words.stillHolds(12, false, true), words.flowerName('iris', 'round'), words.flowerName('sage', 'pointed', 'Ash'),
-      words.turnInto('°F', '°C'), words.codeFor('Jo'), words.howToUse('Jo', 'clover.local'), words.wantsIn('Ash'), words.letIn('Ash'), words.isIn('Ash'), words.use('Hills'),
+      words.turnInto('°F', '°C'), words.codeFor('Jo'), words.howToUse('Jo', 'clover.local'), words.wantsIn('Ash'), words.letIn('Ash'), words.isIn('Ash'),
     ]
     for (const one of said) fine(one)
   }

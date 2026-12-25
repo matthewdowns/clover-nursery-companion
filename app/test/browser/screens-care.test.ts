@@ -5,7 +5,7 @@ import type { Page } from 'playwright-core'
 import type { State } from '../../demo/family.ts'
 import type { Demo } from '../../demo/open.ts'
 import type { Entry, EntrySet, Kind } from '../../src/core/types.ts'
-import { demo, tested, visit } from './demo.ts'
+import { demo, visit } from './demo.ts'
 
 const phone = { width: 390, height: 844 } as const
 async function open(page: Page, address: string, state: State = 'usual') {
@@ -164,12 +164,12 @@ describe('Health', { concurrency: 4 }, () => {
     await question.waitFor()
   }))
 
-  for (const look of tested) test(`where and when a weight is from need no scrolling on a small phone in ${look}`, () => visit({ look, width: 390, height: 664 }, async (page) => {
+  test(`where and when a weight is from need no scrolling on a small phone`, () => visit({ width: 390, height: 664 }, async (page) => {
     await open(page, 'growth/new')
     assert.equal(await sheet(page).locator('.body').evaluate((el) => el.scrollHeight - el.clientHeight), 0)
   }))
 
-  for (const look of tested) test(`no phone number breaks in two in ${look}`, () => visit({ ...phone, look }, async (page) => {
+  test(`no phone number breaks in two`, () => visit(phone, async (page) => {
     for (const address of ['medicine', 'hard']) {
       await open(page, address)
       const broken = await sheet(page).locator('.call small').evaluateAll((all) => all.flatMap((one) =>

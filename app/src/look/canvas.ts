@@ -104,34 +104,6 @@ export class Moves {
   }
 }
 
-// Numbers that glide to wherever they're told to be
-export class Glide {
-  #all = new Map<Id, number>()
-  #now = 0
-  #last = 0 // how long the last frame took
-  #far = false
-
-  // Once for each frame, before any `to`
-  begin(time: number) {
-    this.#last = clamp(time - this.#now, 0, 50) // A frame's time can lie before that of a picture drawn right away.
-    this.#now = time
-    this.#far = false
-  }
-
-  to(id: Id, target: number, near: number) {
-    const had = this.#all.get(id)
-    let v = had === undefined || still() ? target : target + (had - target) * Math.exp(-this.#last / 90)
-    if (Math.abs(v - target) < near) v = target
-    else this.#far = true
-    this.#all.set(id, v)
-    return v
-  }
-
-  get busy() {
-    return this.#far
-  }
-}
-
 // Things that come and go. Each takes a moment to arrive, and as long to leave after it's gone from the list.
 export class Crowd<T extends { id: Id }> {
   readonly #long: number

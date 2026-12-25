@@ -4,7 +4,7 @@ import { describe, test } from 'node:test'
 import type { Page } from 'playwright-core'
 import type { State } from '../../demo/family.ts'
 import type { Demo } from '../../demo/open.ts'
-import { demo, tested, visit } from './demo.ts'
+import { demo, visit } from './demo.ts'
 import { patience } from './phone.ts'
 
 const phone = { width: 390, height: 844 }
@@ -156,52 +156,50 @@ describe('what was just logged', { concurrency: 6 }, () => {
     assert.deepEqual(await page.locator('.between button').evaluateAll((all) => all.map((one) => one.ariaPressed)), ['true', 'false'])
   }))
 
-  for (const look of tested) {
-    test(`a helper with two babies sees beside each name what was logged, and can change the amount, in ${look}`, { timeout: 60_000 * patience }, () => visit({ look, ...phone }, async (page) => {
-      page.setDefaultTimeout(6000 * patience)
-      await page.goto(`${demo}?state=twinshelper&at=2026-12-22T14:20`)
-      const box = (name: string) => page.getByRole('region', { name, exact: true })
-      const notice = (name: string) => box(name).locator('.took')
-      const reads = async (name: string) => (await notice(name).innerText()).replaceAll('\u00a0', ' ').split('\n').map((one) => one.trim()).filter(Boolean)
-      const places = () => page.locator('.kid .buttons button').evaluateAll((all) => all.map((one) => one.getBoundingClientRect()).map(({ x, y }) => [Math.round(x), Math.round(y)]))
-      await box('Lark').waitFor()
-      const before = await places()
-      await box('Lark').getByRole('button', { name: 'Lark: Log bottle, 3¼ oz' }).click()
-      await notice('Lark').getByText('3¼ oz breast milk').waitFor()
-      await page.waitForFunction(() => !document.querySelector('[data-pressed]')) // A pressed button is a little smaller.
-      await page.waitForTimeout(200)
-      assert.deepEqual(await places(), before, 'Nothing moves.')
-      assert.equal(await notice('Wren').count(), 0)
-      await notice('Lark').getByText('Edit entry').click()
-      await page.getByRole('dialog').getByRole('button', { name: 'Less' }).click()
-      await page.getByRole('dialog').getByRole('button', { name: 'Close' }).click()
-      await notice('Lark').getByText('3 oz breast milk').waitFor()
-      assert.deepEqual((await has(page)).sort(), ['bottle 89'])
+  test(`a helper with two babies sees beside each name what was logged, and can change the amount`, { timeout: 60_000 * patience }, () => visit(phone, async (page) => {
+    page.setDefaultTimeout(6000 * patience)
+    await page.goto(`${demo}?state=twinshelper&at=2026-12-22T14:20`)
+    const box = (name: string) => page.getByRole('region', { name, exact: true })
+    const notice = (name: string) => box(name).locator('.took')
+    const reads = async (name: string) => (await notice(name).innerText()).replaceAll('\u00a0', ' ').split('\n').map((one) => one.trim()).filter(Boolean)
+    const places = () => page.locator('.kid .buttons button').evaluateAll((all) => all.map((one) => one.getBoundingClientRect()).map(({ x, y }) => [Math.round(x), Math.round(y)]))
+    await box('Lark').waitFor()
+    const before = await places()
+    await box('Lark').getByRole('button', { name: 'Lark: Log bottle, 3¼ oz' }).click()
+    await notice('Lark').getByText('3¼ oz breast milk').waitFor()
+    await page.waitForFunction(() => !document.querySelector('[data-pressed]')) // A pressed button is a little smaller.
+    await page.waitForTimeout(200)
+    assert.deepEqual(await places(), before, 'Nothing moves.')
+    assert.equal(await notice('Wren').count(), 0)
+    await notice('Lark').getByText('Edit entry').click()
+    await page.getByRole('dialog').getByRole('button', { name: 'Less' }).click()
+    await page.getByRole('dialog').getByRole('button', { name: 'Close' }).click()
+    await notice('Lark').getByText('3 oz breast milk').waitFor()
+    assert.deepEqual((await has(page)).sort(), ['bottle 89'])
 
-      // Once it's for both of them, it stands in both boxes.
-      await page.evaluate(() => {
-        const { clover } = window.demo as unknown as Demo
-        const last = [...clover.entries.value.values()].map((one) => one.entry).filter((one) => one.kind === 'bottle').sort((a, b) => b.at - a.at)[0]!
-        return clover.edit(last.id, () => ({ child: [1, 2] }))
-      })
-      await notice('Wren').waitFor()
-      assert.deepEqual(await reads('Wren'), await reads('Lark'))
-      assert.match((await reads('Wren')).join(' '), /^3 oz breast milk each .*For both · Edit entry Undo change$/)
-      // Undo goes back tap by tap: for both of them, the amount, the bottle.
-      const undo = async (name: string, says: string) => {
-        await page.waitForTimeout(600)
-        await notice(name).getByRole('button', { name: says, exact: true }).click()
-      }
-      await undo('Wren', 'Undo change')
-      await notice('Wren').waitFor({ state: 'detached' })
-      await notice('Lark').getByText('3 oz breast milk', { exact: true }).waitFor()
-      await undo('Lark', 'Undo change')
-      await notice('Lark').getByText('3¼ oz breast milk').waitFor()
-      await undo('Lark', 'Undo')
-      await notice('Lark').getByText('3¼ oz bottle deleted').waitFor()
-      assert.deepEqual(await has(page), [])
-    }))
-  }
+    // Once it's for both of them, it stands in both boxes.
+    await page.evaluate(() => {
+      const { clover } = window.demo as unknown as Demo
+      const last = [...clover.entries.value.values()].map((one) => one.entry).filter((one) => one.kind === 'bottle').sort((a, b) => b.at - a.at)[0]!
+      return clover.edit(last.id, () => ({ child: [1, 2] }))
+    })
+    await notice('Wren').waitFor()
+    assert.deepEqual(await reads('Wren'), await reads('Lark'))
+    assert.match((await reads('Wren')).join(' '), /^3 oz breast milk each .*For both · Edit entry Undo change$/)
+    // Undo goes back tap by tap: for both of them, the amount, the bottle.
+    const undo = async (name: string, says: string) => {
+      await page.waitForTimeout(600)
+      await notice(name).getByRole('button', { name: says, exact: true }).click()
+    }
+    await undo('Wren', 'Undo change')
+    await notice('Wren').waitFor({ state: 'detached' })
+    await notice('Lark').getByText('3 oz breast milk', { exact: true }).waitFor()
+    await undo('Lark', 'Undo change')
+    await notice('Lark').getByText('3¼ oz breast milk').waitFor()
+    await undo('Lark', 'Undo')
+    await notice('Lark').getByText('3¼ oz bottle deleted').waitFor()
+    assert.deepEqual(await has(page), [])
+  }))
 
   for (const state of ['helper', 'twinshelper']) {
     test(`a helper who ends a parent\u2019s sleep is offered only what Clover would save, ${state}`, { timeout: 60_000 * patience }, () => visit(phone, async (page) => {

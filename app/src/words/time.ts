@@ -11,7 +11,7 @@ export interface Local {
   language: string // For the order of day and month
 }
 
-// Some looks set the numbers large and their units small.
+// The numbers can be set large and their units small.
 export interface Piece {
   n: string
   unit: string

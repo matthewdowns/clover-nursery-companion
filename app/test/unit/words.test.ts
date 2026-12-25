@@ -20,7 +20,7 @@ import {
   age, ago, clock, clockTime, correctedAge, fullAge, fullDate, inWords, longDate, since, when, whenPiece, type Local,
 } from '../../src/words/time.ts'
 import {
-  diaperTile, otherTile, feedSay, feedSentence, inFull, lookingBack, noSleep, ready, room, sleepSentence, sleepTile, who, type Here, type Say,
+  diaperSay, feedSay, feedSentence, inFull, noSleep, ready, room, sleepSay, sleepSentence, who, type Here, type Say,
 } from '../../src/words/today.ts'
 import { comingBack, notSaved, refused, wrong } from '../../src/words/trouble.ts'
 import { whole } from '../../src/ui/whole.ts'
@@ -300,90 +300,7 @@ test('a family that writes no feeds down reads about sleep', () => {
   assert.deepEqual(slept(entry('sleep', now - hour)), said(noSleep)) // Nobody wrote when it ended.
 })
 
-// ---- Looking back ----
-
-const [fedAtOne, slept, bottle, wet, question] = [
-  breast(at('2026-12-22T01:05-05:00'), ['right', 12]), entry('sleep', at('2026-12-22T01:30-05:00'), {}, { end: at('2026-12-22T04:20-05:00') }),
-  entry('bottle', at('2026-12-22T04:30-05:00'), { ml: 118.3 }, { by: 2 }), entry('diaper', at('2026-12-22T06:00-05:00'), { what: 'wet' }),
-  entry('note', at('2026-12-22T08:00-05:00'), { question: true }),
-]
-const lookedBack = (time: string, entries: Entry[] = [fedAtOne, slept, bottle, wet, question], then = now) =>
-  said(lookingBack(at(time.length > 5 ? time : `2026-12-22T${time}-05:00`), here(entries, then)))
-
-test('looking back says what was going on then', () => {
-  for (const near of ['01:10', '00:59', '01:05']) assert.deepEqual(lookedBack(near), ['Fed last night at', '1:05 am', 'Right side, 12 min'])
-  assert.deepEqual(lookedBack('03:00'), ['Asleep last night at', '3:00 am', 'Since 1:30 am'])
-  assert.deepEqual(lookedBack('04:30'), ['Fed last night at', '4:30 am', '4 oz bottle, by Ash'])
-  assert.deepEqual(lookedBack('05:30'), ['Awake last night at', '5:30 am', 'Since 4:20 am'])
-  assert.deepEqual(lookedBack('06:02'), ['Changed earlier today at', '6:00 am', 'Wet diaper'])
-  assert.deepEqual(lookedBack('08:00'), ['Earlier today', '8:00 am', 'Question for the doctor'])
-  const bath = entry('bath', at('2026-12-22T09:00-05:00'), {}, { end: at('2026-12-22T09:12-05:00') })
-  assert.deepEqual(lookedBack('09:00', [bath]), ['Earlier today', '9:00 am', 'Bath, 12 min'])
-  assert.deepEqual(lookedBack('14:55', [running('left', 12)]), ['Fed earlier today at', '2:48 pm', 'Left side, 12 min'])
-})
-
-test('looking back before the first entry gives the time alone', () => {
-  assert.deepEqual(lookedBack('00:30'), ['Last night', '12:30 am', ''])
-  assert.deepEqual(lookedBack('2026-12-21T16:00-05:00'), ['Yesterday', '4:00 pm', ''])
-  assert.deepEqual(lookedBack('09:00', []), ['Earlier today', '9:00 am', ''])
-})
-
-test('a tapped mark tells about that entry, not the one beside it', () => {
-  const [first, second] = [entry('bottle', at('2026-12-22T09:00-05:00'), { ml: 29.6 }), entry('bottle', at('2026-12-22T09:05-05:00'), { ml: 59.1 })]
-  assert.equal(lookedBack('09:00', [first, second])[2], '1 oz bottle')
-  assert.equal(lookedBack('09:05', [first, second])[2], '2 oz bottle')
-  // One given while they were at the breast
-  const both = [breast(at('2026-12-22T08:50-05:00'), ['left', 30]), second]
-  assert.equal(lookedBack('09:05', both)[2], '2 oz bottle')
-  assert.equal(lookedBack('09:10', both)[2], 'Left side, 30 min')
-  // One from a phone whose clock is ahead isn't shown yet.
-  assert.equal(lookedBack('14:59', [entry('bottle', now + 60)])[2], '')
-})
-
-test('a night is named after the evening it began in', () => {
-  const lead = (time: string, then: string) => lookedBack(time, [], at(then))[0]
-  for (const [time, then, expected] of [
-    ['2026-12-21T19:00-05:00', '2026-12-22T15:00-05:00', 'Last night'], ['2026-12-21T17:30-05:00', '2026-12-22T15:00-05:00', 'Yesterday'],
-    ['2026-12-21T23:00-05:00', '2026-12-22T03:00-05:00', 'Earlier tonight'], ['2026-12-22T01:00-05:00', '2026-12-22T03:00-05:00', 'Earlier tonight'],
-    ['2026-12-21T05:00-05:00', '2026-12-22T03:00-05:00', 'Last night'], ['2026-12-21T14:00-05:00', '2026-12-22T03:00-05:00', 'Yesterday'],
-    ['2026-12-22T18:30-05:00', '2026-12-22T22:00-05:00', 'Earlier tonight'], ['2026-12-22T03:00-05:00', '2026-12-22T22:00-05:00', 'Last night'],
-    ['2026-12-21T23:00-05:00', '2026-12-22T22:00-05:00', 'Last night'], ['2026-12-22T09:00-05:00', '2026-12-22T22:00-05:00', 'Earlier today'],
-    // The clocks go back, and later forward, at two in the morning.
-    ['2026-10-31T22:00-04:00', '2026-11-01T05:30-05:00', 'Earlier tonight'], ['2026-10-31T22:00-04:00', '2026-11-01T06:30-05:00', 'Last night'],
-    ['2026-03-07T22:00-05:00', '2026-03-08T05:30-04:00', 'Earlier tonight'], ['2026-03-07T22:00-05:00', '2026-03-08T06:30-04:00', 'Last night'],
-  ] as const) assert.equal(lead(time, then), expected, `${time}, seen from ${then}`)
-})
-
-// ---- The tiles and the feed button ----
-
-test('the diaper tile says when the last one was', () => {
-  const tile = (...entries: Entry[]) => diaperTile(here(entries))
-  assert.deepEqual(tile(), { name: 'Diaper', pieces: [], ago: false, words: '' })
-  assert.deepEqual(tile(entry('diaper', now - 28 * minute, { what: 'both' })), { name: 'Diaper', pieces: [{ n: '28', unit: 'min' }], ago: true, words: '28 min ago', what: 'Wet and dirty', at: '2:32 pm' })
-  assert.deepEqual(tile(entry('diaper', now - 5)), { name: 'Diaper', pieces: [{ n: 'Just now', unit: '' }], ago: false, words: 'Just now', what: '', at: 'At 2:59 pm' })
-  assert.deepEqual(tile(entry('diaper', now - 26 * hour)), { name: 'Diaper', pieces: [{ n: 'Mon 1:00', unit: 'pm' }], ago: false, words: 'Mon 1:00 pm', what: '', at: '' })
-})
-
-test('a tile for anything else says when that was last, and counts while it goes on', () => {
-  const entries = [entry('medicine', now - 6 * hour), entry('bath', now - 3 * hour), entry('bath', now - 30 * hour), entry('pump', now - 12 * minute, {}, { running: true })]
-  const tile = (kind: Kind) => {
-    const { name, words, ago } = otherTile(kind, here(entries))
-    return [name, words, ago]
-  }
-  assert.deepEqual((['bath', 'medicine', 'pump', 'tummy'] as const).map(tile), [['Bath', '3 h ago', true], ['Medicine', '6 h ago', true], ['Pump', '12 min', false], ['Tummy time', '', false]])
-})
-
-test('the sleep tile counts while they sleep and while they are awake, unless nobody can say', () => {
-  const tile = (...entries: Entry[]) => {
-    const { name, words, asleep, what } = sleepTile(here(entries))
-    return [name, words, asleep, ...(what ? [what] : [])]
-  }
-  assert.deepEqual(tile(), ['Sleep', '', false])
-  assert.deepEqual(tile(entry('sleep', now - 38 * minute, {}, { running: true })), ['Asleep', '38 min', true, 'Since 2:22 pm'])
-  assert.deepEqual(tile(entry('sleep', now - 2 * hour, {}, { end: now - 62 * minute })), ['Awake', '1 h 2 min', false, 'Since 1:58 pm'])
-  assert.deepEqual(tile(entry('sleep', now - 20 * hour, {}, { end: now - 12 * hour })), ['Sleep', '', false])
-  assert.deepEqual(tile(entry('sleep', now - 2 * hour)), ['Sleep', '', false])
-})
+// ---- The feed button ----
 
 test('the feed button says what one tap does, for each way of feeding', () => {
   const button = (feeds: WayToFeed, ...entries: Entry[]) => {
@@ -550,7 +467,7 @@ test('after several past entries it says how many, which one was last, and that 
   const diaper = entry('diaper', now, { what: 'wet' })
   const say = (more: Partial<Done>) => receipt('other', diaper, more)
   assert.deepEqual(say({ among: 3 }), ['3 entries added', 'Last: wet diaper', 'Undo last entry'])
-  assert.deepEqual(say({ among: 3, name: 'Lark', too: 'Wren', last: now - 60 }), ['Lark: 3 entries added', 'Last: wet diaper', 'Undo last entry'])
+  assert.deepEqual(say({ among: 3, name: 'Lark', last: now - 60 }), ['Lark: 3 entries added', 'Last: wet diaper', 'Undo last entry'])
   assert.deepEqual(say({ among: 1 }), say({}))
   assert.equal(say({ among: 3, removed: true })[2], 'Restore')
 })
@@ -836,8 +753,8 @@ test('whatever was logged, no sentence has a hole in it or a length below zero',
       one(chance(0.7) ? pick(['breast', 'bottle', 'tube', 'sleep', 'diaper'] as const) : pick(Object.keys(kinds) as Kind[])))
     const today = here(all, then, local)
 
-    const sentences = [feedSentence(today), sleepSentence(today), ...Array.from({ length: 8 }, () => lookingBack(then - draw() * day, today))]
-    const tiles = [diaperTile(today), sleepTile(today)]
+    const sentences = [feedSentence(today), sleepSentence(today)]
+    const [changed, slept] = [diaperSay(today), sleepSay(today)]
     const buttons = waysToFeed.map((feeds) => feedSay(today, { feeds }))
     const dids: Did[] = ['diaper', 'bottle', 'started', 'switched', 'stopped', 'asleep', 'woke', 'other', 'changed']
     const receipts = all.flatMap((entry) => [
@@ -846,7 +763,7 @@ test('whatever was logged, no sentence has a hole in it or a length below zero',
     ])
     const words = [
       ...sentences.flatMap((say) => [say.lead, say.big, say.more, inWords(say.pieces)]),
-      ...tiles.flatMap((tile) => [tile.name, tile.words, inWords(tile.pieces)]),
+      ...[changed, slept].flatMap((say) => [say.lead, inWords(say.pieces)]),
       ...buttons.flatMap(({ main, beside }) => [main, ...beside]).flatMap((button) => [button.name, button.small ?? '', button.why ?? '', button.line ?? '', button.full ?? '']),
       ...all.flatMap((entry) => [title(entry), details(entry, then, local)]),
       ...receipts.flatMap((say) => [say.title, say.small, ...say.fixes.flatMap((fix) => [fix.name, fix.label ?? ''])]),
@@ -854,9 +771,9 @@ test('whatever was logged, no sentence has a hole in it or a length below zero',
     for (const line of words) fine(line, `“${line}” with seed ${seed}`)
     const never = [...sentences.map((say) => say.big), ...all.map((entry) => title(entry)), ...receipts.flatMap((say) => [say.title, say.small])]
     assert.ok(never.every(Boolean), `something is empty with seed ${seed}`)
-    // The sentence, the tiles and the button never disagree.
+    // The sentences and the button never disagree.
     assert.ok(buttons.every((one) => one.running === (sentences[0]!.lead === 'Feeding')), `with seed ${seed}`)
-    assert.equal(sleepTile(today).asleep, sentences[1]!.lead === 'Asleep', `with seed ${seed}`)
+    assert.equal(slept.asleep, sentences[1]!.lead === 'Asleep', `with seed ${seed}`)
   }
 })
 

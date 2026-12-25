@@ -1,5 +1,4 @@
 // What the Book says. It counts nothing but joy, and it never asks twice.
-import type { LookName } from '../ui/choices.ts'
 import { lower, upper } from './entries.ts'
 import { fullDate, monthDay, type Local } from './time.ts'
 
@@ -69,8 +68,8 @@ export const book = {
   away: 'The Clover box is offline. Some entries may be missing.',
   letter: (by: string) => (by ? `Letter from ${by}` : 'Letter'),
   comes: 'Photos, letters and milestones you save appear here, with a drawing of each month',
-  // `hours` are those of a day, such as "6 am to 6 am".
-  shows: (look: LookName, hours: string) => `The ${{ hills: 'line', bloom: 'flower', blocks: 'strip' }[look]} on the cover is the first whole day you logged, ${look === 'bloom' ? 'with noon at\u00a0the\u00a0top' : hours}. ${onCloth[look]}`,
+  // How to read the day on the cover, which has no colors of its own
+  shows: 'The flower on the cover is the first whole day you logged, with noon at\u00a0the\u00a0top. Petals are feeds, and the bold parts of the ring are sleep.',
   born: (date: string) => `Born ${date}`,
   editCover: 'Edit cover',
   orPrint: 'Edit cover or print book',
@@ -115,18 +114,7 @@ export const book = {
   saved: 'Saved',
 }
 
-// How to read the day on the cover, which has no colors of its own
-const onCloth: Record<LookName, string> = {
-  hills: 'High is awake, and dots are feeds.',
-  bloom: 'Petals are feeds, and the bold parts of the ring are sleep.',
-  blocks: 'Long blocks are sleep, and short ones are feeds.',
-}
 // How to read the pictures, for whoever wasn't there. On paper they always have the colors of the day.
-export const each: Record<LookName, string> = { hills: 'Each row of hills is a day', bloom: 'Each flower is a day', blocks: 'Each row is a day' }
-const key: Record<LookName, string> = {
-  hills: 'Hills are time awake, and lights are feeds.',
-  bloom: 'Petals are feeds, and blue is sleep.',
-  blocks: 'Long blocks are sleep, and short ones are feeds.',
-}
-// `hours` are those of a single day, such as "6 am to 6 am". `some`: other days aren't there, because nothing was logged.
-export const reads = (look: LookName, days: number, hours = '', some = false) => `${days > 1 ? `${each[look]}${some ? ' with feeds or sleep' : ''}. ` : ''}${hours ? key[look].replace(/\.$/, `, from ${hours}.`) : key[look]}`
+export const each = 'Each flower is a day'
+// `some`: other days aren't there, because nothing was logged.
+export const reads = (days: number, some = false) => `${days > 1 ? `${each}${some ? ' with feeds or sleep' : ''}. ` : ''}Petals are feeds, and blue is sleep.`

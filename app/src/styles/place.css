@@ -2,16 +2,12 @@
 .place { position: absolute; inset: 0; overflow: hidden auto; overscroll-behavior: contain; scrollbar-width: none; padding: var(--top) 0 calc(var(--tabs) + var(--bottom)); scroll-padding: calc(var(--top) + 8px) 0 calc(var(--tabs) + var(--bottom) + 30px); background: var(--page); color: var(--ink); }
 .place > header { display: flex; align-items: center; min-height: 62px; padding: 10px 12px 0 24px; }
 .place h1 { flex: 1; min-width: 0; font: var(--title); letter-spacing: var(--title-space); text-wrap: balance; }
-[data-look=hills] .place h1 { font-size: calc(46 * var(--px)); line-height: calc(50 * var(--px)); }
-[data-look=blocks] .place h1 { font-size: calc(42 * var(--px)); line-height: calc(46 * var(--px)); }
 
 .slot.passing { height: auto; }
 .passing { position: absolute; left: 0; right: 0; bottom: calc(var(--tabs) + var(--bottom) + 8px); z-index: 3; border-radius: calc(var(--slot) / 2); background: var(--page); box-shadow: 0 6px 26px rgb(0 0 0 / .22); animation: appear .25s; }
 .sheet > .passing { bottom: calc(var(--bottom) + 8px); }
 .foot > .passing { bottom: calc(100% + 4px); }
 .slot.passing .receipt { padding-block: 8px; } /* It can have three lines. */
-[data-look=blocks] .passing { left: 8px; right: 8px; border-radius: 34px; }
-[data-look=hills] .passing .receipt { background: var(--receipt); } /* It's white on a film, and the ground below the Book is as light as its paper. */
 
 .opening, .opening > div { display: grid; align-content: center; justify-items: center; gap: 12px; text-align: center; }
 .opening { position: absolute; inset: 0; padding: 32px; background: var(--page); color: var(--ink); }
@@ -26,12 +22,7 @@
 /* What the marks in a picture of days mean, each drawn as the picture draws it */
 .means { display: flex; flex-wrap: wrap; gap: 0 16px; font-weight: 600; font-size: calc(13 * var(--px)); line-height: calc(20 * var(--px)); }
 .means span { display: flex; align-items: center; gap: 6px; }
-.means .span { margin: 0 13px 0 auto; } /* Under the arrows that turn to other days */
-.means :not(.perday, .noon, .span)::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: var(--fed); }
-[data-look=hills] .means .fed::before { background: #ffe6c0; box-shadow: 0 0 5px 2px rgb(255 172 108 / .85); }
-[data-look=hills] .means .awake::before { width: 22px; height: 10px; border-radius: 0; background: currentColor; opacity: .72; clip-path: path('M0 10C6 10 7 0 11 0S16 10 22 10Z'); }
-[data-look=bloom] .means .fed::before { width: 9px; height: 14px; border-radius: 0; clip-path: path('M4.5 14C2 11-.2 7.4.2 4.2.6 1.3 2.4 0 4.5 0S8.4 1.3 8.8 4.2C9.2 7.4 7 11 4.5 14Z'); }
-[data-look=bloom]:not([data-time=night]) .means .fed::before { filter: hue-rotate(var(--turn, 0deg)); } /* In the Book each month has its own. */
-[data-look=bloom] .means .slept::before { width: 14px; height: 14px; box-sizing: border-box; border: 3px solid var(--slept); border-left-color: color-mix(in srgb, var(--ink) 12%, transparent); background: none; }
-[data-look=blocks] .means :is(.fed, .slept)::before { width: 4px; height: 12px; border-radius: 2px; }
-[data-look=blocks] .means .slept::before { width: 18px; border-radius: 4px; background: var(--slept); }
+.means :not(.perday, .noon)::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: var(--fed); }
+.means .fed::before { width: 9px; height: 14px; border-radius: 0; clip-path: path('M4.5 14C2 11-.2 7.4.2 4.2.6 1.3 2.4 0 4.5 0S8.4 1.3 8.8 4.2C9.2 7.4 7 11 4.5 14Z'); }
+:root:not([data-time=night]) .means .fed::before { filter: hue-rotate(var(--turn, 0deg)); } /* In the Book each month has its own. */
+.means .slept::before { width: 14px; height: 14px; box-sizing: border-box; border: 3px solid var(--slept); border-left-color: color-mix(in srgb, var(--ink) 12%, transparent); background: none; }

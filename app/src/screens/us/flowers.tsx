@@ -1,8 +1,6 @@
-// Everyone's own flower, large: the one on the wall, lit from behind. Each look paints it in its own way, and a letter
-// folds its petals.
+// Everyone's own flower, large: the one on the wall, lit from behind. A letter folds its petals.
 import { useId } from 'preact/hooks'
 import type { Person } from '../../core/index.ts'
-import { look } from '../../state.ts'
 import { petals } from '../../ui/icons.tsx'
 
 // Where its petals meet, on the page
@@ -21,10 +19,7 @@ export function Blossom({ of: { colour, shape }, to = false, lit = false, closed
   const id = useId()
   const { count, d } = petals[shape]
   return (
-    <svg
-      class={['blossom', to && 'to', lit && 'lit', closed && 'closed'].filter(Boolean).join(' ')} data-flower={colour}
-      viewBox="-16 -16 32 32" preserveAspectRatio={look.value === 'hills' ? 'xMidYMax' : undefined} aria-hidden="true"
-    >
+    <svg class={['blossom', to && 'to', lit && 'lit', closed && 'closed'].filter(Boolean).join(' ')} data-flower={colour} viewBox="-16 -16 32 32" aria-hidden="true">
       <radialGradient id={`${id}s`} class="shine" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="29.5">
         <stop offset=".08" /><stop offset=".5" /><stop offset=".7" /><stop offset="1" />
       </radialGradient>

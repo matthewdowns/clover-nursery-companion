@@ -1,4 +1,4 @@
-// Bloom, for a helper: a clover with one leaf for each fact, coral for the feed, sage for the diaper and blue for sleep.
+// For a helper: a clover with one leaf for each fact, coral for the feed, sage for the diaper and blue for sleep.
 // A leaf is deep when its thing has just happened, and grows pale with the hours.
 import { drawRoom } from '../../look/bloom.ts'
 import { ease, layer, type Ctx } from '../../look/canvas.ts'
