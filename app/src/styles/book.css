@@ -10,7 +10,7 @@
 .sheet .cover h3 { font: var(--title); padding: 0; color: inherit; letter-spacing: -.035em; font-size: min(calc(104 * var(--px)), (var(--across) - 56px) / var(--long) / .68); line-height: 1; overflow-wrap: anywhere; }
 .cover p { grid-row: 3; font-size: calc(17 * var(--px)); line-height: calc(23 * var(--px)); }
 .cover .for { grid-row: 4; margin-top: 2px; text-wrap: balance; }
-.cover { --cloth: #5f745a; --foil: #fff1e2; }
+.cover { --cloth: #55694f; --foil: #fff1e2; }
 [data-time=evening] .cover { --cloth: #37462f; }
 [data-time=night] .cover { --cloth: #1c1008; --foil: #93572c; color: var(--sheet-ink); }
 [data-amber=red][data-time=night] .cover { --cloth: #1a0000; --foil: #b00000; }

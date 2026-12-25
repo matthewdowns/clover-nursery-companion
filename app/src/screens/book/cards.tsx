@@ -96,7 +96,7 @@ function Card({ month, closing }: CardProps) {
   useLayoutEffect(() => { if (closing) box.current!.scrollIntoView({ block: 'center' }) }, [])
   return (
     <section class="card grown-by" ref={box}>
-      <h3>{n ? words.monthOf(n, monthDay(middle(from), local.value), over ? monthDay(middle(to - 1), local.value) : '') : words.monthTitle(0)}</h3>
+      <h2>{n ? words.monthOf(n, monthDay(middle(from), local.value), over ? monthDay(middle(to - 1), local.value) : '') : words.monthTitle(0)}</h2>
       {closing && <Asks month={month} />}
       <Things month={month} near={near} />
       {n === 1 && <Born {...month} />}

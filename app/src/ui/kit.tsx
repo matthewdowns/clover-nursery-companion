@@ -13,8 +13,9 @@ export const Unseen = ({ children }: { children: ComponentChildren }) => <span c
 // ---- Pages ----
 
 // What a page is made of: white on its cream ground. Rows in it have a line between them.
-export const Card = ({ title, children, kind = '' }: { title?: ComponentChildren; children: ComponentChildren; kind?: string }) => (
-  <section class={`card ${kind}`}>{title && <h3>{title}</h3>}{children}</section>
+// `top` where nothing but the name of the tab stands above it
+export const Card = ({ title, children, kind = '', top: Head = 'h3' }: { title?: ComponentChildren; children: ComponentChildren; kind?: string; top?: 'h2' | 'h3' }) => (
+  <section class={`card ${kind}`}>{title && <Head>{title}</Head>}{children}</section>
 )
 
 // One of the tabs beside Today: its name, and what's on it. Messages lie over it, as on a sheet.
