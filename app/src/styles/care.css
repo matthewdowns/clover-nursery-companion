@@ -107,6 +107,15 @@
   .care :is(.ofwhom, .reading) ~ .digits-pad button { min-height: 44px; } /* On its side, a phone still shows whom to call. */
 }
 
+/* On its side, a phone has the title beside the way back, so that all the digits stand below it. */
+@media (max-height: 499px) and (min-width: 540px) {
+  .sheet.paged.temperature > .body > h2 { position: absolute; grid-area: 1 / 1 / -1 / -1; top: 18px; left: calc(50% + 14px); margin: 0; padding: 0; font-size: calc(20 * var(--px)); line-height: 1.2; white-space: nowrap; }
+  .sheet.paged.temperature > .body:has(> .ofwhom) > h2 { left: 118px; font-size: min(calc(17 * var(--px)), 3vw); top: 20px; }
+  [data-size=large] .sheet.paged.temperature > .body:has(> .ofwhom) > h2 { left: 150px; }
+  .sheet.paged.temperature > .body:has(+ .foot) > .ofwhom { position: absolute; grid-area: 1 / 1 / -1 / -1; top: 2px; right: 16px; left: calc(50% + 14px); width: auto; margin: 0; }
+  .sheet.paged.temperature > .body:has(+ .foot) > .ofwhom ~ .digits-pad { grid-row: 1 / -1; }
+}
+
 /* Two children's numbers take two lines. The button has them from the start, so that it doesn't push anything up. */
 .care:has(.ofwhom ~ :is(.sizes, .reading)) .foot .wide { min-height: calc(16px + 48 * var(--px)); }
 

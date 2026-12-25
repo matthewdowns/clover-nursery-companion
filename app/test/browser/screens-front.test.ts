@@ -179,7 +179,8 @@ describe('the message about what was saved', { concurrency: 5 }, () => {
     assert.ok(stood > 5000 && stood < 7500 * patience, `${stood} ms`)
     // It can still be put right.
     await page.locator('.recent li').first().getByRole('button', { name: /^Wet diaper .* Edit$/ }).tap()
-    await sheet(page).getByRole('button', { name: 'Dirty', exact: true }).tap()
+    await sheet(page).getByText('Dirty', { exact: true }).tap()
+    await sheet(page).getByRole('button', { name: 'Save changes' }).tap()
     await page.waitForFunction(() => ((window.demo as Demo).home.versions.at(-1)!.d as { what?: string }).what === 'dirty')
   })
   for (const [way, dx, dy] of [['up', 0, -80], ['down', 0, 80], ['left', -120, 0], ['right', 120, 0]] as const) check(`goes with a swipe ${way}, and the entry stays`, async (page) => {

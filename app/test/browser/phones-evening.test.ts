@@ -134,15 +134,17 @@ describe('An evening with two phones', { concurrency: true }, () => {
   check('both parents correct the same bottle', async (kit) => {
     const { robin, ash, api } = await family(kit)
     const id = (await kept(api, 'bottle'))[0]!.id
-    const correct = async (one: typeof ash, ...more: string[]) => {
+    const correct = async (one: typeof ash, ...more: (string | RegExp)[]) => {
       await one.page.goto(`${home}#/entry/${id}`)
       for (const step of more) await one.page.getByRole('dialog').getByRole('button', { name: step, exact: true }).tap()
     }
     ash.away(true)
-    await correct(ash, 'More', 'More')
-    await correct(robin, 'More')
+    await correct(ash, / more$/, / more$/, 'Save changes')
+    await correct(robin, / more$/, 'Save changes')
     ash.away(false)
-    await sees(ash, /Robin also edited this/, 30_000)
+    await sees(ash, /Robin also edited/, 30_000)
+    await correct(ash)
+    await sees(ash, /Robin also edited this/)
     await ash.page.getByRole('dialog').getByRole('button', { name: 'Keep my version' }).tap()
     await sees(robin, /Bottle, 4 oz/)
     const [bottle] = await kept(api, 'bottle')

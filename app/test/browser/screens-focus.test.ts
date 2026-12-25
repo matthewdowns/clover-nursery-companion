@@ -102,10 +102,10 @@ describe('the focus', { concurrency: 3 }, () => {
     { address: 'days', keys: [/Wet diaper/, 'Delete'], then: /^Breast, right side/ },
     { address: 'days', keys: [/Wet diaper/, 'Add details', 'Escape'], then: /Wet diaper/ },
     { address: 'days', keys: ['Search', /40-minute naps/], then: /40-minute naps/ },
-    { address: 'month/3', keys: ['Show this month in Journal'], then: /^Today, December 22, 3 breastfeeds/ },
-    { address: 'keep/2026-12-18', keys: ['Show this day in Journal'], then: /^Friday, December 18, 9 breastfeeds/ },
-    { address: 'cover', keys: ['Show the first full day in Journal'], then: /^Thursday, December 10, 9 breastfeeds/ },
-    { address: 'poster/year', keys: ['Show this year in Journal'], then: /^Today, December 22, 3 breastfeeds/ },
+    { address: 'month/3', keys: ['Show this month in Journal'], then: /^Today.*December 22.*Choose a day$/ },
+    { address: 'keep/2026-12-18', keys: ['Show this day in Journal'], then: /^Friday.*December 18.*Choose a day$/ },
+    { address: 'cover', keys: ['Show the first full day in Journal'], then: /^Thursday.*December 10.*Choose a day$/ },
+    { address: 'poster/year', keys: ['Show this year in Journal'], then: /^Today.*December 22.*Choose a day$/ },
   ]
   test(`goes on from what goes away`, { timeout: 120_000 * patience }, () => visit({ width: 390, height: 844 }, async (page) => {
     const at = () => page.evaluate(() => { const one = document.activeElement as HTMLElement; return one === document.body ? '' : (one.ariaLabel || one.textContent)!.replace(/\s+/g, ' ').trim() })

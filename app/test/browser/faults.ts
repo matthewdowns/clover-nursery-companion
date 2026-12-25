@@ -47,7 +47,7 @@ export const misfits = (page: Page, within = '.app') => page.evaluate(async (wit
   }
   for (const el of document.querySelectorAll<HTMLElement>(`${within} *`)) {
     const box = el.getBoundingClientRect(), style = getComputedStyle(el)
-    if (box.width < 2 || style.visibility === 'hidden' || el.closest('.unseen, canvas, svg')) continue
+    if (box.width < 2 || style.visibility === 'hidden' || el.closest('.unseen, .leaving, canvas, svg')) continue // A page that's going away slides out.
     const words = el.childElementCount ? '' : el.textContent.trim().slice(0, 40)
     const lost = style.clipPath !== 'none' && clips(el)
     if (lost) found.add(`clipped: ${lost}`)

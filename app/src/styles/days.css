@@ -34,6 +34,8 @@
 
 /* Choose a day: a month of small flowers with their dates */
 .sheet.choose { --row: 48px; }
+.sheet.choose .weekdays { color: inherit; }
+@media (max-width: 374px) { .sheet.choose > .body { padding-inline: 0; } }
 .sheet.choose .turns { flex-wrap: nowrap; justify-content: space-between; margin-top: 0; }
 .month { position: relative; flex: 1; min-height: 44px; display: flex; align-items: center; justify-content: center; gap: 6px; border-radius: 14px; }
 .month .icon { rotate: -90deg; }
@@ -58,7 +60,7 @@
 @media (forced-colors: active) { .sheet.choose canvas { visibility: hidden; } .sheet.choose .day[aria-pressed=true] { color: Highlight; } }
 
 /* Search: the field, what to show, and the entries by month */
-.search > .body > h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.sheet.search > .body > h2 { position: absolute; padding: 0; margin: 0; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .search > header { flex-wrap: wrap; padding: 12px 12px 0 14px; }
 .search > header h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .find { flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 14px; border-radius: 24px; background: var(--line); }
@@ -74,5 +76,5 @@
 .diary .aside + .aside { padding-top: 0; }
 .diary h3 { padding: 14px 2px 8px; font-weight: 700; font-size: calc(17 * var(--px)); line-height: calc(23 * var(--px)); }
 .diary .same { min-height: 48px; padding-left: 68px; font-weight: 600; font-size: calc(15 * var(--px)); color: var(--link); }
-.which-kind { flex: 0 0 100%; min-height: 48px; padding: 0 2px; display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: calc(16 * var(--px)); }
-.which-kind select { flex: 1; min-width: 0; min-height: 44px; padding: 0 14px; border-radius: 16px; background: var(--paper); font-weight: 600; font-size: max(16px, calc(16 * var(--px))); }
+.which-kind { flex: 0 0 100%; min-width: 0; max-width: 100%; min-height: 48px; padding: 0 2px; display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: calc(16 * var(--px)); }
+.which-kind select { flex: 1; width: 0; min-width: 0; min-height: 44px; padding: 0 14px; border-radius: 16px; background: var(--paper); font-weight: 600; font-size: max(16px, calc(16 * var(--px))); }

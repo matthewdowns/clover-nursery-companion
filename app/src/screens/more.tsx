@@ -49,7 +49,7 @@ export function More() {
       </div>
       <News beside={(one) => isNew && one.open === 'expect'} />
       {older && !waits && (
-        <Card title={rows.logFor(nameInView.value)}>
+        <Card top="h2" title={rows.logFor(nameInView.value)}>
           {has('bottle') && <Row icon="bottle" tone="" name={form.feed} onClick={() => open('log/feed')} />}
           {has('diaper') && <Row icon="diaper" tone="diaper" name={form.diaper} onClick={() => open('log/diaper')} />}
           {has('sleep') && <Row icon="moon" tone="sleep" name={form.sleep.start} onClick={() => open('log/sleep')} />}

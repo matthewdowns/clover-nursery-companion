@@ -33,7 +33,7 @@ function Hidden() {
   }, [id, rev])
   return (
     <div class="card unshown">
-      <h3>{book.hidden}</h3>
+      <h2>{book.hidden}</h2>
       <p>{book.hiddenBy(nameOf(by), by === me.value)}</p>
       <button class="wide" onClick={() => void clover.share('family', { paused: false })}>{book.showAgain}</button>
     </div>
