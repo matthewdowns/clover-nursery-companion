@@ -1,8 +1,8 @@
 // Letting a phone in, and setting up
-import type { FlowerColour, FlowerShape, WayToFeed } from '../core/index.ts'
+import type { FlowerColour, FlowerShape, Units, WayToFeed } from '../core/index.ts'
 import type { Length, May, Stop } from '../screens/join/rules.ts'
 import { daysBetween } from '../day/line.ts'
-import { of, together } from './children.ts'
+import { of } from './children.ts'
 import { clockTime, monthDay, type Local } from './time.ts'
 
 export const back = 'Back'
@@ -36,11 +36,6 @@ export const yourName = 'Your name'
 export const thatsMe = 'Continue'
 export const hadOne = 'Restore from a backup'
 
-export const pickFlower = 'Choose your flower'
-export const flowerWhy = 'It’s shown next to what you log'
-export const thisOne = 'Continue'
-export const lookUp = 'The box shows this color for 10 seconds'
-export const noLights = 'My box has no lights'
 export const colourNames: Record<FlowerColour, string> = {
   marigold: 'Marigold', peony: 'Peony', iris: 'Iris', cornflower: 'Cornflower', buttercup: 'Buttercup', sage: 'Sage',
 }
@@ -50,80 +45,56 @@ export const flowerName = (colour: FlowerColour, shape: FlowerShape, of?: string
 // ---- The family ----
 
 export const whoFor = (two: boolean) => (two ? 'About your babies' : 'About your baby')
-export const babyWhy = (two: boolean) => `No ${two ? 'names' : 'name'} yet? You can add ${two ? 'them' : 'it'} later in Settings.`
 export const babysName = 'Baby’s name'
+export const nameLater = 'You can add the name later'
+export const isBorn = 'Birth'
 export const here = 'Already born'
+export const waiting = 'Not born yet'
+export const birthDate = 'Birth date'
+export const birthDateOf = (name: string) => `${name || 'Second baby'}’s birth date`
+export const sameDay = 'Same day'
+export const dueDate = 'Due date'
+export const dueLater = 'You can add the due date later'
+export const chooseDate = 'Choose date'
+export const bornFirst = 'Choose “Already born” or “Not born yet” first'
+export const dayFirst = 'Choose the birth date first'
 export const addBirth = 'Add birth date'
 export const birth = 'Birth details'
 export const hasCome = (name: string) => `Has ${name || 'your baby'} been born?`
-export const waiting = 'Not born yet'
 export const twins = 'Add twin'
 export const justOne = 'Remove twin'
 export const twinsNames = ['First baby’s name', 'Second baby’s name'] as const
-export const firstBorn = 'Enter the older twin first'
+export const twinsLater = 'Enter the older twin first. You can add names later.'
 
-// Two are "they" in every question. Both of their names would be too long for some, and it's plain who's meant.
-const them = (name: string, two = false) => (two ? 'them' : name || 'the baby')
-export const whenBorn = (name: string, two = false) => (two || !name ? 'Birth date' : `${name}’s birth date`)
-export const bornWhy = 'Used to show their age and what to expect'
-export const dueWhy = 'The app counts down to it. After the birth, you can add the birth date on the app’s first page.'
-export const whenDue = (name: string, two = false) => (two || !name ? 'Due date' : `${name}’s due date`)
 export const bothOld = (age: string) => (/^\d/.test(age) ? `Both ${age} old` : `Both ${age.toLowerCase()}`)
-export const theOne = (nth: number) => (nth ? 'Baby 2' : 'Baby 1')
-export const anotherDayFor = (name: string) => `Different date for ${name || theOne(1)}`
-export const onDay = (name: string, day: string) => `${name || theOne(1)}: ${day}`
-export const weJustKnow = 'Skip'
-export const today = 'Today'
-export const yesterday = 'Yesterday'
-export const anotherDay = 'Another day'
-export const pickDay = 'Choose date'
-export const notSure = 'Not sure'
 export const goOn = 'Continue'
 export const early = 'Born early? Add due date'
-export const dueOn = (day: string) => `Due ${day}`
 // `age` as the rest of the app says it, such as '1 day' or 'Born today'
 export const old = (age: string) => (/^\d/.test(age) ? `${age} old` : age)
 
-export const whoElse = (name: string, two = false) => `Who else looks after ${them(name, two)}?`
-export const elseWhy = 'For example the other parent. Anyone you add here gets full access. For limited access, invite a helper later in Settings.'
-export const add = (name: string) => `Add ${name || 'person'}`
-export const theirName = 'Their name'
 export const helpersName = 'Helper’s name'
-export const justMe = 'Skip'
-export const justUs = 'Continue'
-export const changeName = (name: string) => `Change ${of(name)} name`
-export const saveName = 'Save name'
-export const cancel = 'Cancel'
-export const wasAdded = (names: readonly string[]) => `${together(names)} ${names.length > 1 ? 'were' : 'was'} added. After setup, add their ${names.length > 1 ? 'phones' : 'phone'} in Settings.`
-
-export const howFed = (name: string, waits: boolean, two = false) =>
-  waits ? `How will ${two ? 'they' : them(name)} be fed?` : two ? 'How are they fed?' : `How is ${them(name)} fed?`
-export const feedsWhy = 'Sets the choices under Log feed. You can change it later in Settings.'
+export const howFed = (name: string, waits: boolean, two = false) => (waits ? `How will ${two ? 'they' : name || 'the baby'} be fed?` : two ? 'How are they fed?' : `How is ${name || 'the baby'} fed?`)
 export const ways: Record<WayToFeed, string> = { breast: 'Breast', bottle: 'Bottle', both: 'Breast and bottle', tube: 'Tube', see: 'Not sure yet' }
 
 export const isHome = 'Country and units'
-export const homeSets = 'Sets the helplines, health information and units you see. Tap one to change it.'
-export const countIn = 'Units'
+export const homeSets = 'Sets the helplines, health information and units you see'
+export const change = 'Change'
 export const and = 'and'
 export const country = 'Country'
 export const unitWords = { ml: 'milliliters', oz: 'ounces', C: '°C', F: '°F', kg: 'kilograms', lb: 'pounds', cm: 'centimeters', in: 'inches' }
+export const unitsFor = { volume: 'Milk', weight: 'Weight', length: 'Length', temperature: 'Temperature' }
+// "Ounces, pounds, inches and °F"
+export const counts = (units: Units) => {
+  const all = `${unitWords[units.volume]}, ${unitWords[units.weight]}, ${unitWords[units.length]} ${and} ${unitWords[units.temperature]}`
+  return all[0]!.toUpperCase() + all.slice(1)
+}
 export const turnInto = (unit: string, other: string) => `${unit}. Change to ${other}`
-export const thatsRight = 'Continue'
-
-export const doctors = 'Doctor’s phone numbers'
-export const doctorsWhy = 'You and your helpers can then call with one tap. You can also add them later in Settings.'
 export const doctor = 'Doctor or midwife'
 export const closed = 'For nights and weekends'
 export const number = 'Phone number'
 export const keep = 'Save'
 
-export const shouldGlow = 'Light during feeds'
 export const glowWhy = 'While you breastfeed, the light on that side is on, dim and orange. It goes off when the feed ends.'
-export const glowFailed = 'Not saved. The Clover box didn’t respond. Try again.'
-export const yesGlow = 'Use the light'
-export const stayDark = 'Not now'
-export const showMe = 'Show it on the box'
-export const wasShown = 'The lights on the box turned on for 5 seconds'
 
 export const truths = 'Before you start'
 export const theTruths: [truth: string, more: string][] = [
@@ -132,6 +103,7 @@ export const theTruths: [truth: string, more: string][] = [
   ['Not a smoke or CO alarm', 'Clover doesn’t detect smoke, carbon monoxide or gas'],
 ]
 export const begin = 'Get started'
+export const addParent = 'Add another parent’s phone'
 
 export const notKept = 'Not saved. The Clover box is offline. Try again.'
 

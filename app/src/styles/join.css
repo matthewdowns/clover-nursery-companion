@@ -1,88 +1,74 @@
-/* Letting a phone in, and setting up: one question under the arch, and the answers where Today has its buttons */
+/* Setting up, and a phone that isn't in yet: a title, a white card on cream, and the buttons at the bottom */
 
-.asking { --main: var(--card); --main-ink: var(--card-ink); --other: var(--tile); --other-ink: var(--tile-ink); position: absolute; inset: 0; padding-bottom: var(--keyboard, 0px); container: pane / size; display: grid; grid-template-rows: minmax(0, 1fr) auto; background: var(--ground, var(--page)); color: var(--ink); --large: 30px; }
-.asking > canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
-.asking .question, .asking .answers { --wide: min(100cqw, 480px); position: relative; width: 100%; max-width: var(--wide); margin: 0 auto; }
-.asking .question { min-height: 0; padding: var(--top) 24px 12px; display: flex; flex-direction: column; overflow: hidden auto; scrollbar-width: none; padding-bottom: 18px; text-align: center; }
-.asking .head { flex: none; }
-.asking .head header { min-height: 52px; display: flex; align-items: center; font-weight: 600; font-size: calc(16 * var(--px)); line-height: calc(20 * var(--px)); letter-spacing: -.2px; }
-.asking .head header button { min-height: 44px; margin-left: -8px; padding: 0 12px 0 2px; display: flex; align-items: center; gap: 4px; }
-.asking .head header span { margin-left: auto; }
-.asking .head .lead { display: block; font-size: calc(17 * var(--px)); line-height: calc(23 * var(--px)); text-wrap: balance; max-width: 15em; margin: 18px auto 0; color: var(--soft); }
-.asking .head .big { display: block; text-wrap: balance; overflow-wrap: anywhere; animation: settle .32s cubic-bezier(.2, .9, .3, 1); font: 700 min(calc(33 * var(--px)), var(--wide) * .114)/1.14 var(--font); letter-spacing: -.022em; max-width: 9.4em; margin: 20px auto 0; }
-.asking .aside { font-size: calc(17 * var(--px)); line-height: calc(23 * var(--px)); text-wrap: balance; }
-.asking :is(.question, .head) > .aside { margin-top: 12px; }
-.asking .answers > .aside { padding-inline: calc(24px - var(--edge)); text-align: center; }
-.asking .aside button { display: block; min-height: 44px; margin: 0 auto; text-decoration: underline 1px; text-underline-offset: .2em; }
-.asking .aside .icon { margin-right: 5px; vertical-align: -.16em; }
+.asking { position: absolute; inset: 0; padding-bottom: var(--keyboard, 0px); container: pane / size; display: grid; grid-template-rows: minmax(0, 1fr) auto; background: var(--cream); color: var(--ink); }
+.asking > section, .asking .answers { width: 100%; max-width: 500px; margin: 0 auto; }
+.asking .question { min-height: 0; padding: var(--top) 16px 16px; overflow: hidden auto; overscroll-behavior: contain; scrollbar-width: none; animation: rise .3s cubic-bezier(.2, .9, .3, 1); }
+.asking header { min-height: 52px; display: flex; align-items: center; font-weight: 600; }
+.asking header button { min-height: 44px; margin-left: -6px; padding: 0 12px 0 0; display: flex; align-items: center; gap: 4px; color: var(--link); }
+.asking header span { margin-left: auto; color: var(--paper-soft); font-size: calc(15 * var(--px)); }
+.asking h1 { padding: 4px; }
+.asking .lead { display: block; font-weight: 600; font-size: calc(16 * var(--px)); line-height: calc(22 * var(--px)); color: var(--paper-soft); }
+.asking .big { display: block; font: 700 min(calc(30 * var(--px)), 11cqw)/1.2 var(--font); letter-spacing: -.02em; text-wrap: balance; overflow-wrap: anywhere; }
+.asking .aside { padding: 0 4px; font-size: calc(16 * var(--px)); line-height: calc(22 * var(--px)); color: var(--paper-soft); text-wrap: pretty; }
+.asking .card { margin-top: 14px; padding: 16px; border-radius: 22px; background: var(--paper); box-shadow: var(--under-slip); }
+.asking .card > * + * { margin-top: 16px; }
+.asking .hint { padding: 0 2px; font-size: calc(14 * var(--px)); line-height: calc(19 * var(--px)); color: var(--paper-soft); }
+.asking .card > .dayof + .hint { margin-top: 8px; }
+.asking legend, .asking .dayof > span, .asking .naming label > span:not(.unseen) { display: block; padding: 0 2px 6px; font-weight: 600; font-size: calc(15 * var(--px)); line-height: calc(20 * var(--px)); }
 
-.asking :is(.naming, .phone) input { display: block; width: 100%; min-height: 56px; caret-color: var(--fed); text-overflow: ellipsis; }
-.asking :is(.naming, .phone) input:focus { outline-color: transparent; box-shadow: 0 3px; }
-.asking ::placeholder { color: inherit; opacity: .5; }
-.asking .body { flex: none; margin-top: 10px; animation: rise .36s cubic-bezier(.2, .9, .3, 1); }
-.asking:is([data-step=flower], [data-step=glow]) .body { flex: 1 0 auto; display: flex; flex-direction: column; }
-.asking[data-step=flower] .body { flex: 1 1 0; min-height: 210px; }
-
-.asking .answers { display: grid; gap: var(--gap); padding: 0 var(--edge) calc(14px + var(--bottom)); padding-top: 6px; }
-.asking .answers > * { animation: rise .36s cubic-bezier(.2, .9, .3, 1) backwards; }
-.asking .answers > :nth-child(2) { animation-delay: .06s; }
-.asking :is(.main, .other) { width: 100%; min-height: 64px; padding: 10px 18px; border-radius: var(--large); display: flex; align-items: center; justify-content: center; text-align: center; background: var(--main); color: var(--main-ink); font-weight: 600; font-size: calc(19 * var(--px)); line-height: calc(24 * var(--px)); letter-spacing: -.3px; }
-[data-time=night] .asking .answers :is(.main, .tocall .main) { --main: var(--chief); --main-ink: var(--chief-ink); }
-.asking .tocall { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(130 * var(--px))), 1fr)); gap: var(--gap); }
-.asking .tocall a { gap: 8px; text-decoration: none; text-wrap: balance; }
-.asking .tocall .icon { flex: none; }
-.asking .other { min-height: 56px; background: var(--other); color: var(--other-ink); font-size: calc(17 * var(--px)); text-decoration: none; }
-.asking .main[aria-pressed=true] { outline: 2.5px solid currentColor; outline-offset: -8px; } /* The answer that was given before */
-.asking .pick { display: grid; grid-template-columns: 1fr 1fr; gap: var(--gap); }
-.asking .pick .main { font-size: min(calc(19 * var(--px)), var(--wide) * .077); }
-.asking :is(.many:not(.people) > :nth-child(3), .people > :last-child:nth-child(odd)) { grid-column: 1 / -1; } /* Of five answers, the third is the longest. */
+/* What there is to fill in */
+.asking .naming { display: grid; gap: 14px; }
+.asking .naming .hint { margin-top: -6px; }
+.asking .naming input, .asking .given { display: block; width: 100%; min-height: 54px; padding: 14px 16px; border-radius: 14px; background: var(--sheet); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 51%, var(--paper)); font-weight: 600; font-size: max(16px, calc(18 * var(--px))); line-height: calc(24 * var(--px)); }
+.asking .naming input:focus { outline: 3px solid var(--link); outline-offset: -2px; box-shadow: none; }
+.asking ::placeholder { color: var(--paper-soft); opacity: 1; font-weight: 500; }
+.asking[data-step=code] .naming input { font-size: max(16px, calc(26 * var(--px))); line-height: 1.2; font-variant-numeric: tabular-nums; letter-spacing: .02em; }
+.asking .none { color: var(--paper-soft); font-weight: 500; }
+.asking .chips { gap: 8px; }
+.asking .chips label { flex: 1 1 calc(110 * var(--px)); min-height: 48px; padding: 6px 10px; border-radius: 14px; background: var(--soft-tint); font-weight: 500; text-align: center; }
+.asking .chips label:has(:checked) { font-weight: 600; background: var(--chief); color: var(--chief-ink); }
 
 /* The phone's own calendar and list lie over the words, unseen, and open at a tap. */
-.calendar, :where(.asking, .birth, .letin) .picked { position: relative; cursor: pointer; }
-.calendar input, :where(.asking, .birth, .letin) .picked select { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; font-size: 16px; }
-:is(.calendar, :where(.asking, .birth, .letin) .picked):focus-within { outline: 3px solid currentColor; outline-offset: 2px; }
-:where(.asking, .birth, .letin) .picked { display: block; }
-:where(.asking, .birth, .letin) .picked span, :is(.asking, .letin) .word { text-decoration: underline 1.5px color-mix(in srgb, currentColor 50%, transparent); text-underline-offset: .14em; }
-.asking .counting { font-size: calc(21 * var(--px)); line-height: calc(34 * var(--px)); text-wrap: balance; }
-.asking .counting > span { white-space: nowrap; }
-.asking .counting small { display: block; margin-top: 16px; font-weight: 600; font-size: calc(17 * var(--px)); line-height: calc(23 * var(--px)); }
-:is(.asking, .letin) .word { margin: -5px -12px; padding: 5px 12px; font-weight: 600; }
+.calendar { position: relative; cursor: pointer; }
+.calendar :is(input, select) { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; font-size: 16px; }
+.calendar:focus-within { outline: 3px solid currentColor; outline-offset: 2px; }
 
-.asking .bed { display: grid; grid-template-columns: repeat(6, 1fr); gap: 2px; padding: 7px; border-radius: var(--large); background: var(--main); }
-.asking .bed button { min-height: 52px; display: grid; place-items: center; border-radius: 26px; }
-.asking .bed [aria-checked=true] { background: var(--petal); }
-.asking .bed [aria-checked=true] .flower { color: var(--main); }
-.asking .mine { align-items: center; text-align: center; }
-.asking .mine .lamp { flex: 1 1 0; min-height: 0; width: 100%; max-height: calc(250 * var(--px)); margin: auto 0; padding: 8px 0; }
-@media (max-height: 600px) { [data-size=large] .asking .mine .lamp { display: none; } } /* There's no room, and the chosen one is marked below. */
-.asking .mine [role=status] { display: block; min-height: 1.35em; }
-.asking .wall { margin: auto; display: flex; flex-wrap: wrap; justify-content: center; gap: 18px 24px; }
-.asking .wall .lamp { width: min(calc(128 * var(--px)), var(--wide) * .34, 18cqh); opacity: .35; transition: opacity 1s; }
-.asking .wall[data-shown=true] .lamp { opacity: 1; filter: drop-shadow(0 0 3px var(--petal)) drop-shadow(0 0 18px var(--petal)); }
-.asking .phone { display: block; margin-top: 18px; }
-.asking .phone span { display: block; font-weight: 600; font-size: calc(17 * var(--px)); line-height: calc(23 * var(--px)); }
-.asking .truths { flex: 1; display: grid; align-content: space-evenly; gap: 12px; }
-.asking .truths p { font-size: calc(18 * var(--px)); line-height: calc(25 * var(--px)); text-wrap: balance; animation: rise .36s cubic-bezier(.2, .9, .3, 1) backwards; }
-.asking .truths p:nth-child(2) { animation-delay: .12s; }
-.asking .truths p:nth-child(3) { animation-delay: .24s; }
-.asking .truths strong { display: block; margin-bottom: 6px; text-wrap: balance; max-width: 10.5em; margin-inline: auto; font: 700 calc(27 * var(--px))/1.16 var(--font); letter-spacing: -.02em; }
+.asking .answers { padding: 6px 16px calc(14px + var(--bottom)); display: grid; gap: 8px; }
+.asking .answers > .aside { text-align: center; text-wrap: balance; color: var(--ink); }
+.asking :is(.main, .other) { width: 100%; min-height: 48px; padding: 8px 16px; display: flex; align-items: center; justify-content: center; gap: 8px; text-align: center; text-decoration: none; font-weight: 700; font-size: calc(16 * var(--px)); line-height: calc(21 * var(--px)); color: var(--link); text-wrap: balance; border-radius: 18px; }
+.asking .main { min-height: 60px; border-radius: 30px; background: var(--chief); color: var(--chief-ink); font-size: calc(19 * var(--px)); line-height: calc(23 * var(--px)); box-shadow: var(--under-main); }
+.asking .tocall { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(130 * var(--px))), 1fr)); gap: 8px; }
+.asking .tocall .other { min-height: 60px; background: var(--soft-key); color: var(--soft-key-ink); }
+.asking .tocall .icon { flex: none; }
+[data-time=night] .asking .main { min-height: 66px; }
 
-.asking[data-step=going] .big { animation-delay: .5s; animation-fill-mode: backwards; }
-.phrase > span { display: block; }
-.asking .people { grid-template-columns: repeat(auto-fit, minmax(max(50% - var(--gap), 120 * var(--px)), 1fr)); }
-.asking .people .main { justify-content: flex-start; gap: 12px; text-align: left; overflow-wrap: anywhere; }
+/* The last page */
+.asking .home { width: 100%; padding: 12px 16px; display: flex; align-items: center; gap: 12px; text-align: left; }
+.asking .home > span { flex: 1; min-width: 0; }
+.asking .home :is(b, small) { display: block; }
+.asking .home b { font-weight: 700; font-size: calc(17 * var(--px)); line-height: calc(22 * var(--px)); }
+.asking .home small { font-size: calc(14 * var(--px)); line-height: calc(19 * var(--px)); color: var(--paper-soft); }
+.asking .home em { margin: 0; font-style: normal; font-weight: 600; font-size: calc(15 * var(--px)); color: var(--link); }
+.asking .truths p { font-size: calc(16 * var(--px)); line-height: calc(22 * var(--px)); color: var(--paper-soft); }
+.asking .truths strong { display: block; font-weight: 700; font-size: calc(17 * var(--px)); color: var(--ink); }
+
+.asking .people { display: grid; gap: 8px; }
+.asking .people button { min-height: 56px; padding: 8px 14px; display: flex; align-items: center; gap: 12px; border-radius: 18px; background: var(--soft-tint); font-weight: 600; font-size: calc(17 * var(--px)); text-align: left; overflow-wrap: anywhere; }
 [data-time=night] .asking .people .flower { color: inherit; } /* They pick a name here, so at night it's amber as everywhere. */
 
+/* The two words that both phones show */
+.phrase { display: block; --at: 100cqw; font-weight: 700; font-size: min(calc(60 * var(--px)), var(--at) * 1.2 / var(--letters)); line-height: 1.08; letter-spacing: -.02em; }
+.phrase > span { display: block; }
+
 /* What to tap on an iPhone, drawn as the iPhone draws it */
-.apple { --glass: rgb(255 255 255 / .94); --glass-ink: #111; --hit: #0a84ff; display: grid; justify-items: center; gap: min(12px, 1.6cqh); margin-top: 14px; font: 400 17px/22px -apple-system, system-ui, sans-serif; letter-spacing: -.02em; text-align: left; }
+.apple { --glass: rgb(255 255 255 / .94); --glass-ink: #111; --hit: #0a84ff; display: grid; justify-items: center; gap: min(12px, 1.6cqh); font: 400 17px/22px -apple-system, system-ui, sans-serif; letter-spacing: -.02em; text-align: left; }
 .apple .tap { width: 100%; min-height: 52px; padding: 4px 8px 4px 20px; display: flex; align-items: center; justify-content: space-between; border-radius: 17px; background: var(--glass); color: var(--glass-ink); box-shadow: 0 6px 20px rgb(0 0 0 / .14), 0 0 0 .5px rgb(0 0 0 / .08); }
 .apple .bar { padding: 4px 14px 4px 8px; border-radius: 26px; }
 .apple .bar :last-child:is(b) { margin-right: -6px; }
 .apple b { width: 44px; height: 44px; display: grid; place-items: center; border-radius: 22px; color: var(--hit); box-shadow: inset 0 0 0 2.5px var(--hit); }
 .placed { display: grid; justify-items: center; gap: 5px; margin-top: 4px; font-size: 13px; line-height: 16px; letter-spacing: 0; }
-.asking[data-step=there] .apple { flex: 1; align-content: center; }
-.asking[data-step=there] .placed { gap: 12px; font-size: 18px; line-height: 24px; }
-.asking[data-step=there] .clover { width: 128px; height: 128px; border-radius: 30px; }
+.apple.found .placed { gap: 12px; font-size: 18px; line-height: 24px; }
+.apple.found .clover { width: 128px; height: 128px; border-radius: 30px; }
 :is([data-time=evening], [data-time=night]) .apple { --glass: rgb(44 44 46 / .96); --glass-ink: #fff; --hit: #4aa3ff; }
 [data-time=night] .apple { --glass: #000; --glass-ink: var(--ink); --hit: var(--ink); }
 [data-time=night] .apple .tap { box-shadow: 0 0 0 1px color-mix(in srgb, var(--ink) 40%, transparent); }
@@ -106,13 +92,6 @@
 .letin .chips label:has(:checked) { background: var(--chief); color: var(--chief-ink); }
 [data-time=night] .letin .qr { background: var(--chief); fill: #000; }
 
-/* Two names, one under the other, each on a line of its own */
-.asking .naming.twain { display: grid; }
-.asking .naming.twain .aside { margin-top: 10px; }
-.asking .body .aside { margin-top: 8px; }
-.asking .calendar.aside { display: block; width: fit-content; margin-top: 0; padding: 11px 0; margin-inline: auto; }
-.asking .calendar.aside span { text-decoration: underline 1px; text-underline-offset: .2em; }
-
 /* The words of a birth card */
 .announced { padding: 4px 10px 0; font: 600 min(calc(34 * var(--px)), 9.4vw)/1.5 var(--font); text-align: center; letter-spacing: -.02em; }
 .announced p { white-space: nowrap; }
@@ -125,53 +104,18 @@
 .announced input:focus { outline-color: transparent; border-bottom: 2px solid; box-shadow: 0 1px; }
 .announced > input { width: 100%; font-size: max(16px, min(1.5em, 150vw / var(--letters))); line-height: 1.2; letter-spacing: -.018em; text-align: center; }
 
-.phrase { display: block; font-weight: 700; font-size: min(calc(66 * var(--px)), var(--wide) * 1.22 / var(--letters)); line-height: 1.05; margin-top: 14px; }
-@container pane (min-height: 441px) { .asking .head .big:first-child { max-width: 8em; } } /* The arch is narrow up there. */
-.asking .lead + .big { margin-top: 2px; }
-.asking .naming { margin: 16px 20px 0; }
-.asking .body .other { --other: var(--side); --other-ink: var(--side-ink); }
-.asking :is(.naming input, .phone input, .picked span) { text-align: center; font: 600 max(16px, min(calc(50 * var(--px)), var(--wide) * 1.38 / var(--letters, 11)))/1.3 var(--font); letter-spacing: -.025em; }
-.asking :is(.main, .bed, .body .other) { box-shadow: 0 1px 0 rgb(255 255 255 / var(--shine, .9)) inset, 0 10px 18px -10px rgb(84 44 24 / var(--cast, .55)), 0 1px 2px rgb(84 44 24 / var(--cast, .3)); }
-[data-time=night] :is(.mine .lamp, .came .lamp, .bed) { opacity: .62; }
-
-/* Short screens */
-@container pane (max-width: 345px) { .asking .tocall a { gap: 6px; padding-inline: 10px; } }
-@container pane (max-height: 700px) { .asking .answers:has(.tocall) :is(.main, .other) { min-height: 56px; padding-block: 6px; } }
-@container pane (max-height: 600px) {
-  .asking:has(.tocall) .head header:empty { min-height: 14px; }
-  .asking[data-step=flower] .body { min-height: 0; margin-top: 4px; }
-  .asking[data-step=flower] .mine .lamp { padding: 2px 0; }
-  .asking[data-step=flower] .head header { min-height: 44px; }
+/* On large screens it's all in the middle. */
+@media (min-width: 744px) and (min-height: 501px) {
+  .asking { grid-template-rows: minmax(0, max-content) max-content; align-content: center; }
 }
-
-/* What's left above a phone's keyboard: the question, and what's being typed */
-@container pane (max-height: 440px) {
-  .asking .head header:empty { min-height: 16px; }
-  .asking .main { min-height: 56px; }
-  .asking .head .big { margin-top: 8px; font-size: min(calc(28 * var(--px)), var(--wide) * .09); }
-  .asking .naming { margin-top: 6px; }
-}
-
-/* On large screens the letters grow with the room. */
-@media (min-width: 744px) and (min-height: 700px) {
-  .asking { --px: min(var(--one) * var(--zoom) * 1.3, 2.1px); }
-  .asking .question, .asking .answers { --wide: min(100cqw, 620px); }
-}
-
 /* On its side, a phone has the question on the left and the answers on the right. */
 @media (max-height: 500px) and (min-width: 540px) {
-  .asking { --beside: clamp(306px, (100vw - var(--left) - var(--right)) * .47, 400px); grid-template: minmax(0, 1fr) / minmax(0, 1fr) var(--beside); padding-inline: var(--left) var(--right); }
-  .asking > canvas { width: calc(100% - var(--beside) - var(--right)); }
-  .asking .question, .asking .answers { --wide: calc(100cqw - var(--beside)); max-width: none; }
-  .asking .answers { --wide: var(--beside); align-content: end; }
+  .asking { grid-template: minmax(0, 1fr) / minmax(0, 1fr) clamp(250px, 38vw, 340px); padding-inline: var(--left) var(--right); }
+  .asking > section, .asking .answers { max-width: none; }
+  .asking .question { padding-bottom: calc(16px + var(--bottom)); }
+  .asking .answers { align-content: end; }
+  .phrase { --at: 50cqw; }
   .announced { font-size: min(calc(34 * var(--px)), 6.6vw); }
   .letin .code { font-size: min(calc(60 * var(--px)), 8vw); }
-  .asking .body { min-height: 0; }
-  .asking .question { padding-bottom: calc(12px + var(--bottom)); --wide: calc(100cqw - var(--beside) - var(--left)); padding-right: var(--left); } /* In the middle of the flower */
-  .asking[data-step=home] .placed { display: none; }
-  @container pane (min-height: 300px) { .asking .head header:empty { min-height: 42px; } } /* The words begin under the arch. */
 }
-
-@media (forced-colors: active) {
-  .asking :is(.naming, .phone) input { border-bottom: 2px solid; }
-}
+@media (prefers-contrast: more), (forced-colors: active) { .asking :is(.card, .main, .naming input, .given) { border: 1px solid; } }

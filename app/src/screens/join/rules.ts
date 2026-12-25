@@ -5,6 +5,8 @@ import { american, flowerColours, flowerShapes, metric, type AccessList, type Er
 export const safariOf = (agent: string, standalone: boolean) =>
   standalone ? undefined : Number(/iPhone.* Version\/(\d+)\S* Mobile\/\w+ Safari\//.exec(agent)?.[1]) || undefined
 
+export const safari = () => safariOf(navigator.userAgent, !!(navigator as { standalone?: boolean }).standalone)
+
 // The United States, Liberia and Myanmar
 export const unitsIn = (country: string): Units => (/US|LR|MM/.test(country) ? american : metric)
 
@@ -15,8 +17,9 @@ export interface Pick {
   shape: FlowerShape
 }
 export const picks: Pick[] = flowerShapes.flatMap((shape) => flowerColours.map((colour) => ({ colour, shape })))
-// Another parent's petals should look different, since their shape says who fed.
-export const otherShape = (shape: FlowerShape): FlowerShape => (shape === 'round' ? 'pointed' : 'round')
+// Somebody new gets a flower that nobody has. Two who come one after the other get different petals, too.
+const inTurn = picks.map((_, nth): Pick => ({ colour: flowerColours[nth % 6]!, shape: flowerShapes[(nth + Math.floor(nth / 6)) % 2]! }))
+export const freeFlower = (all: readonly Pick[]) => inTurn.find((one) => !all.some(({ colour, shape }) => one.colour === colour && one.shape === shape))
 export const sameName = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase()
 
 // Whose phone it is, going by the name they gave: someone of the family whose own phone isn't here yet

@@ -3,7 +3,7 @@ import { computed, effect, signal } from '@preact/signals'
 import { ApiError, membersOf, type FlowerColour, type FlowerName, type Members } from '../../core/index.ts'
 import { child, clover, me, people, personAt } from '../../state.ts'
 import { amber, lamps } from '../../ui/flowers.tsx'
-import type { Pick } from './rules.ts'
+import { freeFlower, type Pick } from './rules.ts'
 
 // This phone's own person. Until Clover has numbered them, they're one that has no number yet.
 export const mine = computed(() => personAt(me.value) ?? people.value.find((one) => !one.number))
@@ -16,7 +16,8 @@ function write(kind: 'person' | 'child', id: string | undefined, members: Member
   return id ? clover.edit(id, { d: { json } }) : clover.log({ kind, d: { json }, ...(at === undefined ? {} : { at }) })
 }
 export const savePerson = (members: Members, id?: string) => write('person', id, members)
-export const saveMe = (members: Members) => savePerson(members, mine.value?.id)
+export const saveMe = (members: Members) => savePerson({ ...(known(mine.value?.id).colour ? {} : freeFlower(others())), ...members }, mine.value?.id)
+const others = () => people.value.filter((one) => one.id !== mine.value?.id)
 // Of two that are written down together, the first one is a second older: that's their order until Clover has numbered them.
 export const saveChild = (members: Members, id?: string, at?: number) => write('child', id, members, at)
 
@@ -26,7 +27,7 @@ export const ownerOf = ({ colour, shape }: Pick) =>
 
 // Someone new, by the number that Clover gives them. Throws ApiError if it doesn't in time.
 export async function newPerson(name: string, helps?: true): Promise<number> {
-  const kept = await clover.log({ kind: 'person', d: { json: JSON.stringify({ name: name.trim(), helps }) } })
+  const kept = await clover.log({ kind: 'person', d: { json: JSON.stringify({ name: name.trim(), helps, ...freeFlower(people.value) }) } })
   const number = await new Promise<number>((tell) => {
     const timer = setTimeout(() => end(0), 8000)
     const stop = effect(() => {

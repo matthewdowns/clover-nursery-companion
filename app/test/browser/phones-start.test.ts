@@ -16,31 +16,12 @@ check('from the first question to two parents in Today', async (kit) => {
     await robin.page.waitForTimeout(450) // A quick second tap doesn't answer the next question.
     await tap(robin, name)
   }
-  // The left flower on the wall takes each colour, and no two of them look alike there.
-  const onWall = async (work: () => Promise<void>) => {
-    let colour = ''
-    kit.board.heard = (words) => { colour ||= /plate 1 (rgbw\(.*?\)), plate 2 \1, plate 3 off/.exec(String(words))?.[1] ?? '' }
-    await work()
-    await until(() => !!colour, 'the left flower takes it', 15_000)
-    return colour
-  }
-  const shown = [await onWall(() => answer(/What’s your name/, 'Continue', 'Robin'))]
-  for (const name of ['Peony', 'Cornflower', 'Iris', 'Buttercup', 'Sage', 'Marigold']) {
-    shown.push(await onWall(() => robin.page.getByRole('radio', { name: `${name}, round` }).tap()))
-  }
-  assert.equal(new Set(shown).size, 6, shown.join())
-  await answer(/Choose your flower/, 'Continue')
-  await answer(/About your baby/, 'Already born', 'Wren')
-  await answer(/Wren’s birth date/, 'Yesterday')
+  await answer(/What’s your name/, 'Continue', 'Robin')
+  await sees(robin, /About your baby/)
+  await robin.page.getByRole('textbox').first().fill('Wren')
+  await robin.page.getByText('Already born').tap()
+  await robin.page.getByLabel('Birth date').fill(await robin.page.getByLabel('Birth date').evaluate((it: HTMLInputElement) => new Date(Date.parse(it.max) - 86_400_000).toISOString().slice(0, 10)))
   await answer(/1 day old/, 'Continue')
-  await answer(/Who else looks after Wren/, /^Add/, 'Ash')
-  await answer(/Ash was added/, 'Continue')
-  await answer(/How is Wren fed/, 'Breast and bottle')
-  await answer(/Country and units/, 'Continue')
-  await answer(/Doctor’s phone numbers/, 'Not now')
-  await answer(/Light during feeds/, 'Show it on the box')
-  await kit.board.said(/flowers: plate 1 (rgbw\(12, 2, 0, 0\)), plate 2 \1, plate 3 \1, plate 4 \1/)
-  await answer(/Light during feeds/, 'Use the light')
   await answer(/Before you start/, 'Get started')
   await sees(robin, /No feeds yet/)
 
@@ -56,17 +37,16 @@ check('from the first question to two parents in Today', async (kit) => {
   const said = /Request sent at \S+ [ap]m (\w+ \w+) /.exec(await words(ash))?.[1] ?? '?'
   await sees(robin, new RegExp(`Ash asks for access ${said} `))
   assert.equal((await ash.page.context().cookies()).length, 0)
-  await tap(robin, 'Approve')
+  await tap(robin, /^New parent/)
   await sees(robin, /Ash has access now/)
-  await sees(ash, /Choose your flower/)
-  await ash.page.waitForTimeout(450)
-  await tap(ash, 'Continue')
   await sees(ash, /No feeds yet/)
 
   await logDiaper(ash)
   await sees(robin, /Last diaper Just now/)
   const people = await kept(apiOf(robin.page), 'person')
-  assert.deepEqual(people.map((one) => personOf(one as Entry<'person'>).name).sort(), ['Ash', 'Robin']) // Ash was named in setup, and stays one person.
+  assert.deepEqual(people.map((one) => personOf(one as Entry<'person'>).name).sort(), ['Ash', 'Robin'])
+  const flowers = people.map((one) => personOf(one as Entry<'person'>)).map(({ colour, shape }) => `${colour} ${shape}`)
+  assert.equal(new Set(flowers).size, 2, flowers.join())
 })
 
 check('a helper sees their page and nothing else, until a parent ends it', async (kit) => {
@@ -199,7 +179,7 @@ check('on an iPhone, Safari lets in the app on the Home Screen, and then rests',
   await sees(safari, /Robin asks for access/)
   await safari.page.waitForTimeout(450) // This sheet opens by itself, with Approve where Done was. A tap there right then isn't meant for it.
   await tap(safari, 'Approve')
-  await sees(app, /Choose your flower/)
+  await sees(app, /About your baby/) // Its name is known already.
   await sees(safari, /^Back Open Clover from your Home Screen Setup continues there\. If you have to ask for access there, come back here to approve it\. Clover Continue in Safari$/)
 })
 
@@ -258,7 +238,7 @@ check('when one parent answers at the door, the other one’s phone says so', as
   await tap(ash, /^New parent/)
   await sees(ash, /Jo has access now/)
   await sees(robin, /Jo has access now/)
-  await sees(jo, /Choose your flower/)
+  await sees(jo, /Last feed/) // Nothing more is asked.
   assert.deepEqual(jo.wrong.splice(0), ['403 /api/v2/join']) // How Clover says no
 })
 

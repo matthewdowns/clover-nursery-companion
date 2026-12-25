@@ -94,19 +94,25 @@ When it fails, say which, and keep the chosen network:
 
 ### Part B: on the home network
 
-One question on each screen, a Back button, and progress as words ("2 of 10"). Whoever goes back finds the answer they gave marked. A button that needs something typed first says what: "Type your name first". Under each question one line says what the answer is for, or who sees it, and where it can be changed later. The question stands in large letters where Today has its flower, and the answers where it has its buttons. Behind them is the first day's flower. It's closed until the first answer, and each answer opens a petal, as a feed does later.
+Three pages, a Back button, and progress as words ("2 of 3"). Each is a title, one white card on cream, and one filled button at the bottom; anything else there is only words. Whoever goes back finds what they answered. A button that needs something first says what: "Type your name first".
 
 | Step | Asks | Rules |
 | --- | --- | --- |
-| B1 | On iPhone in Safari only: "Add Clover to your Home Screen", because "It then opens like any other app and stays signed in", with pictures of what to tap in this version of Safari. Then "Open Clover from your Home Screen" | First, because a Home Screen app doesn't share Safari's storage. "Not now" is equal in size. Since iOS 17.2 the new app gets a copy of Safari's cookies, so it should be in already. If it isn't, whoever holds it asks for access there, and this page approves it. Both `[UNTESTED]` over HTTP |
-| B2 | "What's your name?" ("Others see it next to what you log"). Then "Choose your flower" ("It's shown next to what you log"): six colours in two shapes | The real left flower takes the colour for 10 seconds as you choose, and the page says so. What somebody else has can't be picked. Clover can't tell whether it has lights, so *My box has no lights* is offered here. It gets a check mark, another tap takes it back, and nothing speaks of the lights again. On a new Clover, *Restore from a backup* opens [the page for that](#backup-restore-and-reset) |
-| B3 | "About your baby" ("No name yet? You can add it later in Settings."): a name, then *Already born* (today, yesterday or another day) or *Not born yet* (due date, or "Not sure"; "The app counts down to it. After the birth, you can add the birth date on the app's first page.") | A born baby also gets "Born early? Add due date". A baby without a name yet is "the baby". *Add twin* asks for [both at once](#more-than-one-child) |
-| B4 | "Who else looks after Wren?": a name, or *Skip* | "For example the other parent. Anyone you add here gets full access. For limited access, invite a helper later in Settings." After each name it says that they were added and where to add their phone, *Change Ash's name* puts it right, and there's room for one more. Both answers are equal in size. Never say "missing" or "not joined". They get the other shape of petals |
-| B5 | "How is Wren fed?" "Breast", "Bottle", "Breast and bottle", "Tube" or "Not sure yet" | "Sets the choices under Log feed. You can change it later in Settings." |
-| B6 | "Country and units": the country, and the units for volume, weight, length and temperature. Then "Doctor's phone numbers": "Doctor or midwife" and "For nights and weekends" | Country and units are guessed from the phone and shown to confirm, and a tap on a unit changes it. Phone numbers are never guessed, and "Not now" skips them |
-| B7 | "Light during feeds" ("While you breastfeed, the light on that side is on, dim and orange. It goes off when the feed ends."): *Use the light* or *Not now*. *Show it on the box* lights the real flowers, in a dark room too, and says so | Off at first. Left out on a Clover without lights, and in a family that feeds by bottle or tube: such a feed is one tap, so it has no light |
+| B1 | On iPhone in Safari only: "Add Clover to your Home Screen", because "It then opens like any other app and stays signed in", with pictures of what to tap in this version of Safari. Then "Open Clover from your Home Screen" | First, because a Home Screen app doesn't share Safari's storage. *Not now* skips it. Since iOS 17.2 the new app gets a copy of Safari's cookies, so it should be in already. If it isn't, whoever holds it asks for access there, and this page approves it. Both `[UNTESTED]` over HTTP. An iPhone that a parent has just let in sees these two pages, too, and then Today |
+| 1 | "What's your name?" ("Others see it next to what you log") | On a new Clover, *Restore from a backup* opens [the page for that](#backup-restore-and-reset) |
+| 2 | "About your baby": a name ("You can add the name later"), then *Already born* with the birth date, or *Not born yet* with the due date ("You can add the due date later") | The date appears in the same card. Under a birth date stands the age, so a wrong month shows. A baby without a name yet is "the baby". *Add twin* asks for [both at once](#more-than-one-child) |
+| 3 | "Before you start": the country and the units, with *Change*, and three facts. *Get started* saves them | Both are guessed from the phone and shown, since the helplines and the health information go by the country. *Add another parent's phone* opens the [QR code](#letting-phones-in) |
 
-Last comes one screen, "Before you start", with three facts:
+What isn't asked, and where it is instead:
+
+- **Flower:** everyone gets the next one that nobody has, the second parent with other petals. *People and phones* changes it.
+- **How the baby is fed:** *Log feed* offers "Breast" and "Bottle" and remembers the last. As long as nothing is logged it says "Tube feeding? Change this in Settings".
+- **Other people:** they type their own name when they join.
+- **The doctor's numbers:** *When to call the doctor* has *Add the doctor's number*.
+- **Lights:** the light during feeds is off, and *I don't use the lights* is there too, under *Settings for room and lights*.
+- **The due date of a baby who's here,** and what tells twins apart: *Family details*.
+
+The three facts:
 
 > **Your data stays at home**<br>It's stored on the Clover box and on the phones you add. Your entries aren't sent to the internet.
 >
@@ -116,11 +122,10 @@ Last comes one screen, "Before you start", with three facts:
 
 Then Today, with "No feeds yet".
 
-- Each answer is saved as it's given. Closing the page and coming back resumes at the same question.
-- Everything after B3 can be skipped, and the button for that is as large as the others. Clover asks later, in place, only where a feature needs the answer.
-- A phone that joins later answers only B1 and B2, and its name is known by then. After a backup was restored, only what it doesn't answer is left, and that goes for every phone in the middle of setup. Whoever restored it picks who they were, or types a name.
+- Each page is saved with its button. Closing the app and coming back resumes at the same page.
+- A phone that joins later is asked nothing more: its name is known by then. After a backup was restored, only what it doesn't answer is left, and that goes for every phone in the middle of setup. Whoever restored it picks who they were, or types a name.
 - A new Clover runs on UTC, so a parent's phone sends its time zone as soon as it's in.
-- If Clover is offline, the answers are saved on the phone and the questions go on. Only *Use the light* in B7 and the way into Today need it: one is Clover's own setting, and Clover gives everyone their number.
+- If Clover is offline, the answers are saved on the phone and the questions go on. Only the way into Today needs it, because Clover gives everyone their number.
 
 ### Letting phones in
 

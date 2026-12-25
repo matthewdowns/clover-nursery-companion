@@ -1,8 +1,10 @@
-// Where home is, how people count there, and who to call
+// Where home is, and how people count there
 import { useState } from 'preact/hooks'
-import { american, contactsOf, metric, type Units } from '../../core/index.ts'
+import { american, membersOf, metric, type Units } from '../../core/index.ts'
 import { clover, family } from '../../state.ts'
-import { and, closed, countIn, country, doctor, doctors, doctorsWhy, homeSets, isHome, keep, later, number, thatsRight, turnInto, unitWords } from '../../words/join.ts'
+import { Choice } from '../../ui/kit.tsx'
+import { open } from '../../ui/route.ts'
+import * as words from '../../words/join.ts'
 import { Ask } from './ask.tsx'
 import type { Step } from './me.tsx'
 import { unitsIn } from './rules.ts'
@@ -22,57 +24,65 @@ export function countries() {
 export function Counting({ units, onChange }: { units: Units; onChange: (units: Units) => void }) {
   const unit = <K extends keyof Units>(name: K) => {
     const other = units[name] === metric[name] ? american[name] : metric[name]
-    return <button class="word" aria-label={turnInto(unitWords[units[name]], unitWords[other])} onClick={() => onChange({ ...units, [name]: other })}>{unitWords[units[name]]}</button>
+    return <button class="word" aria-label={words.turnInto(words.unitWords[units[name]], words.unitWords[other])} onClick={() => onChange({ ...units, [name]: other })}>{words.unitWords[units[name]]}</button>
   }
-  return <><span>{unit('volume')},</span> <span>{unit('weight')},</span> {unit('length')} {and} {unit('temperature')}</>
+  return <><span>{unit('volume')},</span> <span>{unit('weight')},</span> {unit('length')} {words.and} {unit('temperature')}</>
+}
+
+const choices = { volume: ['oz', 'ml'], weight: ['lb', 'kg'], length: ['in', 'cm'], temperature: ['F', 'C'] } as const satisfies { [K in keyof Units]: readonly Units[K][] }
+export const UnitChoices = ({ units, onChange }: { units: Units; onChange: (units: Units) => void }) => (
+  <>{(Object.keys(choices) as (keyof Units)[]).map((name) => (
+    <Choice key={name} title={words.unitsFor[name]} options={choices[name].map((value) => ({ value: value as string, name: words.unitWords[value] }))} value={units[name]} onChange={(one) => onChange({ ...units, [name]: one })} />
+  ))}</>
+)
+
+// What's guessed from the phone, until somebody says otherwise
+const homeOf = () => family.value.country ?? guess()
+const countsIn = () => (clover.single('units') ? clover.units.value : unitsIn(homeOf()))
+const saveHome = (country: string, units: Units) => {
+  void clover.share('family', { country })
+  void clover.share('units', { ...units })
+}
+
+// The last page of setting up: how this family counts, and what Clover is and isn't
+export function Truths({ done, go }: Step & { go: (step: 'place') => void }) {
+  const [home, units] = [homeOf(), countsIn()]
+  const { nameOf } = countries()
+  const start = () => {
+    if (family.value.country !== home || !clover.single('units')) saveHome(home, units)
+    // Settings has the other ways, such as a tube.
+    if (!membersOf(clover.single('family')).feeds) void clover.share('family', { feeds: 'both' })
+    done()
+  }
+  return (
+    <Ask title={words.truths} answers={<><button class="main" onClick={start}>{words.begin}</button><button class="other" onClick={() => open('join')}>{words.addParent}</button></>} bare>
+      <button class="card home" onClick={() => go('place')}>
+        <span><b>{nameOf(home)}</b> <small>{words.counts(units)}</small></span> <em>{words.change}<span class="unseen"> {words.isHome}</span></em>
+      </button>
+      <div class="card truths">{words.theTruths.map(([truth, more]) => <p key={truth}><strong>{truth}</strong> {more}</p>)}</div>
+    </Ask>
+  )
 }
 
 export function Place({ done }: Step) {
-  const [home, setHome] = useState(family.value.country ?? guess())
-  const [units, setUnits] = useState<Units>(clover.single('units') ? clover.units.value : unitsIn(home))
+  const [home, setHome] = useState(homeOf)
+  const [units, setUnits] = useState<Units>(countsIn)
   const { nameOf, all } = countries()
   const move = (to: string) => {
     setHome(to)
     setUnits(unitsIn(to))
   }
   const save = () => {
-    void clover.share('family', { country: home })
-    void clover.share('units', { ...units })
+    saveHome(home, units)
     done()
   }
   return (
-    <Ask title={isHome} why={homeSets} answers={<button class="main" onClick={save}>{thatsRight}</button>}>
-      <div class="body">
-        <label class="picked">
-          <span>{nameOf(home)}</span>
-          <select aria-label={country} value={home} onChange={(e) => move(e.currentTarget.value)}>{all.map((one) => <option key={one.code} value={one.code}>{one.name}</option>)}</select>
-        </label>
-        <p class="counting"><small>{countIn}</small> <Counting units={units} onChange={setUnits} /></p>
+    <Ask title={words.isHome} why={words.homeSets} answers={<button class="main" onClick={save}>{words.keep}</button>}>
+      <div class="dayof">
+        <span aria-hidden="true">{words.country}</span>
+        <label class="calendar given"><span>{nameOf(home)}</span><select aria-label={words.country} value={home} onChange={(e) => move(e.currentTarget.value)}>{all.map((one) => <option key={one.code} value={one.code}>{one.name}</option>)}</select></label>
       </div>
-    </Ask>
-  )
-}
-
-export function Doctors({ done }: Step) {
-  const had = contactsOf(clover.single('contacts'))
-  const [one, setOne] = useState(had.doctor?.phone ?? '')
-  const [other, setOther] = useState(had.outOfHours?.phone ?? '')
-  const save = () => {
-    void clover.share('contacts', { doctor: { name: had.doctor?.name ?? '', phone: one.trim() }, outOfHours: { name: had.outOfHours?.name ?? '', phone: other.trim() } })
-    done()
-  }
-  const field = (name: string, value: string, set: (words: string) => void) => (
-    <label class="phone">
-      <span>{name}</span>
-      <input type="tel" value={value} placeholder={number} maxLength={30} enterKeyHint="done" autoComplete="off" style={{ '--letters': String((value || number).length) }} onInput={(e) => set(e.currentTarget.value)} />
-    </label>
-  )
-  return (
-    <Ask
-      title={doctors} why={doctorsWhy}
-      answers={one.trim() || other.trim() ? <button class="main" onClick={save}>{keep}</button> : <button class="main" onClick={done}>{later}</button>}
-    >
-      <div class="body">{field(doctor, one, setOne)}{field(closed, other, setOther)}</div>
+      <UnitChoices units={units} onChange={setUnits} />
     </Ask>
   )
 }

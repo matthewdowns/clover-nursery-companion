@@ -1,14 +1,11 @@
-// Who this phone belongs to: a name and a flower
-import { useEffect, useState } from 'preact/hooks'
-import { clover, lampless, wall } from '../../state.ts'
-import { Lamp } from '../../ui/flowers.tsx'
-import { Flower, Icon } from '../../ui/icons.tsx'
+// Who this phone belongs to
+import { useState } from 'preact/hooks'
+import { Flower } from '../../ui/icons.tsx'
 import { open } from '../../ui/route.ts'
-import { flowerName, flowerWhy, hadOne, hello, lookUp, nameFirst, nameWhy, noLights, pickFlower, thatsMe, thisOne, whoIsThis, yourName } from '../../words/join.ts'
+import { flowerName, hadOne, hello, nameFirst, nameWhy, thatsMe, whoIsThis, yourName } from '../../words/join.ts'
 import { Ask, startTyping, TypedName } from './ask.tsx'
-import { petal } from './picture.tsx'
 import { picks, type Pick } from './rules.ts'
-import { light, lit, mine, ownerOf, saveMe } from './save.ts'
+import { mine, ownerOf, saveMe } from './save.ts'
 
 export interface Step {
   done: () => void
@@ -60,41 +57,5 @@ export function Bed({ title, value, onPick }: { title: string; value: Pick; onPi
         )
       })}
     </div>
-  )
-}
-
-export function PickFlower({ done }: Step) {
-  const person = mine.value
-  const had = person ?? picks[0]!
-  const [wish, setWish] = useState<Pick>()
-  // If somebody has it, or takes it while they look, it's the next one that's free.
-  const { colour, shape } = [wish, had, ...picks].find((one) => one && !ownerOf(one)) ?? had
-  petal.value = shape
-  const lights = wall.value
-  useEffect(() => {
-    if (lights) light(colour)
-    return () => { lit.value = false }
-  }, [colour, lights])
-  const save = () => {
-    void saveMe({ colour, shape })
-    if (lights) light(colour, { flower: 'both', seconds: 3, after: 0 })
-    done()
-  }
-  const title = pickFlower
-  return (
-    <Ask
-      title={title} why={flowerWhy}
-      answers={
-        <>
-          <Bed title={title} value={{ colour, shape }} onPick={setWish} />
-          <button class="main" onClick={save}>{thisOne}</button>
-        </>
-      }
-    >
-      <div class="body mine" data-flower={colour}>
-        <Lamp shape={shape} key={shape} />
-        <p class="aside"><span role="status">{lit.value && lights ? lookUp : ''}</span>{!lampless.value && <button aria-pressed={!lights} onClick={() => void clover.share('family', { flowers: !lights })}>{!lights && <Icon name="check" size={18} width={2.6} />}{noLights}</button>}</p>
-      </div>
-    </Ask>
   )
 }

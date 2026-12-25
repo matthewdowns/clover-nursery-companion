@@ -1,8 +1,8 @@
 // How a phone that isn't in yet gets on: asking the other phones, or a code
 import { effect, signal } from '@preact/signals'
 import { ApiError } from '../../core/index.ts'
-import { clover, keep, recall } from '../../state.ts'
-import { fresh, phoneName, stopOf, type Asked, type Stop } from './rules.ts'
+import { clover, keep, recall, setUpTo } from '../../state.ts'
+import { fresh, phoneName, safari, stopOf, type Asked, type Stop } from './rules.ts'
 
 const kept = 'clover.asked'
 export const asked = signal(fresh(recall<Asked>(kept), Date.now()))
@@ -44,7 +44,9 @@ let lastName = ''
 export async function askToJoin(name: string) {
   lastName = name
   const reply = await send({ name: phoneName(name) })
-  if (reply?.waiting) setAsked({ request: reply.request, secret: reply.secret, phrase: reply.phrase, name, at: Date.now() })
+  if (!reply?.waiting) return
+  if (safari()) setUpTo('joined') // Once a parent lets it in, it hears first how to get on the Home Screen. Any other phone goes to Today.
+  setAsked({ request: reply.request, secret: reply.secret, phrase: reply.phrase, name, at: Date.now() })
 }
 export const askAgain = () => { if (lastName) void askToJoin(lastName) }
 

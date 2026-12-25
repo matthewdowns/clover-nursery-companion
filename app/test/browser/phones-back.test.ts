@@ -440,7 +440,7 @@ check('whoever is on the way in, or lets somebody in, gets back from every page'
   await sees(jo, /Choose your name Others see it next to what you log Robin Ash My name isn’t on the list/)
   await moment(jo)
   await tap(jo, 'My name isn’t on the list')
-  await sees(jo, /Back .*What’s your name\? Others see it next to what you log Continue/)
+  await sees(jo, /Back .*What’s your name\? Others see it next to what you log Your name Continue/)
   await moment(jo)
   await tap(jo, 'Back')
   await sees(jo, /Robin Ash My name isn’t on the list/)

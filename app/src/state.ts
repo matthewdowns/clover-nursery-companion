@@ -231,9 +231,8 @@ export const stage = computed((): Stage => {
   const person = personAt(me.value)
   const known = !!child.value && !!person
   if (emptied.value && !known) return 'OtherClover'
-  // A parent whose phone was just let in still has to choose a flower.
-  const chose = person && membersOf(clover.entries.value.get(person.id)?.entry).colour
-  if (settingUp.value || (!(known && chose) && caughtUp)) return 'Setup'
+  // A parent whose phone was let in without a name is asked for it.
+  if (settingUp.value || (!(known && (person.name || membersOf(clover.entries.value.get(person.id)?.entry).colour)) && caughtUp)) return 'Setup'
   return known ? 'home' : 'opening'
 })
 

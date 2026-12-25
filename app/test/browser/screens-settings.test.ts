@@ -43,10 +43,8 @@ describe('Settings', { concurrency: 4 }, () => {
   const setUpTo = async (page: Page) => {
     await page.goto(`${demo}?state=new#join=${codes.setup}`)
     await page.getByRole('textbox').first().fill('Robin')
-    for (const answer of ['Continue', 'Continue']) {
-      await page.waitForTimeout(450) // A quick second tap doesn't answer the next question.
-      await page.getByRole('button', { name: answer }).first().tap()
-    }
+    await page.waitForTimeout(450) // A quick second tap doesn't answer the next question.
+    await page.getByRole('button', { name: 'Continue' }).tap()
   }
   for (const [place, there] of Object.entries({ Settings: (page: Page) => open(page, 'settings/look'), setup: setUpTo })) {
     test(`${place} opens on a phone that chose a look when there were three, and offers none`, () => visit(phone, async (page) => {
@@ -61,52 +59,49 @@ describe('Settings', { concurrency: 4 }, () => {
     }))
   }
 
-  test('an answer in setup is marked when somebody comes back to it, and what was added can be changed', () => visit(phone, async (page) => {
+  test('setup has three pages, and what was answered is still there when somebody comes back to it', () => visit(phone, async (page) => {
     page.setDefaultTimeout(5000)
     await setUpTo(page)
-    const pressed = () => page.locator('.asking [aria-pressed=true]').allInnerTexts()
     const answer = async (name: string | RegExp) => {
       await page.waitForTimeout(450)
       await page.getByRole('button', { name }).first().tap()
     }
-    assert.match(await page.locator('.asking header').innerText(), /\d+ of \d+/)
-    await answer('Back')
-    await answer('My box has no lights')
-    assert.deepEqual((await pressed()).map((one) => one.trim()), ['My box has no lights'])
-    await answer('My box has no lights')
-    assert.deepEqual(await pressed(), [])
+    const says = (words: string) => page.locator('.asking').getByText(words).first().waitFor()
+    await says('2 of 3')
     await answer('Continue')
-    await answer('Not born yet')
-    await answer('Not sure')
-    await answer('Back')
-    await answer('Back')
-    assert.deepEqual(await pressed(), ['Not born yet'])
-    await answer('Not born yet')
-    await answer('Not sure')
-    await page.getByLabel('Their name').fill('Asch')
-    await answer('Add Asch')
-    await answer('Change Asch’s name')
-    assert.equal(await page.getByLabel('Their name').inputValue(), 'Asch')
-    await page.getByLabel('Their name').fill('Ash')
-    await answer('Save name')
-    await page.getByText(/^Ash was added/).waitFor()
-    assert.equal(await page.getByText('Asch').count(), 0)
+    await says('Choose “Already born” or “Not born yet” first')
+    await page.getByLabel('Already born').check({ force: true })
     await answer('Continue')
-    await answer('Bottle')
+    await says('Choose the birth date first')
+    await page.getByLabel('Not born yet').check({ force: true })
+    await answer('Continue') // The due date can wait.
+    await says('3 of 3')
     await answer('Back')
-    assert.deepEqual(await pressed(), ['Bottle'])
-  }))
-
-  test(`a doctor’s number is seen whole in setup`, () => visit({ width: 320, height: 568 }, async (page) => {
-    page.setDefaultTimeout(5000)
-    await setUpTo(page)
-    for (const answer of ['Not born yet', 'Not sure', 'Skip', 'Breast and bottle', 'Continue']) {
-      await page.waitForTimeout(450)
-      await page.getByRole('button', { name: answer }).first().tap()
-    }
-    const field = page.getByLabel('Doctor or midwife')
-    await field.fill('+44 20 7946 0958')
-    assert.ok(await field.evaluate((it) => it.scrollWidth <= it.clientWidth))
+    assert.ok(await page.getByLabel('Not born yet').isChecked())
+    await answer('Add twin')
+    await page.getByLabel('First baby’s name').fill('Wren')
+    await page.getByLabel('Second baby’s name').fill('Lark')
+    await page.getByLabel('Already born').check({ force: true })
+    await page.getByLabel('Birth date', { exact: true }).fill('2026-12-18')
+    await page.getByLabel('Lark’s birth date').fill('2026-12-19')
+    await answer('Continue')
+    await answer(/^United States/)
+    await page.getByLabel('Country').selectOption('DE')
+    assert.ok(await page.getByLabel('milliliters').isChecked())
+    await page.getByLabel('°F').check({ force: true })
+    await answer('Save')
+    await says('Milliliters, kilograms, centimeters and °F')
+    await answer('Back')
+    assert.equal(await page.getByLabel('Lark’s birth date').inputValue(), '2026-12-19')
+    await answer('Continue')
+    await answer('Get started')
+    await page.locator('.front').getByRole('button', { name: 'Log feed' }).waitFor()
+    const [born, family, units] = await page.evaluate(() => {
+      const all = (window.demo as Demo).home.versions.filter((one) => 'json' in one.d).map((one) => [one.kind, JSON.parse((one.d as { json: string }).json)] as const)
+      return [all.filter(([kind]) => kind === 'child').slice(-2).map(([, d]) => [d.name, d.born]), all.findLast(([kind]) => kind === 'family')![1], all.findLast(([kind]) => kind === 'units')![1]]
+    })
+    assert.deepEqual(born, [['Wren', '2026-12-18'], ['Lark', '2026-12-19']])
+    assert.deepEqual([family.country, family.feeds, units.temperature, units.volume], ['DE', 'both', 'F', 'ml'])
   }))
 
   test(`Today has the two buttons that were chosen, in that order`, () => visit(phone, async (page) => {

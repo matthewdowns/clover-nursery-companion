@@ -16,7 +16,6 @@ import { Steps } from '../data/button.tsx'
 import { dropCalls, late } from '../helper/late.ts'
 import { Ask, Moment, Phrase, startTyping, TypedName, Way } from './ask.tsx'
 import { askAgain, asked, askToJoin, busy, goOn, lookForAnswer, sendCode, stop, stopAsking, stopped, wrong } from './joining.ts'
-import { answers, most, Picture, waits } from './picture.tsx'
 import type { Stop } from './rules.ts'
 import { newPerson } from './save.ts'
 import { goBack, goTo, step, useWay } from './way.ts'
@@ -64,7 +63,7 @@ function Code({ isNew, code, onType }: { isNew: boolean; code: string; onType: (
 // The page that had the code is long closed.
 const NoCode = () => (
   <Ask title={words.getCode} why={words.getCodeWhy} answers={<button class="main" onClick={() => goBack('code')}>{words.typeCode}</button>}>
-    <div class="body"><Steps last={words.codeThere} /></div>
+    <div class="shows"><Steps last={words.codeThere} /></div>
   </Ask>
 )
 
@@ -186,13 +185,15 @@ export function Which() {
       lead={words.lookingAfter(names.value)} title={words.chooseName} why={words.nameWhy}
       answers={
         <>
-          <div class="pick many people">
-            {people.value.filter((one) => one.number).sort((a, b) => a.number - b.number).map((one) => <button key={one.id} class="main" data-flower={one.colour} onClick={() => void iAm(one.number)}><Flower shape={one.shape} size={30} />{one.name}</button>)}
-          </div>
           <button class="other" onClick={() => goTo('else')}>{words.someoneElse}</button>
         </>
       }
-    >{note}</Ask>
+    >
+      <div class="people">
+        {people.value.filter((one) => one.number).sort((a, b) => a.number - b.number).map((one) => <button key={one.id} data-flower={one.colour} onClick={() => void iAm(one.number)}><Flower shape={one.shape} size={30} />{one.name}</button>)}
+      </div>
+      {note}
+    </Ask>
   )
 }
 
@@ -210,9 +211,6 @@ export function Join({ onLeave }: { onLeave?: () => void }) {
 
   const at = ['code', 'nocode', 'who'].includes(step.value) ? step.value : first
   const page = clover.asksWho.value ? 'which' : link?.state === 'going' ? 'going' : asked.value ? 'asked' : stopped.value ? 'stopped' : at
-  answers.value = page === 'asked' || page === 'going' ? 1 : 0
-  waits.value = answers.value > 0
-  most.value = 9
   const back = page === 'stopped' ? goOn : (page === 'which' ? step.value === 'else' : page === at && at !== first) ? () => goBack(first) : page === at ? onLeave : undefined
   const again = () => {
     goOn()
@@ -221,7 +219,6 @@ export function Join({ onLeave }: { onLeave?: () => void }) {
   }
   return (
     <main class="asking" data-step={page}>
-      <Picture />
       <Way.Provider value={{ back }}>
         {page === 'which' ? <Which /> : page === 'going' ? <Moment />
           : page === 'asked' ? <Asked /> : page === 'stopped' ? <Stopped {...stopped.value!} again={again} /> : page === 'code' ? <Code isNew={claimed === false} code={code} onType={setCode} /> : page === 'nocode' ? <NoCode />

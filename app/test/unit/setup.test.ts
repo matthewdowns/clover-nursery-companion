@@ -7,7 +7,7 @@ import { flowerColours, waysToFeed, type Person } from '../../src/core/shared.ts
 import { posixZone, utcOf } from '../../src/core/time.ts'
 import type { AccessList } from '../../src/core/types.ts'
 import { american, metric } from '../../src/core/units.ts'
-import { endOf, fresh, likely, mays, otherShape, phoneName, picks, safariOf, sameName, stopOf, unitsIn } from '../../src/screens/join/rules.ts'
+import { endOf, freeFlower, fresh, likely, mays, phoneName, picks, safariOf, sameName, stopOf, unitsIn, type Pick } from '../../src/screens/join/rules.ts'
 import { drawn, qr } from '../../src/ui/qr.ts'
 import * as words from '../../src/words/join.ts'
 
@@ -33,9 +33,14 @@ test('units go by the country', () => {
   for (const one of ['GB', 'CA', 'DE', 'MX', 'AU']) assert.deepEqual(unitsIn(one), metric)
 })
 
-test('there are twelve flowers, and two parents get different petals', () => {
+test('there are twelve flowers, two parents get different petals, and nobody gets one that somebody has', () => {
   assert.equal(new Set(picks.map((one) => one.colour + one.shape)).size, 12)
-  for (const { shape } of picks) assert.notEqual(otherShape(shape), shape)
+  const had: Pick[] = []
+  for (let next = freeFlower(had); next; next = freeFlower(had)) had.push(next)
+  assert.equal(new Set(had.map((one) => one.colour + one.shape)).size, 12)
+  assert.notEqual(had[0]!.shape, had[1]!.shape)
+  assert.notEqual(had[0]!.colour, had[1]!.colour)
+  assert.deepEqual(freeFlower(had.slice(1)), had[0], 'one that was given up is free again')
 })
 
 const person = (number: number, name: string) => ({ id: `p${number}`, number, name, colour: flowerColours[number]!, shape: 'round' }) as Person
@@ -109,15 +114,16 @@ test('the QR code is the same as the setup page’s, which phones have read', as
 test('everything reads well, with a name and without one', () => {
   for (const name of ['Wren', '']) {
     const said = [
-      words.whenBorn(name), words.whenDue(name), words.add(name), words.howFed(name, true), words.howFed(name, false),
-      words.lookingAfter(name), words.old('1 day'), words.old('Born today'), words.dueOn('January 9'),
+      words.birthDateOf(name), words.whoFor(!name), words.howFed(name, true), words.howFed(name, false),
+      words.lookingAfter(name), words.old('1 day'), words.old('Born today'), words.counts(american), words.counts(metric),
       words.counted(2, 9), words.waitFor(1), words.waitFor(59), words.stillHolds(1, true, false), words.stillHolds(12, false, true), words.flowerName('iris', 'round'), words.flowerName('sage', 'pointed', 'Ash'),
       words.turnInto('°F', '°C'), words.codeFor('Jo'), words.howToUse('Jo', 'clover.local'), words.wantsIn('Ash'), words.letIn('Ash'), words.isIn('Ash'),
     ]
     for (const one of said) fine(one)
   }
   for (const [is, one] of Object.entries(words)) if (typeof one === 'string') fine(one, is)
-  assert.equal(words.whenBorn(''), 'Birth date')
+  assert.equal(words.birthDateOf(''), 'Second baby’s birth date')
+  assert.equal(words.counts(american), 'Ounces, pounds, inches and °F')
   assert.equal(words.waitFor(1), 'Try again in 1 second')
   assert.equal(words.old('1 day'), '1 day old')
   assert.equal(words.old('Born today'), 'Born today')

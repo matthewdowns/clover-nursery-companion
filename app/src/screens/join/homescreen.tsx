@@ -7,9 +7,7 @@ import { Icon } from '../../ui/icons.tsx'
 import { appName, apples, homeWhy, itsThere, later, onlyPictures, openThere, putHome, stayHere, tapThese, thereWhy } from '../../words/join.ts'
 import { Ask } from './ask.tsx'
 import type { Step } from './me.tsx'
-import { safariOf } from './rules.ts'
-
-export const safari = () => safariOf(navigator.userAgent, !!(navigator as { standalone?: boolean }).standalone)
+import { safari } from './rules.ts'
 
 const Line = ({ d, width = 1.8 }: { d: string; width?: number }) => <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width={width} stroke-linecap="round" stroke-linejoin="round"><path d={d} /></svg>
 const share = <Line d="M12 14.5V2.8M8 6.6l4-4 4 4M8.4 9.8H7a2 2 0 0 0-2 2V19a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7.2a2 2 0 0 0-2-2h-1.4" />
@@ -28,16 +26,14 @@ export function HomeScreen({ done, go }: Step & { go: (step: 'there') => void })
   const [tapped, setTapped] = useState(false)
   const version = safari() ?? 27
   return (
-    <Ask title={putHome} why={homeWhy} answers={<div class="pick"><button class="main" onClick={() => go('there')}>{itsThere}</button><button class="main" onClick={done}>{later}</button></div>}>
-      <div class="body">
-        <p class="aside" role="status">{tapped ? onlyPictures : tapThese}</p>
+    <Ask title={putHome} why={homeWhy} answers={<><button class="main" onClick={() => go('there')}>{itsThere}</button><button class="other" onClick={done}>{later}</button></>}>
+        <p role="status">{tapped ? onlyPictures : tapThese}</p>
         <ol class="apple" onClick={() => setTapped(true)}>
           <li class="tap bar"><Bar version={version} /></li>
           {version > 25 && <li class="tap"><Item name={apples.share}>{share}</Item></li>}
           <li class="tap"><Item name={apples.add}>{add}</Item></li>
           <li class="placed"><Mark />{appName}</li>
         </ol>
-      </div>
     </Ask>
   )
 }
@@ -45,6 +41,6 @@ export function HomeScreen({ done, go }: Step & { go: (step: 'there') => void })
 // The app on the Home Screen may ask to join like any other phone. Then this page lets it in: see `Setup`.
 export const There = ({ done }: Step) => (
   <Ask title={openThere} why={thereWhy} answers={<button class="main" onClick={done}>{stayHere}</button>}>
-    <div class="body apple"><p class="placed"><Mark />{appName}</p></div>
+    <div class="apple found"><p class="placed"><Mark />{appName}</p></div>
   </Ask>
 )
