@@ -249,9 +249,12 @@ export const stage = computed((): Stage => {
   if (access === 'unknown') return 'opening'
   if (access !== 'joined' || clover.asksWho.value) return 'Join'
   if (you?.role === 'helper') return 'Helper'
-  const known = !!child.value && !!personAt(me.value)
+  const person = personAt(me.value)
+  const known = !!child.value && !!person
   if (emptied.value && !known) return 'OtherClover'
-  if (settingUp.value || (!known && caughtUp)) return 'Setup'
+  // A parent whose phone was just let in still has to choose a flower.
+  const chose = person && membersOf(clover.entries.value.get(person.id)?.entry).colour
+  if (settingUp.value || (!(known && chose) && caughtUp)) return 'Setup'
   return known ? 'home' : 'opening'
 })
 
