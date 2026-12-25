@@ -4,6 +4,7 @@ import { useContext, useEffect, useId, useLayoutEffect, useRef, useState } from 
 import { still } from '../look/canvas.ts'
 import { controls } from '../words/controls.ts'
 import { Icon } from './icons.tsx'
+import { places } from '../words/frame.ts'
 import { place, shut } from './route.ts'
 
 // A sheet that leaves is shut at once, so what's behind it works again while it still slides away. One that lies on
@@ -12,11 +13,12 @@ type Leaving = false | 'shut' | 'slides'
 // What says that something was saved: `since` leaves out all that's older.
 type Passing = ComponentType<{ since?: number }>
 interface Frame {
+  name: string
   leaving: Leaving
   top: boolean
   Passing: Passing
 }
-const Frame = createContext<Frame>({ leaving: false, top: true, Passing: () => null })
+const Frame = createContext<Frame>({ name: '', leaving: false, top: true, Passing: () => null })
 const exit = 220 // Milliseconds. The styles have the same.
 
 interface Shown {
@@ -46,7 +48,7 @@ export function Sheets({ Sheet: Named, Passing }: { Sheet: ComponentType<{ name:
     const timer = setTimeout(() => setAll((now) => now.filter((one) => !one.leaving)), exit)
     return () => clearTimeout(timer)
   }, [left])
-  return <>{next.map(({ name, nth, leaving }) => <Frame.Provider key={`${name} ${nth}`} value={{ leaving, top: name === over.at(-1), Passing }}><Named name={name} /></Frame.Provider>)}</>
+  return <>{next.map(({ name, nth, leaving }) => <Frame.Provider key={`${name} ${nth}`} value={{ name, leaving, top: name === over.at(-1), Passing }}><Named name={name} /></Frame.Provider>)}</>
 }
 
 // A finger can pull the sheet down, from its header or from anywhere once its content is at the top.
@@ -130,27 +132,37 @@ function useKeyboard() {
   }, [])
 }
 
+// What a page is called, for the way back to it from the ones it leads to
+const titles = new Map<string, string>()
+function wayBack(): string {
+  const { tab, over } = place.peek()
+  return over.length > 1 ? titles.get(over.at(-2)!) ?? controls.back : places[tab]
+}
+
 interface Props {
+  page?: boolean // As high as the screen, with the way back in place of the X. For a page with more on it than one short form
   title: ComponentChildren
   children?: ComponentChildren
   foot?: ComponentChildren // Stays in view while the rest scrolls
-  tools?: ComponentChildren // Beside the Close button
+  tools?: ComponentChildren // Beside the Close button, or at the right of the way back
   kind?: string
 }
 
-export function Sheet({ title, children, foot, tools, kind = '' }: Props) {
-  const { leaving, top, Passing } = useContext(Frame)
+export function Sheet({ title, children, foot, tools, kind = '', page = false }: Props) {
+  const { name, leaving, top, Passing } = useContext(Frame)
   const box = useRef<HTMLDialogElement>(null)
   const heading = useRef<HTMLHeadingElement>(null)
   const body = useRef<HTMLDivElement>(null)
   const id = useId()
+  const [from] = useState(wayBack)
+  if (page && typeof title === 'string') titles.set(name, title)
   useLayoutEffect(() => {
     const dialog = box.current!
     const panel = dialog.firstElementChild as HTMLElement
-    pull(panel)
-    const settle = glide(panel)
+    if (!page) pull(panel)
+    const settle = page ? undefined : glide(panel)
     return () => {
-      settle()
+      settle?.()
       dialog.close()
     }
   }, [])
@@ -171,6 +183,7 @@ export function Sheet({ title, children, foot, tools, kind = '' }: Props) {
     const alone = el.scrollHeight > el.clientHeight && !el.querySelector('a, button, input:not([hidden]), select, textarea, [tabindex]')
     for (const [name, value] of [['tabindex', '0'], ['role', 'group'], ['aria-labelledby', id]] as const) if (alone) el.setAttribute(name, value); else el.removeAttribute(name)
   })
+  const named = <h2 id={id} tabIndex={-1} ref={heading}>{title}</h2>
   return (
     <dialog
       class={`over ${leaving ? 'leaving' : ''}`} aria-labelledby={id} ref={box}
@@ -178,13 +191,13 @@ export function Sheet({ title, children, foot, tools, kind = '' }: Props) {
       onClose={() => { if (!leaving && box.current) shut() }}
       onClick={(e) => { if (e.target === e.currentTarget) shut() }}
     >
-      <div class={`sheet ${kind}`}>
+      <div class={`sheet ${page ? 'paged' : ''} ${kind}`}>
         <header>
-          <h2 id={id} tabIndex={-1} ref={heading}>{title}</h2>
+          {page ? <button class="back" aria-label={from === controls.back ? undefined : controls.backTo(from)} onClick={shut}><Icon name="earlier" size={20} width={2.2} />{from}</button> : named}
           {tools}
-          <button class="shut" aria-label={controls.close} onClick={shut}><Icon name="close" /></button>
+          {!page && <button class="shut" aria-label={controls.close} onClick={shut}><Icon name="close" /></button>}
         </header>
-        <div class="body" ref={body} onScroll={(e) => e.currentTarget.parentElement!.toggleAttribute('data-moved', e.currentTarget.scrollTop > 4)}>{children}</div>
+        <div class="body" ref={body} onScroll={(e) => e.currentTarget.parentElement!.toggleAttribute('data-moved', e.currentTarget.scrollTop > 4)}>{page && named}{children}</div>
         {foot ? <div class="foot">{passing}{foot}</div> : passing}
       </div>
     </dialog>

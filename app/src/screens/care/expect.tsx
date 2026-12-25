@@ -6,6 +6,7 @@ import { countFeeds, type Log } from '../../day/log.ts'
 import { child, children, clover, family, local, logFor, now } from '../../state.ts'
 import { Icon } from '../../ui/icons.tsx'
 import { open } from '../../ui/route.ts'
+import { Unreviewed } from '../../ui/kit.tsx'
 import { Sheet } from '../../ui/sheet.tsx'
 import { InView } from '../../ui/whose.tsx'
 import * as words from '../../words/care.ts'
@@ -37,7 +38,8 @@ export function Expect({ id }: { id: string }) {
   const card = diaperCard(country, name, day)
 
   return (
-    <Sheet title={words.whatToExpect} kind="care expect" foot={<CallDoctor alone />}>
+    <Sheet page title={words.whatToExpect} kind="care expect" foot={<CallDoctor alone />}>
+      <Unreviewed />
       <InView among={fresh} />
       <div class="day">
         <p class={`big ${named || !day ? 'named' : ''}`} aria-live="polite">{named ? words.dayNumberOf(nameOfChild(number), day) : words.dayNumber(day)}</p>
@@ -50,8 +52,8 @@ export function Expect({ id }: { id: string }) {
         {said.parts.map((one) => <section key={one.title}><h3>{one.title}</h3><p>{one.words}</p></section>)}
         <From from={said.from} />
       </div>
-      <HealthCard told={said.call}><button class="wide" onClick={() => open('signs')}>{words.signs}</button></HealthCard>
-      <HealthCard told={card} />
+      <HealthCard told={said.call} marked><button class="wide" onClick={() => open('signs')}>{words.signs}</button></HealthCard>
+      <HealthCard told={card} marked />
     </Sheet>
   )
 }

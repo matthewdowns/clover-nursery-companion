@@ -2,7 +2,7 @@
 import { babies, onlyName } from '../../children.ts'
 import { contactsOf } from '../../core/index.ts'
 import { clover, family } from '../../state.ts'
-import { Call } from '../../ui/kit.tsx'
+import { Call, Unreviewed } from '../../ui/kit.tsx'
 import { open } from '../../ui/route.ts'
 import { Sheet } from '../../ui/sheet.tsx'
 import * as words from '../../words/care.ts'
@@ -15,7 +15,8 @@ export function Hard() {
   const { steps, after, danger, from } = hardNow(country, babies.value[0]?.name ?? '', babies.value.length > 1)
   const { doctor } = contactsOf(clover.single('contacts'))
   return (
-    <Sheet title={words.hard} kind="care hard">
+    <Sheet page title={words.hard} kind="care hard">
+      <Unreviewed />
       <p class="when">{words.needBreak}</p>
       <ol class="steps">{steps.map((one) => <li key={one}>{one}</li>)}</ol>
       <div class="calls">

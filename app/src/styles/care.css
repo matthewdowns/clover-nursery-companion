@@ -294,7 +294,7 @@
 .care.urgent .body > .calls > * { flex: 1 1 auto; width: auto; }
 .care.urgent .body > .from { margin-top: 6px; padding: 0 10px; }
 /* What it's called matters less than what to do. */
-.sheet.hard h2 { font: 600 calc(17 * var(--px))/calc(22 * var(--px)) var(--font); letter-spacing: 0; color: var(--sheet-soft); }
+
 .care.hard .calm { font-size: calc(17 * var(--px)); line-height: calc(24 * var(--px)); text-wrap: pretty; }
 .care.hard .calm p + p { margin-top: 10px; }
 

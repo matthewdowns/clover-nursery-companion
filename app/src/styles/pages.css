@@ -1,0 +1,50 @@
+/* The pages beside Today, and the ones behind More: white cards on cream */
+.tabpage, .sheet.paged { background: var(--cream); color: var(--ink); --sheet: var(--cream); --sheet-ink: var(--ink); --sheet-soft: var(--paper-soft); }
+.tabpage .scroll { flex: 1; min-height: 0; overflow: hidden auto; overscroll-behavior: contain; padding: calc(12px + var(--top)) 16px 24px; scroll-padding: 12px 0; }
+.tabpage .scroll > *, .paged > .body > * { max-width: 560px; margin-inline: auto; }
+.tabpage .scroll > * + * { margin-top: 12px; }
+.tabpage header { min-height: 56px; display: flex; align-items: center; gap: 8px; }
+.tabpage h1, .paged h2:first-child { flex: 1; min-width: 0; font: var(--title); font-size: min(calc(30 * var(--px)), 10vmin); letter-spacing: var(--title-space); text-wrap: balance; overflow-wrap: anywhere; }
+.tabpage h1 { padding-left: 2px; }
+
+.sheet.paged { max-height: none; height: 100%; border-radius: 0; padding-top: var(--top); animation-name: comes; }
+.leaving .sheet.paged { translate: 100% 0; }
+@keyframes comes { from { translate: 60px 0; opacity: 0; } }
+.over:has(> .paged)::before { background: var(--cream); }
+.paged > header { padding: 8px 12px 0; justify-content: space-between; }
+.back { min-height: 48px; padding: 0 14px 0 4px; display: flex; align-items: center; gap: 2px; font-weight: 600; font-size: calc(17 * var(--px)); line-height: calc(22 * var(--px)); color: var(--link); text-align: left; }
+.paged > .body { flex: 1; padding: 4px 16px calc(24px + var(--bottom)); }
+.paged > .body > h2:first-child { padding: 2px 2px 4px; }
+.paged > .body > * + * { margin-top: 12px; }
+.paged > .foot { padding-inline: 16px; }
+
+.card { padding: 16px; border-radius: 22px; background: var(--paper); box-shadow: var(--under-slip); overflow-wrap: anywhere; }
+.card > * + * { margin-top: 12px; }
+.sheet .card h3, .card h3 { padding: 0; font-weight: 700; font-size: calc(17 * var(--px)); line-height: calc(23 * var(--px)); color: var(--ink); text-wrap: balance; }
+.sheet .card legend { padding-inline: 0; color: var(--ink); }
+.card:has(> .row) { padding: 0; overflow: clip; }
+.card:has(> .row) > * + * { margin-top: 0; }
+.card:has(> .row) > h3 { padding: 14px 16px 2px; }
+/* Lists and rows there: white, with a line from edge to edge */
+:is(.tabpage, .paged) .rows { background: var(--paper); box-shadow: var(--under-slip); }
+.paged .group > h3 { padding: 6px 2px 8px; font-weight: 700; font-size: calc(17 * var(--px)); color: var(--ink); }
+:is(.tabpage, .paged) .row { min-height: 58px; padding: 9px 16px; }
+:is(.tabpage, .paged) .row + .row::before { left: 0; background: var(--line); }
+:is(.tabpage, .paged) .row .name { font-weight: 700; font-size: calc(16 * var(--px)); line-height: calc(21 * var(--px)); letter-spacing: 0; }
+.row em { flex: none; font-style: normal; font-weight: 600; font-size: calc(14 * var(--px)); color: var(--link); }
+/* Buttons: one filled, the others soft or only words */
+:is(.tabpage, .paged) .wide:not(.chief) { background: var(--soft-key); color: var(--soft-key-ink); }
+:is(.tabpage, .paged) :is(.wide.chief) { min-height: 60px; border-radius: 30px; font-weight: 700; }
+:is(.tabpage, .paged) .chips > :is(button, label) { background: var(--soft-tint); }
+:is(.tabpage, .paged) .chips > :is(button[aria-pressed=true], label:has(:checked)) { background: var(--chief); }
+:is(.tabpage, .paged) .field :is(input, textarea) { background: var(--paper); border-radius: 14px; }
+:is(.tabpage, .paged) .quiet { color: var(--link); }
+.unreviewed { padding: 10px 14px; border: 1.5px dashed color-mix(in srgb, var(--paper-soft) 60%, transparent); border-radius: 16px; font-size: calc(15 * var(--px)); line-height: calc(21 * var(--px)); }
+.unreviewed.small { padding: 0; border: 0; font-size: calc(14 * var(--px)); line-height: calc(19 * var(--px)); color: var(--sheet-soft); }
+@media (min-width: 744px) and (min-height: 501px) {
+  .sheet.paged { height: calc(100% - 48px); max-height: 860px; border-radius: var(--curve); }
+  .leaving .sheet.paged { translate: 0 40px; }
+  .over:has(> .paged)::before { background: var(--veil); }
+}
+@media (max-height: 500px) and (min-width: 540px) { .sheet.paged { max-width: none; } }
+@media (prefers-contrast: more), (forced-colors: active) { .card, .entries, :is(.tabpage, .paged) .rows, .entries button.ends { border: 1px solid; } }

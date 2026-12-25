@@ -1,10 +1,34 @@
 // What forms and lists are made of. Every sheet uses the same ones.
 import type { ComponentChildren } from 'preact'
 import { useId, useLayoutEffect, useRef, useState } from 'preact/hooks'
+import { civil, utcOf } from '../core/index.ts'
+import { clover, now } from '../state.ts'
+import { controls } from '../words/controls.ts'
+import { form as words } from '../words/log.ts'
 import { Icon, type IconName } from './icons.tsx'
 
 // Only a screen reader says it.
 export const Unseen = ({ children }: { children: ComponentChildren }) => <span class="unseen">{children}</span>
+
+// ---- Pages ----
+
+// What a page is made of: white on its cream ground. Rows in it have a line between them.
+export const Card = ({ title, children, kind = '' }: { title?: ComponentChildren; children: ComponentChildren; kind?: string }) => (
+  <section class={`card ${kind}`}>{title && <h3>{title}</h3>}{children}</section>
+)
+
+// One of the tabs beside Today: its name, and what's on it. Messages lie over it, as on a sheet.
+export const TabPage = ({ name, title, tools, children }: { name: string; title: string; tools?: ComponentChildren; children: ComponentChildren }) => (
+  <section class={`page tabpage ${name}`} aria-label={title}>
+    <div class="scroll"><header><h1 tabIndex={-1}>{title}</h1>{tools}</header>{children}</div>
+  </section>
+)
+
+// Nobody who could has checked what the app says about health. On top of a page that's about nothing else, or as a small line
+// where it's one card among others.
+export const Unreviewed = ({ small = false, more }: { small?: boolean; more?: string | false | undefined }) => (
+  <p class={`unreviewed ${small ? 'small' : ''}`}>{small ? controls.unreviewedText : controls.unreviewed}{more && ` ${more}`}</p>
+)
 
 // ---- Lists ----
 
@@ -23,18 +47,21 @@ interface RowProps {
   note?: ComponentChildren // Under the name
   icon?: IconName
   sign?: ComponentChildren // In place of the icon
+  tone?: string | undefined // The round ground of the icon: 'feed', 'diaper' or 'sleep'
+  act?: string // What a tap does, such as "Edit", in place of the arrow
+  dialog?: boolean // A tap opens something over the page.
   onClick?: (() => void) | undefined // Without one it only tells.
 }
-export function Row({ name, value, note, icon, sign, onClick }: RowProps) {
+export function Row({ name, value, note, icon, sign, tone, act, dialog, onClick }: RowProps) {
   const inside = (
     <>
-      {(icon || sign) && <span class="sign">{sign ?? <Icon name={icon!} />}</span>}
+      {icon && tone !== undefined ? <i class={`round-sign ${tone}`}><Icon name={icon} /></i> : (icon || sign) && <span class="sign">{sign ?? <Icon name={icon!} />}</span>}
       <span class="name">{name}{note && <small>{note}</small>}</span>
       {value !== undefined && value !== '' && <span class="value">{value}</span>}
-      {onClick && <Icon name="later" size={18} width={2.2} />}
+      {onClick && (act ? <em>{act}</em> : <Icon name="later" size={18} width={2.2} />)}
     </>
   )
-  return onClick ? <button class="row" onClick={onClick}>{inside}</button> : <div class="row">{inside}</div>
+  return onClick ? <button class="row" aria-haspopup={dialog ? 'dialog' : undefined} onClick={onClick}>{inside}</button> : <div class="row">{inside}</div>
 }
 
 export function Toggle({ name, note, on, onChange, disabled = false }: { name: string; note?: ComponentChildren; on: boolean; onChange: (on: boolean) => void; disabled?: boolean }) {
@@ -78,6 +105,40 @@ export function Choice<T extends string>({ title, options, value, onChange, none
     </fieldset>
   )
 }
+
+// ---- When it was ----
+
+// How many minutes ago, or a time from the phone's own field. Nothing chosen is now.
+export interface Moment {
+  when?: string // Minutes, or 'other'
+  time?: string // As the phone's own field has it, by Clover's clock
+}
+const two = (n: number) => String(n).padStart(2, '0')
+export function fieldOf(utc: number): string {
+  const { year, month, day, hour, minute } = civil(utc, clover.zone.value)
+  return `${year}-${two(month)}-${two(day)}T${two(hour)}:${two(minute)}`
+}
+export function timeIn(field: string): number | undefined {
+  const [year, month, day, hour, minute] = /^(\d{4})-(\d\d)-(\d\d)T(\d\d):(\d\d)/.exec(field)?.slice(1).map(Number) ?? []
+  return year === undefined ? undefined : utcOf(clover.zone.value, year, month!, day!, hour! * 3600 + minute! * 60)
+}
+// Asked for as something is saved, so "Now" is that moment. In words, what's wrong with it.
+export function momentOf({ when, time }: Moment): number | string {
+  const at = when === 'other' ? timeIn(time ?? fieldOf(clover.now())) : clover.now() - Number(when ?? 0) * 60
+  return at === undefined ? words.noTime : at > clover.now() + 60 ? words.future : at
+}
+// On a day in the past, at this time of the day
+export const momentOn = (day: string): Moment => ({ when: 'other', time: `${day}${fieldOf(clover.now()).slice(10)}` })
+
+export const When = ({ title = words.when, value, onChange }: { title?: string; value: Moment; onChange: (to: Moment) => void }) => (
+  <div class="times">
+    <Choice
+      title={title} options={[...words.whens.map(([minutes, name]) => ({ value: String(minutes), name })), { value: 'other', name: words.otherTime }]}
+      value={value.when ?? '0'} onChange={(when) => onChange({ when, ...(when === 'other' && !value.time ? { time: fieldOf(clover.now()) } : {}) })}
+    />
+    {value.when === 'other' && <div class="field"><input type="datetime-local" aria-label={words.time} value={value.time} max={fieldOf(now.value)} onInput={(e) => onChange({ time: e.currentTarget.value })} /></div>}
+  </div>
+)
 
 // ---- Words ----
 

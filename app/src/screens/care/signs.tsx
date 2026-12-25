@@ -1,7 +1,8 @@
 // When to call the doctor, or an ambulance: everything in one place, for whoever is with the child. A helper's phone has it too.
 import { children, clover, family, local, now } from '../../state.ts'
-import { Call } from '../../ui/kit.tsx'
+import { Call, Unreviewed } from '../../ui/kit.tsx'
 import { Sheet } from '../../ui/sheet.tsx'
+import { controls } from '../../words/controls.ts'
 import { signs } from '../../words/care.ts'
 import { nameFor } from '../../words/children.ts'
 import { cardMonths, coloursWorthACall, diaperCard, emergencySigns, newbornSigns, temperatureCard, type Told } from '../../words/health.ts'
@@ -40,11 +41,12 @@ export function Signs() {
   ]
   const from = [...new Set([...first, ...rest.map(({ told }) => told)].flatMap((one) => one.from))]
   return (
-    <Sheet title={signs} kind="care urgent">
+    <Sheet page title={signs} kind="care urgent">
+      <Unreviewed more={country === 'US' && all.length > 0 && all.every((one) => cardMonths(one, now.value, local.value) < 3) && controls.forWhom} />
       <Country />
-      {first.map((one) => <HealthCard key={one.lead} told={{ ...one, from: [] }} list />)}
+      {first.map((one) => <HealthCard key={one.lead} told={{ ...one, from: [] }} list marked />)}
       <div class="calls">{kept ? kept.calls.map(({ words, phone }) => <Call key={phone + words} name={words} number={phone} note={phone} />) : <CallDoctor />}</div>
-      {rest.map(({ told, whose }) => <HealthCard key={whose + told.lead} title={whose} told={bare(told)} />)}
+      {rest.map(({ told, whose }) => <HealthCard key={whose + told.lead} title={whose} told={bare(told)} marked />)}
       <From from={from} />
     </Sheet>
   )

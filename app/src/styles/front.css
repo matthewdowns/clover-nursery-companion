@@ -1,12 +1,12 @@
 /* Today: a flower under an arch, and what there is to press on clay below it. The forms behind its buttons are in log.css. */
 :root {
-  --plaster: #dbd0cc; --plaster-low: #d2c2ba; --dome: #fff8f0; --dome-mid: #f9ede2; --dome-low: #efdfd1; --clay: #d7a38b; --clay-top: #e0b39d; --on-clay: #3a1b0e; --rim: #fff; --rim-low: #b87c62; --hub: #fffefb; --hub-low: #f5ede2; --petal-in: #ffe3d1; --petal-out: #f4a988; --fresh-in: #ffcfae; --fresh-out: #ec7f4e; --soft-key: #f6d8c5; --soft-key-ink: #4a2413; --paper: #fffdf9; --paper-soft: #6e6258; --link: #9c4020; --pad-fed: #f7e6d9; --pad-changed: #e8eee0; --pad-slept: #e8e9f5; --free: #ecd9cb; --under-face: 0 5px 18px #8a5a3c42; --under-slip: 0 3px 12px #6b35201c; --under-main: 0 4px 14px #6b352040; --under-arch: 0 -4px 26px #2a201838; --meets: multiply;
+  --plaster: #dbd0cc; --plaster-low: #d2c2ba; --dome: #fff8f0; --dome-mid: #f9ede2; --dome-low: #efdfd1; --clay: #d7a38b; --clay-top: #e0b39d; --on-clay: #3a1b0e; --rim: #fff; --rim-low: #b87c62; --hub: #fffefb; --hub-low: #f5ede2; --petal-in: #ffe3d1; --petal-out: #f4a988; --fresh-in: #ffcfae; --fresh-out: #ec7f4e; --soft-key: #f6d8c5; --soft-key-ink: #4a2413; --paper: #fffdf9; --paper-soft: #6e6258; --link: #9c4020; --pad-fed: #f7e6d9; --pad-changed: #e8eee0; --pad-slept: #e8e9f5; --cream: #f8f0e6; --free: #ecd9cb; --under-face: 0 5px 18px #8a5a3c42; --under-slip: 0 3px 12px #6b35201c; --under-main: 0 4px 14px #6b352040; --under-arch: 0 -4px 26px #2a201838; --meets: multiply;
 }
 [data-time=evening] {
-  --plaster: #4d403e; --plaster-low: #40322d; --dome: #66503f; --dome-mid: #534035; --dome-low: #44342c; --clay: #5a392c; --clay-top: #654235; --on-clay: #fdeadd; --rim: #8a6b5a; --rim-low: #3a271f; --hub: #4c3a32; --hub-low: #3f2f28; --petal-in: #8a5038; --petal-out: #c9764f; --fresh-in: #d9814f; --fresh-out: #ff9f70; --soft-key: #6a4a3c; --soft-key-ink: #ffe6d6; --paper: #3a2c27; --paper-soft: #d3bbac; --link: #ffb48e; --pad-fed: #5a3d31; --pad-changed: #454b39; --pad-slept: #454560; --free: #634a3d; --under-face: 0 5px 18px #1a0e0880; --under-slip: 0 3px 12px #1a0e0838; --under-main: 0 4px 14px #1a0e0850; --under-arch: 0 -4px 26px #1a0e0860; --meets: lighten;
+  --plaster: #4d403e; --plaster-low: #40322d; --dome: #66503f; --dome-mid: #534035; --dome-low: #44342c; --clay: #5a392c; --clay-top: #654235; --on-clay: #fdeadd; --rim: #8a6b5a; --rim-low: #3a271f; --hub: #4c3a32; --hub-low: #3f2f28; --petal-in: #8a5038; --petal-out: #c9764f; --fresh-in: #d9814f; --fresh-out: #ff9f70; --soft-key: #6a4a3c; --soft-key-ink: #ffe6d6; --paper: #3a2c27; --paper-soft: #d3bbac; --link: #ffb48e; --pad-fed: #5a3d31; --pad-changed: #454b39; --pad-slept: #454560; --cream: #2a201d; --free: #634a3d; --under-face: 0 5px 18px #1a0e0880; --under-slip: 0 3px 12px #1a0e0838; --under-main: 0 4px 14px #1a0e0850; --under-arch: 0 -4px 26px #1a0e0860; --meets: lighten;
 }
 [data-time=night] {
-  --plaster: #000; --plaster-low: #000; --dome: #1a1009; --dome-mid: #0b0705; --dome-low: #050302; --clay: #000; --clay-top: #000; --on-clay: #c67d42; --rim: #1c110a; --rim-low: #21130b; --hub: #0e0704; --hub-low: #080403; --petal-in: #3a1d0a; --petal-out: #8a4517; --fresh-in: #b05c1f; --fresh-out: #d9803a; --soft-key: #351d0f; --soft-key-ink: #ec9a52; --paper: #170c06; --paper-soft: #b8723c; --link: #e08d47; --pad-fed: #2c190d; --pad-changed: #2c190d; --pad-slept: #2c190d; --free: #1a0e07; --under-face: 0 0 22px #000c; --under-slip: none; --under-main: none; --under-arch: none; --meets: lighten;
+  --plaster: #000; --plaster-low: #000; --dome: #1a1009; --dome-mid: #0b0705; --dome-low: #050302; --clay: #000; --clay-top: #000; --on-clay: #c67d42; --rim: #1c110a; --rim-low: #21130b; --hub: #0e0704; --hub-low: #080403; --petal-in: #3a1d0a; --petal-out: #8a4517; --fresh-in: #b05c1f; --fresh-out: #d9803a; --soft-key: #351d0f; --soft-key-ink: #ec9a52; --paper: #170c06; --paper-soft: #b8723c; --link: #e08d47; --pad-fed: #2c190d; --pad-changed: #2c190d; --pad-slept: #2c190d; --cream: #000; --free: #1a0e07; --under-face: 0 0 22px #000c; --under-slip: none; --under-main: none; --under-arch: none; --meets: lighten;
 }
 [data-amber=red][data-time=night] {
   --chief: #340000; --chief-ink: var(--red); --under-main: inset 0 0 0 1.5px #8a0000; --on-clay: #f00; --rim: #1c0000; --rim-low: #210000; --dome: #1a0000; --dome-mid: #0b0000; --dome-low: #050000; --hub: #0e0000; --hub-low: #080000; --petal-in: #380000; --petal-out: #850000; --fresh-in: #a80000; --fresh-out: #d00000; --soft-key: #330000; --soft-key-ink: #ff2a2a; --paper: #160000; --paper-soft: #f00; --link: #f00; --pad-fed: #2a0000; --pad-changed: #2a0000; --pad-slept: #2a0000; --free: #190000;
@@ -81,23 +81,29 @@
 [data-time=night] .front :is(.main, .going .soft) { min-height: 70px; border-radius: 35px; }
 [data-time=night] .front .factcard .soft { min-height: 56px; }
 
+/* Entries as a list, here and on every other page */
+.entries { border-radius: 22px; background: var(--paper); color: var(--ink); box-shadow: var(--under-slip); overflow: hidden; }
+.entries li { display: flex; align-items: center; }
+.entries li + li { border-top: 1px solid var(--line); }
+.entries button { flex: 1; min-width: 0; min-height: 58px; padding: 8px 16px; display: flex; align-items: center; gap: 12px; text-align: left; }
+.entries button[data-pressed] { scale: none; }
+.entries button:focus-visible { outline: 3px solid var(--ink); outline-offset: -3px; border-radius: 20px; }
+.entries button > span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.entries :is(b, small) { display: block; }
+.entries b { font-weight: 700; font-size: calc(16 * var(--px)); line-height: calc(21 * var(--px)); }
+.entries small { font-weight: 500; font-size: calc(14 * var(--px)); line-height: calc(19 * var(--px)); color: var(--paper-soft); }
+.entries strong { display: inline-block; font-weight: 700; color: var(--ink); }
+.entries em { font-style: normal; font-weight: 600; font-size: calc(14 * var(--px)); color: var(--link); }
+.round-sign { flex: none; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: var(--pad-fed); color: var(--link); }
+.round-sign.diaper { background: var(--pad-changed); }
+.round-sign.sleep { background: var(--pad-slept); }
+[data-size=large] .entries button { flex-wrap: wrap; }
+[data-size=large] .round-sign { display: none; }
+[data-size=large] .entries button > span { flex-basis: 60%; }
+
 /* The last three entries, and an older child */
 .front .recent { margin-top: 6px; display: grid; gap: 8px; }
 .front .recent h2 { padding-left: 4px; font-size: calc(19 * var(--px)); line-height: 1.2; letter-spacing: -.01em; }
-.front .recent ul { overflow: hidden; }
-.front .recent li + li { border-top: 1px solid var(--line); }
-.front .recent button { width: 100%; min-height: 58px; padding: 8px 16px; display: flex; align-items: center; gap: 12px; text-align: left; }
-.front .recent button[data-pressed] { scale: none; }
-.front .recent button:focus-visible { outline-offset: -3px; border-radius: 20px; }
-.front .recent button > span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
-.front .recent :is(b, small) { display: block; }
-.front .recent b { font-size: calc(16 * var(--px)); line-height: calc(21 * var(--px)); }
-.front .recent small { font-weight: 500; font-size: calc(14 * var(--px)); line-height: calc(19 * var(--px)); color: var(--paper-soft); }
-.front .recent strong { display: inline-block; font-weight: 700; color: var(--ink); }
-.front .recent em { font-style: normal; font-weight: 600; font-size: calc(14 * var(--px)); color: var(--link); }
-.front .round-sign { flex: none; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: var(--pad-fed); color: var(--link); }
-.front .round-sign.diaper { background: var(--pad-changed); }
-.front .round-sign.sleep { background: var(--pad-slept); }
 .front .none { padding: 18px 16px; color: var(--paper-soft); }
 .front .siblings { display: grid; gap: 8px; }
 .front .sibling { width: 100%; min-height: 56px; padding: 10px 14px 10px 16px; display: flex; align-items: center; gap: 10px; text-align: left; font-size: calc(15 * var(--px)); }
@@ -173,10 +179,6 @@
 @container pane (max-width: 379px) { [data-size=large] .front .do { grid-template-columns: minmax(0, 1fr); } [data-size=large] .front .going { grid-column: 1; } }
 [data-size=large] .front .notice, [data-size=large] .notice { flex-wrap: wrap; }
 [data-size=large] .notice p { flex-basis: 60%; }
-[data-size=large] .front .recent button { flex-wrap: wrap; }
-[data-size=large] .front .round-sign { display: none; }
-[data-size=large] .front .recent button > span { flex-basis: 60%; }
-
 /* On its side, a phone has the flower on the left and the buttons on the right. */
 @media (max-height: 500px) and (min-width: 540px) {
   .front { padding-right: var(--right); padding-bottom: 0; }

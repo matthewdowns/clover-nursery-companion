@@ -2,11 +2,11 @@
 import { signal } from '@preact/signals'
 import { useRef, useState } from 'preact/hooks'
 import { asChosen, forAllOfThem, nameInView, nameOfChild, nextSideFor, numberInView, several } from '../children.ts'
-import { civil, stepVolume, utcOf, type Entry, type EntrySet, type NewEntry, type Side } from '../core/index.ts'
+import { stepVolume, type Entry, type EntrySet, type NewEntry, type Side } from '../core/index.ts'
 import { lastMilk, lastOf, otherSide, timed } from '../day/log.ts'
-import { children, clover, family, local, log, now, off, theChild } from '../state.ts'
+import { children, family, local, log, may, now, off, theChild } from '../state.ts'
 import { Icon } from '../ui/icons.tsx'
-import { Choice, Main } from '../ui/kit.tsx'
+import { Choice, Main, momentOf, momentOn, When, type Moment } from '../ui/kit.tsx'
 import { here } from '../ui/rest.ts'
 import { open, shut } from '../ui/route.ts'
 import { Sheet } from '../ui/sheet.tsx'
@@ -20,15 +20,13 @@ import { logThis, refusal } from './today/acts.ts'
 
 type What = 'feed' | 'diaper' | 'sleep' | 'bath'
 // Only what somebody touched. The rest follows from what was logged before.
-interface Filled {
+interface Filled extends Moment {
   way?: Way
   ml?: number
   side?: Side | 'both'
   over?: boolean // It's a feed or a sleep that has ended already.
   minutes?: number
   diaper?: 'wet' | 'dirty' | 'both'
-  when?: string // Minutes ago, or 'other'
-  time?: string // As the phone's own field has it, by Clover's clock
   d?: Record<string, unknown> // Under "Add details"
   note?: string
 }
@@ -38,20 +36,12 @@ const set = (change: Filled) => { filled.value = { ...filled.value, ...change } 
 export const setTyped = (ml: number) => set({ ml })
 
 const minute = 60
-const pad = (n: number) => String(n).padStart(2, '0')
-function fieldOf(utc: number): string {
-  const { year, month, day, hour, minute } = civil(utc, clover.zone.value)
-  return `${year}-${pad(month)}-${pad(day)}T${pad(hour)}:${pad(minute)}`
-}
-function timeIn(field: string): number | undefined {
-  const [year, month, day, hour, minute] = /^(\d{4})-(\d\d)-(\d\d)T(\d\d):(\d\d)/.exec(field)?.slice(1).map(Number) ?? []
-  return year === undefined ? undefined : utcOf(clover.zone.value, year, month!, day!, hour! * 3600 + minute! * 60)
-}
 
-// Breast and bottle, unless the family feeds only one way or has switched one off
+// Breast and bottle, unless the family feeds only one way or has switched one off. A tube is there once somebody has said so, in
+// Settings or with an entry.
 function waysOf(): Way[] {
   const { feeds } = family.value
-  const all: Way[] = feeds === 'bottle' ? ['bottle'] : feeds === 'tube' ? ['tube', 'bottle'] : feeds === 'see' ? ['breast', 'bottle', 'tube'] : ['breast', 'bottle']
+  const all: Way[] = feeds === 'bottle' ? ['bottle'] : feeds === 'tube' ? ['tube', 'bottle'] : feeds === 'see' && log.value.feeds.some((one) => one.kind === 'tube') ? ['breast', 'bottle', 'tube'] : ['breast', 'bottle']
   return all.filter((one) => !off.value.has(one))
 }
 
@@ -149,8 +139,9 @@ function HowLong({ minutes, sleep }: { minutes: number; sleep: boolean }) {
 }
 
 export function LogSheet({ id }: { id: string }) {
-  const what = (['feed', 'diaper', 'sleep', 'bath'] as const).find((one) => one === id) ?? 'feed'
-  useState(() => { filled.value = {} })
+  const [wanted, day] = id.split('/') // A day that's over is one in the Journal that somebody adds to.
+  const what = (['feed', 'diaper', 'sleep', 'bath'] as const).find((one) => one === wanted) ?? 'feed'
+  useState(() => { filled.value = day ? { over: true, ...momentOn(day) } : {} })
   const [wrong, setWrong] = useState('')
   const [adds, setAdds] = useState(false)
   const busy = useRef(false)
@@ -167,11 +158,8 @@ export function LogSheet({ id }: { id: string }) {
 
   const save = async () => {
     if (busy.current) return
-    const chosen = filled.value
-    const other = chosen.when === 'other'
-    const at = other ? timeIn(chosen.time ?? fieldOf(clover.now())) : clover.now() - Number(chosen.when ?? 0) * minute
-    if (at === undefined) return setWrong(words.noTime)
-    if (at > clover.now() + minute) return setWrong(words.future)
+    const at = momentOf(filled.value)
+    if (typeof at === 'string') return setWrong(at)
     const { entry } = formOf(what, at)
     if (!entry) return
     busy.current = true
@@ -188,6 +176,7 @@ export function LogSheet({ id }: { id: string }) {
     setWrong(refused(done))
   }
 
+  const tubeToo = what === 'feed' && !may.value && !log.value.feeds.length && !ways.includes('tube') && !off.value.has('tube')
   const edit = (to: EntrySet) => change({ ...(to.note === undefined ? {} : { note: to.note ?? '' }), ...(to.d ? { d: { ...filled.value.d, ...to.d } } : {}) })
   const Extras = here.value.everyone?.Extras
   return (
@@ -197,6 +186,7 @@ export function LogSheet({ id }: { id: string }) {
     >
       <InView both={both} />
       {ways.length > 1 && <Choice title={<span class="unseen">{words.way}</span>} options={ways.map((value) => ({ value, name: words.ways[value] }))} value={lacks === words.wayFirst ? undefined : kind as Way} onChange={(way) => change({ way })} />}
+      {tubeToo && <button class="opener" onClick={() => open('settings/how')}>{words.tubeToo}</button>}
       {what === 'diaper' && <Choice title={<span class="unseen">{words.diaperType}</span>} options={(['wet', 'dirty', 'both'] as const).map((value) => ({ value, name: words.diapers[value] }))} value={its.diaper ?? 'wet'} onChange={(diaper) => change({ diaper })} />}
       {(entry?.kind === 'bottle' || entry?.kind === 'tube') && <HowMuch entry={entry} />}
       {kind === 'breast' && (
@@ -212,13 +202,7 @@ export function LogSheet({ id }: { id: string }) {
         />
       )}
       {over && <HowLong minutes={minutes} sleep={kind === 'sleep'} />}
-      <div class="times">
-        <Choice
-          title={!spans ? words.when : over ? words.whenEnded : words.whenStarted} options={[...words.whens.map(([value, name]) => ({ value: String(value), name })), { value: 'other', name: words.otherTime }]}
-          value={its.when ?? '0'} onChange={(when) => change({ when, ...(when === 'other' && !its.time ? { time: fieldOf(clover.now()) } : {}) })}
-        />
-        {its.when === 'other' && <div class="field"><input type="datetime-local" aria-label={words.time} value={its.time} max={fieldOf(now.value)} onInput={(e) => change({ time: e.currentTarget.value })} /></div>}
-      </div>
+      <When title={!spans ? words.when : over ? words.whenEnded : words.whenStarted} value={its} onChange={change} />
       {entry && Extras && (
         <div class="extras">
           <button class="opener" aria-expanded={adds} onClick={() => setAdds(!adds)}><Icon name={adds ? 'minus' : 'plus'} size={20} />{words.details}</button>

@@ -5,6 +5,7 @@ import { render } from 'preact'
 import { comeBackToShelves } from './children.ts'
 import { phoneZoneSetting, type Clover } from './core/index.ts'
 import { late } from './screens/helper/late.ts'
+import { More } from './screens/more.tsx'
 import { Opening } from './screens/opening.tsx'
 import { SheetNamed } from './screens/sheets.tsx'
 import { forgetReceipts } from './screens/today/acts.ts'
@@ -30,7 +31,7 @@ import { places } from './words/frame.ts'
 
 function Home() {
   const { tab } = place.value
-  const Beside = here.value.rest?.[tab === 'book' ? 'Book' : 'Days']
+  const Beside = tab === 'more' ? More : here.value.rest?.[tab === 'book' ? 'Book' : 'Days']
   const Third = here.value.rest?.RoomColumn
   return (
     <>
