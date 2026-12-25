@@ -288,9 +288,20 @@ describe('Days and Family', { concurrency: 4 }, () => {
     await open(page, 'days/2026-09-20')
     await page.locator('.days').getByText('Nothing logged on this day').waitFor()
     assert.equal(await page.getByRole('button', { name: 'Add a drawing of this day to the baby book' }).count(), 0)
-    await page.waitForTimeout(600) // In WebKit, an address that changes while Bloom's five weeks still settle leads to another page of them.
     await go(page, 'days/2026-12-20')
     await page.getByRole('button', { name: 'Add a drawing of this day to the baby book' }).waitFor()
+  }))
+
+  test('a day that’s picked while the weeks still move to another one stays picked, and its weeks are in view', () => visit(phone, async (page) => {
+    await open(page, 'days/2026-09-20')
+    for (const [day, wait] of [['2026-12-20', 0], ['2026-10-04', 30], ['2026-12-18', 60], ['2026-09-21', 100], ['2026-12-19', 140]] as const) {
+      await go(page, `days/${day}`)
+      await page.waitForTimeout(wait)
+    }
+    await page.waitForTimeout(1200)
+    assert.match(page.url(), /days\/2026-12-19$/)
+    const middle = await page.locator('.days [aria-pressed=true], .days [aria-current=date]').first().evaluate((el) => { const { left, right } = el.getBoundingClientRect(); return (left + right) / 2 })
+    assert.ok(middle > 0 && middle < phone.width, `the picked day is at ${middle}`)
   }))
 
   test('the search says what it leaves out, and what was deleted is at the end of each day', () => visit(phone, async (page) => {

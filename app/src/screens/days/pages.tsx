@@ -24,13 +24,17 @@ let byKey = false // The focus goes with the picked day.
 export function Pages({ children }: { children: (days: number[], page: number) => ComponentChildren }) {
   const box = useRef<HTMLDivElement>(null)
   const settling = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
+  const led = useRef(false) // The picked day leads the page, until it's there or a finger takes it.
   const at = page.value
   const wide = () => box.current!.getBoundingClientRect().width // To the last fraction, as it adds up over many pages
 
   const settle = () => {
     clearTimeout(settling.current)
     const to = nearest.value
-    if (Math.abs(flow.value - to) < 0.02 && to !== page.value) turn(to - page.value)
+    if (Math.abs(flow.value - to) >= 0.02) return
+    // What's told of a page's last move can come after the next one has begun, and would lead to another day.
+    if (to === page.value) led.current = false
+    else if (!led.current) turn(to - page.value)
   }
   const scrolled = () => {
     if (!box.current) return // It comes with the next frame, and by then somebody may have gone elsewhere.
@@ -42,7 +46,9 @@ export function Pages({ children }: { children: (days: number[], page: number) =
     const el = box.current!
     const to = -at * wide()
     const far = Math.abs(el.scrollLeft - to)
-    if (far > 1) el.scrollTo({ left: to, behavior: far > wide() * 1.5 || still() ? 'instant' : 'smooth' })
+    if (far <= 1) return
+    led.current = true
+    el.scrollTo({ left: to, behavior: far > wide() * 1.5 || still() ? 'instant' : 'smooth' })
   }, [at])
   useLayoutEffect(() => {
     flow.value = page.value
@@ -63,8 +69,9 @@ export function Pages({ children }: { children: (days: number[], page: number) =
     byKey = to !== picked.value
     if (byKey) pick(to)
   }
+  const take = () => { led.current = false }
   return (
-    <div class={`pages ${resting.value ? '' : 'turning'}`} ref={box} style={{ '--rows': rows.value }} onScroll={scrolled} onScrollEnd={settle} onKeyDown={key}>
+    <div class={`pages ${resting.value ? '' : 'turning'}`} ref={box} style={{ '--rows': rows.value }} onScroll={scrolled} onScrollEnd={settle} onTouchStart={take} onWheel={take} onKeyDown={key}>
       {Array.from({ length: pages.value }, (_, i) => (
         <div class="leaf" key={i} inert={i !== at}>{Math.abs(i - nearest.value) < 2 || i === at ? children(daysOn(i), i) : null}</div>
       ))}
