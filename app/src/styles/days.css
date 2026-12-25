@@ -76,5 +76,6 @@
 .diary .aside + .aside { padding-top: 0; }
 .diary h3 { padding: 14px 2px 8px; font-weight: 700; font-size: calc(17 * var(--px)); line-height: calc(23 * var(--px)); }
 .diary .same { min-height: 48px; padding-left: 68px; font-weight: 600; font-size: calc(15 * var(--px)); color: var(--link); }
-.which-kind { flex: 0 0 100%; min-width: 0; max-width: 100%; min-height: 48px; padding: 0 2px; display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: calc(16 * var(--px)); }
-.which-kind select { flex: 1; width: 0; min-width: 0; min-height: 44px; padding: 0 14px; border-radius: 16px; background: var(--paper); font-weight: 600; font-size: max(16px, calc(16 * var(--px))); }
+.which-kind { position: relative; flex: 0 0 100%; min-width: 0; max-width: 100%; min-height: 48px; padding: 0 2px; display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: calc(16 * var(--px)); }
+.which-kind select { flex: 1; width: 0; min-width: 0; min-height: 44px; padding: 0 34px 0 14px; appearance: none; text-overflow: ellipsis; border-radius: 16px; background: var(--paper); font-weight: 600; font-size: max(16px, calc(16 * var(--px))); }
+.which-kind::after { content: ''; position: absolute; right: 18px; width: 8px; height: 8px; border: solid currentColor; border-width: 0 2px 2px 0; rotate: 45deg; translate: 0 -2px; pointer-events: none; }

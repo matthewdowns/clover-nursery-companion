@@ -33,9 +33,10 @@ async function fetchStyle(name: Part) {
   if (!link) return
   link.removeAttribute('href') // Chrome doesn't always ask again for a style that got lost, if its address stays the same.
   await new Promise((done, fail) => {
-    Object.assign(link, { onload: done, onerror: fail })
+    Object.assign(link, { onload: done, onerror: fail, media: 'print' }) // Safari draws nothing new while a style for the screen is on its way.
     link.href = link.dataset.href!
   })
+  link.media = 'all'
   delete link.dataset.part
 }
 
