@@ -44,7 +44,7 @@ describe('Health', { concurrency: 4 }, () => {
     const pages: [Kind, string, EntrySet, () => Promise<void>, object][] = [
       ['temperature', 'temperature', { d: { value: 38.2, unit: 'C' } }, () => sheet(page).getByText('Forehead').tap(), { value: 38.2, unit: 'C', how: 'forehead' }],
       ['medicine', 'medicine', { d: { amount: '3', unit: 'ml' } }, () => typing('Medicine name', 'Vitamin D drops'), { amount: '3', unit: 'ml', name: 'Vitamin D drops' }],
-      ['growth', 'growth', { d: { percentile: '40th' } }, () => sheet(page).getByText('At the doctor').tap(), { percentile: '40th', where: 'visit' }],
+      ['growth', 'growth', { d: { percentile: '40th' } }, async () => { const more = sheet(page).getByRole('button', { name: 'Add details' }); if (await more.getAttribute('aria-expanded') !== 'true') await more.tap(); await sheet(page).getByText('At the doctor').tap() }, { percentile: '40th', where: 'visit' }],
       ['visit', 'doctor', { d: { with: 'Dr. Lind' } }, () => typing('Notes', 'All is well'), { with: 'Dr. Lind', said: 'All is well' }],
       ['first', 'first', { note: 'In the bath' }, async () => { await sheet(page).getByRole('button', { name: 'Edit' }).tap(); await typing('Title', 'First laugh') }, { title: 'First laugh' }],
     ]
@@ -92,7 +92,7 @@ describe('Health', { concurrency: 4 }, () => {
     assert.equal(day, '2026-12-04')
     await go(page, `doctor/${id}`)
     await sheet(page).getByText('Today', { exact: true }).tap()
-    await sheet(page).getByRole('button', { name: 'Save' }).tap()
+    await sheet(page).getByRole('button', { name: 'Save visit' }).tap()
     await page.waitForTimeout(500)
     assert.deepEqual([(await newest(page, 'visit')).day, (await newest(page, 'growth')).day], ['2026-12-22', '2026-12-22'])
   }))
@@ -103,7 +103,6 @@ describe('Health', { concurrency: 4 }, () => {
     const one = all.filter({ hasText: words })
     const is = async (asked: boolean) => assert.equal(await one.getAttribute('aria-checked'), String(asked))
     await sheet(page).getByRole('heading', { name: 'Questions to ask' }).waitFor()
-    await sheet(page).getByText('After you’ve asked the doctor a question, tap it to cross it out.').waitFor()
     const before = await all.count()
     await is(false)
     await one.tap()
@@ -125,14 +124,16 @@ describe('Health', { concurrency: 4 }, () => {
     await sheet(page).getByRole('button', { name: `Asked the doctor: ${words}` }).waitFor()
     const id = await page.evaluate((words) => [...(window.demo as Demo).clover.entries.value.values()].find((each) => each.entry.note?.endsWith(words))!.entry.id, words)
     await go(page, `entry/${id}`)
-    await sheet(page).getByRole('button', { name: 'Question for the doctor' }).tap()
+    await sheet(page).getByRole('switch', { name: 'Question for the doctor' }).tap()
+    await sheet(page).getByRole('button', { name: 'Save changes' }).tap()
+    await page.waitForTimeout(400)
     await go(page, 'doctor')
     await is(false)
     assert.equal(await one.innerText(), words) // As it was before it was asked
   }))
 
   test('a row that stands for several doses opens all of them, each with its day', () => visit(phone, async (page) => {
-    await open(page, 'doctor')
+    await open(page, 'doctor/report')
     const row = sheet(page).getByRole('button', { name: /^Vitamin D, 400 IU/ })
     assert.match(await row.innerText(), /14 times, Dec 9 to Dec 22/)
     await row.tap()
@@ -153,8 +154,9 @@ describe('Health', { concurrency: 4 }, () => {
     const question = sheet(page).getByRole('checkbox', { name: 'Is the rash on her arm okay?' })
     const turnTo = (name: string) => sheet(page).getByRole('radio', { name }).locator('xpath=..').tap()
     await turnTo('Wren')
-    await sheet(page).getByLabel('New question').fill('Is the rash on her arm okay?')
     await sheet(page).getByRole('button', { name: 'Add question' }).tap()
+    await sheet(page).getByLabel('New question').fill('Is the rash on her arm okay?')
+    await sheet(page).getByRole('button', { name: 'Save question' }).tap()
     await question.waitFor()
     await sheet(page).getByRole('checkbox', { name: 'When do we move up a bottle size? About Wren and Lark' }).waitFor()
     await turnTo('Lark')
@@ -164,9 +166,9 @@ describe('Health', { concurrency: 4 }, () => {
     await question.waitFor()
   }))
 
-  test(`where and when a weight is from need no scrolling on a small phone`, () => visit({ width: 390, height: 664 }, async (page) => {
+  test(`when a weight is from needs no scrolling on a small phone`, () => visit({ width: 390, height: 664 }, async (page) => {
     await open(page, 'growth/new')
-    assert.equal(await sheet(page).locator('.body').evaluate((el) => el.scrollHeight - el.clientHeight), 0)
+    assert.equal(await sheet(page).getByText('Yesterday', { exact: true }).evaluate((el) => el.getBoundingClientRect().bottom < document.querySelector('dialog[open] .foot')!.getBoundingClientRect().top), true)
   }))
 
   test(`no phone number breaks in two`, () => visit(phone, async (page) => {
@@ -230,6 +232,7 @@ describe('Health', { concurrency: 4 }, () => {
     await open(page, 'doctor', 'tube')
     const age = /11 weeks \(6 weeks corrected\)/
     await page.locator('body > .printed').getByText(age).waitFor({ state: 'attached' })
+    await go(page, 'doctor/report')
     await sheet(page).getByText(age).waitFor()
   }))
 
@@ -258,7 +261,7 @@ describe('Health', { concurrency: 4 }, () => {
     const were = await times()
     await go(page, `doctor/${before[0]!.id}`)
     await sheet(page).getByText('Today', { exact: true }).tap()
-    await sheet(page).getByRole('button', { name: 'Save' }).tap()
+    await sheet(page).getByRole('button', { name: 'Save visit' }).tap()
     await page.waitForTimeout(700)
     assert.ok((await times()).every((at, i) => at > were[i]!))
     await go(page, '')
@@ -277,6 +280,7 @@ describe('Health', { concurrency: 4 }, () => {
     await turnTo('Lark')
     await page.waitForTimeout(300)
     assert.equal(await own.count(), 0)
+    await sheet(page).getByRole('button', { name: 'Add question' }).tap()
     const field = sheet(page).getByLabel('New question')
     await field.fill('Is the rash on his ch')
     await page.evaluate(() => (window.demo as Demo).ash.log({ kind: 'note', note: 'Shots next time?', child: [2], d: { question: true } }))
@@ -288,7 +292,7 @@ describe('Health', { concurrency: 4 }, () => {
     const id = await page.evaluate(() => (window.demo as Demo).ash.log({ kind: 'medicine', d: { name: 'Tylenol', amount: '1.25', unit: 'mL' } }))
     await page.waitForFunction((id) => (window.demo as Demo).clover.entries.value.has(id), id)
     await go(page, `medicine/${id}`)
-    await sheet(page).getByRole('button', { name: /reason|who gave/i }).first().tap()
+    await sheet(page).getByRole('button', { name: 'Add details' }).tap()
     const who = (name: string) => sheet(page).getByRole('radio', { name })
     assert.ok(await who('Ash').isChecked())
     await who('Robin').locator('xpath=..').tap()
@@ -300,6 +304,7 @@ describe('Health', { concurrency: 4 }, () => {
   test('a weight asks for its percentile once there is a number, and each twin has their own day of birth', () => visit(phone, async (page) => {
     await open(page, 'growth/new', 'twins')
     const percentile = sheet(page).getByRole('textbox', { name: /percentile/i })
+    await sheet(page).getByRole('button', { name: 'Add details' }).tap()
     await sheet(page).getByText('At the doctor', { exact: true }).tap()
     assert.equal(await percentile.count(), 0)
     await sheet(page).getByRole('button', { name: '9', exact: true }).tap()

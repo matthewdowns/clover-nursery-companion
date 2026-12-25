@@ -174,7 +174,7 @@ export function Sheet({ title, children, foot, tools, kind = '', page = false }:
     if (!dialog.querySelector('[autofocus]')) heading.current!.focus({ preventScroll: true })
   }, [leaving])
   // What was saved on a sheet above this one is said here, once that has closed.
-  const covered = useRef(Infinity)
+  const covered = useRef(page ? performance.now() : Infinity) // A page can log something itself.
   useLayoutEffect(() => { if (!top) covered.current = performance.now() }, [top])
   const passing = top && <Passing since={covered.current} />
   // Long words with nothing to press can only be scrolled by keyboard if they can have the focus.

@@ -43,11 +43,12 @@ const putAway = (minutes: number) => {
 }
 
 // A note stands at the top of More.
-const more = (page: Page) => page.getByRole('dialog').last().locator('.news')
+const more = (page: Page) => page.locator('.mores .news')
 const openMore = (page: Page) => page.locator('.tabs').getByRole('button', { name: /^More/ }).click()
+const toToday = (page: Page) => page.locator('.tabs').getByRole('button', { name: 'Today' }).click()
 
 test('where not to fall asleep is said in one feed a night', { timeout: 60_000 * patience }, () => visit({ width: 390, height: 844 }, async (page) => {
-  const close = () => page.keyboard.press('Escape').then(() => page.locator('dialog').waitFor({ state: 'detached' }))
+  const close = () => toToday(page)
   await page.goto(`${demo}?at=2026-12-22T03:10&state=feeding`)
   const line = more(page).getByText(/^Avoid feeding on a couch/)
   await openMore(page)
@@ -64,7 +65,7 @@ test('where not to fall asleep is said in one feed a night', { timeout: 60_000 *
   await page.getByRole('button', { name: 'End feed' }).waitFor()
   await page.evaluate(putAway, 11)
   await openMore(page)
-  await page.getByRole('dialog').getByText('Add past entry').waitFor()
+  await page.locator('.mores').getByText('Medicine').waitFor()
   await page.waitForTimeout(500)
   assert.equal(await line.count(), 0)
 }))
@@ -89,12 +90,12 @@ test('a pinned note stays at the top of More until it is unpinned', { timeout: 9
   page.setDefaultTimeout(9000 * patience)
   await page.goto(`${demo}?at=2026-12-22T14:20&state=usual`)
   const top = page.getByRole('dialog').last()
-  const close = () => page.keyboard.press('Escape').then(() => page.locator('dialog').waitFor({ state: 'detached' }))
+  const close = () => toToday(page)
   await page.locator('.tabs .new').waitFor()
   // Whoever pins one sees it there, whatever else there was to say.
   await page.evaluate(() => { location.hash = '#/note' })
   await top.getByRole('textbox').fill('Use the bottle in the door')
-  await top.getByRole('button', { name: 'Pin to the top of More' }).click()
+  await top.getByRole('switch', { name: 'Pin to the top of More' }).click()
   await top.getByRole('button', { name: 'Save note' }).click()
   await page.locator('.passes').getByText('Note pinned').waitFor()
   await openMore(page)
@@ -110,10 +111,12 @@ test('a pinned note stays at the top of More until it is unpinned', { timeout: 9
   await openMore(page)
   await more(page).filter({ hasText: '2 pinned notes: “Use the bottle in the door”, “Spare clothes are in the second drawer now.”' }).click()
   await top.getByRole('button', { name: /Spare clothes/ }).click()
-  await top.getByRole('button', { name: 'Unpin from the top of More' }).click()
-  await top.getByRole('button', { name: 'Close' }).click()
+  await top.getByRole('switch', { name: 'Pin to the top of More' }).click()
+  await top.getByRole('button', { name: 'Save changes' }).click()
   await top.getByRole('button', { name: /Use the bottle/ }).waitFor()
-  assert.equal(await top.getByRole('button', { name: /Spare clothes/ }).count(), 0)
+  const pins = top.getByRole('region', { name: 'Pinned to the top of More' }).or(top.locator('.group', { hasText: 'Pinned to the top of More' }))
+  await pins.filter({ hasNotText: 'Spare clothes' }).waitFor()
+  assert.equal(await top.getByRole('button', { name: /Spare clothes/ }).count(), 1)
 }))
 
 // "Diaper 4 h 44 min ago" was a line too long, and everything above it went up.

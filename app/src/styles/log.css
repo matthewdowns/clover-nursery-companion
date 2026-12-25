@@ -24,7 +24,7 @@
 .counter .much { flex: 1; min-width: 0; min-height: 52px; display: grid; align-content: center; justify-items: center; border-radius: 14px; font-variant-numeric: lining-nums; }
 .counter .much b { font-weight: 700; font-size: min(calc(26 * var(--px)), 9vw); line-height: 1.15; letter-spacing: -.02em; }
 .counter .much small { font-weight: 500; font-size: calc(13 * var(--px)); line-height: calc(16 * var(--px)); color: var(--sheet-soft); }
-.logs .opener { min-height: 44px; display: flex; align-items: center; gap: 6px; font-weight: 600; color: var(--link); outline-width: 4px; }
+.logs .opener { min-height: 46px; display: flex; align-items: center; gap: 6px; font-weight: 600; color: var(--link); outline-width: 4px; }
 .logs .extras .its { display: grid; gap: 16px; padding: 6px 0 4px; }
 .logs .extras .its > * { margin: 0; }
 .logs .colours button { outline-offset: 5px; }

@@ -3,21 +3,22 @@
 import type { ComponentChildren } from 'preact'
 import { batch } from '@preact/signals'
 import { markOf, nameOfChild, numberInView, onLines, several, shelves, turnTo } from '../../children.ts'
-import { childrenOf, type Child, type Entry, type Kind } from '../../core/index.ts'
-import { isFamilys, joined, otherSide, sideOf } from '../../day/log.ts'
-import { asleep, baby, canChange, clover, due, expecting, family, feeding, flowers, here, hereOf, items, lit, local, log, logFor, lookAt, may, nameOf, noFeeds, night, now, off, said, tiles } from '../../state.ts'
-import { Icon, type IconName } from '../../ui/icons.tsx'
+import type { Child, Entry, Kind } from '../../core/index.ts'
+import { joined, otherSide, sideOf } from '../../day/log.ts'
+import { asleep, baby, canChange, clover, due, expecting, family, feeding, flowers, here, hereOf, lit, local, log, logFor, lookAt, may, noFeeds, night, now, off, said, tiles } from '../../state.ts'
+import { Icon } from '../../ui/icons.tsx'
 import { go, open } from '../../ui/route.ts'
-import { nameFor, together } from '../../words/children.ts'
+import { nameFor } from '../../words/children.ts'
 import { places } from '../../words/frame.ts'
-import { buttons, childInView, diaperTold, feedTold, fedShort, notThere, otherTold, recent, rowSay, sleepTold, startOrEnd, type Told } from '../../words/log.ts'
+import { buttons, childInView, diaperTold, feedTold, fedShort, otherTold, recent, sleepTold, startOrEnd, type Told } from '../../words/log.ts'
 import { openNames } from '../../words/more.ts'
 import { lower } from '../../words/entries.ts'
 import { onLine } from '../../words/shelf.ts'
 import { keys, lightsOn, room } from '../../words/today.ts'
 import { things } from '../things.ts'
-import { other, running, stop, stopFeed, switchSide, wakeUp } from './acts.ts'
+import { other, running, stopFeed, switchSide, wakeUp } from './acts.ts'
 import { Petals } from './flower.tsx'
+import { endTimer, EntryRow, signs } from './row.tsx'
 import { Asked, Messages } from './told.tsx'
 
 const day = 86400
@@ -133,7 +134,7 @@ function Cards() {
         if (!thing) return null
         const going = log.value.others.findLast((one) => one.kind === kind && one.running && canChange(one))
         const words = kind === 'pump' || kind === 'tummy' ? startOrEnd(kind, !!going) : kind === 'bath' ? buttons.log(kind) : openNames[kind as keyof typeof openNames]
-        const press = () => (going ? void stop(going) : thing.sheet ? open(thing.sheet) : kind === 'bath' ? open('log/bath') : void other(thing.entry!))
+        const press = () => (going ? void endTimer(going) : thing.sheet ? open(thing.sheet) : kind === 'bath' ? open('log/bath') : void other(thing.entry!))
         return <Card key={kind} told={otherTold(thing.kind as 'pump', it)}><button class="soft" onClick={press}>{words}{theirs() && kind !== 'pump' && ` for ${theirs()}`}</button></Card>
       })}
     </>
@@ -142,36 +143,19 @@ function Cards() {
 
 // ---- The last three ----
 
-export const signs: Partial<Record<Kind, IconName>> = {
-  breast: 'drop', bottle: 'bottle', tube: 'drop', diaper: 'diaper', sleep: 'moon', pump: 'pump', solids: 'solids', medicine: 'medicine', temperature: 'temperature', bath: 'bath', tummy: 'tummy', custom: 'own',
-}
-// Whatever still runs comes first, so its page with End is always one tap away.
+// Whatever still runs comes first, so its End is always in sight.
 const last = said(() => {
   const { feeds, sleeps, diapers, others } = log.value
   const end = (one: Entry) => (one.running ? Infinity : one.end ?? one.at)
   return [...feeds, ...sleeps, ...diapers, ...others].filter((one) => signs[one.kind] && one.at <= now.value + 60)
     .sort((a, b) => end(b) - end(a) || b.at - a.at).slice(0, 3).map((one) => one.id)
 })
-function Row({ one }: { one: Entry }) {
-  const itemName = one.kind === 'custom' ? items.value.find(({ id }) => id === one.d.what)?.name : ''
-  const { title, small } = rowSay(one, now.value, local.value, itemName, nameOf(one.by))
-  const state = notThere[clover.entries.value.get(one.id)?.save ?? 'saved']
-  const both = several.value && !isFamilys(one) && childrenOf(one).length > 1 ? together(childrenOf(one).map(nameOfChild)) : ''
-  return (
-    <li>
-      <button aria-haspopup="dialog" onClick={() => open(`entry/${one.id}`)}>
-        <i class={`round-sign ${one.kind}`}><Icon name={signs[one.kind]!} /></i>
-        <span><b>{title}</b> <small>{small}{both && `, ${both}`}{state && <> <strong>{state}</strong></>}</small></span> <em>{recent.edit}</em>
-      </button>
-    </li>
-  )
-}
 function Recent() {
   const all = last.value.flatMap((id) => clover.entries.value.get(id)?.entry ?? [])
   return (
     <section class="recent">
       <h2>{recent.title}</h2>
-      {all.length ? <ul class="entries">{all.map((one) => <Row key={one.id} one={one} />)}</ul> : <p class="slip none">{recent.none}</p>}
+      {all.length ? <ul class="entries">{all.map((one) => <EntryRow key={one.id} one={one} />)}</ul> : <p class="slip none">{recent.none}</p>}
     </section>
   )
 }

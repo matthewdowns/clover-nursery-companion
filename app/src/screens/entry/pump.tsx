@@ -11,7 +11,17 @@ import { amount } from '../../words/entries.ts'
 import { lost, pump, sideName } from '../../words/entry.ts'
 import { refused } from '../../words/trouble.ts'
 import { useEntry } from './page.tsx'
-import { Tabs } from './when.tsx'
+
+interface Tab<T extends string> {
+  key: T
+  name: string
+  value: string
+}
+const Tabs = <T extends string>({ all, on, turn }: { all: readonly Tab<T>[]; on: T; turn: (key: T) => void }) => (
+  <div class="trio" role="group">
+    {all.map(({ key, name, value }) => <button key={key} aria-pressed={on === key} onClick={() => turn(key)}>{name}<b>{value}</b></button>)}
+  </div>
+)
 
 export function PumpSheet({ id }: { id: string }) {
   const [of = '', side = 'left'] = id.split('/')

@@ -8,15 +8,14 @@ import { american, metric } from '../../src/core/units.ts'
 import { random } from '../../src/look/day.ts'
 import { firsts, foodsOf, joined, known } from '../../src/screens/entry/foods.ts'
 import {
-  again, repeats, between, flipped, knobsOf, lastTouch, minutesOn, moved, onSide, setOf, shifted, sideToo, spanOf, tidy, type Span,
+  between, flipped, knobsOf, lastTouch, minutesOn, moved, onSide, setOf, shifted, sideToo, spanOf, tidy, type Span,
 } from '../../src/screens/entry/spells.ts'
 import { hoursOf, hoursSince, putAt, sleptIn, startedIn } from '../../src/screens/entry/table.ts'
-import { endTyped, minutesTyped, startTyped, typedEnds } from '../../src/screens/entry/typed.ts'
-import { anotherWords, changeWords, diaper, endWords, factWords, foot, guessWords, headline, late, note, otherBottle, plain, pump, rest, sides, solids, times, told } from '../../src/words/entry.ts'
+import { changeWords, editing, diaper, endWords, factWords, guessWords, headline, late, note, otherBottle, plain, pump, rest, solids, told } from '../../src/words/entry.ts'
 import { details } from '../../src/words/entries.ts'
 import { amountAsk, feedAsk } from '../../src/words/feed.ts'
 import { openNames, ownOpen, ownTap, tapNames } from '../../src/words/more.ts'
-import { begun, clockTime, long, saysNothing, type Local } from '../../src/words/time.ts'
+import { begun, clockTime, saysNothing, type Local } from '../../src/words/time.ts'
 
 const at = (text: string) => Date.parse(text) / 1000
 const [minute, hour] = [60, 3600]
@@ -114,40 +113,11 @@ const clock = (utc: number | null, local = us) => {
   const { month, day, hour: h, minute: m } = civil(utc, local.zone)
   return `${month}/${day} ${h}:${String(m).padStart(2, '0')}`
 }
-test('digits mean the time someone is likely to mean', () => {
+test('digits that aren’t a whole time yet are known', () => {
   // "20" is on its way to 2:05, unless this family's clock goes to 24.
   assert.deepEqual(['', '2', '20', '205', '1205'].map(begun), [false, true, true, false, false])
   assert.deepEqual(['2', '12', '13', '20'].map((one) => saysNothing(one, true)), [false, false, true, true])
   assert.equal(saysNothing('20', false), false)
-  const { zone } = us
-  assert.equal(clock(startTyped('215', now, now, zone)), '12/22 14:15')
-  assert.equal(clock(startTyped('315', now, now, zone)), '12/22 3:15', 'never one that is still to come')
-  assert.equal(clock(startTyped('1130', at('2026-12-20T23:10-05:00'), now, zone)), '12/20 23:30', 'near the time that was there')
-  assert.equal(clock(startTyped('1210', at('2026-12-20T23:50-05:00'), now, zone)), '12/21 0:10', 'and over midnight')
-  assert.equal(clock(endTyped('630', at('2026-12-21T23:00-05:00'), zone)), '12/22 6:30')
-  assert.equal(clock(endTyped('1430', at('2026-12-22T13:00-05:00'), zone)), '12/22 14:30')
-  assert.equal(clock(endTyped('0100', at('2026-12-22T01:00-05:00'), zone)), '12/23 1:00')
-  assert.equal(endTyped('77', now, zone), null)
-  assert.deepEqual(['20', '130', '90', '', '0'].map(minutesTyped), [20, 90, 90, null, null])
-})
-
-test('another start keeps the end, unless it would come first', () => {
-  const nap = { at: at('2026-12-22T11:00-05:00'), end: at('2026-12-22T12:00-05:00') }
-  const say = (is: ReturnType<typeof typedEnds>) => is && `${clock(is.at)} to ${clock(is.end!)}`
-  assert.equal(say(typedEnds(nap, 'at', '1040', now, us.zone)), '12/22 10:40 to 12/22 12:00')
-  assert.equal(say(typedEnds(nap, 'at', '110', now, us.zone)), '12/22 13:10 to 12/22 14:10')
-  assert.equal(say(typedEnds(nap, 'at', '230', now, us.zone)), '12/22 14:30 to 12/22 15:00', 'and never later than now')
-  assert.equal(say(typedEnds(nap, 'end', '1', now, us.zone)), '12/22 11:00 to 12/22 13:00')
-  assert.equal(say(typedEnds(nap, 'long', '130', now, us.zone)), '12/22 11:00 to 12/22 12:30')
-  assert.equal(typedEnds(nap, 'at', '99', now, us.zone), null)
-})
-
-test('the same again is now, and leaves behind what was only true once', () => {
-  assert.deepEqual(again(entry('solids', now - hour, { foods: 'Oats', reaction: 'A rash' }, { note: 'At last' }), now), { kind: 'solids', at: now, d: { foods: 'Oats' } })
-  assert.deepEqual(again(entry('bottle', now - hour, { ml: 90, contents: 'milk', from: 'x' }), now).d, { ml: 90, contents: 'milk' })
-  // Nobody has said when a second feed or sleep was, so the app doesn't make up a time.
-  assert.deepEqual([entry('diaper', now), entry('bottle', now), entry('tummy', now)].map(repeats), [true, true, true])
-  assert.deepEqual([fed('l12 r8'), entry('sleep', now - hour, {}, { end: now }), entry('tummy', now - hour, {}, { running: true }), entry('medicine', now)].map(repeats), [false, false, false, false])
 })
 
 const says = (one: Entry, local = us, item?: { name: string; unit?: string }) => plain(headline(one, now, local, item))
@@ -200,16 +170,10 @@ test('a change reads as what it is now, and what it was', () => {
   assert.equal(named('time', entry('bottle', now - hour, { ml: 90 }), entry('bottle', now, { ml: 90 })), 'Time 3:00 pm (was 2:00 pm)')
 })
 
-test('one more says what it logs, and the bottle beside it whose it is', () => {
-  const says = (one: Entry, item?: { name: string; unit?: string }) => plain([anotherWords(one, us, item)])
-  assert.equal(says(entry('bottle', now, { ml: 73.9 })), 'Log another 2½ oz bottle')
-  assert.equal(says(entry('bottle', now)), 'Log another bottle')
-  assert.equal(says(entry('tube', now, { ml: 59.1 })), 'Log another 2 oz tube feed')
-  assert.equal(says(entry('diaper', now, { what: 'wet' })), 'Log another wet diaper')
-  assert.equal(says(entry('solids', now, { foods: 'avocado, oats' })), 'Log the same meal again')
-  assert.equal(says(entry('bath', now)), 'Log another bath')
-  assert.equal(says(entry('tummy', now)), 'Log tummy time again')
-  assert.equal(says(entry('custom', now, { value: 2 }), { name: 'Vitamin D', unit: 'drops' }), 'Log Vitamin D again, 2 drops')
+test('a form says what it edits, and the bottle beside it whose it is', () => {
+  const kinds: [Kind, string][] = [['breast', 'Edit feed'], ['bottle', 'Edit feed'], ['tube', 'Edit feed'], ['diaper', 'Edit diaper'], ['sleep', 'Edit sleep'], ['pump', 'Edit pumping'], ['bath', 'Edit bath'], ['tummy', 'Edit tummy time']]
+  for (const [kind, words] of kinds) assert.equal(editing.title(entry(kind, now)), words)
+  assert.equal(editing.title(entry('custom', now, { value: 2 }), 'Vitamin D'), 'Edit Vitamin D')
   assert.equal(plain([otherBottle(entry('bottle', now, { ml: 88.7 }) as Entry<'bottle'>, 'Ash', us)]), 'Ash logged another 3 oz bottle at 3:00 pm')
   assert.deepEqual(['wet', 'dirty', 'both', 'unknown', undefined].map(diaper.size), ['How much pee', 'How much poop', 'How much poop', 'How much', 'How much'])
   assert.deepEqual([rest.latch('Wren'), rest.latch('')], ['How Wren latched on', 'How the baby latched on'])
@@ -277,13 +241,10 @@ test('a button that saves at once says what it does', () => {
   assert.equal(ownTap('TV time', false, false), 'Log TV time')
 })
 
-test('what ends a timer names it, and what changes a side says which into which', () => {
+test('what ends a timer names it', () => {
   const running = (kind: Kind, d = {}) => entry(kind, now - 600, d, { running: true })
   assert.deepEqual((['sleep', 'breast', 'pump', 'bath', 'tummy'] as const).map((kind) => endWords(running(kind))), ['End sleep', 'End feed', 'End pumping', 'End bath', 'End tummy time'])
   assert.equal(endWords(running('custom', { what: 'walk' }), 'Walk'), 'End walk\u00a0timer')
-  assert.deepEqual([sides.was('right'), sides.wasAll('right'), sides.wasPart('left')], ['Correct side to right', 'It was the right side from the start', 'This part was on the left side'])
-  assert.deepEqual([sides.last('left', 1), sides.last('right', 5)], ['The last minute was on the left side', `The last ${long(5)} were on the right side`])
-  assert.equal(rest.switch('right'), 'Switch to right side')
 })
 
 test('a button that saves says how much, or what and when', () => {
@@ -292,12 +253,6 @@ test('a button that saves says how much, or what and when', () => {
   assert.equal(amountAsk.tooHigh('tube feed'), 'This number is too high for one tube feed. Check it.')
   assert.deepEqual([amountAsk.most.oz, amountAsk.most.ml, amountAsk.log('4 oz')], ['Up to 12 oz. Type 2.5 for 2½ oz.', 'Up to 360 ml', 'Log 4 oz'])
   assert.deepEqual([pump.save('4¼ oz', true), pump.save('2 oz', false), pump.save('', false)], ['Save 4¼ oz in total', 'Save 2 oz', 'Save'])
-  assert.equal(late.save(entry('breast', now, {}), '1:50 to 2:10 pm'), 'Save feed, 1:50 to 2:10 pm')
-  assert.equal(late.save(entry('diaper', now, {}), '2:10 pm'), 'Save diaper, 2:10 pm')
-  // Before that the title doesn't say it as if it were logged.
-  const title = (kind: Kind, d: object, end?: number) => late.title(entry(kind, now - hour, d, end ? { end } : {}), now, us).replaceAll('\u00a0', ' ')
-  assert.deepEqual([title('sleep', {}, now), title('breast', { sides: [{ side: 'left', at: now - hour, end: now }] }, now - hour / 2)], ['New sleep: 1 h', 'New feed: 30 min, left side'])
-  assert.deepEqual([title('bottle', { ml: 90 }), title('tube', { ml: 90 }), title('bottle', {}), title('diaper', { what: 'both' })], ['New bottle: 3 oz', 'New tube feed: 3 oz', 'New bottle', 'New wet and dirty diaper'])
   const sleeps = [entry('sleep', now - 2 * hour, {}, { end: now - hour }), entry('sleep', now - hour / 2, {}, { running: true })]
   assert.equal(late.already(sleeps.slice(0, 1), us), 'A sleep from 1:00 to 2:00 pm is already logged')
   assert.equal(late.already(sleeps, us), 'Sleeps from 1:00 to 2:00 pm and from 2:30 pm to now are already logged')
@@ -308,10 +263,6 @@ test('a button that saves says how much, or what and when', () => {
 test('a note says who else sees it, and where', () => {
   assert.deepEqual([note.seen(['Ash'], false), note.seen(['Jo', 'Ash'], false), note.seen([], true)], ['Ash can read this in the Journal\u00a0tab', 'Jo and Ash can read this in the Journal\u00a0tab', false])
   assert.deepEqual([note.seen(['Ash'], true), note.seen(['Jo', 'Ash'], true)], ['Ash sees this at the top of More', 'Jo and Ash see this at the top of More'])
-})
-
-test('an hour and a half is short beside the other lengths', () => {
-  assert.deepEqual([10, 60, 90, 120].map(times.length), ['10 min', '1 h', '1½ h', '2 h'])
 })
 
 test('what the app filled in says that it’s saved and where it’s from, and its button what it confirms', () => {
@@ -325,13 +276,10 @@ test('what the app filled in says that it’s saved and where it’s from, and i
 })
 
 test('a choice is clear without the page around it', () => {
-  assert.deepEqual([10, 30, 60].map(times.ago), ['10 min ago', '30 min ago', '1 h ago'])
   assert.deepEqual(diaper.kinds.map(([, words]) => words), ['Wet', 'Dirty', 'Wet and dirty'])
   assert.deepEqual(diaper.sizes.map(([, words]) => words), ['A little', 'Medium', 'A lot'])
   assert.equal(details(entry('diaper', now, { what: 'dirty', size: 'large', colour: 'grey', rash: true }), now, us), 'a lot, gray, rash or red skin')
   assert.equal(details(entry('diaper', now), now, us), 'not marked wet or dirty')
-  assert.equal(foot.again('wet diaper', '2:10 pm'), 'Added: wet diaper, 2:10 pm')
-  assert.deepEqual((['sleep', 'breast', 'pump'] as const).map((kind) => foot.resume(entry(kind, now))), ['Resume sleep', 'Resume feed', 'Resume timer'])
 })
 
 test('a first time names the new food, as long as something else was in the bowl', () => {

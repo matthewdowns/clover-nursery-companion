@@ -258,7 +258,7 @@ check('a parent’s phone that somebody else let in is news on the other ones, u
   await tap(robin, /^More/)
   for (const one of [ash, jo]) assert.equal(await one.page.locator('.tabs .new').count(), 0)
   await tap(ash, /^More/)
-  await sees(ash, /Add past entry/)
+  await sees(ash, /Doses and when they were given/)
   assert.doesNotMatch(await words(ash), /New phone/)
   await tap(robin, 'New phone added for Jo')
   await sees(robin, /People and phones/)
@@ -321,7 +321,7 @@ check('the second half of the app gets lost on the way, and comes later', async 
     await robin.page.goto(home)
     await sees(robin, /Last feed 2 h/)
     await tap(robin, open)
-    await sees(robin, open.source === 'Journal' ? /Today .* Yesterday|December/ : /Add past entry/, 20_000)
+    await sees(robin, open.source === 'Journal' ? /Today .* Yesterday|December/ : /Doses and when they were given/, 20_000)
   }
 })
 
@@ -342,7 +342,10 @@ check('the second half of the app is slow, or never comes because the phone leav
     await robin.page.waitForTimeout(500)
     return come
   }
-  const medicine = () => robin.page.evaluate(() => { location.hash = '#/medicine' })
+  const medicine = async () => {
+    await tap(robin, /More/)
+    await tap(robin, /^Medicine/)
+  }
   const come = await opened()
   await medicine()
   await sees(robin, /Connecting to the Clover box/)

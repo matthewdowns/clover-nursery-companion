@@ -11,7 +11,7 @@ import { details, title } from '../../words/entries.ts'
 import { counts } from '../../words/news.ts'
 import { clockTime, when } from '../../words/time.ts'
 import { away as say, heartFor } from '../../words/us.ts'
-import { signs } from '../today/front.tsx'
+import { signs } from '../today/row.tsx'
 import { askWho, others } from './who.ts'
 
 const most = 6

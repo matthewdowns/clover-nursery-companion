@@ -84,8 +84,7 @@ describe('An evening with two phones', { concurrency: true }, () => {
     await sees(robin, /Ash took over/)
     await tap(robin, /^Back/)
     await tap(robin, /^More/)
-    await tap(robin, /^Family/)
-    await robin.page.getByRole('dialog').getByText(/Ash took over at/).waitFor()
+    await robin.page.locator('.mores').getByText(/Ash took over at/).waitFor()
   })
 
   check('out of reach, a phone keeps what is logged and brings it back', async (kit) => {
@@ -152,11 +151,10 @@ describe('An evening with two phones', { concurrency: true }, () => {
 
   check('a note pinned for the other parent stands at the top of their More, and the tab says there’s something', async (kit) => {
     const { robin, ash } = await family(kit)
-    await tap(robin, /^More/)
-    await tap(robin, 'Add note')
+    await robin.page.evaluate(() => { location.hash = '#/note'; dispatchEvent(new PopStateEvent('popstate')) })
     await robin.page.getByRole('dialog').getByRole('textbox').fill('Spare clothes are in the second drawer')
     await sees(robin, /Ash can read this in the Journal tab/)
-    await tap(robin, /^Pin to the top of More/)
+    await robin.page.getByRole('switch', { name: 'Pin to the top of More' }).tap()
     await sees(robin, /Ash sees this at the top of More/)
     await tap(robin, 'Save note')
     await ash.page.locator('.tabs .new').waitFor()

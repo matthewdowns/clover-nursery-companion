@@ -246,7 +246,7 @@ export function writtenAt(at: number, child: Pick<Child, 'born'> | undefined, lo
 export const kept = { keep: 'Save', keeping: 'Saving…', change: 'Edit', remove: 'Delete', removed: 'Deleted', putBack: 'Restore', missing: 'No longer available', by: (name: string) => `Added by ${name}` } as const
 
 export const first = {
-  name: 'Milestone', title: 'Title', what: 'Add a title', titleFirst: 'Add a title first', day: 'Date', time: 'Add time', note: 'Note', hint: 'Add a note',
+  name: 'Milestone', title: 'Title', what: 'Add a title', titleFirst: 'Add a title first', day: 'Date', time: 'Time', note: 'Note', details: 'Add details', edit: 'Edit milestone', save: 'Save milestone',
 } as const
 
 // Where a title can start, by the months from which it isn't strange to read. Nothing here is ever counted or ticked off.
@@ -265,7 +265,7 @@ export function firstsFor(child: Pick<Child, 'born' | 'due'> | undefined, used: 
 
 const take = 'Add photos from a file'
 export const photo = {
-  name: 'Photo', choose: 'Choose photo', another: 'Choose another', words: 'Words under the photo', hint: 'Add words under the photo',
+  name: 'Photo', save: 'Save photo', choose: 'Choose photo', another: 'Choose another', words: 'Words under the photo', hint: 'Add words under the photo',
   // A file takes them to the other parent's phone. `take` is the button that they tap there.
   send: (to: string) => `Share photos with ${to}`,
   onThis: (n: number) => (n ? `${many(n, 'photo')} to share` : 'No photos to share yet'),

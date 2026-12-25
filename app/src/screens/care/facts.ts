@@ -36,7 +36,7 @@ export const dayOfVisit = ({ at }: Entry<'visit'>) => {
   const { year, month, day } = civil(at, local.value.zone)
   return utcOf(local.value.zone, year, month, day, 0)
 }
-const counts = () => countDays(log.value, now.value, clover.zone.value, clover.dayStart.value, [3, 7])
+const counts = () => countDays(log.value, now.value, clover.zone.value, 0, [3, 7])
 // The entries behind one of the footnotes
 export const those = (key: string) => words.footnotes(counts().notes, local.value).find((one) => one.key === key)?.ids ?? []
 
@@ -46,7 +46,7 @@ function cryingSince(from: number): Fact[] {
   const days = new Map<number, Entry[]>()
   for (const one of mine('custom', from)) {
     if (one.d.what !== kind || !one.end || one.end <= one.at) continue
-    const day = dayAt(one.at, clover.zone.value, clover.dayStart.value).from
+    const day = dayAt(one.at, clover.zone.value, 0).from
     days.set(day, [...(days.get(day) ?? []), one as Entry])
   }
   return [...days].sort(([a], [b]) => b - a).map(([day, all]) => ({

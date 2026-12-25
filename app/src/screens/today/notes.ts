@@ -26,7 +26,7 @@ const remember = (next: Partial<Told>) => {
   told.value = { ...told.peek(), ...next }
   keep('clover.told', told.peek())
 }
-const today = computed(() => dayAt(now.value, clover.zone.value, clover.dayStart.value).date)
+const today = computed(() => dayAt(now.value, clover.zone.value, 0).date)
 export const leave = (id: string) => remember({ gone: [...told.peek().gone, id].slice(-80) })
 export const isGone = (id: string) => told.peek().gone.includes(id)
 

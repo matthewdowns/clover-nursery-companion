@@ -6,25 +6,24 @@ import { still } from '../../look/canvas.ts'
 import { clamp } from '../../look/day.ts'
 import { local } from '../../state.ts'
 import { dayLabel } from '../../words/days.ts'
-import { countOn, summed } from './day.ts'
-import { ahead, dayOf, daysOn, first, onPage, pageOf, pages, pick, picked, rows, today, turn } from './model.ts'
+import { countOn, inShort } from './day.ts'
+import { aim, dayOf, daysOn, first, isOn, pageOf, pages, picked, rows, today, turn } from './model.ts'
 
 export const flow = signal(0) // The page in view. It's in between two of them while one turns.
 export const nearest = computed(() => Math.round(flow.value))
-export const page = computed(() => pageOf(picked.value))
+export const page = computed(() => pageOf(aim.value))
 export const resting = computed(() => Math.abs(flow.value - page.value) < 0.02)
 
-// While the page turns, the day that passes where the picked one was
-export const passing = computed(() => {
-  return clamp(picked.value - Math.round(flow.value - page.value) * onPage.value, first.value, today.value)
-})
+// While the page turns, a day of the one that passes
+export const passing = computed(() => dayOnly(nearest.value))
+const dayOnly = (page: number) => clamp(daysOn(page).find((n) => isOn(n, page))!, 0, today.value)
 
-let byKey = false // The focus goes with the picked day.
+let byKey = false // The focus goes with the day.
 
-export function Pages({ children }: { children: (days: number[], page: number) => ComponentChildren }) {
+export function Pages({ children }: { children: (page: number) => ComponentChildren }) {
   const box = useRef<HTMLDivElement>(null)
   const settling = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
-  const led = useRef(false) // The picked day leads the page, until it's there or a finger takes it.
+  const led = useRef(false) // The day in focus leads the page, until it's there or a finger takes it.
   const at = page.value
   const wide = () => box.current!.getBoundingClientRect().width // To the last fraction, as it adds up over many pages
 
@@ -62,34 +61,34 @@ export function Pages({ children }: { children: (days: number[], page: number) =
   }, [])
 
   const key = (e: KeyboardEvent) => {
-    const by = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7, PageUp: -onPage.value, PageDown: onPage.value, Home: -Infinity, End: Infinity }[e.key]
+    const by = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7, PageUp: -30, PageDown: 30, Home: -Infinity, End: Infinity }[e.key]
     if (by === undefined || e.altKey || e.ctrlKey || e.metaKey) return
     e.preventDefault()
-    const to = clamp(picked.value + by, first.value, today.value)
-    byKey = to !== picked.value
-    if (byKey) pick(to)
+    const to = clamp(aim.value + by, first.value, today.value)
+    byKey = to !== aim.value
+    aim.value = to
   }
   const take = () => { led.current = false }
   return (
-    <div class={`pages ${resting.value ? '' : 'turning'}`} ref={box} style={{ '--rows': rows.value }} onScroll={scrolled} onScrollEnd={settle} onTouchStart={take} onWheel={take} onKeyDown={key}>
+    <div class={`pages ${resting.value ? '' : 'turning'}`} ref={box} style={{ '--rows': rows }} onScroll={scrolled} onScrollEnd={settle} onTouchStart={take} onWheel={take} onKeyDown={key}>
       {Array.from({ length: pages.value }, (_, i) => (
-        <div class="leaf" key={i} inert={i !== at}>{Math.abs(i - nearest.value) < 2 || i === at ? children(daysOn(i), i) : null}</div>
+        <div class="leaf" key={i} inert={i !== at}>{Math.abs(i - nearest.value) < 2 || i === at ? children(i) : null}</div>
       ))}
     </div>
   )
 }
 
-export function DayButton({ n, children }: { n: number; children?: ComponentChildren }) {
+export function DayButton({ n, choose, children }: { n: number; choose: (n: number) => void; children?: ComponentChildren }) {
   const box = useRef<HTMLButtonElement>(null)
-  const on = n === picked.value
+  const on = n === aim.value
   useLayoutEffect(() => {
     if (on && byKey) box.current!.focus({ preventScroll: true })
     if (on) byKey = false
   }, [on])
   return (
     <button
-      ref={box} class={`day ${countOn(n) ? '' : 'bare'}`} aria-pressed={on} tabIndex={on ? 0 : -1} onClick={() => pick(n)}
-      aria-label={dayLabel(dayOf(n).from, today.value - n, summed(n).map(([one]) => one), countOn(n), ahead.value, local.value)}
+      ref={box} class={`day ${countOn(n) ? '' : 'bare'}`} aria-pressed={n === picked.value} tabIndex={on ? 0 : -1} onClick={() => choose(n)}
+      aria-label={dayLabel(dayOf(n).from, today.value - n, inShort(n), countOn(n), local.value)}
     ><span class="face" aria-hidden="true">{children}</span></button>
   )
 }

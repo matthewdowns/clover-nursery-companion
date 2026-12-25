@@ -5,6 +5,7 @@ import type { Entry } from '../../core/index.ts'
 import { isTheirs } from '../../day/log.ts'
 import { family, local, me } from '../../state.ts'
 import { ItsChild } from '../../ui/its.tsx'
+import { Main } from '../../ui/kit.tsx'
 import { open } from '../../ui/route.ts'
 import { Photo } from '../../ui/photos.tsx'
 import { Sheet } from '../../ui/sheet.tsx'
@@ -31,23 +32,24 @@ function Page({ id: known }: { id: string }) {
   const [on, put] = useState([numberInView.value]) // Whoever is on it. Often that's both.
   const [wrong, setWrong] = useState('')
   const { once, busy } = useOnce()
+  const [edits, setEdits] = useState(false)
   if (looking) return null
   const type = (is: string) => {
     was.current ??= one
     write(is)
   }
   const text = words ?? one?.d.text ?? ''
-  const caption = (small?: string, onDone?: () => void) => <div class="caption"><Write name={say.words} hint={say.hint} value={text} most={most} small={small} onType={type} onDone={onDone} /></div>
+  const caption = (small?: string) => <div class="caption"><Write name={say.words} hint={say.hint} value={text} most={most} small={small} onType={type} /></div>
   if (one) {
     const day = writtenAt(one.at, family.value.paused ? undefined : childOf(one), local.value, false, whose(one))
     const mine = !isTheirs(one, me.value) && !gone
     const change = () => { if (text.trim() !== (one.d.text ?? '')) void rewrite(was.current ?? one, { d: { text: text.trim() || null } }) }
     return (
-      <Sheet title={say.name} kind="keepsake">
+      <Sheet title={say.name} kind="keepsake" foot={edits && !gone && <Main onClick={() => { change(); setEdits(false) }}>{say.save}</Main>}>
         {one.d.file && <Photo name={one.d.file} by={one.by} text={one.d.text} large />}
-        {mine ? caption(day, change) : <p class="gist caption">{one.d.text}<small>{day}</small></p>}
+        {edits && !gone ? caption(day) : <p class="gist caption">{one.d.text}<small>{day}</small></p>}
         {!gone && <ItsChild entry={one} />}
-        <Ending of={one} gone={gone} only={!mine && !gone} />
+        <Ending of={one} gone={gone} only={!mine && !gone} {...(!edits && { change: () => { write(undefined); was.current = one; setEdits(true) } })} />
       </Sheet>
     )
   }
@@ -61,7 +63,7 @@ function Page({ id: known }: { id: string }) {
   }
   const to = together(others.value.map((each) => each.name))
   return (
-    <Sheet title={us.photo[0]} kind="keepsake" foot={file && <Keep wrong={wrong} busy={busy} go={(button) => once(() => save(button))} />}>
+    <Sheet title={us.photo[0]} kind="keepsake" foot={file && <Keep name={say.save} wrong={wrong} busy={busy} go={(button) => once(() => save(button))} />}>
       <Chosen file={file} choose={(next) => { setWrong(''); choose(next) }} />
       {file && caption()}
       {file && <Whose value={on} onChange={put} both />}

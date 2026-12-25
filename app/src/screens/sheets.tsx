@@ -7,12 +7,15 @@ import { shut } from '../ui/route.ts'
 import { Amount, FirstFeed } from './feed.tsx'
 import { LogSheet } from './log.tsx'
 import { Fetching } from './opening.tsx'
+import { Pumping, Timers } from './timers.tsx'
 import type { Sheets } from './everyone.ts'
 
 export const sheets: Sheets = {
   feed: FirstFeed,
   amount: Amount,
   log: LogSheet,
+  timers: Timers,
+  pumping: Pumping,
 }
 
 // All that a helper's phone can open. The others would be empty there, because Clover doesn't send it what they show.

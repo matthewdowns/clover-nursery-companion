@@ -63,7 +63,7 @@ async function takePhoto(one: Handset, under: string) {
   await goTo(one, 'photo')
   await one.page.locator('input[type=file]').first().setInputFiles(picture)
   await one.page.getByPlaceholder('Add words under the photo').fill(under)
-  await tap(one, 'Save')
+  await tap(one, 'Save photo')
   await sees(one, /Delete/)
   await goTo(one, '')
 }

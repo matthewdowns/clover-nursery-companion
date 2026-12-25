@@ -15,9 +15,9 @@ export async function change(id: string, set: EntrySet) {
 // Something that was there already. `was` is how it stood when its page was opened, so that what the other parent changes
 // meanwhile isn't written over. The receipt says so once its page is closed, and takes back only that and what the same
 // Save changed `along` with it.
-export async function rewrite(was: Entry, set: EntrySet, along?: Promise<Outcome>) {
+export async function rewrite(was: Entry, set: EntrySet, along?: Promise<Outcome>, quiet = false) {
   const done = await clover.edit(was.id, set, was)
-  if (done.ok && partsBetween(done.receipt.before!, done.receipt.after).length) leaveReceipt(placeFor(done.receipt.after), { did: 'changed', id: was.id, entry: done.receipt.after, undo: done.receipt, made: made(), along })
+  if (done.ok && !quiet && partsBetween(done.receipt.before!, done.receipt.after).length) leaveReceipt(placeFor(done.receipt.after), { did: 'changed', id: was.id, entry: done.receipt.after, undo: done.receipt, made: made(), along })
   const same = done.ok && !along && !partsBetween(done.receipt.before!, done.receipt.after).length
   refusal.value = done.ok && !same ? undefined : { words: done.ok ? noChanges : refused(done), made: performance.now(), fine: same }
   if (done.ok) tick()

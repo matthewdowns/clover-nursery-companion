@@ -35,12 +35,13 @@ interface KeepProps {
   wrong: string // Why it isn't kept yet
   busy: boolean
   lacks?: string | false
+  name?: string // What the button says
   go: (button: Element) => void
 }
-export const Keep = ({ wrong, busy, lacks, go }: KeepProps) => (
+export const Keep = ({ wrong, busy, lacks, name = say.keep, go }: KeepProps) => (
   <>
     {wrong && <p class="unkept" role="alert">{wrong}</p>}
-    <Main lacks={lacks} onClick={go}>{busy ? say.keeping : say.keep}</Main>
+    <Main lacks={lacks} onClick={go}>{busy ? say.keeping : name}</Main>
   </>
 )
 

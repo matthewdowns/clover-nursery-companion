@@ -5,7 +5,7 @@ import { together } from './children.ts'
 import { amount, contentsWords, details, diaperWords, kindWords, lower, minutesOf, title, whereWords } from './entries.ts'
 import { endNames, tapNames } from './more.ts'
 import type { Did } from './receipt.ts'
-import { tied, ago, clockTime, long, since, spanWords, when, type Local } from './time.ts'
+import { tied, ago, clockTime, long, shortDate, since, spanWords, when, type Local } from './time.ts'
 import { feedToTell, otherToTell, sleepToTell, diaperToTell, type Here } from './today.ts'
 
 const forWhom = (name: string) => (name ? ` for ${name}` : '')
@@ -19,7 +19,7 @@ export const buttons = {
   log: (thing: string) => `Log ${thing}`,
 } as const
 
-export const recent = { title: 'Recent', edit: 'Edit', none: 'No entries yet' }
+export const recent = { title: 'Recent', edit: 'Edit', end: 'End', endOf: (title: string) => `End: ${title}`, none: 'No entries yet' }
 
 export interface Told {
   lead: string
@@ -92,7 +92,7 @@ export function fedShort(here: Pick<Here, 'log' | 'now' | 'local'>): string {
 export const childInView = 'Child on this screen'
 
 // "Bottle, 3 oz" and below it "1:03 pm, Ash"
-export function rowSay(one: Entry, now: number, local: Local, itemName = '', by = ''): { title: string; small: string } {
+export function rowSay(one: Entry, now: number, local: Local, itemName = '', by = '', inDay = false): { title: string; small: string } {
   const minutes = () => long(minutesOf(one, now))
   const name = one.kind === 'bottle' || one.kind === 'tube' ? milk(one, local)
     : one.kind === 'breast' ? nursed(one)
@@ -100,7 +100,8 @@ export function rowSay(one: Entry, now: number, local: Local, itemName = '', by 
     : one.kind === 'diaper' ? diaperWords(one)
     : one.kind === 'pump' && one.running ? 'Pumping now'
     : joined(title(one, itemName), details(one, now, local))
-  const day = since(one.end ?? one.at, now) === undefined ? when(one.at, now, local) : ''
+  if (one.kind === 'first' && one.d.timeUnknown) return { title: name, small: joined(inDay ? '' : shortDate(one.at, local), by) }
+  const day = !inDay && since(one.end ?? one.at, now) === undefined ? when(one.at, now, local) : ''
   const time = one.running ? `Since ${clockTime(one.at, local)}` : day || (one.end !== undefined && one.end - one.at >= 60 ? spanWords(one.at, one.end, local) : clockTime(one.at, local))
   return { title: name, small: joined(time, by) }
 }
@@ -147,6 +148,7 @@ export function savedSay({ did, entry, removed, save, name, itemName, edited }: 
       if (entry.kind === 'sleep' && entry.end !== undefined) return say(`Sleep${whom}${saved}, ${lasted()}`)
       if (entry.kind === 'bath') return say(joined(`Bath${whom}${saved}`, late))
       return undefined
+    case 'changed': return say(joined(`${entry.kind === 'breast' || entry.kind === 'bottle' || entry.kind === 'tube' ? 'Feed' : entry.kind === 'pump' ? 'Pumping' : entry.kind === 'diaper' ? 'Diaper entry' : title(entry, itemName)}${whom} changed`))
     default: return undefined
   }
 }
@@ -160,12 +162,12 @@ export const closeMessage = 'Close message'
 
 export type Way = 'breast' | 'bottle' | 'tube'
 export const form = {
-  feed: 'Log feed', diaper: 'Log diaper', sleep: { start: 'Start sleep', over: 'Log sleep' }, bath: 'Log bath',
+  feed: 'Log feed', pump: 'Log past pumping', diaper: 'Log diaper', sleep: { start: 'Start sleep', over: 'Log sleep' }, bath: 'Log bath',
   way: 'Type of feed', ways: { breast: 'Breast', bottle: 'Bottle', tube: 'Tube feed' } satisfies Record<Way, string>,
   amount: 'Amount', noAmount: 'No amount', less: (step: string) => `${step} less`, more: (step: string) => `${step} more`, type: (is: string) => `${is}. Type another amount.`,
   side: 'Side', sides: { left: 'Left', right: 'Right', both: 'Both' },
   timing: 'Now or in the past', start: { feed: 'Start timer', sleep: 'Start sleep' }, over: { feed: 'Log past feed', sleep: 'Log past sleep' },
-  length: { feed: (name: string) => `How long ${name || 'the baby'} fed`, sleep: (name: string) => `How long ${name || 'the baby'} slept` }, shorter: 'Shorter', longer: 'Longer',
+  length: { feed: (name: string) => `How long ${name || 'the baby'} fed`, sleep: (name: string) => `How long ${name || 'the baby'} slept`, pump: () => 'How long' }, shorter: 'Shorter', longer: 'Longer',
   diaperType: 'Type of diaper', diapers: { wet: 'Wet', dirty: 'Dirty', both: 'Wet and dirty' },
   when: 'When', whenStarted: 'When it started', whenEnded: 'When it ended',
   whens: [[0, 'Now'], [10, '10 min ago'], [30, '30 min ago'], [60, '1 hr ago']] as const, otherTime: 'Other time', time: 'Date and time',
@@ -191,6 +193,7 @@ export function saveSay(one: Entry, names: readonly string[]): string {
       const on = one.d.sides?.[0]?.side
       return one.running ? `Start feed${whom}${on ? ` on ${side(on)}` : ''}` : `Save feed${whom}`
     }
+    case 'pump': return 'Save pumping'
     default: return `Save ${lower(kindWords(one.kind))}${whom}`
   }
 }

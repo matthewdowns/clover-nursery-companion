@@ -43,10 +43,12 @@ interface Props {
   measure: Measure
   chosen?: string | undefined // The ID of a point
   onChoose?: (id: string) => void
+  plain?: boolean // One line and one sign, wherever it was measured
   width?: number // On paper. On a screen it takes the room there is.
 }
 
-export function Graph({ points, measure, chosen, onChoose, width: given }: Props) {
+export function Graph({ points: all, measure, chosen, onChoose, plain = false, width: given }: Props) {
+  const points = plain ? all.map((one) => ({ ...one, home: false })) : all
   const box = useRef<HTMLDivElement>(null)
   const id = useId()
   const [room, setRoom] = useState({ width: given ?? 340, em: 14 })

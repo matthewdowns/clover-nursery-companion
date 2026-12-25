@@ -1,23 +1,16 @@
-// A page of the Book to work on: the line, the picture to print, and everything that was put on it
+// A month by itself: the note about it, and its drawing to save or print
 import { useEffect, useRef, useState } from 'preact/hooks'
 import { edited, type Entry } from '../../core/index.ts'
 import { isTheirs } from '../../day/log.ts'
-import { local, me, nameOf, now } from '../../state.ts'
-import { Group, Row } from '../../ui/kit.tsx'
-import { Photo } from '../../ui/photos.tsx'
-import { open } from '../../ui/route.ts'
+import { me, nameOf, now } from '../../state.ts'
 import { Sheet } from '../../ui/sheet.tsx'
 import * as words from '../../words/book.ts'
 import { book } from '../../words/book.ts'
-import { photoWords } from '../../words/photos.ts'
-import { monthDay } from '../../words/time.ts'
-import { letterRow } from '../../words/us.ts'
 import { rewrite, takeAway } from '../care/acts.ts'
-import { dateOf } from '../days/calendar.ts'
-import { dayNumber, today } from '../days/model.ts'
 import { other } from '../today/acts.ts'
+import { Things } from './cards.tsx'
 import { gladOf, insideOf, loadKept, monthAt, whose } from './months.ts'
-import { keyOf, type Month } from './pages.ts'
+import { isEmpty, keyOf, type Month } from './pages.ts'
 import { InDays, Proof } from './plate.tsx'
 import { useStretches } from './read.ts'
 import { Written, Wrong } from './saved.tsx'
@@ -59,38 +52,14 @@ export function MonthSheet({ id }: { id: string }) {
   const shown = useShown(n)
   const [stretch] = useStretches(month.n ? [month] : [])
   useEffect(() => void loadKept(), [])
-  const { firsts, letters, days, photos } = insideOf(month)
   const glad = gladOf(month, stretch)
-  const on = (utc: number) => monthDay(utc, local.value)
-  // A letter that waits says the same as under All letters.
-  const waiting = (one: Entry<'letter'>) => { const { big, small } = letterRow(one, true, nameOf(one.by), now.value, local.value); return { name: big, note: small } }
-  const last = month.over ? month.to - 1 : Math.max(month.from, today.value - 1)
+  if (!month.n) return <Sheet page title={words.ofWhom(whose.value, words.monthTitle(0))}><div class="rows"><Things month={month} /></div>{isEmpty(insideOf(month)) && <p class="aside">{book.nothingYet}</p>}</Sheet>
   return (
-    <Sheet title={words.ofWhom(whose.value, words.monthTitle(month.n))}>
+    <Sheet page title={words.ofWhom(whose.value, words.monthTitle(month.n))}>
+      <Lines month={month} first={how === 'line'} />
       {!!shown?.plated?.days.length && <><Proof of={shown.plated} what={n} each={words.each} /><InDays show="month" to={month.to} /></>}
       {shown?.plated?.days.length === 0 && <p class="note">{shown.all ? words.noPicture(month.n) : book.away}</p>}
-      {month.n > 0 && <Lines month={month} first={how === 'line'} />}
-      <fieldset class="choice">
-        <legend>{book.add}</legend>
-        <div class="chips">
-          <button onClick={() => open('first')}>{book.aFirst}</button>
-          <button onClick={() => open('photo')}>{book.aPhoto}</button>
-          {!month.over && <button onClick={() => open('letter')}>{book.aLetter}</button>}
-          {month.n > 0 && <button onClick={() => open(`keep/${dateOf(last)}`)}>{book.aDay}</button>}
-        </div>
-      </fieldset>
-      {firsts.length + letters.length + days.length > 0 && (
-        <Group title={book.onIt} note={glad}>
-          {firsts.toReversed().map((one) => <Row key={one.id} name={one.d.title} value={on(one.at)} onClick={() => open(`first/${one.id}`)} />)}
-          {letters.map(({ letter, waits }) => <Row key={letter.id} {...(waits ? waiting(letter) : { name: book.letter(nameOf(letter.by)), value: on(letter.at) })} onClick={() => open(`letter/${letter.id}`)} />)}
-          {days.map((one) => <Row key={one.id} {...(one.d.text ? { name: one.d.text, note: words.drawingOf(on(one.at)) } : { name: book.aDay, value: on(one.at) })} onClick={() => open(`keep/${dateOf(dayNumber(one.at))}`)} />)}
-        </Group>
-      )}
-      {photos.length > 0 && (
-        <div class="shots">
-          {photos.map((one) => <button key={one.id} aria-label={one.d.text || `${photoWords.alt}, ${on(one.at)}`} onClick={() => open(`photo/${one.id}`)}><Photo name={one.d.file!} by={one.by} text={one.d.text} /></button>)}
-        </div>
-      )}
+      {glad && <p class="note">{glad}</p>}
     </Sheet>
   )
 }

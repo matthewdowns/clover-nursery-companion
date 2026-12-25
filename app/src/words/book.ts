@@ -7,6 +7,9 @@ export const ofWhom = (name: string, title: string) => (name ? `${name}, ${lower
 // 0 is everything from before they came.
 export const monthTitle = (n: number) => (n ? `Month ${n}` : 'Before birth')
 
+// "Month 3, since December 5", and once it's over "Month 2, November 5 to December 4"
+export const monthOf = (n: number, from: string, to: string) => `Month ${n}, ${to ? `${from} to ${to}` : `since ${from}`}`
+
 // "October 5 to November 4, 2026", from the first moment to the last one
 export function dates(from: number, to: number | undefined, local: Local): string {
   if (to === undefined) return `Since ${fullDate(from, local)}`
@@ -41,7 +44,6 @@ export const photosElsewhere = (n: number, name: string) => `${n} more ${n > 1 ?
 // `by` is somebody else, whose words these are.
 export const lineFor = (n: number, by = '') => (n ? `Note for month ${n}${by && `, by ${by}`}` : '')
 export const writtenBy = (name: string) => name && `Written by ${name}`
-export const closingLine = (n: number) => `Add a note for month ${n}`
 export const justOver = (n: number) => `Month ${n} is over. Add a note?` // The Book opened there by itself.
 export const came = (name: string, day: string, time: string) => `${name ? `${name} was born` : 'Born'} on ${day}${time && ` at ${time}`}`
 export const drawing = (n: number, all: number) => `Preparing page ${n} of ${all}`
@@ -49,14 +51,12 @@ export const posterOf = (name: string, title: string, when: string) => `${[name,
 export const fileName = (name: string, title: string) => `${[name, lower(title)].filter(Boolean).join(', ').replace(/[^\p{L}\p{N},'\u2019-]+/gu, ' ').slice(0, 80).trim()}.jpg`
 export const dedicationHint = (name: string, from: string) => (name && from ? `For ${name}, from ${from}` : '')
 export const drawingOf = (what: string) => `Drawing of ${what}`
-export const edit = (n: number) => (n ? `Edit or add to month ${n}` : 'Edit or add to this page')
-// A letter is dated today, so only this month has it.
-export const addThings = (now: boolean) => `Add note, photo or ${now ? 'letter' : 'milestone'}`
 // Of a month by its number, or of a day
 export const noPicture = (of?: number | 'day') => `Clover draws ${of === 'day' ? 'each day' : of ? 'each month' : 'the year'} from its feeds and sleep. None were logged ${of === 'day' ? 'on this day' : of ? `in month\u00a0${of}` : 'yet'}.`
 
 export const book = {
   of: (name: string) => (name ? `${name}\u2019s baby book` : 'Baby book'),
+  name: 'Baby book', addTo: 'Add to baby book', cover: 'Cover', drawings: 'Drawings of all months', bornRow: 'Born',
   baby: 'Baby',
   dedicate: 'Add words to the cover',
   dedication: 'Words on the cover',
@@ -67,12 +67,10 @@ export const book = {
   waiting: 'The baby book starts on the birth date',
   away: 'The Clover box is offline. Some entries may be missing.',
   letter: (by: string) => (by ? `Letter from ${by}` : 'Letter'),
-  comes: 'Photos, letters and milestones you save appear here, with a drawing of each month',
+  comes: 'Milestones, photos and letters you add appear here',
   // How to read the day on the cover, which has no colors of its own
   shows: 'The flower on the cover is the first whole day you logged, with noon at\u00a0the\u00a0top. Petals are feeds, and the bold parts of the ring are sleep.',
   born: (date: string) => `Born ${date}`,
-  editCover: 'Edit cover',
-  orPrint: 'Edit cover or print book',
   year: 'First year',
   theYear: 'the first year',
   yearNote: 'All days so far on one page',
@@ -82,7 +80,7 @@ export const book = {
   write: 'Add note',
   notNow: 'Not now',
 
-  printAll: 'Print baby book', noDay: 'No feeds or sleep on this day', noDays: 'No feeds or sleep to draw', preparing: 'Preparing the picture',
+  printAll: 'Print baby book', noDay: 'No feeds or sleep on this day', preparing: 'Preparing the picture',
   printedAbout: (paper: string) => `Title page, birth details, every month with up to 6\u00a0photos from this phone, growth, and blank pages for notes. For ${paper}\u00a0paper.`,
   noPrinter: 'If no printer is listed, open Clover in Safari and print from there',
   blanks: ['Where', 'People present', 'Weather', 'How we chose the name'],
@@ -90,7 +88,6 @@ export const book = {
   signed: 'With love from',
 
   nothingYet: 'Nothing here yet',
-  onIt: 'In the baby book',
   add: 'Add to the baby book',
   aFirst: 'Milestone',
   aPhoto: 'Photo',

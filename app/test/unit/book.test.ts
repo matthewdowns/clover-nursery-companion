@@ -9,7 +9,7 @@ import { paperFor, papers } from '../../src/screens/book/paper.ts'
 import { firstTastes, isDay, isEmpty, keptFor, keyOf, monthsBy, pageOf, photosOn, startOf, type Around, type Month, type Whom } from '../../src/screens/book/pages.ts'
 import { around, stretchOf, type Whose } from '../../src/screens/book/stretch.ts'
 import { dateOf, numberOf } from '../../src/screens/days/calendar.ts'
-import { addThings, book, came, dates, dedicationHint, drawingOf, fileName, gladly, justOver, lineFor, monthTitle, noPicture, ofWhom, photosElsewhere, posterOf, reads, writtenBy } from '../../src/words/book.ts'
+import { book, came, dates, dedicationHint, drawingOf, fileName, gladly, justOver, lineFor, monthOf, monthTitle, noPicture, ofWhom, photosElsewhere, posterOf, reads, writtenBy } from '../../src/words/book.ts'
 import type { Local } from '../../src/words/time.ts'
 
 const at = (text: string) => Date.parse(text) / 1000
@@ -252,7 +252,7 @@ test('months have a number', () => {
   assert.deepEqual([monthTitle(3), monthTitle(0), book.aDay, drawingOf('month 3')].map((title) => ofWhom('Wren', title)), ['Wren, month 3', 'Wren, before birth', 'Wren, drawing of a day', 'Wren, drawing of month 3'])
   assert.equal(ofWhom('', monthTitle(3)), 'Month 3')
   // A letter is dated today, so the page of an older month doesn't offer one.
-  assert.deepEqual([true, false].map(addThings), ['Add note, photo or letter', 'Add note, photo or milestone'])
+  assert.deepEqual([monthOf(3, 'December 5', ''), monthOf(2, 'November 5', 'December 4')], ['Month 3, since December 5', 'Month 2, November 5 to December 4'])
 })
 
 test('from when to when', () => {

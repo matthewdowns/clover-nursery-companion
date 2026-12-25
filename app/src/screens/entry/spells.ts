@@ -1,6 +1,6 @@
 // What someone puts right about a feed, a sleep or anything else that lasted, without adding up minutes. A feed at the
 // breast is a row of spells that touch, with a change of sides between each two.
-import { minutesFrom, type Entry, type EntrySet, type Kind, type NewEntry, type Side, type SideSpell } from '../../core/index.ts'
+import { minutesFrom, type Entry, type EntrySet, type Side, type SideSpell } from '../../core/index.ts'
 import { otherSide } from '../../day/log.ts'
 import { clamp } from '../../look/day.ts'
 
@@ -111,12 +111,6 @@ export function sideToo(span: Span): Span | undefined {
 
 export const onSide = (span: Span, side: Side): Span => ({ ...span, sides: [{ side, at: span.at, end: span.end }] })
 
-// The stretch of time the line shows: all of it, with room to pull it longer
-export function around({ at, end }: Span, now: number): [number, number] {
-  const room = Math.max(180, (end - at) * 0.18)
-  return [at - room, Math.max(end, Math.min(now, end + room))]
-}
-
 // ---- Who had a hand in it ----
 
 // Whether the last change was one, or simply how it ended. A timer that one person starts, switches and ends isn't edited.
@@ -127,16 +121,4 @@ export function lastTouch(one: Entry): 'edited' | 'ended' | undefined {
   if (running) return others ? 'edited' : undefined
   const ended = end !== undefined && loggedAt < end && (Math.abs(editedAt - end) <= 60 || rev <= 1 + Math.max(1, (one.kind === 'breast' && one.d.sides?.length) || 0))
   return ended ? (others ? 'ended' : undefined) : 'edited'
-}
-
-// ---- Once more ----
-
-const some: ReadonlySet<Kind> = new Set<Kind>(['bottle', 'tube', 'solids', 'diaper', 'bath', 'tummy', 'custom'])
-// Whether the same can be logged again with one tap. Not what lasted, as nobody has said when the second one was.
-export const repeats = ({ kind, end, running }: Entry) => some.has(kind) && end === undefined && !running
-
-// The same again, now. What was only true of the first one stays behind.
-export function again(one: Entry, now: number): NewEntry {
-  const { reaction: _, from: __, ...d } = one.d as Record<string, unknown>
-  return { kind: one.kind, at: now, d } as NewEntry
 }

@@ -38,13 +38,13 @@ export const screens: Partial<Record<State, string[]>> = {
   usual: [
     '', 'more', 'feed', 'log/feed', 'log/feed > Bottle', 'log/feed > Bottle > Add details', 'log/feed > Breast > Log past feed > Other time', 'log/feed > Breast > Log past feed > Add details', 'log/diaper', 'log/diaper > Dirty > Add details', 'log/sleep', 'log/sleep > Log past sleep > Add details', 'log/bath',
     'settings', ...['family', 'contacts', 'how', 'people', 'person/1', 'person/3', 'track', 'own', 'own/{item}', 'look', 'look/flower', 'units', 'room', 'lights', 'sensor', 'key'].map((page) => `settings/${page}`),
-    ...kinds.map((kind) => `entry/{${kind}}`), 'when/{breast}/at', 'when/{sleep}/long', 'pump/{pump}/left',
-    'past', 'past > Feed, both sides', 'past > Bottle', 'past > Wet diaper', 'past > Sleep', 'note', 'custom/{item}', 'solids', 'catchup', 'catchup/2026-12-19', 'removed',
-    'room', 'lights', 'air', 'medicine', 'medicine/{medicine}', 'temperature', 'temperature/{temperature}', 'growth', 'growth/new', 'doctor', 'doctor/after', 'hard', 'signs', 'expect/3',
-    'days', 'days/2026-12-19', 'search', 'join',
+    ...kinds.map((kind) => `entry/{${kind}}`), 'entry/{breast} > Add details', 'entry/{diaper} > Dirty > Add details', 'when/{breast}/at', 'pump/{pump}/left',
+    'past', 'past/2026-12-19', 'timers', 'pumping', 'log/pump', 'note', 'custom/{item}', 'solids', 'catchup', 'catchup/2026-12-19', 'removed',
+    'room', 'lights', 'air', 'air/graph', 'medicine', 'medicine/new', 'medicine/new > Other medicine > Add details', 'medicine/{medicine}', 'temperature', 'temperature/{temperature}', 'growth', 'growth > Show graph', 'growth/new', 'growth/new > Add details', 'doctor', 'doctor/report', 'doctor > Add question', 'doctor/after', 'doctor/after > Add details', 'hard', 'signs', 'expect/3',
+    'days', 'days > More about today > Show hours', 'days/2026-12-19', 'choose', 'search', 'join',
     'clover', 'clover > Technical details', 'clover/update', 'wifi', 'wifi/networks', 'wifi/join', 'wifi/button', 'data', 'restore', 'startover',
-    'us', 'us/letters', 'us/helplines', 'pinned', 'turn', 'away/1797904800', 'heart', 'letter', 'letter/{letter}', 'first', 'first/{first}', 'photo', 'photo/{photo}', 'photo/send',
-    'book', 'cover', 'month/3', 'month/2/line', 'month/0', 'poster/2', 'keep/2026-12-18', 'keep/2026-12-20', 'printed',
+    'us', 'us/letters', 'us/helplines', 'notes', 'pinned', 'turn', 'away/1797904800', 'heart', 'letter', 'letter/{letter}', 'first', 'first/{first}', 'photo', 'photo/{photo}', 'photo/send',
+    'book', 'addbook', 'drawings', 'cover', 'month/3', 'month/2/line', 'month/0', 'poster/2', 'keep/2026-12-18', 'keep/2026-12-20', 'printed',
   ],
   feeding: ['', 'feed', 'entry/{breast}', 'sleepy'],
   asleep: ['', 'entry/{sleep}'],
@@ -54,7 +54,7 @@ export const screens: Partial<Record<State, string[]>> = {
   away: ['', 'book'], old: ['', 'book'], noroom: ['', 'more'],
   // More than one child
   twins: [
-    '', 'more', 'feed', 'log/feed', 'log/diaper', 'log/sleep > Log past sleep', 'entry/{breast}', 'entry/{bottle}', 'entry/{sleep}', 'medicine', 'medicine/{medicine}', 'temperature', 'past', 'past > Bottle', 'past > Wet diaper', 'catchup', 'solids', 'note', 'growth', 'doctor', 'hard',
+    '', 'more', 'feed', 'log/feed', 'log/diaper', 'log/sleep > Log past sleep', 'entry/{breast}', 'entry/{bottle}', 'entry/{sleep}', 'medicine', 'medicine/new', 'medicine/{medicine}', 'temperature', 'past', 'timers', 'log/pump', 'catchup', 'solids', 'note', 'growth', 'doctor', 'hard',
     'days', 'days/2026-12-19', 'search', 'marks', 'sibling', 'born/2', 'book', 'settings/family', 'data', 'clover',
     'us', 'turn', 'away/1797904800', 'letter', 'first', 'first/{first}', 'photo',
   ],

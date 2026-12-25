@@ -1,9 +1,8 @@
 import type { Kind } from '../core/index.ts'
-import { lower } from './entries.ts'
+import { lower, upper } from './entries.ts'
 
 export const more = {
-  title: 'More', earlier: 'Add past entry', places: 'Pages', hard: 'Parent support', signs: 'When to call the doctor', night: 'Turn on night\u00a0mode', leaveNight: 'Turn off night\u00a0mode',
-  feed: 'Feed', wet: 'Log wet diaper', dirty: 'Log dirty diaper', asleep: 'Start sleep',
+  title: 'More', hard: 'Parent support', signs: 'When to call the doctor',
 } as const
 
 // Kept by Clover as one of the family's own kinds, so the family can rename it.
@@ -27,13 +26,32 @@ export const handOff = (to: string) => (to ? `Ask ${to} to take\u00a0over` : 'Ha
 export const heartFor = ([name, ...more]: readonly string[]) => (name && name.length <= 10 && !more.length ? `Send ${name} a heart` : 'Send a heart')
 export const ownTap = (name: string, timed: boolean, running: boolean) => (timed ? `${running ? 'End' : 'Start'} ${lower(name)}\u00a0timer` : `Log ${lower(name)}`)
 export const ownOpen = (name: string) => `Add ${lower(name)}`
-export const savesFor = (name: string) => `for ${name}` // Under what a tap saves at once
 
-export const doorWords = {
-  room: { name: 'Room', small: '' },
-  us: { name: 'Family', small: '' },
-  doctor: { name: 'For the doctor', small: 'Questions, report, visits' },
-  hard: { name: more.hard, small: 'Take a break, helplines' },
-  expect: { name: 'What to expect', small: 'In the first two weeks' },
-  settings: { name: 'Settings', small: 'Appearance, phones, backup' },
+// ---- More, row by row ----
+
+const few = (names: readonly string[]) => (names.length > 3 ? [...names.slice(0, 3), 'more'] : names).map((one, i) => (i ? lower(one) : one))
+const listed = (names: readonly string[]) => (names.length > 1 ? `${names.slice(0, -1).join(', ')} and ${names.at(-1)}` : names[0] ?? '')
+const title = (keys: readonly string[]) => upper(listed([...(keys.includes('bath') ? ['bath'] : []), ...(keys.includes('tummy') ? ['tummy time'] : []), 'timers']))
+export const rows = {
+  signs: 'Fever, breathing, feeding, poop color', hard: 'Take a break, helplines',
+  expect: { name: 'What to expect in the first 2 weeks' },
+  logFor: (name: string) => (name ? `Log for ${name}` : 'Log'),
+  medicine: { name: 'Medicine', small: 'Doses and when they were given' },
+  temperature: { name: 'Temperature', small: (whose: string) => (whose ? `${whose} body temperature` : 'Body temperature') },
+  growth: { name: 'Growth', small: 'Weight, length and head size' },
+  pump: { name: 'Pumping', small: 'Timer and amounts' },
+  solids: { name: 'Solids', small: 'Foods and when they were eaten' },
+  timers: title, also: (names: readonly string[]) => (names.length ? `Also ${lower(listed(few(names)))}` : undefined),
+  doctor: { name: 'Doctor visit', small: 'Questions and a report to bring' },
+  notes: { name: 'Notes', small: 'Your notes, pinned ones first' },
+  us: 'Family', helper: { name: 'Helper', small: 'A page for a sitter or grandparent' }, helpers: 'Helpers',
+  room: { name: 'Room and lights', small: 'Room temperature, humidity and night light' },
+  night: { name: 'Night mode', small: 'Black screen with dim text' },
+  settings: { name: 'Settings', small: 'Phones, units and backup' },
+} as const
+
+export const timers = {
+  title, start: 'Start timer', end: 'End', log: 'Log', add: 'Add amount', own: 'Add your own',
+  full: (act: string, name: string, whom: string) => `${act}${act.toLowerCase().endsWith(name.toLowerCase()) ? '' : `: ${name}`}${whom && ` for ${whom}`}`, soFar: (time: string) => `${time} so far`, forWhom: (name: string) => `For ${name}`,
+  pumping: 'Pumping', pumpingNow: 'Pumping now', since: (time: string) => `Since ${time}`, before: 'Past pumping', pastPumping: 'Log past pumping', noPumping: 'No pumping logged yet',
 } as const

@@ -65,7 +65,7 @@ export function useNear<E extends Element>(): [RefObject<E | null>, boolean] {
   const [near, setNear] = useState(false)
   useEffect(() => {
     const el = box.current!
-    const eye = new IntersectionObserver(([one]) => setNear(one!.isIntersecting), { root: el.closest('.place, .body'), rootMargin: '110% 0px' })
+    const eye = new IntersectionObserver(([one]) => setNear(one!.isIntersecting), { root: el.closest('.scroll, .body'), rootMargin: '110% 0px' })
     eye.observe(el)
     return () => eye.disconnect()
   }, [])
@@ -142,7 +142,7 @@ export const Proof = ({ of, what, each }: { of: Plated | undefined; what: string
 export function InDays({ show, to }: { show: keyof typeof book.inDays; to: number }) {
   const go = () => {
     goBeyond(dateOf(Math.min(today.value, to - 1)))
-    requestAnimationFrame(() => document.querySelector<HTMLElement>('.day[aria-pressed=true]')?.focus({ preventScroll: true })) // The sheet has shut by then.
+    requestAnimationFrame(() => document.querySelector<HTMLElement>('.thatday .date')?.focus({ preventScroll: true })) // The sheet has shut by then.
   }
   return <button class="quiet" onClick={go}>{book.inDays[show]}</button>
 }

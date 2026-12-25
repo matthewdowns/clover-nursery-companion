@@ -18,6 +18,7 @@
 .paged > .body > * + * { margin-top: 12px; }
 .paged > .foot { padding-inline: 16px; }
 
+:is(.tabpage, .paged) .chief:has(> .icon) { display: flex; align-items: center; justify-content: center; gap: 6px; }
 .card { padding: 16px; border-radius: 22px; background: var(--paper); box-shadow: var(--under-slip); overflow-wrap: anywhere; }
 .card > * + * { margin-top: 12px; }
 .card p > b { font-weight: 700; }
@@ -48,10 +49,34 @@
   .over:has(> .paged)::before { background: var(--veil); }
 }
 @media (max-height: 500px) and (min-width: 540px) { .sheet.paged { max-width: none; } }
-@media (prefers-contrast: more), (forced-colors: active) { .card, .entries, :is(.tabpage, .paged) .rows, .entries button.ends { border: 1px solid; } }
 /* A row that opens right there: see ui/opens.tsx */
 .opens > .inside { padding: 4px 16px 16px; }
 .opens .inside > * + * { margin-top: 12px; }
 .opens .row > .icon { color: var(--link); }
 :is(.tabpage, .paged) .field label { padding-inline: 2px; color: var(--ink); }
 :is(.tabpage, .paged) .note { padding: 6px 2px 0; }
+@media (prefers-contrast: more), (forced-colors: active) { .card, .entries, :is(.tabpage, .paged) .rows, .entries button.stops, .tabpage .news, .does, .round-add { border: 1px solid; } }
+
+/* A row's own button, and the one that ends a timer */
+.does { flex: 0 1 auto; max-width: 52%; min-height: 48px; padding: 6px 16px; border-radius: 18px; background: var(--soft-key); color: var(--soft-key-ink); font-weight: 700; font-size: calc(15 * var(--px)); line-height: calc(19 * var(--px)); text-wrap: balance; }
+.entries .stops { flex: none; min-width: 64px; min-height: 44px; margin-right: 12px; padding: 4px 16px; justify-content: center; border-radius: 16px; background: var(--soft-key); color: var(--soft-key-ink); font-weight: 700; font-size: calc(15 * var(--px)); }
+.entries li:has(.stops) button:first-child { padding-right: 8px; }
+[data-size=large] .row:has(> .does) { flex-wrap: wrap; }
+[data-size=large] .row:has(> .does) .name { flex: 1 1 60%; }
+[data-size=large] .does { max-width: 100%; flex: 1 1 60%; }
+.card.now { text-align: center; }
+.card.now > * + * { margin-top: 4px; }
+.card.now .figure { font-weight: 700; font-size: calc(34 * var(--px)); line-height: 1.15; letter-spacing: -.02em; }
+.card .lead { font-weight: 600; }
+.card .soft, .card.none { color: var(--paper-soft); }
+.tabpage .rows:empty { display: none; }
+.tabpage .news { width: 100%; min-height: 58px; padding: 10px 16px; display: flex; align-items: center; gap: 10px; border-radius: 22px; background: var(--soft-tint); text-align: left; font-weight: 600; overflow-wrap: anywhere; }
+.tabpage .row > .round-sign { margin-left: -2px; }
+.tabpage .row .round-sign ~ .icon { color: var(--link); }
+
+/* A field with the phone's own picker, on the forms */
+.logs label.field { display: grid; gap: 6px; }
+.logs label.field > span { padding: 0 2px; font-weight: 600; font-size: calc(15 * var(--px)); line-height: calc(20 * var(--px)); }
+.sheet .its > * + * { margin-top: 20px; }
+.gone .its { opacity: .4; }
+.card:has(> .numbers) { padding: 14px 4px 6px; }

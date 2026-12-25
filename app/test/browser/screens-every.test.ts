@@ -15,13 +15,13 @@ const wide = { usual: ['', 'days', 'days/2026-12-19', 'book', 'more', 'room', 'e
 const sideways: Partial<Record<State, string[]>> = {
   ...wide,
   usual: [
-    ...wide.usual, 'settings/look', 'settings/track', 'settings/key', 'settings/key/siri', 'when/{sleep}/long', 'catchup', 'lights', 'medicine', 'medicine/{medicine}', 'temperature', 'growth/new', 'expect/3',
+    ...wide.usual, 'settings/look', 'settings/track', 'settings/key', 'settings/key/siri', 'entry/{sleep}', 'catchup', 'lights', 'medicine', 'medicine/new', 'medicine/{medicine}', 'temperature', 'growth/new', 'expect/3',
     'wifi/networks', 'us', 'us/letters', 'us/helplines', 'letter', 'letter/{letter}', 'photo/{photo}', 'first', 'month/3', 'poster/2',
   ],
   feeding: ['', 'entry/{breast}'], helper: ['', 'amount', 'temperature'], twins: ['', 'days', 'more'], twinshelper: [''], siblings: [''],
 }
 // Beside the digits, there's least room on the smallest phones.
-const pads = { usual: ['when/{breast}/at', 'when/{sleep}/long', 'pump/{pump}/left', 'custom/{item}', 'temperature', 'growth/new'], twins: ['temperature', 'growth/new'], helper: ['amount'] }
+const pads = { usual: ['pump/{pump}/left', 'custom/{item}', 'temperature', 'growth/new'], twins: ['temperature', 'growth/new'], helper: ['amount'] }
 const sizes = [
   { width: 320, height: 568, text: 'phone', of: screens }, { width: 390, height: 844, text: 'phone', margins: { top: 54, bottom: 34 }, of: screens }, { width: 390, height: 844, text: 'largest', of: screens }, { width: 320, height: 568, text: 'largest', of: screens },
   { width: 844, height: 390, text: 'phone', margins: { left: 59, right: 59, bottom: 21 }, of: sideways }, { width: 667, height: 375, text: 'phone', of: pads }, { width: 568, height: 320, text: 'phone', of: pads },

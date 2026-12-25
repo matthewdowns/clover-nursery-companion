@@ -5,12 +5,12 @@ import { posixZone, dayNamed } from '../../src/core/time.ts'
 import type { Details, Entry, Kind } from '../../src/core/types.ts'
 import { american, metric } from '../../src/core/units.ts'
 import type { Feed } from '../../src/day/log.ts'
-import { clockHour, dateOf, daysIn, hoursOn, numberOf, rowOf } from '../../src/screens/days/calendar.ts'
+import { clockHour, dateOf, daysIn, firstOf, hoursOn, monthOf, numberOf } from '../../src/screens/days/calendar.ts'
 import { marked, matches, textsOf, wordsIn } from '../../src/screens/days/find.ts'
 import { milkOf, nursedOf, sleepOf, usualGap } from '../../src/screens/days/sums.ts'
 import {
-  averageWords, byWhom, countedWith, dateLine, dateName, dayLabel, dayName, gardenName, halfName, inList, isAfterMidnight, isAhead, lately, monthName, nightBefore,
-  roomRanges, sentWords, tied, topName, totals, weekStart, type Share,
+  averageWords, briefly, byWhom, dateName, dayLabel, dayLine, dayName, gardenName, inList, lately, monthName, monthTitle,
+  roomRanges, sentWords, tied, totals, wasOld, weekStart,
 } from '../../src/words/days.ts'
 import { clockTime, type Local } from '../../src/words/time.ts'
 
@@ -64,14 +64,17 @@ test('milk is added up only when every bottle has its amount', () => {
 
 // ---- Rows of days, and hours ----
 
-test('a day has a number, and a week starts where the family is used to', () => {
+test('a day has a number, and a month’s weeks start where the family is used to', () => {
   assert.equal(dateOf(numberOf('2026-12-22')), '2026-12-22')
   assert.equal(numberOf('2027-01-01') - numberOf('2026-12-31'), 1)
   assert.deepEqual([weekStart('en-US'), weekStart('en-GB')], [0, 1])
   const tuesday = numberOf('2026-12-22')
-  const weeks = (start: number) => daysIn(rowOf(tuesday, start), 2, start).map(dateOf)
-  assert.deepEqual([weeks(0)[0], weeks(0).at(-1), weeks(0).length], ['2026-12-13', '2026-12-26', 14])
-  assert.deepEqual([weeks(1)[0], weeks(1).at(-1)], ['2026-12-14', '2026-12-27'])
+  const weeks = (start: number, month = monthOf(tuesday)) => daysIn(month, 6, start).map(dateOf)
+  assert.deepEqual([weeks(0)[0], weeks(0).at(-1), weeks(0).length], ['2026-11-29', '2027-01-09', 42])
+  assert.equal(weeks(1)[0], '2026-11-30')
+  assert.equal(weeks(0, monthOf(numberOf('2026-11-05')))[0], '2026-11-01', 'a month that begins with its week')
+  assert.equal(weeks(1, monthOf(numberOf('2026-11-05')))[0], '2026-10-26')
+  assert.deepEqual([dateOf(firstOf(monthOf(tuesday))), dateOf(firstOf(monthOf(tuesday) + 1))], ['2026-12-01', '2027-01-01'])
 })
 
 test('hours stand where they were, also when the clocks change', () => {
@@ -90,56 +93,24 @@ test('a day in one line: how much by bottle, and how long at the breast', () => 
   const plain = (words: string) => words.replaceAll('\u00a0', ' ')
   const [bottles, nursed, tubes] = [{ of: 'bottle', count: 5, much: 524.9 }, { of: 'breast', count: 4, much: 58 }, { of: 'tube', count: 1, much: 60 }] as const
   const sums = { feeds: 9, shares: [bottles, nursed], diapers: 8, slept: 871, longest: 215 }
-  assert.deepEqual(totals(sums, us).map(([one]) => plain(one)), ['9 feeds: 17¾ oz in 5 bottles and 58 min in 4 breastfeeds', '8 diapers', 'Slept 14 h 31 min in total, longest sleep 3 h 35 min'])
-  assert.equal(plain(totals({ ...sums, slept: 215 }, us)[2]![0]), 'Slept 3 h 35 min', 'only once')
-  const fed = (feeds: number, ...shares: Share[]) => plain(totals({ feeds, shares, diapers: 0, slept: 0, longest: 0 }, us)[0]?.[0] ?? '')
-  assert.equal(fed(10, bottles, tubes, nursed), '10 feeds: 17¾ oz in 5 bottles, 2 oz in 1 tube feed and 58 min in 4 breastfeeds')
-  assert.equal(fed(5, bottles), '5 bottles, 17¾ oz', 'one way to feed needs no list')
-  assert.equal(fed(4, bottles), '4 feeds: 17¾ oz in 5 bottles', 'two of them count as one')
-  assert.equal(fed(4, nursed), '4 breastfeeds, 58 min')
-  assert.equal(fed(9, { ...bottles, much: undefined }, nursed), '9 feeds: 5 bottles and 58 min in 4 breastfeeds', 'a sum that leaves one out would mislead')
-  assert.equal(fed(2), '2 feeds', 'also where a family keeps track of neither')
-  assert.deepEqual(totals({ feeds: 1, shares: [{ of: 'bottle', count: 1, much: 105 }], diapers: 1, slept: 0, longest: 0 }, uk), [['1\u00a0bottle, 105\u00a0ml', 'fed'], ['1 diaper', 'changed']], 'each with its mark in the strip')
-  assert.deepEqual(totals({ feeds: 0, shares: [], diapers: 0, slept: 0, longest: 0 }, us), [])
-  assert.equal(dayLabel(now, 0, ['9 feeds'], 9, false, us), 'Today, December 22, 9 feeds')
-  assert.equal(dayLabel(now - 3 * day, 3, [], 0, false, us), 'Saturday, December 19, nothing logged')
-  assert.equal(dayLabel(now - 3 * day, 3, [], 1, false, us), 'Saturday, December 19, 1 entry')
+  assert.deepEqual(totals(sums, us).map(plain), ['17¾ oz in 5 bottles', '58 min in 4 breastfeeds', 'Longest sleep 3 h 35 min'])
+  assert.deepEqual(briefly(sums).map(plain), ['9 feeds', '8 diapers', 'slept 14 h 31 min'])
+  assert.deepEqual(totals({ ...sums, slept: 215, shares: [] }, us), [], 'of one sleep, the number above says it all')
+  assert.deepEqual(totals({ ...sums, shares: [{ ...bottles, much: undefined }, tubes], slept: 0, longest: 0 }, us).map(plain), ['5 bottles', '2 oz in 1 tube feed'], 'a sum that leaves one out would mislead')
+  assert.deepEqual(totals({ feeds: 1, shares: [{ of: 'bottle', count: 1, much: 105 }], diapers: 1, slept: 0, longest: 0 }, uk), ['105\u00a0ml in 1\u00a0bottle'])
+  assert.deepEqual([totals, briefly].flatMap((of) => of({ feeds: 0, shares: [], diapers: 0, slept: 0, longest: 0 }, us)), [])
+  assert.equal(dayLabel(now, 0, ['9 feeds'], 9, us), 'Today, December 22, 9 feeds')
+  assert.equal(dayLabel(now - 3 * day, 3, [], 0, us), 'Saturday, December 19, nothing logged')
+  assert.equal(dayLabel(now - 3 * day, 3, [], 1, us), 'Saturday, December 19, 1 entry')
 })
 
 test('what a day is called', () => {
-  assert.deepEqual([0, 1, 2].map((ago) => dayName(now - ago * day, ago, false, us)), ['Today', 'Yesterday', 'Sunday'])
+  assert.deepEqual([0, 1, 2].map((ago) => dayName(now - ago * day, ago, us)), ['Today', 'Yesterday', 'Sunday'])
+  assert.deepEqual([dayLine(now, now, us), dayLine(now - 365 * day, now, us)], ['December 22', 'December 22, 2025'])
   assert.deepEqual([dateName(now, now, us), dateName(now - 365 * day, now, us)], ['Dec 22', 'Dec 22, 2025'])
-  assert.deepEqual([monthName, topName].flatMap((name) => [name(now, now, us), name(now - 365 * day, now, us)]), ['December', 'December 2025', 'December', 'Dec 2025'])
-  assert.deepEqual([gardenName(now, us), gardenName(now - 21 * day, us)], ['22', 'Dec 1'])
-})
-
-// Single entries go by the calendar: "Yesterday, 2:47 am". A day that's called "Yesterday" beside them would be another one.
-test('between midnight and the hour when the day begins, no day is called today or yesterday', () => {
-  const plain = (words: string) => words.replaceAll('\u00a0', ' ')
-  const on = (date: string, start = 360) => dayNamed(date, us.zone, start)
-  const [evening, night, morning] = ['2026-12-21T23:30-05:00', '2026-12-22T03:00-05:00', '2026-12-22T06:00-05:00'].map(at) as [number, number, number]
-  assert.deepEqual([[evening, '2026-12-21'], [night, '2026-12-21'], [morning, '2026-12-22']].map(([utc, date]) => isAhead(on(date as string).from, utc as number, us)), [false, true, false])
-  assert.equal(isAhead(on('2026-12-22', 0).from, night, us), false, 'a day from midnight has the calendar’s date')
-  assert.deepEqual([0, 1, 2].map((ago) => plain(dayName(on(`2026-12-${21 - ago}`).from, ago, true, us))), ['Since Monday 6 am', 'Sunday', 'Saturday'])
-  assert.equal(plain(dateLine(on('2026-12-21'), 0, true, night, us)), 'Dec 21')
-  assert.equal(plain(dateLine(on('2026-12-20'), 1, true, night, us)), 'Dec 20, 6 am to Dec 21, 6 am')
-  assert.equal(plain(dayLabel(on('2026-12-21').from, 0, ['9 feeds'], 9, true, us)), 'Since Monday 6 am, December 21, 9 feeds')
-  assert.equal(plain(dayLabel(on('2026-12-20').from, 1, ['9 feeds'], 9, true, us)), 'Sunday, December 20, 9 feeds')
-  assert.equal(plain(nightBefore(on('2026-12-21'), true, us)), 'Show the night before, until Monday 6 am')
-})
-
-test('a day says from when to when it goes, and its list where the date changes', () => {
-  const plain = (words: string) => words.replaceAll('\u00a0', ' ')
-  const on = (date: string, start = 360, local = us) => dayNamed(date, local.zone, start)
-  assert.equal(plain(dateLine(on('2026-12-22'), 0, false, now, us)), 'Dec 22, since 6 am')
-  assert.equal(plain(dateLine(on('2026-12-21'), 1, false, now, us)), 'Dec 21, 6 am to Dec 22, 6 am')
-  assert.equal(plain(dateLine(on('2025-12-21', 390), 366, false, now, us)), 'Dec 21, 2025, 6:30 am to Dec 22, 2025, 6:30 am')
-  assert.equal(plain(dateLine(on('2026-12-21', 360, uk), 1, false, now, uk)), '21 Dec, 06:00 to 22 Dec, 06:00')
-  assert.equal(plain(dateLine(on('2026-12-21', 0), 1, false, now, us)), 'Dec 21', 'a day from midnight needs no more')
-  const late = at('2026-12-22T02:57-05:00')
-  assert.deepEqual([late, late - 4 * hour].map((utc) => isAfterMidnight(utc, on('2026-12-21'), us)), [true, false])
-  assert.deepEqual([true, false].map((after) => plain(halfName(after, on('2026-12-21'), us))), ['Tuesday, Dec 22, midnight to 6 am', 'Monday, Dec 21, 6 am to midnight'])
-  assert.equal(plain(nightBefore(on('2026-12-22'), false, us)), 'Show last night, until 6 am')
+  assert.deepEqual([monthName(now, now, us), monthName(now - 365 * day, now, us), monthTitle(now, us)], ['December', 'December 2025', 'December 2026'])
+  assert.deepEqual([gardenName(now, us), gardenName(now - 21 * day, us)], ['22', '1'])
+  assert.deepEqual([wasOld('Wren', '11 weeks', true), wasOld('', '9 weeks', false)], ['Wren is 11 weeks old', 'The baby was 9 weeks old'])
 })
 
 test('what is usual, without a word about how it should be', () => {
@@ -178,21 +149,6 @@ test('a breastfeed says that it is one', () => {
   assert.equal(nursed(['left']), 'Breastfed 20 min, left side')
   assert.equal(nursed([]), 'Breastfed 20 min')
   assert.equal(nursed(['right'], { running: true }), 'Breastfeeding, 20 min so far, right side')
-})
-
-test('feeds that count as one say so, and of two bottles how much they were together', () => {
-  const plain = (words: string) => words.replaceAll('\u00a0', ' ')
-  const milk = (kind: 'bottle' | 'tube', ago: number, ml?: number) => entry(kind, now - ago * minute, { ml }) as Feed
-  const nursed = entry('breast', now - 73 * minute, {}, { end: now - 60 * minute }) as Feed
-  const words = (...all: Feed[]) => plain(countedWith(all.at(-1)!, all, us))
-  assert.equal(words(nursed, milk('bottle', 50, 88.7)), 'counted as one feed with the 1:47 pm breastfeed')
-  assert.equal(words(milk('bottle', 73, 88.7), nursed), 'counted as one feed with the 1:47 pm bottle')
-  assert.equal(words(milk('bottle', 73, 88.7), milk('bottle', 60, 59.1)), 'counted as one feed with the 1:47 pm bottle, 5 oz together')
-  assert.equal(words(milk('bottle', 73), milk('bottle', 60, 59.1)), 'counted as one feed with the 1:47 pm bottle')
-  // In the same minute, "with the 1:47 pm bottle" would name both. And nobody should think that one of them was taken out.
-  assert.equal(words(milk('bottle', 73, 88.7), milk('bottle', 73, 88.7)), '2 bottles at 1:47 pm, 6 oz together')
-  assert.equal(words(milk('bottle', 73, 88.7), milk('bottle', 73, 88.7), milk('bottle', 73, 29.6)), '3 bottles at 1:47 pm, 7 oz together')
-  assert.equal(words(nursed, milk('tube', 50, 59.1), milk('tube', 50, 59.1)), '2 tube feeds at 2:10 pm, 4 oz together')
 })
 
 test('who it was, and what the parents sent each other', () => {

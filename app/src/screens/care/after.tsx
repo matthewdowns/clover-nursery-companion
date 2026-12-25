@@ -4,6 +4,7 @@ import { useEffect, useState } from 'preact/hooks'
 import { nameOfChild, numberInView, several } from '../../children.ts'
 import type { Entry } from '../../core/index.ts'
 import { childIn, children, clover, entries, local, now } from '../../state.ts'
+import { Icon } from '../../ui/icons.tsx'
 import { Field, Group, Main, Row } from '../../ui/kit.tsx'
 import { open, shut } from '../../ui/route.ts'
 import { Sheet } from '../../ui/sheet.tsx'
@@ -13,7 +14,7 @@ import { keep } from '../today/acts.ts'
 import { rewrite, takeAway } from './acts.ts'
 import { visits } from './facts.ts'
 import { percentileOf } from './points.ts'
-import { dateOf, noon, nothing, OnDay, readSizes, Sizes, type Typed } from './sizes.tsx'
+import { dateOf, noon, nothing, OnDay, readSizes, SizeFields, type Typed } from './sizes.tsx'
 
 interface Draft {
   typed: Typed
@@ -72,15 +73,19 @@ function New() {
   const names = several.value ? children.value.filter((one) => full.some(({ of }) => of === one.number)).map((one) => nameOfChild(one.number)) : []
   return (
     <Sheet
-      title={words.addVisit} kind="care after"
+      title={words.addVisit} kind="logs care after"
       foot={unread && unread.of !== number ? <p class="wide">{words.checkFirst(nameOfChild(unread.of))}</p> : <Main lacks={unread ? words.wholeFirst : !full.length && words.anyFirst} onClick={save}>{words.saveVisit(names)}</Main>}
     >
       <InView />
-      <Fields key={number} is={{ ...is, next }} put={put}>
-        <Sizes typed={is.typed} onType={(typed) => put({ typed })} />
-        <fieldset disabled={!measured}>
-          <Field name={words.percentile(percentileOf(sizes ?? {}))} value={is.percentile} most={80} onType={(percentile) => put({ percentile })} hint={measured ? words.percentileHint : words.weightFirst} />
-        </fieldset>
+      <Fields
+        key={number} is={{ ...is, next }} put={put}
+        more={(
+          <fieldset disabled={!measured}>
+            <Field name={words.percentile(percentileOf(sizes ?? {}))} value={is.percentile} most={80} onType={(percentile) => put({ percentile })} hint={measured ? words.percentileHint : words.weightFirst} />
+          </fieldset>
+        )}
+      >
+        <SizeFields typed={is.typed} onType={(typed) => put({ typed })} />
       </Fields>
     </Sheet>
   )
@@ -99,7 +104,7 @@ function Change({ old }: { old: Entry<'visit'> }) {
     void rewrite(was, { ...time, d: { said: is.said.trim() || null, with: is.who.trim() || null, next } }, along)
   }
   return (
-    <Sheet title={words.visitOn(old.at, local.value)} kind="care after" foot={<button class="wide chief" onClick={save}>{words.saveVisit([])}</button>}>
+    <Sheet title={words.visitOn(old.at, local.value)} kind="logs care after" foot={<button class="wide chief" onClick={save}>{words.saveVisit([])}</button>}>
       <Fields is={is} put={(part) => setIs((all) => ({ ...all, ...part }))}>
         {theirs && <Group title={words.sizes}><Row name={words.sizesLine(theirs.d, local.value)} onClick={() => open(`growth/${theirs.id}`)} /></Group>}
       </Fields>
@@ -110,15 +115,24 @@ function Change({ old }: { old: Entry<'visit'> }) {
 }
 
 type Written = Pick<Draft, 'said' | 'who' | 'next' | 'at'>
-function Fields({ is, put, children: before }: { is: Written; put: (part: Partial<Written>) => void; children: ComponentChildren }) {
+function Fields({ is, put, more, children: before }: { is: Written; put: (part: Partial<Written>) => void; more?: ComponentChildren; children: ComponentChildren }) {
+  const [adds, setAdds] = useState(!more)
   const field = (part: 'said' | 'who' | 'next') => ({ value: is[part] ?? '', onType: (words: string) => put({ [part]: words }) })
   return (
     <>
       {before}
       <Field name={words.whatTheySaid} most={2000} long {...field('said')} />
       <Field name={words.nextVisit} type="date" {...field('next')} />
-      <Field name={words.whoYouSaw} most={80} {...field('who')} />
-      <OnDay title={words.visitDay} at={is.at} onChange={(at) => put({ at })} />
+      <div class="extras">
+        <button class="opener" aria-expanded={adds} onClick={() => setAdds(!adds)}><Icon name={adds ? 'minus' : 'plus'} size={20} />{words.details}</button>
+        {adds && (
+          <div class="its">
+            {more}
+            <Field name={words.whoYouSaw} most={80} {...field('who')} />
+            <OnDay title={words.visitDay} at={is.at} onChange={(at) => put({ at })} />
+          </div>
+        )}
+      </div>
     </>
   )
 }

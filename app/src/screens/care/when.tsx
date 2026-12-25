@@ -1,22 +1,33 @@
-// When it was, on one line. It's nearly always now, and a tap opens the rest.
-import { useLayoutEffect, useRef, useState } from 'preact/hooks'
-import { local, now } from '../../state.ts'
-import { Icon } from '../../ui/icons.tsx'
-import { When } from '../../ui/when.tsx'
-import { nowWords, typeTheTime, whenTitle } from '../../words/care.ts'
-import { when } from '../../words/time.ts'
+// When a dose or a temperature was: the same choice as for a feed. One that's there already has its time in a field.
+import { useState } from 'preact/hooks'
+import { clover, now } from '../../state.ts'
+import { fieldOf, momentOf, timeIn, When, type Moment } from '../../ui/kit.tsx'
+import { typeTheTime, whenTitle } from '../../words/care.ts'
+import { form } from '../../words/log.ts'
 
-// Without `at` it's now, whenever Save is tapped. If Clover isn't `sure` of the time, somebody has to say.
-export function At({ at, onChange, sure = true }: { at: number | undefined; onChange: (at: number) => void; sure?: boolean }) {
-  const [opened, setOpened] = useState(false)
-  const box = useRef<HTMLDivElement>(null)
-  useLayoutEffect(() => box.current?.scrollIntoView({ block: 'center' }), [opened])
-  if (opened) return <div ref={box}><When at={at ?? now.value} onChange={onChange} title={whenTitle} /></div>
+interface Props {
+  at: number | undefined // Without it it's now, whenever Save is tapped. NaN is a time that can't be.
+  onChange: (at: number | undefined) => void
+  old?: boolean
+  sure?: boolean // If Clover isn't sure of the time, somebody has to say.
+}
+export function At({ at, onChange, old = false, sure = true }: Props) {
+  const [is, set] = useState<Moment>(() => (at ? { when: 'other', time: fieldOf(at) } : {}))
+  const [wrong, setWrong] = useState('')
+  const say = (to: Moment) => {
+    const next = { ...is, ...to }
+    set(next)
+    const time = old || !sure ? timeIn(next.time ?? '') ?? form.noTime : momentOf(next)
+    const said = typeof time === 'string' ? time : time > clover.now() + 60 && sure ? form.future : ''
+    setWrong(said)
+    onChange(said ? NaN : (next.when ?? '0') === '0' && !old && sure ? undefined : time as number)
+  }
   return (
-    <button class="row at" onClick={() => setOpened(true)}>
-      <span class="name">{whenTitle}</span>
-      <span class="value">{at === undefined ? (sure ? nowWords(now.value, local.value) : typeTheTime) : when(at, now.value, local.value)}</span>
-      <Icon name="later" size={18} width={2.2} />
-    </button>
+    <>
+      {old || !sure
+        ? <label class="field at"><span>{sure ? whenTitle : typeTheTime}</span><input type="datetime-local" value={is.time ?? ''} max={sure ? fieldOf(now.value) : undefined} onInput={(e) => say({ when: 'other', time: e.currentTarget.value })} /></label>
+        : <When value={is} onChange={say} />}
+      {wrong && <p class="amiss" role="alert">{wrong}</p>}
+    </>
   )
 }

@@ -3,8 +3,7 @@ import { signal } from '@preact/signals'
 import { useEffect, useState } from 'preact/hooks'
 import { asChosen, nameChosen, several, whose } from '../../children.ts'
 import { clover, items, local, may, me, nameOf, now } from '../../state.ts'
-import { Icon } from '../../ui/icons.tsx'
-import { Field, Main } from '../../ui/kit.tsx'
+import { Field, Main, Toggle } from '../../ui/kit.tsx'
 import { Lately, Pad, useTyped } from '../../ui/pad.tsx'
 import { shut } from '../../ui/route.ts'
 import { Sheet } from '../../ui/sheet.tsx'
@@ -19,21 +18,15 @@ import { askWho, known, others } from '../us/who.ts'
 interface Marked {
   question?: boolean | undefined
   pinned?: boolean | undefined
-  kept?: boolean // The note is there already, so a tap pins it at once.
   set: (mark: 'question' | 'pinned', on: boolean) => void
 }
-export function Marks({ question = false, pinned = false, kept = false, set }: Marked) {
-  return (
-    <div class="chips tall">
-      {/* A helper has no Today to pin it to. */}
-      <button aria-pressed={question} onClick={() => set('question', !question)}><Icon name="question" size={22} /><span>{note.doctor}<small>{may.value ? note.toParents.asks : note.asks}</small></span></button>
-      {!may.value && <button aria-pressed={kept ? undefined : pinned} onClick={() => set('pinned', !pinned)}><Icon name="pin" size={22} /><span>{kept && pinned ? note.unpin : note.pin}<small>{note.stays}</small></span></button>}
-    </div>
-  )
-}
-
-// Large letters, as long as there's room for them
-export const paper = (words: string) => `paper ${words.length > 90 ? 'small' : ''}`
+export const Marks = ({ question = false, pinned = false, set }: Marked) => (
+  <div class="rows marks">
+    {/* A helper has no More to pin it to. */}
+    {!may.value && <Toggle name={note.pin} on={pinned} onChange={(on) => set('pinned', on)} />}
+    <Toggle name={note.doctor} note={may.value ? note.toParents.asks : note.asks} on={question} onChange={(on) => set('question', on)} />
+  </div>
+)
 
 const blank = { words: '', question: false, pinned: false }
 const started = signal(blank) // What's written waits here if the sheet is closed halfway.
@@ -49,9 +42,9 @@ export function NoteSheet() {
   }
   const say = may.value ? { ...note, ...note.toParents } : note
   return (
-    <Sheet kind="entry written" title={say.title} foot={<Main lacks={!words.trim() && note.first} onClick={save}>{forOne(say.save, several.value ? nameChosen('note') : '')}</Main>}>
+    <Sheet kind="logs" title={may.value ? say.title : note.add} foot={<Main lacks={!words.trim() && note.first} onClick={save}>{forOne(say.save, several.value ? nameChosen('note') : '')}</Main>}>
       <InView both />
-      <div class={paper(words)}><Field name={say.title} value={words} hint={say.hint} long first onSave={() => {}} onType={(is) => (started.value = { ...started.value, words: is })} /></div>
+      <Field name={say.title} value={words} long first onSave={() => {}} onType={(is) => (started.value = { ...started.value, words: is })} />
       <Marks question={question} pinned={pinned} set={(mark, on) => (started.value = { ...started.value, [mark]: on })} />
       <p class="aside">{may.value ? note.toParents.seen(nameOf(me.value)) : note.seen((known.value ? others.value : []).flatMap(({ name }) => name || []), pinned)}</p>
     </Sheet>
