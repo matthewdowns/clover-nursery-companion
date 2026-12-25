@@ -13,7 +13,7 @@ after(() => site.stop())
 
 const letters = { hills: 'Instrument Serif', bloom: 'Nunito', blocks: 'Bricolage Grotesque' }
 type Look = keyof typeof letters
-const looks = Object.keys(letters) as Look[]
+const looks: Look[] = ['bloom'] // The page can wear the others too, but the app only shows this one.
 const hours = { day: '2:10 pm', night: '3:10 am' }
 type Hour = keyof typeof hours
 
@@ -21,9 +21,9 @@ const laptop: BrowserContextOptions = { viewport: { width: 1280, height: 720 } }
 const hand: BrowserContextOptions = { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true }
 const still: BrowserContextOptions = { reducedMotion: 'reduce', bypassCSP: true } // The checks add styles and scripts of their own.
 
-const check = (name: string, options: BrowserContextOptions, work: (page: Page) => Promise<void>, engines: readonly ('chromium' | 'webkit')[] = ['chromium']) => {
+const check = (name: string, options: BrowserContextOptions, work: (page: Page) => Promise<void>, engines: readonly ('chromium' | 'webkit')[] = ['chromium'], skip: string | false = false) => {
   for (const engine of engines) {
-    test(engines[1] ? `${name}, in ${engine}` : name, { timeout: 90_000 * patience }, async () => {
+    test(engines[1] ? `${name}, in ${engine}` : name, { skip, timeout: 90_000 * patience }, async () => {
       const context = await (await browser(engine)).newContext(options)
       const page = await context.newPage()
       const wrong: string[] = []
@@ -59,11 +59,11 @@ const inside = (page: Page) => page.frames().at(-1)!
 
 describe('the front page', { concurrency: patience > 1 ? 1 : 4 }, () => {
   check('the phone shows today, and the page changes with it', laptop, async (page) => {
-    await wears(page, 'hills', 'day')
+    await wears(page, 'bloom', 'day')
     const today = app(page).getByRole('region', { name: 'Today' })
     assert.match(await today.innerText(), /Last feed started\s+1\s*h\s*1\d\s*min ago/)
     const grounds = new Set<string>()
-    for (const [look, hour] of [['bloom', 'day'], ['blocks', 'day'], ['blocks', 'night'], ['hills', 'night'], ['bloom', 'night'], ['bloom', 'day'], ['hills', 'day']] as const) {
+    for (const [look, hour] of [['bloom', 'day'], ['bloom', 'night'], ['bloom', 'day']] as const) {
       await choose(page, look)
       await choose(page, hours[hour])
       await wears(page, look, hour)
@@ -82,7 +82,7 @@ describe('the front page', { concurrency: patience > 1 ? 1 : 4 }, () => {
       if (hour === 'night') assert.equal(seen.ground, 'rgb(0, 0, 0)')
       grounds.add(seen.ground)
     }
-    assert.equal(grounds.size, 4) // A colour for each look by day, and black
+    assert.equal(grounds.size, 2) // Its colour by day, and black
     // The app starts again by itself when it has been open for days.
     await inside(page).evaluate(() => {
       document.title = 'before'
@@ -92,7 +92,7 @@ describe('the front page', { concurrency: patience > 1 ? 1 : 4 }, () => {
       const { title, body } = document.querySelector('iframe')!.contentDocument!
       return title !== 'before' && body?.innerText.includes('ago')
     })
-    await wears(page, 'hills', 'day')
+    await wears(page, 'bloom', 'day')
     await choose(page, 'bloom')
     await wears(page, 'bloom', 'day')
     assert.match(await today.innerText(), /min\s*ago/)
@@ -101,7 +101,7 @@ describe('the front page', { concurrency: patience > 1 ? 1 : 4 }, () => {
   }, both)
 
   check('one circle grows over the page and the phone', laptop, async (page) => {
-    await wears(page, 'hills', 'day')
+    await wears(page, 'bloom', 'day')
     const circles = (look: Look) => page.evaluate(async (look) => {
       const phone = document.querySelector('iframe')!
       const chip = document.querySelector<HTMLInputElement>(`[value=${look}]`)!
@@ -125,19 +125,16 @@ describe('the front page', { concurrency: patience > 1 ? 1 : 4 }, () => {
       assert.deepEqual(chip, around)
     }
     await wears(page, 'blocks', 'day')
-  }, both)
+  }, both, 'the circle grows from one look to another, and there’s only one')
 
   // Here the phone is as large as a real one. Playwright can't find its way in a smaller one.
   check('what’s chosen in the phone’s own Settings changes the page', { viewport: { width: 1440, height: 920 } }, async (page) => {
     await choose(page, hours.night)
-    await wears(page, 'hills', 'night')
+    await wears(page, 'bloom', 'night')
     const phone = app(page)
     await phone.getByRole('button', { name: 'More', exact: true }).click()
     await phone.getByRole('button', { name: 'Settings' }).click()
     await phone.getByRole('button', { name: /^Appearance/ }).click()
-    await phone.getByRole('radio', { name: /^Hills/ }).press('ArrowRight')
-    await wears(page, 'bloom', 'night')
-    assert.ok(await page.getByRole('radio', { name: 'Bloom' }).isChecked())
     const ink = () => page.evaluate(() => getComputedStyle(document.querySelector('h1')!).color)
     const amber = await ink()
     await phone.getByText('Deep red').click()
@@ -146,7 +143,7 @@ describe('the front page', { concurrency: patience > 1 ? 1 : 4 }, () => {
   }, both)
 
   check('on a phone, the picture can’t catch a finger, and a button opens the app', hand, async (page) => {
-    await wears(page, 'hills', 'day')
+    await wears(page, 'bloom', 'day')
     const button = page.getByRole('link', { name: 'Try it on this phone' })
     assert.ok((await button.boundingBox())!.height < 72) // In one line
     const picture = page.locator('iframe')
@@ -183,7 +180,7 @@ describe('the front page', { concurrency: patience > 1 ? 1 : 4 }, () => {
   }, both)
 
   check('the keyboard gets everywhere, and shows where it is', { ...laptop, reducedMotion: 'reduce' }, async (page) => {
-    await wears(page, 'hills', 'day')
+    await wears(page, 'bloom', 'day')
     const places: string[] = []
     while (places.at(-1) !== 'IFRAME' && places.length < 9) {
       await page.keyboard.press('Tab')
@@ -195,10 +192,10 @@ describe('the front page', { concurrency: patience > 1 ? 1 : 4 }, () => {
       places.push(place)
       assert.ok(line >= 3 || place === 'IFRAME', `${place} doesn’t show that it’s there`)
     }
-    assert.deepEqual(places, ['Hills', '2:10 pm', 'Build one', 'Install Clover', 'IFRAME'])
+    assert.deepEqual(places, ['2:10 pm', 'Build one', 'Install Clover', 'IFRAME'])
     assert.notEqual(await inside(page).evaluate(() => document.activeElement?.tagName), 'BODY')
     // The arrows choose, and stay where they are, whatever the phone does.
-    for (const [from, look, hour, to] of [['Hills', 'bloom', 'day', 'Bloom'], ['2:10 pm', 'bloom', 'night', '3:10 am'], ['Bloom', 'blocks', 'night', 'Blocks']] as const) {
+    for (const [from, look, hour, to] of [['2:10 pm', 'bloom', 'night', '3:10 am'], ['3:10 am', 'bloom', 'day', '2:10 pm']] as const) {
       await page.getByRole('radio', { name: from }).press('ArrowRight')
       await wears(page, look, hour)
       assert.equal(await page.evaluate(() => document.activeElement!.closest('label')?.textContent), to)
@@ -206,7 +203,7 @@ describe('the front page', { concurrency: patience > 1 ? 1 : 4 }, () => {
   })
 
   check('everything is there at once, on any computer', { ...laptop, reducedMotion: 'reduce' }, async (page) => {
-    await wears(page, 'hills', 'day')
+    await wears(page, 'bloom', 'day')
     for (const look of looks) {
       await choose(page, look)
       await wears(page, look, 'day')
