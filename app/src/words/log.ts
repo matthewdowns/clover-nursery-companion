@@ -170,7 +170,7 @@ export const form = {
   when: 'When', whenStarted: 'When it started', whenEnded: 'When it ended',
   whens: [[0, 'Now'], [10, '10 min ago'], [30, '30 min ago'], [60, '1 hr ago']] as const, otherTime: 'Other time', time: 'Date and time',
   details: 'Add details',
-  future: 'This time is in the future. Choose an earlier time.', noTime: 'Choose a date and time', wayFirst: 'Choose the type of feed first', sideFirst: 'Choose a side first',
+  future: 'This time is in the future. Choose an earlier time.', noTime: 'Choose a date and time', tubeToo: 'Tube feeding? Change this in Settings', wayFirst: 'Choose the type of feed first', sideFirst: 'Choose a side first',
 } as const
 export const lastStarted = (log: Log, now: number, next: Side | undefined): string => {
   const last = lastOf(log.feeds.filter((one) => one.kind === 'breast'), now)

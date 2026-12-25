@@ -6,7 +6,7 @@ import { fading, hours, night, time } from '../state.ts'
 import { place } from './route.ts'
 
 function edges(): readonly [top: string, ground: string] {
-  if (place.value.tab === 'book') return ['var(--sheet)', 'var(--clay)']
+  if (place.value.tab !== 'today' && place.value.tab !== 'days') return ['var(--cream)', 'var(--clay)']
   if (night.value) return ['#000', '#000']
   const at = Math.floor(hours.value * 12) / 12 // A new colour every five minutes is enough.
   // Today has a wall above and clay below. Days is all paper, and the tabs are of clay there too.

@@ -1,11 +1,11 @@
 // Where someone is in the app. The phone's own back button closes the sheet on top, and then leaves the tab.
 import { signal } from '@preact/signals'
 
-export type Tab = 'today' | 'days' | 'book'
+export type Tab = 'today' | 'days' | 'book' | 'more'
 export interface Place {
   tab: Tab
   day?: string | undefined // YYYY-MM-DD in Days. Without one it's today.
-  over: readonly string[] // The open sheets, such as 'more' or 'entry/00000000000000a1'. The last one is on top.
+  over: readonly string[] // The open sheets, such as 'signs' or 'entry/00000000000000a1'. The last one is on top.
 }
 interface Step {
   place: Place
@@ -13,7 +13,7 @@ interface Step {
   deep?: number | undefined // So many steps back is Today, with nothing open on it.
 }
 
-const tabs: readonly Tab[] = ['today', 'days', 'book']
+const tabs: readonly Tab[] = ['today', 'days', 'book', 'more']
 const isDay = (words: string | undefined) => !!words && /^\d{4}-\d\d-\d\d$/.test(words)
 
 export function placeOf(hash: string): Place {
@@ -46,7 +46,7 @@ export function back(steps = 1) {
 }
 window.addEventListener('popstate', () => { leaving = -Infinity })
 
-// Today is home, so the other two are one step away from it, and never from each other. Only a day that the search found is
+// Today is home, so the others are one step away from it, and never from each other. Only a day that the search found is
 // further away, and Today doesn't lead back through the search.
 export function go(tab: Tab, day?: string) {
   const was = place.value

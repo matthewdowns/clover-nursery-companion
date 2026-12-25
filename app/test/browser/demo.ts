@@ -100,7 +100,7 @@ export async function opened(page: Page, address: string) {
   const there = await page.evaluate(open, address)
   if (there) await page.waitForFunction(async () => {
     for (let i = 0; i < 2; i++) await new Promise((then) => requestAnimationFrame(then))
-    const isSheet = !['', 'today', 'days', 'book'].includes(location.hash.replace(/^#?\/?/, '').split('/')[0]!)
+    const isSheet = !['', 'today', 'days', 'book', 'more'].includes(location.hash.replace(/^#?\/?/, '').split('/')[0]!)
     return !!document.querySelector('dialog[open]') === isSheet && !document.querySelector('dialog.leaving')
   }, undefined, { timeout: 10_000 * patience })
   return there

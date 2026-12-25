@@ -7,7 +7,7 @@ import { childrenOf, type Child, type Entry, type Kind } from '../../core/index.
 import { isFamilys, joined, otherSide, sideOf } from '../../day/log.ts'
 import { asleep, baby, canChange, clover, due, expecting, family, feeding, flowers, here, hereOf, items, lit, local, log, logFor, lookAt, nameOf, noFeeds, night, now, off, said, tiles } from '../../state.ts'
 import { Icon, type IconName } from '../../ui/icons.tsx'
-import { open } from '../../ui/route.ts'
+import { go, open } from '../../ui/route.ts'
 import { nameFor, together } from '../../words/children.ts'
 import { places } from '../../words/frame.ts'
 import { buttons, childInView, diaperTold, feedTold, fedShort, notThere, otherTold, recent, rowSay, sleepTold, startOrEnd, type Told } from '../../words/log.ts'
@@ -169,7 +169,7 @@ function Recent() {
   return (
     <section class="recent">
       <h2>{recent.title}</h2>
-      {all.length ? <ul class="slip">{all.map((one) => <Row key={one.id} one={one} />)}</ul> : <p class="slip none">{recent.none}</p>}
+      {all.length ? <ul class="entries">{all.map((one) => <Row key={one.id} one={one} />)}</ul> : <p class="slip none">{recent.none}</p>}
     </section>
   )
 }
@@ -180,10 +180,10 @@ const Line = ({ one }: { one: Child }) => (
     class="slip sibling" aria-haspopup="dialog"
     onClick={() => {
       if (!one.born) return open(`born/${one.number}`)
-      // In one go, because Today without a sheet goes right back to the baby.
+      // In one go, because Today goes right back to the baby.
       batch(() => {
         lookAt(one.number, false)
-        open('more')
+        go('more')
       })
     }}
   >

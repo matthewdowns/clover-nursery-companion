@@ -3,7 +3,7 @@ import type { ComponentChildren } from 'preact'
 import { onlyName } from '../../children.ts'
 import { contactsOf } from '../../core/index.ts'
 import { clover, family, local, me, nameOf, now } from '../../state.ts'
-import { Call } from '../../ui/kit.tsx'
+import { Call, Unreviewed } from '../../ui/kit.tsx'
 import { open } from '../../ui/route.ts'
 import { addDoctor, callDoctor, callName, callOutOfHours, inUk, inUs, numbers, whereAreYou } from '../../words/care.ts'
 import { checkedOn, gettingOld, saidBy, type Line, type Source, type Told } from '../../words/health.ts'
@@ -50,6 +50,7 @@ interface Props {
   title?: string
   doctor?: boolean // With the family's own number
   list?: boolean // Of signs, where one is enough
+  marked?: boolean // The top of its page says that no doctor has reviewed it.
   children?: ComponentChildren
 }
 const Signs = ({ of = [] }: { of: readonly string[] | undefined }) => (of.length ? <ul class="warns">{of.map((one) => <li key={one}>{one}</li>)}</ul> : null)
@@ -57,7 +58,7 @@ const Signs = ({ of = [] }: { of: readonly string[] | undefined }) => (of.length
 export const Calls = ({ lines, doctor = true }: { lines: readonly Line[]; doctor?: boolean }) => <div class="calls">{lines.map((one) => <CallLine key={one.name} {...one} />)}{doctor && <CallDoctor />}</div>
 
 // Where the first sentence stands somewhere else already, whoever there is to call comes first.
-export function HealthCard({ told: { lead, then, signs, lines, calls, from }, title, doctor = false, list = false, children }: Props) {
+export function HealthCard({ told: { lead, then, signs, lines, calls, from }, title, doctor = false, list = false, marked = false, children }: Props) {
   const all = (doctor || calls.length > 0) && <Calls lines={calls} doctor={doctor} />
   return (
     <section class="health">
@@ -68,6 +69,7 @@ export function HealthCard({ told: { lead, then, signs, lines, calls, from }, ti
       {!list && lines.map((one) => <p key={one}>{one}</p>)}
       {children}
       {lead && all}
+      {!marked && <Unreviewed small />}
       <From from={from} />
     </section>
   )
@@ -91,6 +93,7 @@ export const HealthLine = ({ told: { lead, then, signs, lines, calls, from }, op
     <summary><b>{lead}</b>{then}<Signs of={signs} /><u>{numbers}</u></summary>
     {lines.map((one) => <p key={one}>{one}</p>)}
     <Calls lines={calls} />
+    <Unreviewed small />
     <From from={from} />
   </details>
 )
