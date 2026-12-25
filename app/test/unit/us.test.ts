@@ -11,7 +11,7 @@ import { between, readyOf, sinceThen } from '../../src/day/us.ts'
 import type { Local } from '../../src/words/time.ts'
 import type { Here } from '../../src/words/today.ts'
 import {
-  arrivedWords, away, betweenWords, factsOf, factsReady, foundIn, firstsFor, heart, heartFor, heartWords, letterRow, livedWith, opensWords, savedWords, sentSmall, sentWords, together, tookIn, turn, whoIsIn, writtenAt,
+  arrivedWords, away, betweenWords, factsOf, factsReady, foundIn, firstsFor, heart, heartFor, heartWords, letterRow, opensWords, savedWords, sentSmall, sentWords, together, tookIn, turn, whoIsIn, writtenAt,
 } from '../../src/words/us.ts'
 
 const [minute, hour, day] = [60, 3600, 86400]
@@ -133,16 +133,7 @@ test('names are put together, and a long one doesn’t push a button away', () =
 })
 
 test('how long it has been, with or without a name, and before the birth', () => {
-  assert.equal(livedWith([wren], now, us), 'Wren, 11\u00a0weeks')
-  assert.equal(livedWith([{ ...wren, name: '' }], now, us), '11 weeks')
-  assert.equal(livedWith([{ ...wren, born: '2026-12-22' }], now, us), 'Wren, born today')
-  assert.equal(livedWith([wren, { ...wren, name: 'Kit', born: '2026-12-22' }].map((one) => ({ ...one, born: '2026-12-22' })), now, us), 'Wren and Kit, born today')
-  assert.equal(livedWith([{ ...wren, born: null }], now, us), 'Expecting Wren')
-  assert.equal(livedWith([], now, us), 'Expecting')
   // More than one: since they've all been here
-  const older = { ...wren, name: 'Ash', born: '2024-06-20' }
-  assert.equal(livedWith([older, wren], now, us), 'Ash and Wren, 11\u00a0weeks')
-  assert.equal(livedWith([older, { ...wren, born: null }], now, us), 'Expecting Wren')
 })
 
 test('who else is in', () => {
@@ -283,9 +274,9 @@ test('and the words say it plainly', () => {
 test('a letter that was just saved says where it is', () => {
   const words = (opens: number, to: string, found: string) => opensWords({ opens, to, child: to === 'Ash' ? undefined : wren, paused: false, found }, { local: us, now, quiet }).small
   const [inBook, listed] = [foundIn('Month 3'), foundIn()].map((one) => one.replaceAll('\u00a0', ' '))
-  assert.equal(inBook, 'In the baby book, month 3, and under Family, All letters')
-  assert.equal(foundIn('Before birth', 'Lark').replaceAll('\u00a0', ' '), 'In Lark’s baby book, before birth, and under Family, All letters')
-  assert.equal(listed, 'Under Family, All letters') // What the parents write to each other never gets into the book.
+  assert.equal(inBook, 'In the baby book, month 3, and under Family, Letters')
+  assert.equal(foundIn('Before birth', 'Lark').replaceAll('\u00a0', ' '), 'In Lark’s baby book, before birth, and under Family, Letters')
+  assert.equal(listed, 'Under Family, Letters') // What the parents write to each other never gets into the book.
   assert.equal(words(birthdayAt(wren, 18, zone)!, 'Wren', inBook!), `October\u00a05, 2044\n${inBook}`)
   assert.equal(words(0, 'Wren', inBook!), `Everyone in the family can read it\n${inBook}`)
   assert.equal(words(now + 9 * day, 'Ash', listed!), listed)

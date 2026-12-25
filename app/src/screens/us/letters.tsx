@@ -1,38 +1,30 @@
-// Every letter there is: the ones that wait are folded in their writers' flowers, the ones that were read are open.
+// Every letter there is: a draft first, then the ones that wait, then the ones that were read
 import { useEffect } from 'preact/hooks'
 import { lettersOf } from '../../day/letters.ts'
 import { clover, entries, local, me, now, personAt } from '../../state.ts'
-import { Icon } from '../../ui/icons.tsx'
-import { open, swap } from '../../ui/route.ts'
+import { Card, Main, Row } from '../../ui/kit.tsx'
+import { open, place } from '../../ui/route.ts'
 import { Sheet } from '../../ui/sheet.tsx'
 import { letter as say, letterRow } from '../../words/us.ts'
-import { Blossom } from './flowers.tsx'
 import { begun } from './letter.tsx'
 import { writerOf } from './who.ts'
 
-const arrow = <Icon name="later" size={18} width={2.2} />
-
 export function Letters() {
   useEffect(() => void clover.loadKinds('letter'), [])
-  const you = personAt(me.value)
-  const { folded, read } = lettersOf(entries.value, you, now.value)
+  const { folded, read } = lettersOf(entries.value, personAt(me.value), now.value)
   const list = [...folded.map((one) => ({ one, closed: true })), ...read.map((one) => ({ one, closed: false }))]
-  const draft = begun()
+  const draft = place.value && begun()
   return (
-    <Sheet title={say.all} kind="letters" foot={!draft && <button class="wide chief" onClick={() => swap('letter')}>{say.write}</button>}>
-      {list.length === 0 && !draft && <p class="aside">{say.none}</p>}
-      <ul class="signed">
-        {draft && <li><button onClick={() => swap('letter')}>{you && <Blossom of={you} closed />}<span><b>{say.forName(draft.to ?? '')}</b><small>{say.goOn[1]}</small></span>{arrow}</button></li>}
-        {list.map(({ one, closed }) => {
-          const who = writerOf(one)
-          const { big, small } = letterRow(one, closed, who?.name ?? '', now.value, local.value)
-          return (
-            <li key={one.id}>
-              <button onClick={() => open(`letter/${one.id}`)}>{who && <Blossom of={who} closed={closed} />}<span><b>{big}</b><small>{small}</small></span>{arrow}</button>
-            </li>
-          )
-        })}
-      </ul>
+    <Sheet page title={say.all} kind="us" foot={!draft && <Main onClick={() => open('letter')}>{say.write}</Main>}>
+      {list.length || draft ? (
+        <Card>
+          {draft && <Row name={say.forName(draft.to ?? '')} note={say.goOn[1]} act={say.goOn[0]} onClick={() => open('letter')} />}
+          {list.map(({ one, closed }) => {
+            const { big, small } = letterRow(one, closed, writerOf(one)?.name ?? '', now.value, local.value)
+            return <Row key={one.id} name={<span class="begins">{big}</span>} note={small} onClick={() => open(`letter/${one.id}`)} />
+          })}
+        </Card>
+      ) : <Card><p>{say.none}</p></Card>}
     </Sheet>
   )
 }

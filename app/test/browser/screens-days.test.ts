@@ -36,7 +36,7 @@ describe('Days and Family', { concurrency: 4 }, () => {
     await sheet(page).getByText('Heart sent to Ash').waitFor()
     await words().fill('The bottle is in the fridge')
     await sheet(page).getByText('The heart is sent. Your message isn’t sent yet.').waitFor()
-    await tap(page, 'Close')
+    await tap(page, /^Back/)
     await page.waitForTimeout(400)
     assert.equal((await kept(page, 'heart'))!.d.text, undefined)
     await go(page, 'heart')
@@ -54,15 +54,15 @@ describe('Days and Family', { concurrency: 4 }, () => {
     await tap(page, 'Ask Ash to take over')
     await tap(page, 'Done')
     const { id } = (await kept(page, 'turn'))!
-    await go(page, 'more')
-    await tap(page, 'Ask Ash to take over')
+    await go(page, 'us')
+    await tap(page, /^Ask Ash to take over/)
     await sheet(page).getByText(/^You asked Ash to take\sover$/).waitFor()
     await sheet(page).getByText('Ash hasn’t answered yet').waitFor()
     await tap(page, 'Cancel handoff')
-    await page.locator('.passes').getByText('Handoff canceled').waitFor()
+    await page.locator('.passes').getByText('Handoff canceled').last().waitFor()
     assert.ok((await kept(page, 'turn'))?.id !== id || (await kept(page, 'turn'))?.removed)
-    await go(page, 'more')
-    await tap(page, 'Ask Ash to take over')
+    await go(page, 'us')
+    await tap(page, /^Ask Ash to take over/)
     await sheet(page).getByRole('button', { name: 'Ask Ash to take over' }).waitFor()
   }))
 
@@ -75,7 +75,7 @@ describe('Days and Family', { concurrency: 4 }, () => {
     await go(page, `turn/${id}`)
     await note().fill('Bottle at 5')
     await sheet(page).getByText('Your note isn’t sent yet').waitFor()
-    await tap(page, 'Close')
+    await tap(page, /^Back/)
     await page.waitForTimeout(400)
     assert.ok(!(await kept(page, 'turn'))!.d.text)
     await go(page, `turn/${id}`)
@@ -117,32 +117,29 @@ describe('Days and Family', { concurrency: 4 }, () => {
 
   test('a letter that was closed before it was saved can be found again', () => visit(phone, async (page) => {
     await open(page, 'us')
-    await tap(page, /^Write a letter/)
+    await tap(page, /^Letters/)
+    await tap(page, 'Write a letter')
     await sheet(page).getByRole('textbox', { name: 'Letter' }).fill('Dear Wren, today you laughed.')
-    await tap(page, 'Close')
-    await sheet(page).getByRole('button', { name: /^Continue letter\s*Draft saved on this phone$/ }).waitFor()
-    await tap(page, 'All letters')
-    await tap(page, /^Letter to Wren\s*Draft saved on this phone$/)
+    await tap(page, 'Back to Letters')
+    await tap(page, /^Letter to Wren\s*Draft saved on this phone\s*Continue$/)
     assert.equal(await sheet(page).getByRole('textbox', { name: 'Letter' }).inputValue(), 'Dear Wren, today you laughed.')
-    await tap(page, 'Choose when it opens')
     await tap(page, 'Save letter')
     await sheet(page).getByText('Letter saved').waitFor()
     await tap(page, 'Done')
-    await sheet(page).getByRole('button', { name: /^Write a letter/ }).waitFor()
+    await sheet(page).getByRole('button', { name: 'Write a letter' }).waitFor()
   }))
 
   test('a letter from the month’s page begins with its greeting, says that the draft is kept, and is on that page once it’s saved', () => visit(phone, async (page) => {
     await open(page, 'month/3')
     await tap(page, 'Letter')
     const paper = sheet(page).getByRole('textbox', { name: 'Letter' })
-    const next = sheet(page).getByRole('button', { name: 'Choose when it opens' })
+    const save = sheet(page).getByRole('button', { name: /^Save letter/ })
     assert.equal(await paper.inputValue(), 'Dear Wren,\n')
-    assert.ok(await next.isDisabled()) // A greeting isn't a letter yet.
+    assert.ok(await save.isDisabled()) // A greeting isn't a letter yet.
     await paper.pressSequentially('Today you laughed.')
     await sheet(page).getByText('Draft saved on this phone').waitFor()
-    await next.tap()
-    await tap(page, 'Save letter')
-    await sheet(page).getByText(/In the baby book, month\s3, and under Family, All\sletters/).waitFor()
+    await save.tap()
+    await sheet(page).getByText(/In the baby book, month\s3, and under Family, Letters/).waitFor()
     assert.equal((await kept(page, 'letter'))!.d.text, 'Dear Wren,\nToday you laughed.')
     await tap(page, 'Done')
     await sheet(page).getByRole('button', { name: /^Letter to Wren\s*From Robin, opens October\s5,\s2044$/ }).waitFor()
@@ -152,15 +149,14 @@ describe('Days and Family', { concurrency: 4 }, () => {
     assert.equal(await sheet(page).getByRole('button', { name: 'Letter', exact: true }).count(), 0)
   }))
 
-  // Its only button was "Choose when it opens", with a date that was chosen long ago. Nobody found where to save.
-  test('a letter that’s put right is saved with one tap, and when it opens has a button of its own', () => visit(phone, async (page) => {
+  test('a letter that’s put right is saved with one tap and still opens when it did, and another tap has it open now', () => visit(phone, async (page) => {
     await open(page, 'month/3')
     const { id, d: { opens } } = await page.evaluate(() => {
       const { clover } = window.demo as Demo
       return clover.log({ kind: 'letter', child: [1], d: { text: 'Dear Wren,\nToday you laughd.', to: 'Wren', opens: clover.now() + 9 * 365 * 86400 } }).then((done) => (done.ok ? { id: done.id, d: { opens: clover.now() + 9 * 365 * 86400 } } : { id: '', d: { opens: 0 } }))
     })
     await go(page, `letter/${id}`)
-    await tap(page, 'Edit letter')
+    await tap(page, /^Edit letter/)
     await sheet(page).getByRole('textbox', { name: 'Letter' }).fill('Dear Wren,\nToday you laughed.')
     await tap(page, 'Save letter')
     await sheet(page).getByText('Letter saved').waitFor()
@@ -170,7 +166,7 @@ describe('Days and Family', { concurrency: 4 }, () => {
     await tap(page, 'Done')
     await page.waitForTimeout(400)
     await go(page, `letter/${id}`)
-    await tap(page, /^Change when it opens/)
+    await tap(page, /^Edit letter/)
     await sheet(page).getByRole('radio', { name: 'Now' }).locator('xpath=..').tap()
     await tap(page, 'Save letter')
     await sheet(page).getByText('Letter saved').waitFor()
@@ -182,14 +178,13 @@ describe('Days and Family', { concurrency: 4 }, () => {
     const paper = sheet(page).getByRole('textbox', { name: 'Letter' })
     await paper.waitFor()
     for (const name of ['Wren', 'Lark', 'Ash']) {
-      await sheet(page).getByRole('combobox', { name: 'To' }).selectOption(name)
+      await sheet(page).getByRole('radio', { name }).locator('xpath=..').tap()
       assert.equal(await paper.inputValue(), `Dear ${name},\n`)
     }
-    await sheet(page).getByRole('combobox', { name: 'To' }).selectOption('Lark')
+    await sheet(page).getByRole('radio', { name: 'Lark' }).locator('xpath=..').tap()
     await paper.pressSequentially('Today you laughed.')
-    await tap(page, 'Choose when it opens')
     await tap(page, 'Save letter')
-    await sheet(page).getByText(/In Lark’s baby book, month\s3, and under Family, All\sletters/).waitFor()
+    await sheet(page).getByText(/In Lark’s baby book, month\s3, and under Family, Letters/).waitFor()
   }))
 
   test('the baby book has a button to add at its top, and a day’s picture goes in and out with a word about it', () => visit(phone, async (page) => {
@@ -362,14 +357,12 @@ describe('Days and Family', { concurrency: 4 }, () => {
     const lines = await leading('.diary > button:not(.same)')
     assert.ok(lines.length > 5 && lines.every(Boolean), String(lines))
     await go(page, 'us')
-    assert.deepEqual(await leading('.spoken > button'), [true])
+    assert.deepEqual(await leading('.latest > button'), [true])
     await page.evaluate(() => { const { ash, clover } = window.demo as Demo; return ash.log({ kind: 'letter', d: { text: 'Dear Robin', to: 'Robin', opens: clover.now() - 86400 } }) })
-    await sheet(page).getByText('Letter from Ash').waitFor()
-    assert.deepEqual(await leading('.spoken > button'), [true])
-    await go(page, 'us/letters')
-    assert.ok((await leading('.signed button')).every(Boolean))
-    await go(page, 'us')
-    await page.locator('.spoken > button').tap()
+    await tap(page, /^Letters\s*Letter from Ash/)
+    const letters = await leading('dialog:last-of-type .card button')
+    assert.ok(letters.length > 1 && letters.every(Boolean))
+    await tap(page, /^Letter to Robin/)
     await tap(page, 'Open letter')
     await sheet(page).getByText('Dear Robin').waitFor()
   }))
@@ -633,18 +626,19 @@ describe('Days and Family', { concurrency: 4 }, () => {
     await page.waitForTimeout(500)
     assert.equal(await page.locator('.days .picked').evaluate((one) => getComputedStyle(one).outlineStyle), 'none')
   }))
-  test('a heart counts as read once it was shown, and not behind a letter', () => visit(phone, async (page) => {
-    await open(page, 'more')
+  test('a heart counts as read once Family has shown it, also beside a letter', () => visit(phone, async (page) => {
+    await open(page, 'doctor')
     await page.evaluate(async () => {
       const { ash, clover } = window.demo as Demo
       await ash.log({ kind: 'letter', d: { text: 'Dear Robin', to: 'Robin', opens: clover.now() - 60 } })
       await ash.log({ kind: 'heart', d: { text: 'Proud of you' } })
     })
     await go(page, 'us')
-    await sheet(page).getByText('Letter from Ash').waitFor()
+    await sheet(page).getByText(/^Letter from Ash/).waitFor()
+    await sheet(page).getByText('“Proud of you”').waitFor()
     await page.waitForTimeout(500)
     const { gone } = await page.evaluate(() => JSON.parse(localStorage.getItem('clover.told') ?? '{}') as { gone?: string[] })
-    assert.deepEqual((gone ?? []).filter((one) => one.startsWith('heart:')), [])
+    assert.equal((gone ?? []).filter((one) => one.startsWith('heart:')).length, 1)
   }))
   test('the message of a sent heart can be taken out', () => visit(phone, async (page) => {
     await open(page, 'heart')
@@ -658,7 +652,7 @@ describe('Days and Family', { concurrency: 4 }, () => {
     assert.equal((await kept(page, 'heart'))!.d.text, undefined)
   }))
   test('a letter to Ash stays Ash’s while they have no phone here', () => visit(phone, async (page) => {
-    await open(page, 'more')
+    await open(page, 'doctor')
     const id = await page.evaluate(async () => {
       const { clover, home } = window.demo as Demo
       const { places } = home.phones
@@ -667,15 +661,16 @@ describe('Days and Family', { concurrency: 4 }, () => {
       return done.ok ? done.id : ''
     })
     await go(page, 'us')
-    await sheet(page).getByRole('button', { name: /^Write a letter/ }).first().waitFor() // It knows that Ash has none.
+    await sheet(page).getByRole('button', { name: /^Letters/ }).waitFor()
+    await sheet(page).getByRole('button', { name: 'Send Ash a heart' }).waitFor({ state: 'detached' }) // It knows that Ash has none.
     await go(page, `letter/${id}`)
-    await sheet(page).getByRole('button', { name: 'Edit letter' }).waitFor()
+    await sheet(page).getByRole('button', { name: /^Edit letter/ }).waitFor()
     assert.equal(await sheet(page).getByRole('button', { name: 'Open letter' }).count(), 0)
   }))
-  test('last night has its sleep in the picture', () => visit(phone, async (page) => {
+  test('last night lists what was logged, each with its time and who did', () => visit(phone, async (page) => {
     await open(page, 'away/1797912000')
     await sheet(page).getByRole('heading', { name: 'Last night' }).waitFor()
-    assert.ok(await sheet(page).locator('.passed .slept').count() > 1) // One is in the key.
+    await sheet(page).getByRole('button', { name: /^Breastfeed\s*2:57 am, .*Robin$/ }).waitFor()
   }))
   test('a caption waits for the day of the child it was typed for', () => visit(phone, async (page) => {
     await open(page, 'days', 'twins')

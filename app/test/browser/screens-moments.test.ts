@@ -27,7 +27,7 @@ describe('Moments', { concurrency: 4 }, () => {
     await page.getByRole('button', { name: 'More', exact: true }).tap()
     await page.getByText(/^Last night, logged by Ash: /).tap()
     await page.getByRole('button', { name: 'Send a heart' }).tap()
-    await page.getByRole('button', { name: 'Send Ash a heart' }).tap()
+    await page.getByRole('dialog', { name: 'Heart for Ash' }).getByRole('button', { name: 'Send Ash a heart' }).tap()
     await page.waitForFunction(() => (window.demo as Demo).home.versions.at(-1)!.kind === 'heart')
     await page.evaluate(() => { location.hash = '' })
     await page.getByRole('button', { name: 'Log diaper' }).tap()

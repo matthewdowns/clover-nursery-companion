@@ -7,7 +7,7 @@ import { ago, fullDate, hourSay, monthAndDay, when, type Local } from './time.ts
 export const title = 'Settings'
 export const pages = {
   family: 'Family details', people: 'People and phones', track: 'What to track', lights: 'Lights and quiet hours', quiet: 'Quiet hours',
-  sensor: 'Room sensor', look: 'Appearance', clover: 'Clover box', data: 'Your data', contacts: 'Contacts', how: 'Care notes',
+  sensor: 'Room sensor', look: 'Appearance', clover: 'Clover box', data: 'Your data', contacts: 'Phone numbers', how: 'Care notes',
 } as const
 export const allPhones = 'Same on all phones'
 export const onlyHere = 'Only on this phone'

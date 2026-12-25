@@ -12,12 +12,10 @@ import { age, ageAt, clockTime, fullDate, many, shortDate, tied, when, type Loca
 import { diaperSay, feedSentence, sleepSay, type Here } from './today.ts'
 
 export const us = {
-  title: 'Family', turn: 'Handoff', help: 'Helplines', send: 'Send message', here: 'online', baby: 'Baby',
-  // What there is to do, and what comes of it
-  letter: (names: readonly string[]) => ['Write a letter', `For ${together(names, 'or')}, to open on a later\u00a0date`] as const,
+  title: 'Family', turn: 'Handoff', help: 'Helplines', send: 'Send message', here: 'online',
   first: ['Add milestone', 'Such as a first smile, for the baby book'], photo: ['Add photo', 'It stays on this phone'], note: ['Add note', 'Saved in the Journal\u00a0tab, under\u00a0today'],
   seen: (to: string) => `${to} will see it in the app`,
-  sums: (to: string) => `${to} also sees when the last feed, diaper and sleep were`,
+  sums: (to: string) => `${to.includes(' ') ? 'They see' : `${to} sees`} the last feed, diaper and sleep with it`,
 } as const
 
 // "Ash", "Ash and Sam", "Ash, Sam and Jo"
@@ -61,7 +59,7 @@ export function heartWords({ by, at, d: { text } }: Entry<'heart'>, nameOf: Name
 }
 
 export const heart = {
-  name: 'Heart', words: 'Message', hint: 'Add a message', more: 'Add a message to this heart',
+  name: 'Heart', words: 'Message', hint: 'Add a message', open: 'Show',
   done: 'Done', leaving: 'Sending…', back: 'Take back the heart', reply: 'Send a heart back', earlier: 'Earlier messages', both: 'Send heart and message', message: 'Message',
   // Before the tap. The flowers may be where the baby sleeps, and at night Clover leaves them as they are.
   will: (to: string, night: boolean) => (night ? unheard(to) : `${to} will see it in the app. The nursery lights glow for a moment.`),
@@ -91,16 +89,7 @@ export function sentSmall({ wrong, glows, late, night }: Sending, save: SaveStat
   return !to ? '' : glows ? `${sent}. The nursery lights glow in ${theirColour(to)} for a moment.` : save !== 'saved' ? '' : night ? `${sent}. ${unheard(to)}` : sent
 }
 export const sentWords = (sent: Sending, save: SaveState | undefined, to: string, text = ''): Lines =>
-  ({ big: text ? quoted(text) : heart.to(to), small: sentSmall(sent, save, to), ...(sent.wrong || text ? {} : { more: heart.more }) })
-
-// "11 weeks of Wren". Of more than one, it's how long they've all been here.
-export function livedWith(children: readonly Child[], now: number, local: Local): string {
-  const [here, waited] = [children.filter((one) => one.born), children.filter((one) => !one.born)]
-  const names = together((waited.length ? waited : here).map((one) => one.name).filter(Boolean))
-  if (waited.length || !here.length) return (names ? `Expecting ${names}` : 'Expecting')
-  const old = age(here.map((one) => one.born!).sort().at(-1)!, now, local)
-  return !names ? old : old.startsWith('Born') ? `${names}, ${lower(old)}` : `${names}, ${old.replace(' ', '\u00a0')}`
-}
+  ({ big: text ? quoted(text) : heart.to(to), small: sentSmall(sent, save, to), ...(sent.wrong || text ? {} : { more: heart.hint }) })
 
 // "Jo can use Clover until 6:00 pm"
 export function whoIsIn(helpers: readonly { name: string; ends?: number | null | undefined }[], now: number, local: Local): string {
@@ -177,16 +166,17 @@ export function factsReady({ medicines, milk: { fridge, freezer }, pinned }: Rea
 export const away = {
   title: 'While you were away', night: 'Last night', nothing: 'No entries', add: 'Add several entries', all: (n: number) => `Show all ${n} entries`,
   since: (at: string, names: readonly string[]) => (names.length ? `Logged by ${together(names)} since ${at}` : `Since ${at}`),
-  key: [['fed', 'Feed'], ['slept', 'Sleep'], ['changed', 'Diaper']], now: 'Now', // Below the strip
+  done: 'Done',
 } as const
 
 // ---- Letters ----
 
 export const letter = {
-  title: 'Letter', all: 'All letters', none: 'No letters yet', write: 'Write a letter', words: 'Letter', baby: 'Baby', next: 'Choose when it opens', first: 'Write the letter first', move: ['Change when it opens', 'To another date, or now'], toWhom: 'To',
-  goOn: ['Continue letter', 'Draft saved on this phone'],
+  title: 'Letter', all: 'Letters', none: 'No letters yet', write: 'Write a letter', words: 'Letter', baby: 'Baby', first: 'Write the letter first', toWhom: 'To',
+  forWhom: (names: readonly string[]) => `Write one${names.length ? ` for ${together(names, 'or')}` : ''}, to open on a later date`,
+  goOn: ['Continue', 'Draft saved on this phone'],
   opens: 'When it opens', ways: { age: 'At an age', date: 'On a date', night: 'Tonight', now: 'Now' } as Record<Way, string>, age: 'Age', day: 'Date',
-  past: 'Choose a date in the future', save: 'Save letter', unfold: 'Edit letter', read: 'Read now', open: 'Open letter',
+  past: 'Choose a date in the future', save: 'Save letter', change: 'Edit letter', changeWhat: 'Its words, who it’s for, or when it opens', remove: 'Delete letter', arrived: 'Ready to open', read: 'Read now', open: 'Open letter',
   dear: (name: string) => `Dear ${name || 'baby'},`,
   to: (name: string) => `To ${name || 'baby'}`,
   from: (name: string) => (name ? `Letter from ${name}` : 'Letter'),
