@@ -36,7 +36,7 @@ const stories: { state?: string; address?: string; steps: [Step, ...(string | Re
   { steps: [[tell((demo) => demo.away(true)), offline], [wet, 'Wet diaper, Not synced. It’s only on this phone.'], [tell((demo) => demo.away(false)), 'Wet diaper saved']] },
   { steps: [[tell((demo) => demo.fault('full', 1))], [wet, /storage is full/, 'Wet diaper, Not synced. It’s only on this phone.']] },
   { steps: [[tell((demo) => demo.ash.log({ kind: 'diaper', d: { what: 'wet' } }))], [wet, 'Wet diaper saved', /Ash also logged a wet diaper at 2:20 pm/]] },
-  { address: 'more', steps: [[tell((demo) => demo.ash.log({ kind: 'turn', d: { text: 'Bottle is in the fridge' } }))]] },
+  { address: 'more', steps: [[tell((demo) => demo.ash.log({ kind: 'turn', d: { text: 'Bottle is in the fridge' } })), 'Ash asked you to take over']] },
   { state: 'feeding', steps: [[tell((demo) => demo.move(9000)), 'Still feeding?'], [minutes]] },
   { state: 'empty', steps: [[async (page) => { await tap('Log feed')(page); await page.getByRole('radio', { name: 'Breast' }).press('Space'); await page.getByRole('radio', { name: 'Left' }).press('Space'); await tap(/^Start feed/)(page) }, 'Feed started on left side'], [tap(/^Switch to/), 'Switched to right side'], [tap('End feed'), /^Feed ended, /], [tap('Undo'), 'Undone']] },
   { address: 'entry/{breast}', steps: [[tap(/^Swap left and right/), 'Fed 21 min, both sides'], [tap('Delete'), 'Deleted'], [tap('Restore'), 'Fed 21 min, both sides']] },

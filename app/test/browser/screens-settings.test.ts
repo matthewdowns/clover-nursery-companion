@@ -106,8 +106,8 @@ describe('Settings', { concurrency: 4 }, () => {
 
   test(`Today has the two buttons that were chosen, in that order`, () => visit(phone, async (page) => {
     await open(page, 'settings/track')
-    await sheet(page).getByRole('combobox', { name: 'First button' }).selectOption('medicine')
-    await sheet(page).getByRole('combobox', { name: 'Second button' }).selectOption('pump')
+    await sheet(page).getByRole('combobox', { name: 'Left card on Today' }).selectOption('medicine')
+    await sheet(page).getByRole('combobox', { name: 'Right card on Today' }).selectOption('pump')
     await page.waitForTimeout(300)
     await page.evaluate(() => { location.hash = '#/' })
     const today = page.locator('.front')
@@ -208,12 +208,12 @@ describe('Settings', { concurrency: 4 }, () => {
 
   test('weight and length can be turned off like everything else, and what’s off says so', () => visit(phone, async (page) => {
     await open(page, 'settings/track')
-    const weight = sheet(page).locator('.kinds label', { hasText: 'Weight and length' })
+    const weight = sheet(page).getByRole('switch', { name: 'Weight and length' })
     await weight.tap()
-    await weight.getByText('Off').waitFor()
-    await go(page, 'more')
-    await sheet(page).getByRole('button', { name: 'Add body temperature' }).waitFor()
-    assert.equal(await sheet(page).getByRole('button', { name: 'Add weight and length' }).count(), 0)
+    assert.equal(await weight.isChecked(), false)
+    await page.evaluate(() => { location.hash = '#/more' })
+    await page.locator('.tabpage').getByRole('button', { name: 'Add body temperature' }).waitFor()
+    assert.equal(await page.locator('.tabpage').getByRole('button', { name: 'Add weight and length' }).count(), 0)
   }))
 
   test('something of the family’s own is there once it’s saved, and Save says what’s missing', () => visit(phone, async (page) => {
@@ -230,14 +230,15 @@ describe('Settings', { concurrency: 4 }, () => {
     assert.deepEqual(await own(), before)
     await sheet(page).getByRole('textbox', { name: 'Unit' }).fill('drops')
     await tap(page, 'Save')
-    await says(page, 'What to track')
-    await sheet(page).getByRole('button', { name: 'How many drops Vitamin C' }).waitFor()
+    await page.waitForTimeout(600)
+    await sheet(page).getByRole('button', { name: 'Vitamin C Logs how many drops' }).waitFor()
     assert.deepEqual(await own(), [...before, ['Vitamin C', 'drops', false]])
     // Whatever was typed before Close isn't added.
     await tap(page, 'Add your own')
     await sheet(page).getByRole('textbox', { name: 'Name' }).fill('Songs')
-    await tap(page, 'Close')
-    await says(page, 'What to track')
+    await tap(page, /^Back/)
+    await page.waitForTimeout(600)
+    await says(page, 'Tracked')
     assert.equal((await own()).length, before.length + 1)
   }))
 
@@ -309,19 +310,26 @@ describe('Settings', { concurrency: 4 }, () => {
   }
   test('quiet hours that are turned off and on again have their own times', () => visit(phone, async (page) => {
     await open(page, 'settings/lights')
-    const hours = () => sheet(page).locator('.say').first().innerText()
+    const hours = () => sheet(page).locator('.fillin').allInnerTexts()
     const before = await hours()
-    await tap(page, 'Turn off quiet hours')
-    await tap(page, 'Turn on quiet hours')
-    await sheet(page).getByRole('button', { name: 'Turn off quiet hours' }).waitFor()
-    assert.equal(await hours(), before)
+    assert.equal(before.length, 2)
+    const turn = sheet(page).getByRole('switch', { name: /^Quiet hours/ })
+    await turn.tap()
+    await sheet(page).locator('.fillin').first().waitFor({ state: 'detached' })
+    await turn.tap()
+    await sheet(page).locator('.fillin').first().waitFor()
+    assert.deepEqual(await hours(), before)
   }))
-  test('Change flower goes to the flowers, and says why a pale one can’t be chosen', () => visit({ width: 390, height: 700 }, async (page) => {
+  test('Change flower shows the flowers where it stands, and the old address of them does too, and says why a pale one can’t be chosen', () => visit({ width: 390, height: 700 }, async (page) => {
     await open(page, 'settings/person/1')
+    assert.equal(await sheet(page).locator('.bed').count(), 0)
     await tap(page, 'Change flower')
     const said = sheet(page).getByText('Faded flowers belong to somebody else')
     await said.waitFor()
     await page.waitForFunction(() => { const { top, bottom } = document.querySelector('dialog[open]:last-of-type .bed')!.getBoundingClientRect(); return top > 0 && bottom < innerHeight })
+    await go(page, 'settings/look/flower')
+    await sheet(page).locator('.bed').waitFor()
+    assert.match(await page.evaluate(() => location.hash), /settings\/person\/1\/flower/)
   }))
   test('at night two people’s flowers of one shape still look different', () => visit(phone, async (page) => {
     await page.goto(`${demo}?state=usual&at=${times.night}`)
@@ -342,7 +350,7 @@ describe('Settings', { concurrency: 4 }, () => {
     test(`two quick taps do what one does, with the text size ${text}`, () => visit({ ...phone, text }, async (page) => {
       await open(page, 'settings')
       for (const [address, name, then] of [
-        ['settings', /^Lights and quiet hours/, /^Quiet hours From/],
+        ['settings', /^Room and lights/, /^During these hours/],
         ['settings/person/2', 'Remove phone', /Entries by Ash are kept/],
         ['settings/how', 'Remove Bottles', 'Removed Bottles'],
         ['settings/family', 'Hide age, milestones and baby book', 'Hide age, milestones and baby book?'],
@@ -377,9 +385,9 @@ describe('Settings', { concurrency: 4 }, () => {
     }
   }))
   // A step too many leads out of the app.
-  test('two quick taps on Close or on Today go back one step', () => visit(phone, async (page) => {
+  test('two quick taps on the way back or on Today go back one step', () => visit(phone, async (page) => {
     await open(page, '')
-    for (const [there, name] of [['More', 'Close'], ['Journal', 'Today'], ['More', 'Close']] as const) {
+    for (const [there, name] of [['Log diaper', 'Close'], ['Journal', 'Today'], ['Log feed', 'Close']] as const) {
       await page.getByRole('button', { name: new RegExp(`^${there}`) }).click()
       await page.waitForTimeout(600)
       await page.getByRole('button', { name, exact: true }).last().click({ clickCount: 2 })
@@ -396,7 +404,7 @@ describe('Settings', { concurrency: 4 }, () => {
   test('two phones that write in the same list while apart keep what both wrote', () => visit(phone, async (page) => {
     await open(page, 'settings/how')
     await page.evaluate(() => (window.demo as Demo).away(true))
-    const second = sheet(page).locator('textarea').nth(1)
+    const second = sheet(page).getByRole('textbox', { name: 'Bottles: Note' })
     await second.fill('Warm them in the sink.')
     await second.press('Tab')
     await says(page, 'Not synced yet')
@@ -672,10 +680,10 @@ describe('Settings', { concurrency: 4 }, () => {
       await tap(page, 'Remove phone')
       await tap(page, 'Remove phone')
       await page.waitForTimeout(400)
-      await tap(page, 'Close')
+      await tap(page, /^Back/)
+      await page.waitForTimeout(600)
       await says(page, 'People and phones')
-      await page.waitForTimeout(400)
-      await tap(page, inList ? 'Add phone' : 'Close')
+      await tap(page, inList ? 'Add phone' : /^Back/)
       await tap(page, 'Approve as Lark') // By now they're in the family.
       await says(page, 'Lark has access now')
     }))
@@ -743,7 +751,7 @@ describe('Settings', { concurrency: 4 }, () => {
 
   test('a key for Siri comes with the steps, and its page has them later without the key', () => visit(phone, async (page) => {
     await open(page, 'settings/key')
-    await tap(page, /^Log by voice Siri/)
+    await tap(page, /^Log by voice: Siri/)
     // Before it starts, it says what it takes, and that nobody needs it.
     await says(page, /in 7 steps with terms such as URL and JSON\. It’s for someone who is at ease with such apps\. Nothing in Clover needs it\./)
     await tap(page, 'Set up Siri')
@@ -759,10 +767,8 @@ describe('Settings', { concurrency: 4 }, () => {
     const phones = () => page.evaluate(() => (window.demo as Demo).home.phones.places.filter((one) => one.role === 'key').map((one) => one.phone))
     // Who only read the steps isn't told that Siri is connected.
     await go(page, 'settings/key')
-    await sheet(page).getByRole('button', { name: 'Not set up yet Siri' }).waitFor()
+    await sheet(page).getByRole('button', { name: 'Siri Not set up yet' }).waitFor()
     assert.equal(await sheet(page).getByRole('heading', { name: 'With access' }).count(), 0)
-    await go(page, 'settings/people')
-    await sheet(page).getByRole('button', { name: /^Connect other apps and devices None connected/ }).waitFor()
     await go(page, `settings/key/${(await phones())[0]}`)
     await tap(page, 'Setup instructions')
     assert.deepEqual([await steps(), await pasted()], [7, [address, key]]) // This phone still knows it.
@@ -829,9 +835,9 @@ describe('Settings', { concurrency: 4 }, () => {
   }))
 
   test('a key does what was ticked, is shown once, and can be taken back', () => visit(phone, async (page) => {
-    await open(page, 'settings/people')
-    await tap(page, /^Connect other apps and devices/)
-    await tap(page, /^Your own program Another app or script/)
+    await open(page, 'settings')
+    await tap(page, 'Siri, stickers, smart home')
+    await tap(page, /^Your own program: Another app or script/)
     await page.waitForTimeout(300)
     for (const name of ['Diaper', 'Sleep']) await sheet(page).getByRole('checkbox', { name }).locator('xpath=..').tap()
     await sheet(page).getByRole('textbox').fill('Changing table')

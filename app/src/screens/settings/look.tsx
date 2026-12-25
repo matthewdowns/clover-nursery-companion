@@ -1,54 +1,29 @@
-// How this phone shows Clover, and the flower that everyone knows its person by
-import { clover, family, flowers, local, now, people, quiet } from '../../state.ts'
+// How this phone shows Clover
+import { clover, local, now, quiet } from '../../state.ts'
 import { choices, choose, type Choices } from '../../ui/choices.ts'
-import { Choice } from '../../ui/kit.tsx'
+import { Card } from '../../ui/kit.tsx'
 import { Sheet } from '../../ui/sheet.tsx'
-import { sentences } from '../../words/entries.ts'
-import { itself, lookWord as words, nightWhy, nightWords, onlyHere, pages } from '../../words/settings.ts'
-import { clock, clockTime } from '../../words/time.ts'
-import { Bed } from '../join/me.tsx'
-import { light, mine } from '../join/save.ts'
-import { edit } from './keep.ts'
-import { Kept } from './line.tsx'
+import { lookWord as words, nightWhy, nightWords, onlyHere, pages } from '../../words/settings.ts'
+import { clockTime } from '../../words/time.ts'
+import { OneOf } from './line.tsx'
 
-const nights = ['amber', 'red'] as const
-const hands = ['left', 'right'] as const
-const texts = ['phone', 'larger', 'largest'] as const
+const pick = <K extends keyof Choices>(name: K, all: Record<Choices[K], string>, title: string, note?: string) => {
+  const is = choices.value[name]
+  return <OneOf name={title} note={note} value={is} options={Object.entries<string>(all).map(([value, name]) => ({ value, name }))} onPick={(to) => choose({ [name]: to })}>{all[is]}</OneOf>
+}
 
-export function Look({ of = '' }: { of?: string }) {
-  const { night, hand, text, clock: hours } = choices.value
+export function Look() {
   const { quietStartMinute: from, quietEndMinute: to } = quiet.value
   const at = (twelve: boolean) => clockTime(now.value, { ...local.value, twelve })
-  const clocks: Choices['clock'][] = ['phone', '12', '24']
-  const person = mine.value
   return (
-    <Sheet title={pages.look} kind="settings">
-      <p class="aside">{itself}</p>
-      <h3>{onlyHere}</h3>
-      <fieldset class="nights">
-        <legend>{words.atNight}</legend>
-        <div class="ways">
-          {nights.map((one) => (
-            <label key={one} data-night={one}>
-              <input type="radio" name="night" checked={night === one} onChange={() => choose({ night: one })} />
-              <b aria-hidden="true">{clock(now.value, local.value)}</b>{nightWords[one]}
-            </label>
-          ))}
-        </div>
-      </fieldset>
-      <p class="aside">{nightWhy(from, to, clover.state.value.now?.room?.lux.quality === 'good', local.value)}</p>
-      <Choice title={words.hand} options={hands.map((value) => ({ value, name: words.hands[value] }))} value={hand} onChange={(is) => choose({ hand: is })} />
-      <p class="aside">{words.handWhy}</p>
-      <Choice title={words.text} options={texts.map((value) => ({ value, name: words.texts[value] }))} value={text} onChange={(is) => choose({ text: is })} />
-      <Choice title={words.clock} options={clocks.map((value) => ({ value, name: value === 'phone' ? words.asPhone : at(value === '12') }))} value={hours} onChange={(is) => choose({ clock: is })} />
-      {person && (
-        <section ref={(el) => { if (el && of === 'flower' && !el.dataset.seen) { el.dataset.seen = 'yes'; requestAnimationFrame(() => el.scrollIntoView({ block: 'end' })) } }}>
-          <h3>{words.flower}</h3>
-          <Bed title={words.flower} value={person} onPick={({ colour, shape }) => { void edit('flower', person.id, { colour, shape }); if (family.value.flowers) light(colour) }} />
-          <p class="aside">{sentences(words.flowerWhy, flowers.value.length > 0 && words.glows, people.value.length > 1 && words.taken)}</p>
-          <Kept of="flower" />
-        </section>
-      )}
+    <Sheet page title={pages.look} kind="settings">
+      <Card title={onlyHere}>
+        {pick('text', words.texts, words.text)}
+        {pick('night', nightWords, words.atNight)}
+        {pick('clock', { phone: words.asPhone, 12: at(true), 24: at(false) }, words.clock)}
+        {pick('hand', words.hands, words.hand, words.handWhy)}
+      </Card>
+      <p class="note">{nightWhy(from, to, clover.state.value.now?.room?.lux.quality === 'good', local.value)}</p>
     </Sheet>
   )
 }

@@ -14,7 +14,7 @@ export const percent = (part: number) => `${Math.min(100, Math.floor(part * 100)
 // ---- How it's doing ----
 
 export const cloverWords = {
-  title: 'Clover box', working: 'The Clover box is working', fine: 'No problems found', wifi: 'Wi-Fi', inside: 'Technical details', front: 'Hide details',
+  title: 'Clover box', working: 'The Clover box is working', fine: 'No problems found', wifi: 'Wi-Fi', inside: 'Technical details',
   restart: 'Restart the box', restarting: 'Restarting…', restartMore: 'This takes about 10 seconds. Your entries stay.', restartKeeps: 'A restart takes about 10 seconds. Your entries stay.',
   deaf: 'The Clover box didn’t respond. Try again.', forHelp: 'If somebody helps you with a problem, copy these details and send them.', copy: 'Copy details', copied: 'Copied', update: 'How to update the box',
 } as const

@@ -19,7 +19,7 @@ function Paste({ what }: { what: string }) {
     <>
       <button class="paste" onClick={() => setWent(copyWords(what))}><code>{what.split(/(?<=\/)(?=\w)/).map((part, i) => <Fragment key={i}>{i > 0 && <wbr />}{part}</Fragment>)}</code> <span>{went ? words.copied : words.copy}</span></button>
       <span class="unseen" role="status">{went && words.copied}</span>
-      {went === false && <p class="aside">{words.cantCopy}</p>}
+      {went === false && <p class="note">{words.cantCopy}</p>}
     </>
   )
 }
@@ -39,21 +39,21 @@ export function Steps({ of, sent, may, onRenew }: { of: string; sent: string; ma
   const { asks, all: [first, ...others] } = examples(of, may)
   if (!inSteps(of)) {
     const step = first && !asks ? forScripts(scriptCommand(address, sent, first[0]), first[1]) : may.some((one) => ['care', 'room', 'lights'].includes(one)) ? forScripts(readCommand(address, sent), readsAll) : []
-    return <><List all={step} /><p class="aside">{more}</p></>
+    return <><List all={step} /><p class="note">{more}</p></>
   }
   if (!first) return null
   const isSticker = thingOf(of) === stickers
   const android = isSticker && on === words.phones[1]
   return (
     <>
-      {!sent && <><p class="aside">{words.gone}</p><Kept of="key" /><button class="wide" onClick={onRenew}>{words.renew}</button></>}
+      {!sent && <><p class="note">{words.gone}</p><Kept of="key" /><button class="wide" onClick={onRenew}>{words.renew}</button></>}
       {isSticker && <Choice options={words.phones.map((one) => ({ value: one, name: one }))} value={on} onChange={setOn} />}
       <List all={android ? forAndroid(stickerCommand(address, sent), first).slice(sent ? 0 : 2) // Without the key, there's nothing to import.
         : [...forShortcuts(asks ? askAt(address, first[0]) : logAt(address), sent, isSticker, first, asks), ...(isSticker ? forStickers : [])]} />
-      {isSticker && !android && <p class="aside"><Marked say={olderPhones} /></p>}
+      {isSticker && !android && <p class="note"><Marked say={olderPhones} /></p>}
       {others.length > 0 && (
         <>
-          <p class="aside"><Marked say={(android ? nextSticker : (word: string) => nextOne(isSticker, word))(first[0])} /></p>
+          <p class="note"><Marked say={(android ? nextSticker : (word: string) => nextOne(isSticker, word))(first[0])} /></p>
           <dl class="sayings">{others.map(([word, does]) => <div key={word}><dt>{word}</dt><dd><Marked say={upper(does) + alsoText(word)} /></dd></div>)}</dl>
         </>
       )}

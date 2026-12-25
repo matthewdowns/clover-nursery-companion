@@ -13,7 +13,7 @@ import { Opens } from '../../ui/opens.tsx'
 import { open } from '../../ui/route.ts'
 import { callDoctor, callOutOfHours, signs } from '../../words/care.ts'
 import { sleepCard } from '../../words/health.ts'
-import { about, doesTo, callWords, cardsFor, doseWords, helper, inOwn, notesFrom, openUntil, otherName, parentName, saveWords, tellsSleep } from '../../words/helper.ts'
+import { about, doesTo, callWords, doseWords, helper, inOwn, notesFrom, openUntil, otherName, parentName, saveWords, tellsSleep } from '../../words/helper.ts'
 import { feedTold } from '../../words/log.ts'
 import { when } from '../../words/time.ts'
 import { sentencesOf } from '../days/find.ts'
@@ -72,14 +72,13 @@ function useDose() {
   return `${helper.lastDose}: ${[whose(last), what].filter(Boolean).join(': ')}, ${at}${sure ? '' : `. ${helper.mayMiss}`}`
 }
 
-// The first lines of the notes stand here already, so nobody misses that there are some.
+// What the notes are about stands here already, so nobody misses that there are some.
 function ToRead() {
   const all = cards()
-  const first = cardsFor(all).map(({ title, text }) => [title, text].filter(Boolean).join(': ')).join('\n')
   return (
     <>
-      {all.length > 0 && <Row name={notesFrom(parents())} note={<span class="lines">{first}</span>} icon="book" onClick={() => open('howto')} />}
-      {!tellsSleep(all) && <Row name={helper.sleep} note={<span class="lines">{sleepCard(family.value.country).lead}</span>} icon="moon" onClick={() => open('howto')} />}
+      {all.length > 0 && <Row name={notesFrom(parents())} note={all.map((one) => one.title).filter(Boolean).join(', ')} icon="book" onClick={() => open('howto')} />}
+      {!tellsSleep(all) && <Row name={helper.sleep} note={sleepCard(family.value.country).lead} icon="moon" onClick={() => open('howto')} />}
       <Row name={signs} note={children.value.flatMap((one) => about(one, now.value, local.value) || []).join('. ')} icon="warning" onClick={() => open('signs')} />
     </>
   )

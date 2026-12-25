@@ -1,6 +1,7 @@
 // A sheet about Clover or its records: what's true now in large letters, under it what helps to know, and then a picture
 import type { ComponentChildren } from 'preact'
 import { useEffect, useRef } from 'preact/hooks'
+import { Card } from '../../ui/kit.tsx'
 import { Sheet } from '../../ui/sheet.tsx'
 import { unbroken } from '../../words/clover.ts'
 
@@ -32,6 +33,14 @@ export function OnPage({ say, more, quiet = false, foot, children }: Told) {
     </main>
   )
 }
+
+// The same as one of the pages that open full height: its name on top, and what's true now on the first card
+export const Page = ({ title, say, more, act, children }: Omit<Told, 'foot' | 'quiet'> & { title: string; act?: ComponentChildren }) => (
+  <Sheet page title={title} kind="telling">
+    {say && <Card><div role="status"><h3>{unbroken(say)}</h3>{more && <p>{unbroken(more)}</p>}</div>{act}</Card>}
+    {children}
+  </Sheet>
+)
 
 export const Telling = ({ say, more, quiet = false, foot, children }: Told) => (
   <Sheet title={<Said say={say} quiet={quiet} />} kind="telling" foot={foot}>

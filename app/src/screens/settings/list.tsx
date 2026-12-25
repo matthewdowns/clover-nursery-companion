@@ -2,7 +2,6 @@
 import { Fragment, type ComponentChildren } from 'preact'
 import { useId, useLayoutEffect, useRef, useState } from 'preact/hooks'
 import type { Outcome } from '../../core/index.ts'
-import { Icon } from '../../ui/icons.tsx'
 import { rest } from '../../ui/press.ts'
 import { putBack, removedSay, removeSay } from '../../words/settings.ts'
 import { Kept } from './line.tsx'
@@ -27,9 +26,9 @@ function Row<T extends object>({ line, one, name, children, onChange, onRemove }
     onChange(was, about.current)
   }
   return (
-    <section class="removable" ref={box}>
+    <section class="card" ref={box}>
       {children(change)}
-      <button class="shut" aria-label={removeSay(name)} onClick={(e) => { rest(e.currentTarget); onRemove(about.current) }}><Icon name="close" /></button>
+      <button class="quiet" onClick={(e) => { rest(e.currentTarget); onRemove(about.current) }}>{removeSay(name)}</button>
       <Kept of={line} />
     </section>
   )

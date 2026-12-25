@@ -4,7 +4,8 @@ import { signal } from '@preact/signals'
 import { useEffect, useState } from 'preact/hooks'
 import type { Settings, WifiNetworks } from '../../core/index.ts'
 import { clover, local, now } from '../../state.ts'
-import { Choice, Main, Row } from '../../ui/kit.tsx'
+import { Card, Choice, Main, Row } from '../../ui/kit.tsx'
+import { Opens } from '../../ui/opens.tsx'
 import { open, shut, swap } from '../../ui/route.ts'
 import {
   canSee, cloverWords, illSay, isOn, isTrying, maybeThere, notJoined, putOn, signalSay, strength, unbroken, wifiWords,
@@ -14,7 +15,7 @@ import { useAsked } from './asked.ts'
 import { Box, Waves } from './box.tsx'
 import { HoldButton } from './button.tsx'
 import { waves } from './health.ts'
-import { Telling } from './telling.tsx'
+import { Page, Telling } from './telling.tsx'
 
 type Near = WifiNetworks['networks'][number]
 const picked = signal<Near | undefined>(undefined) // Without one, its name is typed.
@@ -35,27 +36,28 @@ function Now() {
   const { network, try: last } = said ?? {}
   const going = last?.result === 'joining'
   const { say, more } = link === 'away' ? illSay('away', { health: undefined, heardAt, now: now.value, local: local.value })
-    : !said ? { say: wifiWords.title, more: '' }
+    : !said ? { say: '', more: '' }
     : going ? { say: isTrying(last.ssid), more: wifiWords.trying }
     : network ? { say: isOn(nameOf(network)), more: signalSay(network.signal) } : { say: wifiWords.nowhere, more: '' }
   const [name, to] = link === 'away' ? [wifiWords.router, 'wifi/button'] : [wifiWords.change, 'wifi/networks']
   return (
-    <Telling say={say} more={more} foot={<Main lacks={going && wifiWords.trying} onClick={() => open(to)}>{name}</Main>}>
-      <Wall lit={link === 'away' || going ? 0 : waves(network?.signal ?? null)} seeking={going} />
+    <Page title={wifiWords.title} say={say} more={more} act={<Main lacks={going && wifiWords.trying} onClick={() => open(to)}>{name}</Main>}>
+      {link !== 'away' && <Card><Row name={wifiWords.gone} note={wifiWords.goneNote} onClick={() => open('wifi/button')} /></Card>}
+      {link !== 'away' && network && !going && <p class="note">{unbroken(wifiWords.heard)}</p>}
       {settings && link !== 'away' && (
-        <Choice
-          title={wifiWords.bands} value={band ?? settings.wifiBand}
-          options={(['auto', '2.4', '5'] as const).map((value) => ({ value, name: wifiWords.band[value] }))}
-          onChange={(wifiBand) => {
-            setBand(wifiBand)
-            clover.api.setSettings({ wifiBand }).catch(() => setBand(undefined))
-          }}
-        />
+        <Opens name={cloverWords.inside}>
+          <Choice
+            title={wifiWords.bands} value={band ?? settings.wifiBand}
+            options={(['auto', '2.4', '5'] as const).map((value) => ({ value, name: wifiWords.band[value] }))}
+            onChange={(wifiBand) => {
+              setBand(wifiBand)
+              clover.api.setSettings({ wifiBand }).catch(() => setBand(undefined))
+            }}
+          />
+          <p class="note">{wifiWords.bandsWhy}</p>
+        </Opens>
       )}
-      {settings && link !== 'away' && <p class="tells">{wifiWords.bandsWhy}</p>}
-      {link !== 'away' && network && !going && <p class="tells">{unbroken(wifiWords.heard)}</p>}
-      {link !== 'away' && <div class="rows"><Row name={wifiWords.gone} note={wifiWords.goneNote} onClick={() => open('wifi/button')} /></div>}
-    </Telling>
+    </Page>
   )
 }
 

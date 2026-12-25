@@ -2,12 +2,13 @@
 import { useState } from 'preact/hooks'
 import { contactsOf, type Contact } from '../../core/index.ts'
 import { clover } from '../../state.ts'
+import { Card, Field } from '../../ui/kit.tsx'
 import { Sheet } from '../../ui/sheet.tsx'
 import { closed, doctor } from '../../words/join.ts'
 import { contacts as words, numberOf, pages, stillIn } from '../../words/settings.ts'
 import { sameName } from '../join/rules.ts'
 import { share } from './keep.ts'
-import { Fitted, Kept } from './line.tsx'
+import { Kept } from './line.tsx'
 import { List } from './list.tsx'
 import { swapped } from './sums.ts'
 import { inHere, parents } from './who.ts'
@@ -25,11 +26,11 @@ interface NumberProps {
 function OneNumber({ of, one, line, ask, onChange }: NumberProps) {
   const { name, phone } = one ?? nobody
   return (
-    <div class="number">
-      <Fitted name={of} type="tel" value={phone} hint={words.number} onSave={(is) => onChange({ name, phone: is })} />
-      {ask && <Fitted name={ask} whose={of} value={name} onSave={(is) => onChange({ name: is, phone })} />}
+    <Card title={of}>
+      <Field name={words.number} whose={of} type="tel" most={60} value={phone} onSave={(is) => onChange({ name, phone: is })} />
+      {ask && <Field name={ask} whose={of} most={60} value={name} onSave={(is) => onChange({ name: is, phone })} />}
       <Kept of={line} />
-    </div>
+    </Card>
   )
 }
 
@@ -43,8 +44,8 @@ export function Contacts() {
     return { parents: swapped(list, list.find((one) => sameName(one.name, is.name)), is.phone ? is : undefined) }
   })
   return (
-    <Sheet title={pages.contacts} kind="settings" foot={<button class="wide" onClick={() => setBlank({ ...nobody })}>{words.add}</button>}>
-      <p class="aside">{words.why}</p>
+    <Sheet page title={pages.contacts} kind="settings" foot={<button class="wide" onClick={() => setBlank({ ...nobody })}>{words.add}</button>}>
+      <p class="note">{words.why}</p>
       <OneNumber of={doctor} one={has.doctor} line="doctor" ask={words.doctorsName} onChange={(one) => void share('doctor', 'contacts', { doctor: one })} />
       <OneNumber of={closed} one={has.outOfHours} line="closed" ask={words.theirName} onChange={(one) => void share('closed', 'contacts', { outOfHours: one })} />
       {[...known, ...more].map((one) => <OneNumber key={one.name} of={one.name} one={one} line={`parent ${one.name}`} onChange={(is) => putParent(`parent ${one.name}`, is)} />)}
@@ -55,8 +56,8 @@ export function Contacts() {
       >
         {(one, change) => (
           <>
-            <Fitted name={words.theirName} whose={one.name} value={one.name} first={one === blank} onSave={(name) => change({ name })} />
-            <Fitted name={words.number} whose={one.name} type="tel" value={one.phone} hint={words.number} onSave={(phone) => change({ phone })} />
+            <Field name={words.theirName} whose={one.name} most={60} value={one.name} first={one === blank} onSave={(name) => change({ name })} />
+            <Field name={words.number} whose={one.name} type="tel" most={60} value={one.phone} onSave={(phone) => change({ phone })} />
           </>
         )}
       </List>

@@ -1,23 +1,20 @@
-// The first page, which already answers: like the last page of a notebook, with small printed words and the family's own
-// on dotted lines
+// The first page: a row for each thing, with what's chosen now
 import { useEffect } from 'preact/hooks'
-import { children, clover, cries, family, flowers, local, now, off, quiet } from '../../state.ts'
+import { clover, cries, local, now, off, quiet } from '../../state.ts'
 import { choices } from '../../ui/choices.ts'
-import { Flower } from '../../ui/icons.tsx'
+import { Card, Row } from '../../ui/kit.tsx'
 import { open } from '../../ui/route.ts'
 import { Sheet } from '../../ui/sheet.tsx'
-import { allPhones, dataHas, familySay, lookSay, nobody, onlyHere, pages, quietSay, rangeSay, title, together, trackSay, units as unitsName, unitsWhy } from '../../words/settings.ts'
 import { cloverWords, illSay } from '../../words/clover.ts'
-import { tied } from '../../words/time.ts'
+import { counts } from '../../words/join.ts'
+import { allPhones, dataHas, familyHas, itsStatus, lookSay, onlyHere, pages, quietSay, roomAndLights, title, trackSay } from '../../words/settings.ts'
+import { us } from '../../words/us.ts'
 import { useAsked } from '../data/asked.ts'
 import { ills, type Health } from '../data/health.ts'
 import { lookWhoAsks } from '../join/asking.ts'
-import { Counting } from '../join/place.tsx'
-import { airless } from '../room/reading.ts'
+import { UnitChoices } from '../join/place.tsx'
 import { share } from './keep.ts'
-import { Line } from './line.tsx'
-import { inF } from './sums.ts'
-import { inHere } from './who.ts'
+import { Kept } from './line.tsx'
 
 export function First() {
   useEffect(() => void lookWhoAsks(), [])
@@ -26,30 +23,28 @@ export function First() {
   const all = ills(state, health)
   const itself = all?.[0] ? illSay(all[0], { health, heardAt: state.heardAt, now: now.value, local: local.value }).say : all ? cloverWords.fine : ''
   const { quietStartMinute, quietEndMinute } = quiet.value
-  const door = (page: keyof typeof pages) => ({ name: pages[page], onClick: () => open(`settings/${page}`) })
-  const [low, hot] = family.value.room
-  const shown = (celsius: number) => (local.value.units.temperature === 'F' ? inF(celsius) : celsius)
-  const here = inHere.value
-  const flowersOf = here.slice(0, 5).map(({ id, colour, shape }) => <span key={id} data-flower={colour}><Flower shape={shape} size={34} /></span>)
+  const door = (page: 'look' | 'track' | 'units' | 'key') => ({ name: pages[page], onClick: () => open(`settings/${page}`) })
   return (
-    <Sheet title={title} kind="settings">
-      <section>
-        <h3>{allPhones}</h3>
-        <Line {...door('family')}>{familySay(children.value, family.value.paused, now.value, local.value)}</Line>
-        <Line {...door('people')} sign={flowersOf}>{together(here.map((one) => one.name)) || nobody}</Line>
-        <Line {...door('track')}>{trackSay(off.value, cries.value)}</Line>
-        <Line {...door('lights')} name={flowers.value.length ? pages.lights : pages.quiet}>{quietSay(quietStartMinute, quietEndMinute, local.value)}</Line>
-        {!airless.value && <Line {...door('sensor')}>{rangeSay(shown(low), shown(hot), local.value)}</Line>}
-        <Line name={unitsName} note={unitsWhy} of="units"><Counting units={clover.units.value} onChange={(is) => void share('units', 'units', { ...is })} /></Line>
-      </section>
-      <section class="screen">
-        <h3>{onlyHere}</h3>
-        <Line {...door('look')}>{lookSay(choices.value)}</Line>
-      </section>
-      <section class="beside">
-        <Line name={pages.clover} onClick={() => open('clover')}>{itself.replace('Clover box', tied('Clover box'))}</Line>
-        <Line name={pages.data} onClick={() => open('data')}>{dataHas}</Line>
-      </section>
+    <Sheet page title={title} kind="settings">
+      <Card title={onlyHere}><Row {...door('look')} note={lookSay(choices.value)} /></Card>
+      <Card title={allPhones}>
+        <Row {...door('track')} note={trackSay(off.value, cries.value)} />
+        <Row {...door('units')} note={counts(clover.units.value)} />
+        <Row name={us.title} note={familyHas} onClick={() => open('us')} />
+      </Card>
+      <Card title={pages.clover}>
+        <Row name={itsStatus} note={itself} onClick={() => open('clover')} />
+        <Row name={roomAndLights} note={quietSay(quietStartMinute, quietEndMinute, local.value)} onClick={() => open('settings/room')} />
+        <Row name={dataHas} onClick={() => open('data')} />
+      </Card>
+      <Card><Row {...door('key')} /></Card>
     </Sheet>
   )
 }
+
+export const Units = () => (
+  <Sheet page title={pages.units} kind="settings">
+    <Card><UnitChoices units={clover.units.value} onChange={(is) => void share('units', 'units', { ...is })} /></Card>
+    <Kept of="units" />
+  </Sheet>
+)

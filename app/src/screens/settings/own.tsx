@@ -3,13 +3,13 @@ import type { ComponentChildren } from 'preact'
 import { useEffect, useRef, useState } from 'preact/hooks'
 import type { Details } from '../../core/index.ts'
 import { clover } from '../../state.ts'
-import { Choice, Field, Main } from '../../ui/kit.tsx'
+import { Card, Choice, Field, Main } from '../../ui/kit.tsx'
 import { rest } from '../../ui/press.ts'
 import { shut } from '../../ui/route.ts'
 import { Sheet } from '../../ui/sheet.tsx'
-import { itself, own as words, removeSay } from '../../words/settings.ts'
+import { itself, own as words, removeSay, track } from '../../words/settings.ts'
 import { change, make } from './keep.ts'
-import { Fitted, Kept } from './line.tsx'
+import { Kept } from './line.tsx'
 
 const hows = ['tap', 'timer', 'number'] as const
 type How = (typeof hows)[number]
@@ -18,11 +18,11 @@ const none = () => {}
 export const Own = ({ of }: { of: string }) => (of ? <Known id={of} /> : <NewOne />)
 
 const What = ({ how, onPick, children }: { how: How; onPick: (is: How) => void; children: ComponentChildren }) => (
-  <>
+  <Card>
     <Choice title={words.how} options={hows.map((value) => ({ value, name: words.hows[value] }))} value={how} onChange={onPick} />
-    <p class="aside">{words.does[how]}</p>
+    <p class="note">{words.does[how]}</p>
     {how === 'number' && children}
-  </>
+  </Card>
 )
 
 function NewOne() {
@@ -35,8 +35,8 @@ function NewOne() {
     if (done.ok) shut()
   }
   return (
-    <Sheet title={<Fitted name={words.name} hint={words.hint} value="" first onType={typing(setName)} onSave={none} />} kind="settings" foot={<Main lacks={!name ? words.nameFirst : how === 'number' && !unit && words.unitFirst} onClick={save}>{words.save}</Main>}>
-      <p class="aside">{words.add}</p>
+    <Sheet page title={track.own} kind="settings" foot={<Main lacks={!name ? words.nameFirst : how === 'number' && !unit && words.unitFirst} onClick={save}>{words.save}</Main>}>
+      <Card><Field name={words.name} most={60} hint={words.hint} value="" first note={words.add} onType={typing(setName)} onSave={none} /></Card>
       <What how={how} onPick={setHow}><Field name={words.unit} value="" most={20} hint={words.such} onType={typing(setUnit)} onSave={none} /></What>
       <Kept of="off" />
     </Sheet>
@@ -60,10 +60,10 @@ function Known({ id }: { id: string }) {
     if (done.ok) setOut(!out)
   }
   return (
-    <Sheet title={out ? name : <Fitted name={words.name} hint={words.hint} value={name} onSave={(is) => { if (is) void change('own', id, { name: is }) }} />} kind="settings">
+    <Sheet page title={name} kind="settings">
       <Kept of="own" />
-      {!out && <p class="aside">{itself}</p>}
-      <p class="what" role="status">{out && words.isOut}</p>
+      <p role="status">{out && words.isOut}</p>
+      {!out && <Card><Field name={words.name} most={60} hint={words.hint} value={name} note={itself} onSave={(is) => { if (is) void change('own', id, { name: is }) }} /></Card>}
       {!out && (
         <What how={wish ?? (unit ? 'number' : timed ? 'timer' : 'tap')} onPick={pick}>
           <Field name={words.unit} value={unit} most={20} hint={words.such} onSave={(is) => void change('own', id, { unit: is || null })} />

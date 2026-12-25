@@ -317,7 +317,7 @@ describe('being asked to take over', { concurrency: 4 }, () => {
     await sheet(page).getByText(/^You took over from Ash/).waitFor()
     assert.ok(await page.evaluate(() => (window.demo as Demo).home.versions.findLast((one) => one.kind === 'turn')?.d.takenAt))
     assert.equal(await sheet(page).getByRole('button', { name: 'Take over' }).count(), 0)
-    await tap(page, 'Close')
+    await tap(page, /^Back/)
     assert.equal(await line(page).count(), 0)
   })
   check('it isn’t there for the one who asks, nor once somebody else took over', async (page) => {

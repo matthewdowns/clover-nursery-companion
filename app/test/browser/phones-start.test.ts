@@ -262,7 +262,7 @@ check('a parent’s phone that somebody else let in is news on the other ones, u
   assert.doesNotMatch(await words(ash), /New phone/)
   await tap(robin, 'New phone added for Jo')
   await sees(robin, /People and phones/)
-  await tap(robin, 'Close')
+  await tap(robin, /^Back/)
   await robin.page.locator('dialog').waitFor({ state: 'detached' })
   assert.doesNotMatch(await words(robin), /New phone/)
   assert.equal(await robin.page.locator('.tabs .new').count(), 0)

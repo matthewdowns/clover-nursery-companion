@@ -11,7 +11,6 @@
 .helper .lastfeed .time { font-size: calc(22 * var(--px)); }
 .helper .lastfeed .what { color: inherit; }
 .helper .do > .tabpage { grid-column: 1 / -1; background: none; display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
-.helper .lines { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; white-space: pre-line; }
 .helper q { display: block; }
 .helper .own h2 { margin: 6px 0 8px; padding-left: 4px; font-size: calc(19 * var(--px)); line-height: 1.2; color: var(--on-clay); }
 .helper .own .wide { margin-top: 10px; }

@@ -1,9 +1,9 @@
-// What these pages are made of: a small printed word, and what the family chose in large letters on a dotted line
+// What these pages are made of besides the shared cards and rows: how a change went, a step before what can't be undone, and
+// rows with something to choose or type
 import type { ComponentChildren } from 'preact'
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks'
 import { clover } from '../../state.ts'
 import { Icon } from '../../ui/icons.tsx'
-import { Field } from '../../ui/kit.tsx'
 import { shut } from '../../ui/route.ts'
 import { again, goesLater, notThis, saved, turnedDownSay } from '../../words/settings.ts'
 import { upTo } from '../join/day.tsx'
@@ -59,50 +59,17 @@ export function Sure({ name, says, does = name, not = notThis, onDo, ...button }
   )
 }
 
-// A list breaks after its commas, as someone would write it by hand.
-const byCommas = (words: ComponentChildren) => (typeof words === 'string' ? words.split(/(?<=,) /).flatMap((one, i) => [i ? ' ' : '', <span key={i}>{one}</span>]) : words)
-
-interface LineProps {
-  name: ComponentChildren
-  children: ComponentChildren
-  note?: ComponentChildren
-  sign?: ComponentChildren // At the end, for the eyes only
-  of?: string // What it calls its changes
-  onClick?: () => void
-}
-export const Line = ({ name, children, note, sign, of, onClick }: LineProps) => {
-  const inside = <><small>{name}</small> <b>{byCommas(children)}</b>{sign && <span class="whose" aria-hidden="true">{sign}</span>}{note && <span class="why">{note}</span>}</>
-  return onClick ? <button class="written" onClick={onClick}>{inside}</button> : <div class="written">{inside}{of && <Kept of={of} />}</div>
-}
-
-// A name or a number that can be changed where it stands. The longer it is, the smaller its letters.
-interface FittedProps {
-  name: string
-  value: string
-  type?: 'tel'
-  hint?: string
-  first?: boolean
-  whose?: string | undefined
-  onSave?: (value: string) => void
-  onType?: (value: string) => void
-}
-export const Fitted = ({ value, hint, ...rest }: FittedProps) => (
-  <div class="fitted" style={{ '--letters': String((value || hint || rest.name).length) }}><Field value={value} most={60} hint={hint ?? rest.name} {...rest} /></div>
-)
-
-// ---- Blanks to fill in: the phone's own clock, calendar or list lies over the words, unseen, and opens at a tap ----
+// ---- Rows to change where they stand: the phone's own clock, calendar or list lies over the row, unseen, and opens at a tap ----
 
 interface FrameProps {
   name: string
   words: ComponentChildren
   children: ComponentChildren
-  line?: boolean | undefined // It has a line of its own, with its name above. Otherwise it stands in a sentence.
   note?: ComponentChildren
-  of?: string | undefined
 }
-const Frame = ({ name, words, children, line, note, of }: FrameProps) => (line
-  ? <div class="written"><label class="fillin"><small>{name}</small> <b>{words}</b>{children}</label>{note && <span class="why">{note}</span>}{of && <Kept of={of} />}</div>
-  : <label class="fillin"><b>{words}</b>{children}</label>)
+const Frame = ({ name, words, children, note }: FrameProps) => (
+  <label class="row fillin"><span class="name">{name}{note && <small>{note}</small>}</span><span class="value">{words}</span>{children}</label>
+)
 
 const rests = 700 // Milliseconds. A wheel turns through many times before it stops at the right one.
 
@@ -113,8 +80,9 @@ interface BlankProps extends Omit<FrameProps, 'words' | 'children'> {
   onPick: (value: string) => void // Empty when somebody cleared it
   least?: string | undefined
   most?: string | undefined
+  whose?: string | undefined // For screen readers, where several have the same name
 }
-export function Blank({ type, value, say, onPick, least, most, ...frame }: BlankProps) {
+export function Blank({ type, value, whose, say, onPick, least, most, ...frame }: BlankProps) {
   const [typed, setTyped] = useState<string>()
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined)
   const latest = useRef({ typed, value, onPick })
@@ -134,7 +102,7 @@ export function Blank({ type, value, say, onPick, least, most, ...frame }: Blank
   return (
     <Frame {...frame} words={say(typed ?? value)}>
       <input
-        type={type} value={typed ?? value} min={least} max={most} aria-label={frame.name} onChange={(e) => turn(upTo(most, e.currentTarget.value))} onBlur={done}
+        type={type} value={typed ?? value} min={least} max={most} aria-label={whose ? `${whose}: ${frame.name}` : frame.name} onChange={(e) => turn(upTo(most, e.currentTarget.value))} onBlur={done}
         onClick={(e) => { try { e.currentTarget.showPicker() } catch { /* It opens by itself, or has to be typed. */ } }}
       />
     </Frame>
@@ -154,19 +122,22 @@ export const OneOf = ({ value, options, onPick, children, ...frame }: Omit<OneOf
   </Frame>
 )
 
-// A number to type in a sentence. With `point`, a phone's keys have one.
-export function Digits({ name, value, point, onSave }: { name: string; value?: number; point?: boolean; onSave: (value: number) => void }) {
+// A number to type, in its row. With `point`, a phone's keys have one.
+export function Digits({ name, note, unit, value, point, onSave }: { name: string; note?: ComponentChildren; unit: string; value?: number; point?: boolean; onSave: (value: number) => void }) {
   const [typed, setTyped] = useState<string>()
-  const words = typed ?? String(value ?? '')
   const done = () => {
     const is = Number(typed?.replace(',', '.'))
     if (typed?.trim() && Number.isFinite(is) && is !== value) onSave(is)
     setTyped(undefined)
   }
   return (
-    <input
-      class="digits-in" value={words} aria-label={name} inputMode={point ? 'decimal' : 'numeric'} enterKeyHint="done" autoComplete="off" maxLength={6} style={{ '--letters': String(Math.max(value === undefined ? 4 : 2, words.length)) }}
-      onInput={(e) => setTyped(e.currentTarget.value)} onBlur={done} onKeyDown={(e) => { if (e.key === 'Enter') e.currentTarget.blur() }}
-    />
+    <label class="row digits">
+      <span class="name">{name}{note && <small>{note}</small>}</span>
+      <input
+        value={typed ?? String(value ?? '')} aria-label={name} inputMode={point ? 'decimal' : 'numeric'} enterKeyHint="done" autoComplete="off" maxLength={6}
+        onInput={(e) => setTyped(e.currentTarget.value)} onBlur={done} onKeyDown={(e) => { if (e.key === 'Enter') e.currentTarget.blur() }}
+      />
+      <span>{unit}</span>
+    </label>
   )
 }

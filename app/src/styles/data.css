@@ -1,9 +1,9 @@
 /* Clover itself, its Wi-Fi, the copies, and starting over. Each sheet opens with a sentence in large letters. */
-.sheet.telling > header { align-items: flex-start; padding: 20px 12px 0 24px; }
-.telling > header h2 { padding-top: 4px; overflow-wrap: anywhere; }
+.sheet.telling:not(.paged) > header { align-items: flex-start; padding: 20px 12px 0 24px; }
+.telling:not(.paged) > header h2 { padding-top: 4px; overflow-wrap: anywhere; }
 .in-lines > span { display: block; text-wrap: balance; }
 /* However large the text is, "Everything" still fits beside the Close button. */
-:is(.telling > header h2, .on-page h1) { font-size: min(calc(32 * var(--px)), 14.5vmin); line-height: 1.19; }
+:is(.telling:not(.paged) > header h2, .on-page h1) { font-size: min(calc(32 * var(--px)), 14.5vmin); line-height: 1.19; }
 .telling :is(.halves + .halves, .foot > .wide + .wide) { margin-top: 8px; }
 .tells { padding: 0 10px; font-size: calc(17 * var(--px)); line-height: calc(24 * var(--px)); color: var(--sheet-soft); text-wrap: pretty; }
 .telling a.wide { display: grid; place-items: center; text-decoration: none; }
@@ -174,3 +174,9 @@ ul.tells li + li { margin-top: 7px; }
   .on-page .clover-wall { flex-grow: 0; }
   .ways-on { margin-top: 0; }
 }
+/* On a page, what's true now stands on a card. */
+.telling .card h3 { font-size: calc(20 * var(--px)); line-height: calc(26 * var(--px)); }
+.telling .card h3 + p { margin-top: 4px; }
+.telling .card :is(.others, .measures) { padding: 0; }
+.telling .card .clover-wall { margin-inline: -16px; }
+.telling .card .wide + .wide { margin-top: 8px; }

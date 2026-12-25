@@ -3,8 +3,8 @@ import type { ComponentChildren } from 'preact'
 import { useState } from 'preact/hooks'
 import { Icon } from './icons.tsx'
 
-export function Opens({ name, note, children }: { name: string; note?: ComponentChildren; children: ComponentChildren }) {
-  const [is, setIs] = useState(false)
+export function Opens({ name, note, isOpen = false, children }: { name: string; note?: ComponentChildren; isOpen?: boolean; children: ComponentChildren }) {
+  const [is, setIs] = useState(isOpen)
   return (
     <section class="card opens">
       <button class="row" aria-expanded={is} onClick={() => setIs(!is)}>

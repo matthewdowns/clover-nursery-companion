@@ -7,14 +7,14 @@ import { clover, family, flowers, items, me, off } from '../../state.ts'
 import { copyWords } from '../../ui/copy.ts'
 import { open } from '../../ui/route.ts'
 import { Sheet } from '../../ui/sheet.tsx'
-import { Main } from '../../ui/kit.tsx'
+import { Card, Field, Main, Row } from '../../ui/kit.tsx'
 import { kindWords } from '../../words/entries.ts'
 import { itself, keyWords as words, needsClover, offline, spelled, together, ways } from '../../words/settings.ts'
 import { stepWords } from '../../words/steps.ts'
 import { lookWhoAsks } from '../join/asking.ts'
 import { reached } from '../room/reading.ts'
 import { askOnce, useRights } from './keep.ts'
-import { Fitted, Kept, Line, useLasting } from './line.tsx'
+import { Kept, useLasting } from './line.tsx'
 import { TakeOff } from './person.tsx'
 import { examples, Steps } from './steps.tsx'
 import { askBegan, fresh, home, inSteps, isBegun, keys, seen, stickers, thingOf } from './who.ts'
@@ -55,7 +55,7 @@ function Can({ of, may, onChange }: { of: string; may: readonly string[]; onChan
       </div>
     </fieldset>
   )
-  return <>{chips(words.log, logs(of), may.filter((one) => !isUse(one)))}{chips(words.use, uses(of), may.filter(isUse))}<p class="why">{words.care(several.value)}</p></>
+  return <Card>{chips(words.log, logs(of), may.filter((one) => !isUse(one)))}{chips(words.use, uses(of), may.filter(isUse))}<p class="note">{words.care(several.value)}</p></Card>
 }
 
 type Way = keyof typeof ways
@@ -63,15 +63,15 @@ export const Key = ({ of }: { of: string }) => (Number(of) ? <Old of={of} /> : o
 
 function Ways() {
   useEffect(askBegan, [])
-  const old = (one: PhoneInList) => <Line key={one.phone} name={usedSay(one)} onClick={() => open(`settings/key/${one.phone}`)}>{one.name}</Line>
+  const old = (one: PhoneInList) => <Row key={one.phone} name={one.name} note={usedSay(one)} onClick={() => open(`settings/key/${one.phone}`)} />
   return (
-    <Sheet title={words.title} kind="settings">
-      {!reached.value && <p class="aside">{needsClover}</p>}
-      {keys.value.some((one) => !isBegun(one)) && <section><h3>{words.has}</h3>{keys.value.filter((one) => !isBegun(one)).map(old)}</section>}
-      {keys.value.some(isBegun) && <section>{keys.value.filter(isBegun).map(old)}</section>}
-      <section>
-        {Object.entries(ways).map(([way, { is, name, does }]) => <Line key={way} name={is} note={does} onClick={() => open(`settings/key/${way}`)}>{name}</Line>)}
-      </section>
+    <Sheet page title={words.title} kind="settings">
+      {!reached.value && <p class="note">{needsClover}</p>}
+      {keys.value.some((one) => !isBegun(one)) && <Card title={words.has}>{keys.value.filter((one) => !isBegun(one)).map(old)}</Card>}
+      {keys.value.some(isBegun) && <Card>{keys.value.filter(isBegun).map(old)}</Card>}
+      <Card title={words.add}>
+        {Object.entries(ways).map(([way, { is, name, does }]) => <Row key={way} name={`${is}: ${name}`} note={does} onClick={() => open(`settings/key/${way}`)} />)}
+      </Card>
     </Sheet>
   )
 }
@@ -88,16 +88,16 @@ function Old({ of }: { of: string }) {
   const renew = () => void askOnce('key', async () => setSteps((await create(one.name, one.may ?? [])).phone))
   if (steps) {
     return (
-      <Sheet title={one.name} kind="settings">
-        <Steps of={one.name} sent={fresh.value.get(steps) ?? ''} may={one.may ?? []} onRenew={renew} />
+      <Sheet page title={one.name} kind="settings">
+        <Card><Steps of={one.name} sent={fresh.value.get(steps) ?? ''} may={one.may ?? []} onRenew={renew} /></Card>
       </Sheet>
     )
   }
   return (
-    <Sheet title={one.name} kind="settings">
-      <p class="what">{usedSay(one)}</p>
+    <Sheet page title={one.name} kind="settings">
+      <p>{usedSay(one)}</p>
       {inSteps(one.name) && examples(one.name, may).all.length > 0 && <button class="quiet" onClick={() => setSteps(one.phone)}>{stepWords.again}</button>}
-      <p class="aside">{reached.value ? itself : needsClover}</p>
+      <p class="note">{reached.value ? itself : needsClover}</p>
       <fieldset class="needs" disabled={!reached.value}>
         <Can of={one.name} may={may} onChange={(may) => change({ may })} />
         <Kept of={line} />
@@ -118,13 +118,12 @@ function New({ of }: { of: Way }) {
   const [made, setMade] = useState('')
   const [note, setNote] = useState<string>(words.once)
   const called = name.trim() || words.other
-  if (made && inSteps(called)) return <Sheet title={called} kind="settings"><p class="aside">{stepWords.stay}</p><Steps of={called} sent={made} may={may} /></Sheet>
+  if (made && inSteps(called)) return <Sheet page title={called} kind="settings"><p class="note">{stepWords.stay}</p><Card><Steps of={called} sent={made} may={may} /></Card></Sheet>
   if (made) {
     return (
-      <Sheet title={called} kind="settings" foot={<button class="wide chief" onClick={() => setNote(copyWords(made) ? words.copied : words.cantCopy)}>{words.copy}</button>}>
-        <p class="secret">{spelled(made)}</p>
-        <p class="aside" role="status">{note}</p>
-        {thingOf(called) === home ? <p class="aside">{words.home}</p> : <Steps of={called} sent={made} may={may} />}
+      <Sheet page title={called} kind="settings" foot={<button class="wide chief" onClick={() => setNote(copyWords(made) ? words.copied : words.cantCopy)}>{words.copy}</button>}>
+        <Card><p class="secret">{spelled(made)}</p><p class="note" role="status">{note}</p></Card>
+        {thingOf(called) === home ? <p class="note">{words.home}</p> : <Card><Steps of={called} sent={made} may={may} /></Card>}
       </Sheet>
     )
   }
@@ -132,12 +131,12 @@ function New({ of }: { of: Way }) {
   const make = () => void askOnce('key', async () => setMade((await create(called, may)).key))
   const foot = <><Kept of="key" /><Main lacks={!reached.value ? offline : !can && first} onClick={make}>{inSteps(thing) ? words.set(thing) : words.make}</Main></>
   return (
-    <Sheet title={thing} kind="settings" foot={foot}>
-      <p class="aside">{reached.value ? takes : needsClover}</p>
-      {reached.value && can && <p class="aside">{first}</p>}
-      {isOther && <Fitted name={words.name} hint={words.hint} value={name} onType={setName} />}
+    <Sheet page title={thing} kind="settings" foot={foot}>
+      <p class="note">{reached.value ? takes : needsClover}</p>
+      {reached.value && can && <p class="note">{first}</p>}
+      {isOther && <Card><Field name={words.name} most={60} hint={words.hint} value={name} onType={setName} /></Card>}
       <Can of={thing} may={may} onChange={setMay} />
-      {inSteps(thing) && <p class="aside">{words.here}</p>}
+      {inSteps(thing) && <p class="note">{words.here}</p>}
     </Sheet>
   )
 }
