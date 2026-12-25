@@ -1,7 +1,6 @@
 // Everything the page says. The rules are the app's: docs/v2/app.md#words
 import type { Found, Kind, Side } from './state.ts'
 
-export const places = ['Connect', 'Install', 'Lights', 'Wi-Fi', 'Done']
 export const placeWords = (nth: number, of: number) => `Step ${nth} of ${of}`
 
 // ---- Without Web Serial ----
@@ -78,7 +77,7 @@ export const found: Record<Found['is'], string> = {
   moved: 'This Clover can’t be updated here',
   damaged: 'Clover can’t read its storage',
 }
-const download = 'download a backup in the Clover app, under Settings, Your data. Then erase and reinstall.'
+const download = 'download a backup in the Clover app, under More, Settings, Backup and reset. Then erase and reinstall.'
 export const foundWhy = {
   new: 'Installing Clover erases everything on this board.',
   clover: (has: string | undefined, now: string) => has
@@ -96,7 +95,7 @@ export const leaveIt = { moved: 'Cancel', damaged: 'Continue without erasing' }
 export const fresh = 'Erase this Clover?'
 export const freshWhy = 'This can’t be undone. It erases:'
 export const freshLoses = ['All entries, including letters and milestones', 'Access for all phones', 'Wi-Fi and light settings']
-export const freshFirst = 'To keep a copy, first download a backup in the Clover app, under Settings, Your data.'
+export const freshFirst = 'To keep a copy, first download a backup in the Clover app, under More, Settings, Backup and reset.'
 
 export const movingIn = 'Installing Clover'
 export const newVersion = 'Installing the update'

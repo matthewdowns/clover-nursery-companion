@@ -4,43 +4,26 @@
 <meta name="viewport" content="width=device-width">
 <title>Clover setup card</title>
 <style>
-  /* tools/v2.py fills in the names with a dollar sign. The lettering is the setup page's. */
-  @font-face { font-family: 'Instrument Serif'; src: url(data:font/woff2;base64,$lettering) format('woff2'); }
+  /* tools/v2.py fills in the names with a dollar sign. The lettering is the app's. */
+  @font-face { font-family: Nunito; src: url(data:font/woff2;base64,$lettering) format('woff2'); font-weight: 500 800; }
   :root { color-scheme: light; }
-  body { margin: 0; padding: 8mm; background: #fff; color: #1f1a3d; font: 10.5pt/1.45 system-ui, sans-serif; }
-  main { -webkit-print-color-adjust: exact; print-color-adjust: exact; box-sizing: border-box; width: 148mm; max-width: 100%; overflow: hidden; border: .3mm solid #b9b3cb; border-radius: 8mm; break-inside: avoid; }
-  header { position: relative; }
-  header svg { display: block; width: 100%; }
-  h1 { position: absolute; top: 6mm; left: 8mm; margin: 0; color: #fff; font: 400 38pt/1 'Instrument Serif', ui-serif, Georgia, serif; letter-spacing: -.02em; }
+  body { margin: 0; padding: 8mm; background: #fff; color: #2d2520; font: 500 10.5pt/1.45 Nunito, system-ui, sans-serif; }
+  main { -webkit-print-color-adjust: exact; print-color-adjust: exact; box-sizing: border-box; width: 148mm; max-width: 100%; overflow: hidden; border: .3mm solid #cbb9a9; border-radius: 8mm; break-inside: avoid; }
+  header { padding: 7mm 8mm 0; }
+  h1 { margin: 0; font-size: 26pt; line-height: 1.2; letter-spacing: -.02em; }
   h2 { display: flex; align-items: center; gap: 3mm; margin: 0 0 1mm; font-size: 12.5pt; }
-  h2 i { font: 400 34pt/1 'Instrument Serif', ui-serif, Georgia, serif; color: #b8542b; }
+  h2 i { flex: none; width: 9mm; height: 9mm; border-radius: 50%; background: #bb4c27; color: #fff; font: 700 14pt/9mm Nunito, system-ui, sans-serif; text-align: center; }
   .steps { display: flex; flex-wrap: wrap; gap: 6mm 8mm; padding: 5mm 8mm 0; }
   .steps > div { flex: 1 1 50mm; min-width: 0; }
   .steps svg { display: block; width: 46mm; max-width: 100%; margin: 0 0 1mm -4.4mm; }
   dl, p { margin: 0; overflow-wrap: anywhere; }
-  dt { color: #5f5878; }
+  dt { color: #6e6258; }
   dd { margin: 0 0 1.5mm; font: 600 13pt/1.3 ui-monospace, Menlo, Consolas, monospace; white-space: pre-wrap; }
-  footer { margin: 5mm 8mm 7mm; border-top: .3mm solid #d9d4e4; padding-top: 4mm; }
+  footer { margin: 5mm 8mm 7mm; border-top: .3mm solid #e4d8cb; padding-top: 4mm; }
   p + p { margin-top: 2mm; }
 </style>
 <main>
   <header>
-    <svg viewBox="0 0 620 200" aria-hidden="true">
-      <defs>
-        <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#2a3570"/><stop offset=".22" stop-color="#4c5093"/><stop offset=".4" stop-color="#9f7db1"/><stop offset=".55" stop-color="#dd9da5"/><stop offset=".72" stop-color="#ffd3a4"/></linearGradient>
-        <radialGradient id="glow"><stop offset=".12" stop-color="#ffe3a8" stop-opacity=".95"/><stop offset=".4" stop-color="#ffd09a" stop-opacity=".35"/><stop offset="1" stop-color="#ffc08a" stop-opacity="0"/></radialGradient>
-        <linearGradient id="g1" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#e9b1a8"/><stop offset="1" stop-color="#ffd1a4"/></linearGradient>
-        <linearGradient id="g2" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#ba8aa6"/><stop offset="1" stop-color="#e0a5a5"/></linearGradient>
-        <linearGradient id="g3" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#896a9b"/><stop offset="1" stop-color="#b1849f"/></linearGradient>
-        <linearGradient id="g4" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#383670"/><stop offset="1" stop-color="#11122f"/></linearGradient>
-      </defs>
-      <path fill="url(#sky)" d="M0 0H620V200H0z"/>
-      <circle cx="505" cy="86" r="86" fill="url(#glow)"/><circle cx="505" cy="86" r="20" fill="#fffbea"/>
-      <path fill="url(#g1)" d="M0 118Q10 118 15 118Q20 118 25 118Q30 117 35 116Q40 114 45 111Q50 108 55 102Q60 96 65 90Q70 84 75 82Q80 80 85 83Q90 86 95 91Q100 95 105 99Q110 103 115 106Q120 109 125 112Q130 114 135 115Q140 116 145 117Q150 117 155 118Q160 118 165 118Q170 117 175 115Q180 113 185 108Q190 103 195 97Q200 91 205 92Q210 92 215 96Q220 100 225 104Q230 108 235 111Q240 114 245 115Q250 116 255 116Q260 116 265 115Q270 113 275 110Q280 106 285 100Q290 94 295 88Q300 81 305 78Q310 74 315 76Q320 77 325 81Q330 85 335 90Q340 94 345 98Q350 101 355 104Q360 106 365 107Q370 107 375 106Q380 105 385 102Q390 98 395 93Q400 88 405 83Q410 77 415 73Q420 69 425 69Q430 68 435 71Q440 73 445 76Q450 79 455 83Q460 87 465 91Q470 94 475 98Q480 101 485 103Q490 105 495 107Q500 108 505 108Q510 108 515 107Q520 105 525 102Q530 98 535 93Q540 88 545 83Q550 78 555 74Q560 70 565 69Q570 68 575 70Q580 71 585 74Q590 77 595 80Q600 83 605 86Q610 89 615 92L620 94V196H0z"/>
-      <path fill="url(#g2)" d="M0 142Q10 142 15 142Q20 142 25 142Q30 142 35 142Q40 142 45 142Q50 141 55 139Q60 137 65 132Q70 127 75 121Q80 115 85 116Q90 117 95 122Q100 126 105 130Q110 133 115 136Q120 138 125 140Q130 141 135 142Q140 142 145 142Q150 142 155 142Q160 142 165 141Q170 140 175 138Q180 135 185 130Q190 124 195 120Q200 115 205 117Q210 119 215 123Q220 127 225 131Q230 135 235 137Q240 138 245 139Q250 139 255 138Q260 137 265 134Q270 131 275 127Q280 122 285 117Q290 111 295 105Q300 99 305 97Q310 94 315 95Q320 96 325 99Q330 102 335 106Q340 109 345 113Q350 116 355 119Q360 122 365 123Q370 124 375 124Q380 123 385 120Q390 117 395 112Q400 107 405 103Q410 98 415 96Q420 93 425 95Q430 96 435 99Q440 102 445 106Q450 109 455 113Q460 117 465 121Q470 124 475 127Q480 129 485 132Q490 134 495 135Q500 136 505 137Q510 137 515 136Q520 135 525 132Q530 129 535 124Q540 119 545 113Q550 106 555 101Q560 96 565 96Q570 95 575 98Q580 100 585 104Q590 108 595 112Q600 115 605 118Q610 121 615 122L620 122V196H0z"/>
-      <path fill="url(#g3)" d="M0 164Q10 159 15 154Q20 149 25 143Q30 136 35 134Q40 132 45 135Q50 138 55 143Q60 147 65 151Q70 155 75 158Q80 160 85 162Q90 164 95 165Q100 165 105 166Q110 166 115 166Q120 166 125 166Q130 166 135 166Q140 166 145 165Q150 164 155 161Q160 158 165 152Q170 145 175 143Q180 140 185 144Q190 147 195 151Q200 155 205 159Q210 162 215 164Q220 165 225 165Q230 165 235 165Q240 164 245 162Q250 159 255 155Q260 150 265 144Q270 137 275 133Q280 128 285 130Q290 131 295 135Q300 139 305 143Q310 147 315 151Q320 154 325 156Q330 158 335 159Q340 159 345 158Q350 157 355 155Q360 152 365 148Q370 143 375 138Q380 132 385 127Q390 122 395 119Q400 116 405 117Q410 117 415 119Q420 121 425 125Q430 128 435 132Q440 135 445 139Q450 142 455 145Q460 148 465 150Q470 151 475 151Q480 150 485 147Q490 144 495 139Q500 133 505 130Q510 126 515 128Q520 130 525 134Q530 138 535 143Q540 147 545 151Q550 155 555 157Q560 158 565 158Q570 158 575 156Q580 153 585 148Q590 142 595 136Q600 129 605 125Q610 120 615 121L620 122V196H0z"/>
-      <path fill="url(#g4)" d="M0 182Q10 188 15 189Q20 190 25 191Q30 191 35 192Q40 192 45 192Q50 192 55 192Q60 191 65 190Q70 189 75 186Q80 182 85 176Q90 169 95 165Q100 161 105 164Q110 167 115 171Q120 175 125 179Q130 183 135 186Q140 188 145 190Q150 191 155 191Q160 191 165 191Q170 190 175 189Q180 187 185 184Q190 181 195 176Q200 171 205 165Q210 158 215 152Q220 146 225 144Q230 142 235 144Q240 145 245 149Q250 152 255 156Q260 160 265 164Q270 167 275 169Q280 171 285 171Q290 170 295 167Q300 164 305 159Q310 153 315 148Q320 143 325 142Q330 141 335 143Q340 145 345 149Q350 153 355 157Q360 161 365 166Q370 170 375 174Q380 177 385 180Q390 182 395 184Q400 185 405 186Q410 187 415 186Q420 185 425 183Q430 181 435 177Q440 173 445 168Q450 162 455 156Q460 150 465 146Q470 142 475 143Q480 143 485 146Q490 148 495 152Q500 155 505 159Q510 163 515 166Q520 169 525 171Q530 173 535 174Q540 174 545 173Q550 171 555 168Q560 164 565 160Q570 155 575 150Q580 145 585 143Q590 141 595 143Q600 144 605 147Q610 149 615 153L620 156V200H0z"/>
-    </svg>
     <h1>Set up Clover</h1>
   </header>
   <div class="steps">

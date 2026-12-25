@@ -32,9 +32,10 @@ export const written = signal({ part: 0, left: 0 }) // How much of it is there, 
 export const unplugged = signal(false) // Clover is home, and off the cable.
 export const version = signal('') // The one that comes with this page
 
-// The way from the cable to home has five places. Each one that's behind you leaves a light on the hills.
-const places = {
+// The way from the cable to home has five places: the cable, Clover itself, the lights, Wi-Fi and home.
+export const places = 5
+const done = {
   hello: 0, list: 0, help: 0, busy: 0, looking: 0, wrong: 0, lost: 0,
   files: 1, found: 1, fresh: 1, writing: 1, back: 1, kinds: 2, flower: 2, wires: 2, networks: 3, password: 3, joining: 3, home: 5,
 }
-export const placeOf = (view: View) => (view.at === 'waking' ? view.place : places[view.at])
+export const placeOf = (view: View) => (view.at === 'waking' ? view.place : done[view.at])

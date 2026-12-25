@@ -115,7 +115,7 @@ await writeFile(demo, (await readFile(demo, 'utf8')).replace('<meta charset="utf
 
 // The card that `tools/v2.py card` fills in here gets places for the page to fill
 const card = (await readFile(join(root, 'tools/card.html'), 'utf8'))
-  .replace('data:font/woff2;base64,$lettering', installer.font('instrument-serif'))
+  .replace('data:font/woff2;base64,$lettering', installer.font('nunito'))
   .replace(/\$(join|open)/g, '<div data-put="$1"></div>')
   .replace(/\$(name|password|hostname|address)/g, '<span data-put="$1"></span>')
 expect(!/\$[a-z]/.test(card), 'tools/card.html has a place that this page doesn’t know.')
