@@ -6,7 +6,7 @@
 
 **Two flowers for the nursery wall, and an app for everyone who looks after the baby.**
 
-[Start with one board](#start-with-one-board) · [Building guide (PDF)](Clover-building-guide.pdf) · [Wiring](wiring.md) · [Print the case](../../hardware/v2/README.md) · [Connect other apps](connect.md) · [All guides](#guides)
+[Try the app](https://matthewdowns.github.io/clover-nursery-companion/) · [Start with one board](#start-with-one-board) · [Building guide (PDF)](Clover-building-guide.pdf) · [Wiring](wiring.md) · [Print the case](../../hardware/v2/README.md) · [Connect other apps](connect.md) · [All guides](#guides)
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="images/home-night.webp">
