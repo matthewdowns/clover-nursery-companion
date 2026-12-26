@@ -170,6 +170,27 @@ def with_the_app():
     v2.WEB_APP, v2.run, v2.node_version, v2.shutil.which = was
 
 
+def one_place():
+    """Everything of this board's is in this checkout, also if it's a submodule, and the key has one name."""
+    assert v2.build_folder() == v2.CLOVER / "build"
+    real = v2.key_folder, v2.CLOVER
+    with tempfile.TemporaryDirectory() as scratch:
+        try:
+            v2.key_folder, v2.CLOVER = lambda: Path(scratch), Path(scratch) / "clover"
+            v2.CLOVER.mkdir()
+            (Path(scratch) / "device.json").write_text("{}", encoding="utf-8")  # A folder around it has no say.
+            assert v2.device_file(Namespace(device=None)) is None
+            (v2.CLOVER / "device.local.json").write_text("{}", encoding="utf-8")
+            assert v2.device_file(Namespace(device=None)) == v2.CLOVER / "device.local.json"
+            assert v2.device_file(Namespace(device=Path("other.json"))) == Path("other.json")
+            with redirect_stdout(io.StringIO()):
+                key = v2.update_key()
+            assert (Path(scratch) / "clover.v2.update-key").read_text(encoding="utf-8").strip() == key
+            assert v2.update_key() == key  # Never made twice
+        finally:
+            v2.key_folder, v2.CLOVER = real
+
+
 def main():
     one_address()
     with_the_app()
@@ -178,6 +199,7 @@ def main():
     one_limit()
     one_lamp()
     one_image()
+    one_place()
     reads_utf8()
     with tempfile.TemporaryDirectory() as scratch:
         names_the_slow_one(Path(scratch))
@@ -188,13 +210,13 @@ def main():
     with tempfile.TemporaryDirectory() as scratch, redirect_stdout(io.StringIO()):
         family = Path(scratch)
         family.chmod(0o755)
-        (family / "device.json").write_text('{"network": {"hotspotPassword": "acorn-fern-wren"}}', encoding="utf-8")
-        v2.family_root = lambda: family
+        (family / "own.json").write_text('{"network": {"hotspotPassword": "acorn-fern-wren"}}', encoding="utf-8")
+        v2.build_folder = lambda: family / "build"
         # From an older build, open to everyone
         for old in ("v2", "v2-bench"):
             (family / "build" / old).mkdir(parents=True)
         (family / "build" / "hotspot-card.html").touch()
-        args = Namespace(device=None, app_dir=None, stub=True)
+        args = Namespace(device=family / "own.json", app_dir=None, stub=True)
         for sketch, compiled in (v2.prepare_sketch(args), v2.prepare_bench(args)):
             compiled.mkdir()
             (compiled / "image.bin").write_text("acorn-fern-wren", encoding="utf-8")

@@ -31,7 +31,7 @@ import zlib
 from urllib.error import HTTPError, URLError
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from clover import CLOVER, arduino_cli, family_root, key_folder, run  # noqa: E402
+from clover import CLOVER, arduino_cli, key_folder, run  # noqa: E402
 import qr  # noqa: E402
 
 CORE = "esp32:esp32@3.3.13"
@@ -135,7 +135,7 @@ HOST_TESTS["v2-say-test"] = ["tests/v2/say.cpp", *HOST_TESTS["v2-api-test"][1:]]
 
 
 def device_header(path, password=None, public=False):
-    """Device.h for a device.json, after checking every value. Missing values come from the example.
+    """Device.h for a file with device settings, after checking every value. Missing values come from the example.
 
     password: the hotspot's, when the file doesn't choose one.
     public: for the image that serves every Clover. It has no lights and no password: each board is told its
@@ -261,9 +261,8 @@ def update_proof(key, nonce, sha, size):
 
 
 def update_key():
-    """v2's own update key for this family, created on first use. v1's key file is never touched."""
-    family = family_root()
-    path = key_folder() / f"{family.name if family else 'clover'}.v2.update-key"
+    """v2's own update key on this computer, created on first use. v1's key files are never touched."""
+    path = key_folder() / "clover.v2.update-key"
     if not path.exists():
         path.parent.mkdir(parents=True, exist_ok=True)
         # Readable only by this user. Exclusive creation never replaces a key.
@@ -277,7 +276,7 @@ def update_key():
 
 
 def device_settings(args):
-    """The merged device.json settings the firmware is built with."""
+    """The settings the firmware is built with: the example's, and over them this board's own."""
     defaults = json.loads(DEVICE_EXAMPLE.read_text(encoding="utf-8"))
     path = device_file(args)
     data = json.loads(Path(path).read_text(encoding="utf-8")) if path else {}
@@ -285,17 +284,16 @@ def device_settings(args):
 
 
 def device_file(args):
-    """The family's device.json, a local one in this checkout, or none for the example's defaults."""
+    """The file that was named, the local one in this checkout, or none for the example's defaults."""
     if getattr(args, "device", None):
         return args.device
-    family = family_root()
-    found = family / "device.json" if family else CLOVER / "device.local.json"
+    found = CLOVER / "device.local.json"
     return found if found.is_file() else None
 
 
 def build_folder():
-    """Where builds go: the family's own folder, or this checkout's. Git ignores it."""
-    return (family_root() or CLOVER) / "build"
+    """Where builds go. Git ignores it."""
+    return CLOVER / "build"
 
 
 def private_folder(path):
@@ -308,7 +306,7 @@ def private_folder(path):
 
 
 def hotspot_password(args):
-    """The hotspot's password: the family's choice, or a random one that is kept between builds.
+    """The hotspot's password: the chosen one, or a random one that is kept between builds.
 
     The example's is public, so a file that still has it hasn't chosen one.
     """
@@ -922,7 +920,7 @@ def main():
         run=device)
     commands.add_parser("bundle", help=f"regenerate {BUNDLE.as_posix()} from the stub page and the setup page").set_defaults(
         run=write_bundle)
-    device_help = "device settings (default: device.json in a family repo, or device.local.json here)"
+    device_help = "a file with this board's parts (default: device.local.json here, if there is one)"
     command = commands.add_parser("card", help="make the setup hotspot's card to print, as each build does")
     command.add_argument("--device", type=Path, help=device_help)
     command.add_argument("--usb", action="store_true",
