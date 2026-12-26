@@ -69,7 +69,7 @@ if (done.ok) await clover.undo(done.receipt)
 ```
 
 - **Reading:** `entries`, `running`, `waiting`, `held`, `state`, `storage`, `zone`, `dayStart` and `units` are signals, so a screen redraws by itself. `entries` has the last two weeks and everything lasting, such as people and children. `loadFrom(time)` brings in older ones, and `loadKinds('first', 'letter')` all of a kind. `between(from, to)` reads a stretch once without adding it to `entries`, for months long past.
-- **Writing:** `log`, `edit`, `remove`, `putBack`, `stop`, `switchSide`, `keepGoing`, `share` and `undo`. Each is kept on the phone, then sent. `ok: true` means the phone has it, **not** that Clover does.
+- **Writing:** `log`, `edit`, `remove`, `putBack`, `stop`, `switchSide`, `keepGoing`, `share` and `undo`. Each is written down during the tap (`jotter.ts`), kept on the phone, then sent. `ok: true` means the phone has it, **not** that Clover does.
 - **"Saved"** is only for `save === 'saved'`: Clover has stored it.
 - **`held`** lists what Clover turned down. Each one needs a person to choose: `keepMine`, `letGo`, `tryAgain` or `stopOther`.
 - **`storage`** says when the phone can't keep anything. Show it, since waiting changes are then lost if the page closes.
@@ -105,8 +105,8 @@ A screen has a folder, `src/screens/<name>/`, whose `index.tsx` exports its page
 | From | What |
 | --- | --- |
 | `ui/sheet.tsx` | `Sheet({title, children, foot, tools})`. `foot` stays in sight and holds the one main button, `class="wide chief"`. Another button is `wide`. |
-| `ui/kit.tsx` | `Group` and `Row` for lists, `Toggle`, `Choice` as chips or as a list, `Field` for words (it saves when it's left), `Card`, `Call` |
-| `ui/when.tsx`, `ui/pad.tsx` | A time, and digits without the phone's keyboard |
+| `ui/kit.tsx` | `Group` and `Row` for lists, `Toggle`, `Choice` as chips or as a list, `When` for a time, `Field` for words (it saves when it's left), `Card`, `Call` |
+| `ui/pad.tsx` | Digits without the phone's keyboard |
 | `ui/icons.tsx` | One set of line icons on a 24 px square, 2 px lines with round ends. Draw a new one to match. |
 | `ui/picture.ts` | `usePicture(make, {watch})`: a canvas that's drawn when something changed, and rests in between |
 | `look/canvas.ts` | `Moves`, `Crowd` and `Glide` for movement, `ease`, and `still()`, which is true when the phone asks for less motion |
@@ -120,7 +120,8 @@ A screen has a folder, `src/screens/<name>/`, whose `index.tsx` exports its page
 | Variable | For |
 | --- | --- |
 | `--page`, `--ink`, `--soft` | A page, its words, and quieter words |
-| `--sheet`, `--sheet-ink`, `--sheet-soft`, `--line` | The same on a sheet. `--line` is also the ground of rows, chips and fields. |
+| `--sheet`, `--sheet-ink`, `--sheet-soft`, `--line` | The same on a sheet. `--line` is also the ground of rows and digits. |
+| `--soft-tint` | What can be chosen: chips |
 | `--chief`, `--chief-ink` | The one main button, and what's chosen |
 | `--fed`, `--slept`, `--changed` | A colour stands for a kind of thing, never for a person, and always with a word, an icon or a shape |
 | `--title`, `--title-space`, `--figure`, `--figure-space` | The letters for titles and for large numbers |

@@ -138,7 +138,7 @@ There are no accounts and no passwords to remember. The [API](api.md#joining) ha
 | --- | --- |
 | **First phone** | Opens the link or scans the QR code that the hotspot page ends with, `http://clover.local/#join=<code>`, or types its code. The app sends the code with [`POST join`](api.md#post-join). Whoever sets up the phone may not be who connected the box, so the page says who has the code: "The person who connected the Clover box to your home Wi-Fi saw this code at the end. It works once, for 10 minutes." *I don't have the code* is there after a wrong one too, and shows how the box makes a new one: with the Boot button, as in the last row. |
 | **Another parent** | Opens the address, types a name and taps *Ask for access*. On a parent's phone Today says so, and *Review* opens "Ash asks for access". Setup opens it by itself, once it knows who holds that phone. On both screens the same two words are the largest thing, and the phone that asks says when it did, and what the words are for. If Ash is in the family and has no phone in yet, one tap on *Approve as Ash* lets them in. For any other name there's a row for each thing the tap would do: *Approve as a new parent* ("Can see and change everything"), *Approve as a new helper* ("You choose next what they can log"), and *Approve as Sam* for everyone in the family, whoever has no phone first. Nobody gets in whose two words weren't on the screen: the page is about one request until it's answered or over, and no request takes over while a parent invites a helper. Another one that waits is a button, "Show Sam's request for access". |
-| **Helper** | A parent creates a code with a name, what they can log, and when their access ends: "Tomorrow, 6:00 am", "In 1 week" or "Never". Tomorrow is when the next day begins, so a late evening isn't cut short. Access has an end but no days of the week, and the page says so: "Until then, access is for every day". The page with the code has a QR code and says two things apart: until when the code works, for one phone and at most a week, and when Jo's access ends. Jo's page in Settings says what they can log and when it ends from then on, also before the code is used. Until then, *Show code* there shows it again: Clover says a code once, so the phone that made it keeps it. On another parent's phone the same place has *Create a new code*, which takes the old one's place. Someone who was a helper before comes back as one: `helps` in their `person` entry says so, because Clover forgets a phone's role when it's removed. With more than one phone, as after more time was approved, Jo's page is about the one that has access, and a change is for each that isn't over. A code that has run out says "Code expired". |
+| **Helper** | A parent creates a code with a name, what they can log, and when their access ends: "Tomorrow, 6:00 am", "In 1 week" or "Never". Tomorrow is when the next day begins, so a late evening isn't cut short. With "Never", the page says "Access stays until you change this or remove the phone". The page with the code has a QR code and says two things apart: until when the code works, for one phone and at most a week, and when Jo's access ends. Jo's page in Settings says what they can log and when it ends from then on, also before the code is used. Until then, *Show code* there shows it again: Clover says a code once, so the phone that made it keeps it. On another parent's phone the same place has *Create a new code*, which takes the old one's place. Someone who was a helper before comes back as one: `helps` in their `person` entry says so, because Clover forgets a phone's role when it's removed. With more than one phone, as after more time was approved, Jo's page is about the one that has access, and a change is for each that isn't over. A code that has run out says "Code expired". |
 | **Every phone lost** | Hold the Boot button for 10 seconds and join the hotspot. It lets in one new parent and deletes nothing. That phone starts as person 1, so on a Clover with a family it asks "What's your name?" with the people it knows to pick from, then fixes it with [`access/change`](api.md#post-access). |
 
 - A Home Screen app asks for access in the same way, and Safari on that phone can approve it.
@@ -183,7 +183,7 @@ What's below the flower scrolls on small phones and with large text.
 
 ### Messages
 
-What was just saved is said in one line that lies above the tabs, or at the top on phones up to 740 px high and with large text, so that it's never over a button that logs: "Wet diaper saved", "Bottle for Wren saved, 3 oz", "Feed ended, 14 min", with *Undo*.
+What was just saved is said in one line that lies above the tabs, or at the top on phones up to 740 px high and with large text, so that it's never over a button that logs: "Wet diaper saved", "Bottle for Wren saved, 3 oz", "Vitamin D saved, 400 IU", "Feed ended, 14 min", with *Undo*. After a temperature it also has *When to call the doctor*, whatever the number is.
 
 - **It goes after 6 seconds,** or with a swipe in any direction. It stays while a mouse is over it or the keyboard's focus is in it. A phone goes on reporting a finger that has left as hovering and its last button as focused, and neither counts.
 - Then *Edit* in Recent has everything. After *Undo* it says so, with *Restore*.
@@ -204,7 +204,7 @@ An entry that isn't synced or wasn't saved says so in Recent as well.
 
 ### Notes
 
-A note is about something that happened, and nobody has to do anything about it. It stands at the top of More, one at a time, and opens with a tap. The tab has a dot while it's from somebody else, or about a new phone. No note is over before somebody saw it there.
+A note is about something that happened, and nobody has to do anything about it. It stands at the top of More, one at a time, and opens with a tap. The tab has a dot while it's from somebody else, or about a new phone, until More was open. For a handoff it stays until someone took over. No note is over before somebody saw it there.
 
 There are at most three notes in a day. Those about a handoff or a new phone and pinned notes come on top of them. The first match wins:
 
@@ -213,7 +213,7 @@ There are at most three notes in a day. Those about a handoff or a new phone and
 | "Ash asked you to take over at 2:40 am" | Until someone takes over, for up to a day |
 | "Ash took over at 2:45 am" | For 2 hours |
 | "New phone added for Ash" | When a parent's phone has joined and this phone didn't approve it, until it's opened. It opens *People and phones* |
-| The words of a note that was just pinned | From the other parent, since this phone was last open. Whoever pinned it sees it for 10 minutes |
+| The words of a note that was just pinned | From the other parent in the last 2 days, until it was opened, also if it only came now from a phone that was out of the house. Whoever pinned it sees it for 10 minutes |
 | "Note from Jo: “Drank less than usual”" | For every parent, for 2 days or until this parent has opened it. The newest first, also beside a pinned note |
 | "Last night: 2 feeds and 1 diaper" | [After quiet hours](#signature-moments) |
 | "Ash logged 2 feeds and 1 diaper since 9:10 am" | After 3 hours or more away |
@@ -413,7 +413,7 @@ A sign has the same words and the same thing to do on *When to call the doctor* 
 
 ### Entry
 
-An entry opens in the form it was logged with, filled in: *Edit feed*, *Edit diaper*. Nothing is saved until *Save changes*, and closing the form leaves everything as it was. After it, the message is "Feed changed" with *Undo*. If a change is refused, the reason stands above the button and the form stays open. What the other parent changed meanwhile isn't written over: only the fields that were touched are sent.
+An entry opens in the form it was logged with, filled in: *Edit feed*, *Edit diaper*. Nothing is saved until *Save changes*, and closing the form leaves everything as it was. After it, the message is "Feed changed" with *Undo*. If a change is refused, the reason stands above the button and the form stays open. What the other parent changed meanwhile isn't written over: only the fields that were touched are sent. What the form doesn't show stays as it was: the seconds, breaks between sides, and which of two equal hours it was when the clocks go back. A feed that's moved as a whole keeps the length of each side.
 
 - **Times** are fields: see [Time](#time). What still runs has only its start, and *End feed*, *End sleep* or whatever it is right in the form.
 - **A breastfeed** has *Left*, *Right* or *Both*. With both, *Add details* has which side was first and the minutes of each side, with a button for one less and one more. What one side gets, the one beside it gives, so the feed keeps its start and end.
@@ -555,10 +555,10 @@ One page, with no tabs, in the order someone wonders who is alone with the baby 
 3. **The same buttons and cards as the parents have,** with only what the family allows: *Log feed*, and the last diaper and the last sleep, each with its button. They open the same forms. A fact stays without a button if this helper can't log it, and stays out if nobody did either. A helper can also end a feed or a sleep that a parent started, if they may log that kind. They can't change it, so the message after it has *Start new sleep* where a parent's has *Undo*.
 4. **"Notes from Robin and Ash"** with their first lines, and a page with all of them, starting with the one about sleep. Until the family writes one, a row called "Sleep" says it, with its source: "On their back, in their own crib or bassinet, on a firm, flat mattress. Nothing else in it besides a fitted sheet: no blankets, pillows, toys or bumper pads." `[REVIEW]`
 5. ***When to call the doctor*,** with what the doctor asks first: "Wren is 11 weeks old, born on October 5, 2026". The page has every sign, from the same sources as the cards `[REVIEW]`.
-6. ***Write a note to the parents*,** if they may. That page says before anything is sent who reads it: "The parents see it on the Today screen of their app, as a note from Jo. Other helpers can't read it." Then *Send note*, and "Note sent to the parents".
+6. ***Write a note to the parents*,** if they may. That page says before anything is sent who reads it: "The parents see it at the top of More in their app, as a note from Jo. Other helpers can't read it." Then *Send note*, and "Note sent to the parents".
 7. **What else they may log,** one row each. *Add medicine* says what was given last, by anyone. Then the lights, if they may use them.
 8. **Other phone numbers** of the family's, such as the neighbor's.
-9. **What you logged,** to edit or delete for 24 hours, each with its note below it.
+9. **What you logged,** to edit or delete for 24 hours, in the same rows as *Recent* on Today, each with its note.
 10. **This phone:** larger text and *Night mode*, with a line that says it also turns on by itself at night.
 
 *Call Robin* and *Call Ash* stay at the bottom, wherever someone is on the page. The doctor's number is on the page that says when to call.
@@ -848,7 +848,7 @@ Everything is in one rounded font: the time semibold, titles bold at 27 px.
 ### Shape and space
 
 - Most things stand 8 or 12 px apart. Words keep 20 to 24 px from the edge of the screen, and buttons 5 to 14 px.
-- Cards and sheets have corners of 28 to 34 px, and what's in them has smaller ones. The main buttons are fully round. They have soft shadows, and none at night.
+- Cards and sheets have corners of 28 to 34 px, and what's in them has smaller ones. The main buttons are fully round. What's chosen from (chips) has corners of 14 px, so it doesn't look like a button that acts. They have soft shadows, and none at night.
 - Targets are at least 56 px in logging and 44 px elsewhere. At night they're 70 px (66 px for digits), on phones with room for it. The quick fixes on the helper's page are 44 px, and 52 px at night.
 - **Two quick taps do what one does.** A sheet that has just opened takes none for 0.4 seconds, so the second one never hits what has just come under the finger. Where a sheet has just closed, the place of the last tap rests as long. A button that turns into its opposite makes its page rest as long (`rest` in `ui/press.ts`).
 - At 390×664, the whole dock is visible with 130 % text. With 200 % text the feed buttons are, and the page scrolls to the others. The narrowest width supported is 320 px.
@@ -921,7 +921,7 @@ WCAG 2.2 AA is the least the app must reach.
 
 Clover is the record, and each phone holds a copy.
 
-**On the phone:** IndexedDB holds the entries, the queue, Clover's settings, the photos (as an `ArrayBuffer` and a type), and what a restore still has to send. `localStorage` holds this phone's choices, words half typed, and each new entry until IndexedDB has it. Safari may delete both after 7 days without use. A phone that lost its token asks to join again.
+**On the phone:** IndexedDB holds the entries, the queue, Clover's settings, the photos (as an `ArrayBuffer` and a type), and what a restore still has to send. `localStorage` holds this phone's choices, words half typed, and whatever somebody just did until IndexedDB has it: a new entry, an edit, an *End*, a delete. It's written there during the tap, so a page that closes right after it loses nothing. The next one finds it and does it once. Safari may delete both after 7 days without use. A phone that lost its token asks to join again.
 
 **Opening:**
 
@@ -1024,14 +1024,14 @@ python3 tools/v2.py sim --web 8080 --lan    phones on your network too
 
 | | A parent's phone | A helper's phone |
 | --- | ---: | ---: |
-| First load: the page, `app.js` and `style.css` | 102 KB | 102 KB |
-| `everyone`: the way in, and the sheets that a helper has too | 88 KB | 88 KB |
-| `rest`: everything else for a parent | 91 KB | |
-| `helper`: the helper's page | | 12 KB |
+| First load: the page, `app.js` and `style.css` | 104 KB | 104 KB |
+| `everyone`: the way in, and the sheets that a helper has too | 69 KB | 69 KB |
+| `rest`: everything else for a parent | 82 KB | |
+| `helper`: the helper's page | | 3 KB |
 | The font | 18 KB | 18 KB |
-| **First visit** | **299 KB** | **221 KB** |
+| **First visit** | **273 KB** | **194 KB** |
 
-- `npm run size` prints each file and checks the sums. CI fails above 112 KB for the first load, 300 KB for a parent, 220 KB for a helper, or 375 KB for everything Clover keeps (now 352 KB).
+- `npm run size` prints each file and checks the sums. CI fails above 112 KB for the first load, 300 KB for a parent, 220 KB for a helper, or 375 KB for everything Clover keeps (now 317 KB).
 - Only the first load is waited for. The parts come once Today is on the screen: see `ui/rest.ts`. After that, everything a parent or helper may need away from home is on their phone.
 - `seldom` (9 KB) only comes when somebody opens one of its pages: approving a phone, keys for Siri and Home Assistant, and the printed book. If it can't come, the page says so and has *Try again*.
 - Phones keep each file until it changes. Its name ends in a hash of what's in it, and scripts name each other through a map in the page, so an update only sends the files that are different. An old page that asks for a file from before an update loads the page of now, and the sheet that was open opens again.
