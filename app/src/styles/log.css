@@ -1,20 +1,10 @@
 /* The forms behind the Log buttons */
 .logs .body > * + * { margin-top: 16px; }
-.logs legend { padding: 0 2px 6px; color: var(--sheet-ink); }
 .logs .hint { font-weight: 400; color: var(--sheet-soft); }
-.logs .body { padding-inline: 20px; }
-.logs .foot { padding-inline: 20px; }
-.logs > header { padding-left: 20px; }
-.logs .shut { background: none; color: var(--link); }
 .logs .body > .choice .chips, .logs .times .chips { gap: 8px; }
-.logs :where(.body > .choice, .times) .chips label { flex: 1 1 0; min-height: 48px; padding: 6px 10px; border-radius: 14px; font-weight: 500; text-align: center; background: var(--soft-tint); }
+.logs :where(.body > .choice, .times) .chips label { flex: 1 1 0; padding: 6px 10px; }
 .logs .body > .choice .chips label { flex: 1 1 auto; }
 .logs .times .chips label { flex: 1 1 30%; }
-.logs .body .chips label:is(:has(:checked)):has(input) { font-weight: 600; background: var(--chief); color: var(--chief-ink); }
-.logs .extras .chips button { border-radius: 14px; background: var(--soft-tint); font-weight: 500; }
-.logs .extras .chips button[aria-pressed=true] { background: var(--chief); color: var(--chief-ink); font-weight: 600; }
-.logs .extras .field label { padding-inline: 2px; color: var(--sheet-ink); }
-.logs .field :is(input, textarea) { background: var(--sheet); border-radius: 14px; }
 .logs .times .field { margin-top: 10px; }
 .logs .field input[type=datetime-local] { min-height: 50px; font-size: max(16px, min(calc(17 * var(--px)), 5.6vw)); }
 .logs .field input[type=datetime-local]::-webkit-date-and-time-value { text-align: left; }

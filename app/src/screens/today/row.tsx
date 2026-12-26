@@ -29,9 +29,9 @@ export const isSent = (one: Entry): one is Sent => !one.removed && (one.kind ===
 // "Heart from Ash", or "You asked Ash to take over" with whether it was accepted
 export const sentSay = (one: Sent) => sentWords(one, isTheirs(one, me.value) ? nameOf(one.by) : '', together(others.value.map(({ name }) => name)), local.value)
 
-export function saysOf(one: Entry, inDay = false): { title: string; small: string } {
-  // Whoever gave a medicine, or logged anything else. What Clover doesn't have yet is from this phone.
-  const by = nameOf((one.kind === 'medicine' ? one.d.givenBy : undefined) ?? (one.rev ? one.by : me.value))
+// Whoever gave a medicine, or logged anything else. What Clover doesn't have yet is from this phone.
+const byOf = (one: Entry) => nameOf((one.kind === 'medicine' ? one.d.givenBy : undefined) ?? (one.rev ? one.by : me.value))
+export function saysOf(one: Entry, inDay = false, by = byOf(one)): { title: string; small: string } {
   const said = rowSay(one, now.value, local.value, one.kind === 'custom' ? items.value.find(({ id }) => id === one.d.what)?.name : '', by, inDay)
   if (!isSent(one)) return said
   const [title, more] = sentSay(one)

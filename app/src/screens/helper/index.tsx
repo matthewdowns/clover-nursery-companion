@@ -2,7 +2,7 @@
 // to call and what they logged, in the order someone wonders who is alone with the baby and has never seen this app.
 import { useEffect, useState } from 'preact/hooks'
 import { onlyName, several, shelves, whose } from '../../children.ts'
-import type { Entry } from '../../core/index.ts'
+import { childrenOf, type Entry } from '../../core/index.ts'
 import { during, lastOf } from '../../day/log.ts'
 import { asleep, children, clover, entries, family, feeding, flowers, here, items, local, may, me, nameOf, night, noFeeds, now, off } from '../../state.ts'
 import { choices, choose, type Choices } from '../../ui/choices.ts'
@@ -13,13 +13,12 @@ import { Opens } from '../../ui/opens.tsx'
 import { open } from '../../ui/route.ts'
 import { callDoctor, callOutOfHours, signs } from '../../words/care.ts'
 import { sleepCard } from '../../words/health.ts'
-import { about, doesTo, callWords, doseWords, helper, inOwn, notesFrom, openUntil, otherName, parentName, saveWords, tellsSleep } from '../../words/helper.ts'
+import { about, doesTo, callWords, doseWords, helper, notesFrom, openUntil, otherName, parentName, tellsSleep } from '../../words/helper.ts'
 import { feedTold } from '../../words/log.ts'
-import { when } from '../../words/time.ts'
 import { sentencesOf } from '../days/find.ts'
 import { ownTapOf, tapOf, things } from '../things.ts'
 import { DiaperCard, FeedButtons, SleepCard, Time, Twins, Who } from '../today/front.tsx'
-import { signs as icons } from '../today/row.tsx'
+import { EntryRow, saysOf } from '../today/row.tsx'
 import { Messages } from '../today/told.tsx'
 import { callable, Calls, contacts } from './calls.tsx'
 import { cards, parents } from './howto.tsx'
@@ -121,13 +120,13 @@ function Own() {
   return (
     <section class="own">
       <h2>{helper.own}</h2>
-      <Card>
+      <ul class="entries">
         {own.slice(0, all ? undefined : 6).map((one) => {
-          const [words, more] = inOwn(one, now.value, local.value, one.kind === 'custom' ? items.value.find((two) => two.id === one.d.what) : undefined, whose(one))
-          const small = `${[when(one.at, now.value, local.value), more].filter(Boolean).join(', ')}${saveWords[clover.entries.value.get(one.id)?.save ?? 'saved']}`
-          return <Row key={one.id} name={words} note={<>{small}{sentencesOf(one).map((text) => <q key={text}>{text}</q>)}</>} icon={icons[one.kind] ?? 'note'} tone={one.kind} act={helper.edit} dialog onClick={() => open(`entry/${one.id}`)} />
+          const { title, small } = saysOf(one, false, '') // All of these are their own.
+          const whom = childrenOf(one).length === 1 && whose(one)
+          return <EntryRow key={one.id} one={one} says={{ title, small: whom ? `${small}, for ${whom}` : small }} said={sentencesOf(one)} />
         })}
-      </Card>
+      </ul>
       {!all && own.length > 6 && <button class="wide" onClick={() => setAll(true)}>{helper.rest}</button>}
     </section>
   )

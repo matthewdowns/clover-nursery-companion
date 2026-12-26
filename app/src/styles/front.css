@@ -127,6 +127,7 @@
 .notice.many { flex-wrap: wrap; padding-block: 8px 4px; }
 .notice.many p { flex-basis: 70%; }
 .notice.many > div { flex-basis: 100%; margin-left: -10px; }
+.notice.many > p ~ button { margin-left: -10px; }
 .notice.arrives { position: absolute; inset: auto 0 100%; animation: appear .3s; } /* A finger on its way to a button still gets there. */
 .notice.passes { position: absolute; inset: auto 0 100%; touch-action: none; box-shadow: 0 6px 24px #3c221640; }
 [data-time=night] .notice.passes { box-shadow: 0 0 0 1px var(--line); }

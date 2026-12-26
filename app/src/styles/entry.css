@@ -13,12 +13,8 @@
 [data-time=night] .entry.fed { --tone: color-mix(in srgb, var(--fed) 34%, var(--sheet)); --on: var(--sheet-ink); --other: color-mix(in srgb, var(--fed) 19%, var(--sheet)); --on-other: var(--sheet-ink); }
 [data-time=night] .entry .put { background: var(--chief); }
 
-.sheet.entry > header { align-items: flex-start; padding: 20px 14px 0 24px; }
-.sheet.entry > header h2 { font-size: min(calc(38 * var(--px)), 14vmin, (100vw - 92px) / 6); line-height: 1.18; }
-
-.sheet.entry > .body { padding-top: 10px; }
-.said { padding: 0 10px; font-size: calc(18 * var(--px)); line-height: calc(24 * var(--px)); }
-.sure { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 0 0 0 10px; font-size: calc(16 * var(--px)); line-height: calc(21 * var(--px)); color: var(--sheet-soft); }
+.said { padding: 0 2px; font-size: calc(18 * var(--px)); line-height: calc(24 * var(--px)); }
+.sure { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 0 0 0 2px; font-size: calc(16 * var(--px)); line-height: calc(21 * var(--px)); color: var(--sheet-soft); }
 .sure p { flex: 1 1 calc(180 * var(--px)); }
 .sure button { flex: none; min-height: 44px; padding: 0 16px; display: flex; align-items: center; gap: 6px; border-radius: 22px; background: var(--line); color: var(--sheet-ink); font-weight: 600; }
 
@@ -26,7 +22,6 @@
 .adds button { min-height: 44px; padding: 0 12px 0 9px; display: flex; align-items: center; gap: 3px; border-radius: 22px; box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--sheet-ink) 22%, var(--sheet)); color: var(--sheet-soft); font-weight: 600; font-size: calc(16 * var(--px)); }
 .adds [aria-pressed=true] { background: var(--chief); color: var(--chief-ink); box-shadow: none; padding: 0 16px; }
 
-.entry .chips { justify-content: flex-start; }
 .entry .chips.two { display: grid; grid-template-columns: 1fr 1fr; }
 .entry .chips button { gap: 6px; }
 :where(.entry) .three { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
@@ -49,7 +44,7 @@
 
 .who { padding-top: 6px; border-top: 1px solid color-mix(in srgb, var(--sheet-ink) 13%, transparent); font-size: calc(15 * var(--px)); line-height: calc(20 * var(--px)); }
 .who > div:first-child { display: flex; align-items: center; justify-content: space-between; min-height: 52px; }
-.who .logged { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 10px; text-align: left; color: var(--sheet-soft); opacity: 1; }
+.who .logged { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 2px; text-align: left; color: var(--sheet-soft); opacity: 1; }
 .who .logged .icon { flex: none; transition: rotate .2s; }
 .who [aria-expanded=true] .icon { rotate: 90deg; }
 .who .aside { padding: 8px 10px; color: var(--sheet-soft); text-wrap: balance; }
@@ -66,7 +61,7 @@
 :where(.entry) .apart button { min-height: 52px; padding: 12px 10px; border-radius: 20px; background: var(--sheet); color: var(--sheet-ink); font-weight: 600; font-size: calc(16 * var(--px)); line-height: calc(21 * var(--px)); }
 :where(.entry) .apart button b { display: block; padding-bottom: 6px; font: var(--title); letter-spacing: var(--title-space); overflow-wrap: anywhere; }
 :where(.entry) .apart button b.long { font: 600 calc(17 * var(--px))/calc(23 * var(--px)) var(--font); letter-spacing: 0; }
-.foot .deleted { padding: 0 10px 10px; text-align: center; font-weight: 600; font-size: calc(17 * var(--px)); line-height: calc(22 * var(--px)); }
+.foot .deleted { padding: 0 2px 10px; text-align: center; font-weight: 600; font-size: calc(17 * var(--px)); line-height: calc(22 * var(--px)); }
 
 /* One of a few numbers, and digits to type over it */
 .trio { display: flex; flex-wrap: wrap; gap: 4px; }
@@ -83,13 +78,12 @@
 .tint.changed { background: color-mix(in srgb, var(--changed) 34%, var(--sheet)) !important; }
 
 /* What they ate, and what someone wrote */
-.foods button { min-height: 56px !important; border-radius: 28px !important; padding: 0 20px !important; font-size: calc(18 * var(--px)) !important; }
-:where(.entry) .first { padding: 0 10px; font-weight: 600; }
+:where(.entry) .first { padding: 0 2px; font-weight: 600; }
 
 /* The hours of a day to fill in */
 /* Whose day it is stays while the hours scroll under it, so that nothing is added for the wrong child. */
-.table .ofwhom { position: sticky; top: -9px; z-index: 2; margin: -9px -14px -10px; padding: 13px 18px 14px; border-radius: 0; background: linear-gradient(var(--sheet) calc(100% - 10px), transparent); }
-.table .ofwhom::before { content: ''; position: absolute; z-index: -1; inset: 9px 14px 10px; border-radius: 26px; background: var(--line); }
+.table .ofwhom { position: sticky; top: -9px; z-index: 2; margin: -9px calc(-1 * var(--pad, 20px)) -10px; padding: 13px calc(4px + var(--pad, 20px)) 14px; border-radius: 0; background: linear-gradient(var(--sheet) calc(100% - 10px), transparent); }
+.table .ofwhom::before { content: ''; position: absolute; z-index: -1; inset: 9px var(--pad, 20px) 10px; border-radius: 26px; background: var(--line); }
 .table > .body:has(> .ofwhom) { scroll-padding-top: calc(80 * var(--px)); }
 .quarters { display: grid; gap: 4px; }
 .quarters > div { display: grid; grid-template-columns: minmax(0, calc(56 * var(--px))) repeat(4, minmax(min-content, 1fr)); gap: 4px; align-items: center; }
@@ -113,7 +107,7 @@
 .cell i.fed { background: var(--fed); }
 .cell i.changed { background: var(--changed); }
 :is([data-time=evening], [data-time=night]) .cell i:is(.fed, .changed) { color: var(--sheet); }
-.there { display: flex; align-items: center; gap: 8px; min-height: 50px; margin: 0 -14px 0 0; padding: 0 14px 6px 10px; overflow: auto hidden; scrollbar-width: none; } /* One row, however much there was at that time, so the grid stays where it is. */
+.there { display: flex; align-items: center; gap: 8px; min-height: 50px; margin: 0 calc(-1 * var(--pad, 20px)) 0 0; padding: 0 var(--pad, 20px) 6px 2px; overflow: auto hidden; scrollbar-width: none; } /* One row, however much there was at that time, so the grid stays where it is. */
 .there > * { flex: none; }
 .there > :first-child { font-weight: 600; font-size: calc(17 * var(--px)); line-height: calc(21 * var(--px)); }
 .there > p { flex: 1; text-wrap: balance; }
@@ -135,7 +129,7 @@
 .palette [aria-pressed=true] { box-shadow: inset 0 0 0 3px var(--sheet-ink); }
 
 /* What was removed */
-.removed li { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 12px 10px; font-size: calc(15 * var(--px)); line-height: calc(21 * var(--px)); color: var(--sheet-soft); }
+.removed li { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 12px 2px; font-size: calc(15 * var(--px)); line-height: calc(21 * var(--px)); color: var(--sheet-soft); }
 .removed li + li { border-top: 1px solid var(--line); }
 .removed b { display: block; color: var(--sheet-ink); font-weight: 600; font-size: calc(19 * var(--px)); line-height: calc(25 * var(--px)); }
 .removed small { display: block; font-size: inherit; }

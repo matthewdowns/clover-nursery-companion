@@ -37,9 +37,9 @@
 .care .given li:first-child { --since: var(--since-first); }
 .care { --since: 30; --since-first: 42; --ask: 21; --day: 54; --day-most: 17vw; --dot-corner: 72% 12% 72% 12%; --step: 27; }
 .care .given { --little: .52em; --little-space: 0; }
-.care .nothing { padding: 0 10px; font: var(--title); letter-spacing: var(--title-space); color: var(--sheet-soft); text-wrap: balance; }
+.care .nothing { padding: 0 2px; font: var(--title); letter-spacing: var(--title-space); color: var(--sheet-soft); text-wrap: balance; }
 
-.care .before .chips button { min-height: 52px; max-width: 100%; border-radius: 26px; flex-direction: column; padding: 6px 18px; text-align: center; }
+.care .before .chips button { min-height: 52px; max-width: 100%; flex-direction: column; }
 .care .before small { font-weight: 500; font-size: calc(14 * var(--px)); line-height: calc(17 * var(--px)); opacity: .92; }
 .care .form > * + * { margin-top: 16px; }
 .paged .given { display: grid; gap: 10px; }
@@ -66,7 +66,7 @@
 .report > div:last-child { margin-bottom: -16px; border-top: 1px solid var(--line); }
 .care .row.at { border-radius: 19px; background: var(--line); }
 .sheet.care .body > h3 + .given { margin-top: 6px; }
-.sheet.medicine .body > .aside { padding: 0 10px; text-align: left; text-wrap: pretty; }
+.sheet.medicine .body > .aside { padding: 0 2px; text-align: left; text-wrap: pretty; }
 .sheet.care .aside.miss { display: flex; align-items: center; gap: 10px; padding: 2px 10px 10px; text-align: left; font-size: calc(15 * var(--px)); line-height: calc(20 * var(--px)); text-wrap: balance; }
 .care .aside.miss svg { flex: none; }
 /* What the other one just had, right above the button */
@@ -194,10 +194,10 @@
   .care .sizes button, .care.growth .ofwhom ~ .digits-pad button { min-height: 44px; }
   .care.growth .sizes ~ * { --between: 5px; margin-top: 14px; }
 }
-.care .early { padding: 0 10px; color: var(--sheet-soft); font-size: calc(16 * var(--px)); line-height: calc(22 * var(--px)); }
+.care .early { padding: 0 2px; color: var(--sheet-soft); font-size: calc(16 * var(--px)); line-height: calc(22 * var(--px)); }
 
 /* ---- For the doctor ---- */
-.paged.care.visit > .body > .whose { padding: 0 10px; margin-top: 0; color: var(--sheet-soft); }
+.paged.care.visit > .body > .whose { padding: 0 2px; margin-top: 0; color: var(--sheet-soft); }
 .care.visit .whose b { font-weight: 600; color: var(--sheet-ink); }
 .care .ask .note { padding-top: 0; }
 .care .ask li + li { border-top: 1px solid var(--line); }
@@ -302,15 +302,15 @@
 @keyframes turn-day { from { opacity: 0; transform: translateX(var(--from, 18px)); } }
 
 /* ---- Hard nights: few words, and large ---- */
-.care.hard .when { padding: 0 10px; margin-bottom: -10px; font-weight: 600; font-size: calc(17 * var(--px)); line-height: calc(24 * var(--px)); }
+.care.hard .when { padding: 0 2px; margin-bottom: -10px; font-weight: 600; font-size: calc(17 * var(--px)); line-height: calc(24 * var(--px)); }
 .care .steps { list-style: decimal inside; }
-.care .steps li { padding: 0 10px; font: var(--title); font-size: calc(var(--step, 32) * var(--px)); line-height: 1.16; letter-spacing: var(--title-space); text-wrap: balance; }
+.care .steps li { padding: 0 2px; font: var(--title); font-size: calc(var(--step, 32) * var(--px)); line-height: 1.16; letter-spacing: var(--title-space); text-wrap: balance; }
 .care .steps li + li { margin-top: 14px; }
 .sheet:is(.hard, .helplines) .calls { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
 .sheet.hard .calls { margin-top: 28px; }
 .sheet:is(.hard, .helplines) .calls .call { justify-content: flex-start; padding-left: 24px; gap: 14px; text-align: left; }
-.care.hard .danger { padding: 0 10px; font-weight: 600; font-size: calc(17 * var(--px)); line-height: calc(24 * var(--px)); text-wrap: pretty; }
-.care.hard .calm, .care.hard > .body > .from { padding: 0 10px; }
+.care.hard .danger { padding: 0 2px; font-weight: 600; font-size: calc(17 * var(--px)); line-height: calc(24 * var(--px)); text-wrap: pretty; }
+.care.hard .calm, .care.hard > .body > .from { padding: 0 2px; }
 /* When to call: the signs that can't wait come first, and stand out the most. */
 .care.urgent .body > * + .health, .care.urgent .body > .calls { margin-top: 12px; }
 .care.urgent .health:first-of-type { background: var(--chief); color: var(--chief-ink); }
@@ -320,7 +320,7 @@
 [data-time=night] .care.urgent .health:first-of-type .calls > * { background: var(--chief); color: var(--chief-ink); }
 .care.urgent .body > .calls { display: flex; flex-wrap: wrap; gap: 8px; }
 .care.urgent .body > .calls > * { flex: 1 1 auto; width: auto; }
-.care.urgent .body > .from { margin-top: 6px; padding: 0 10px; }
+.care.urgent .body > .from { margin-top: 6px; padding: 0 2px; }
 /* What it's called matters less than what to do. */
 
 .care.hard .calm { font-size: calc(17 * var(--px)); line-height: calc(24 * var(--px)); text-wrap: pretty; }

@@ -94,7 +94,6 @@ export function inList(one: Entry, now: number, local: Local, item: { name?: str
     default: return [title(one, item.name), one.running ? `${long(minutesOf(one, now))} so far` : more]
   }
 }
-export const byWhom = (name: string, you: boolean) => (you ? 'by you' : name && `by ${name}`)
 // What the parents sent each other. `by` is empty for one's own, and `to` is whoever else there is.
 export function sentWords(one: Entry<'heart' | 'turn'>, by: string, to: string, local: Local): [words: string, more: string] {
   if (one.kind === 'heart') return [by ? `Heart from ${by}` : `Heart to ${to}`, '']

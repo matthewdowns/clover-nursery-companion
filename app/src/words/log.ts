@@ -1,5 +1,5 @@
 // Today and the forms behind its buttons: what the buttons, the cards and the messages say
-import type { Entry, Side } from '../core/index.ts'
+import { isFeed, type Entry, type Kind, type Side } from '../core/index.ts'
 import { lastOf, sideOf, bothSides, firstSide, type Feed, type Log } from '../day/log.ts'
 import { together } from './children.ts'
 import { amount, contentsWords, details, diaperWords, kindWords, lower, minutesOf, title, whereWords } from './entries.ts'
@@ -120,18 +120,24 @@ interface Done {
   save?: 'saved' | 'waiting' | 'notSaved' | undefined
   name: string // With more than one child, whose it is
   itemName: string
+  unit?: string | undefined // Of a number the family keeps
   edited: boolean
 }
+export const notYet = (save: Done['save']) => (save === 'waiting' ? 'Not synced. It’s only on this phone.' : save === 'notSaved' ? 'Not saved' : '')
+const timed: readonly Kind[] = ['breast', 'sleep', 'tummy', 'bath']
+// A wrong dose or number should be seen at once.
+const amounts: readonly Kind[] = ['medicine', 'temperature', 'growth', 'solids', 'pump', 'custom']
 // "Bottle for Wren saved, 3 oz". It says "saved" once Clover has it. `undefined` where the older words are as good.
-export function savedSay({ did, entry, removed, save, name, itemName, edited }: Done, now: number, local: Local): Message | undefined {
+export function savedSay({ did, entry, removed, save, name, itemName, unit, edited }: Done, now: number, local: Local): Message | undefined {
   if (removed || edited || (entry.child?.length ?? 0) > 1 && did === 'switched') return undefined
   const whom = forWhom(name)
   const saved = save === 'saved' ? ' saved' : ''
-  const small = save === 'waiting' ? 'Not synced. It’s only on this phone.' : save === 'notSaved' ? 'Not saved' : ''
+  const small = notYet(save)
   const say = (words: string): Message => ({ words, ...(small && { small }) })
   // Something from before says when it was.
   const late = !entry.running && now - (entry.end ?? entry.at) > 240 ? when(entry.end ?? entry.at, now, local) : ''
   const lasted = () => long(minutesOf(entry, now))
+  const called = isFeed(entry.kind) ? 'Feed' : entry.kind === 'pump' ? 'Pumping' : entry.kind === 'letter' && entry.d.to?.trim() ? `Letter to ${entry.d.to.trim()}` : title(entry, itemName)
   switch (did) {
     case 'bottle': return entry.kind === 'bottle' || entry.kind === 'tube' ? say(joined(`${kindWords(entry.kind)}${whom}${saved}`, amount(entry.d.ml, local), late)) : undefined
     case 'diaper': return entry.kind === 'diaper' ? say(joined(`${diaperWords(entry)}${whom}${saved}`, late)) : undefined
@@ -142,13 +148,12 @@ export function savedSay({ did, entry, removed, save, name, itemName, edited }: 
     case 'switched': return say(`Switched to ${side(sideOf(entry as Feed) ?? 'left')}${whom}`)
     case 'asleep': return say(joined(`Sleep${whom} started`, now - entry.at > 240 ? clockTime(entry.at, local) : ''))
     case 'woke': return say(`Sleep${whom} ended, ${lasted()}`)
-    case 'stopped': return say(`${entry.kind === 'pump' ? 'Pumping' : entry.kind === 'breast' || entry.kind === 'bottle' || entry.kind === 'tube' ? 'Feed' : title(entry, itemName)}${entry.kind === 'pump' ? '' : whom} ended, ${lasted()}`)
+    case 'stopped': return say(`${called}${entry.kind === 'pump' ? '' : whom} ended, ${lasted()}`)
     case 'other':
-      if (entry.kind === 'breast') return say(`Feed${whom}${saved}, ${lasted()}`)
-      if (entry.kind === 'sleep' && entry.end !== undefined) return say(`Sleep${whom}${saved}, ${lasted()}`)
-      if (entry.kind === 'bath') return say(joined(`Bath${whom}${saved}`, late))
-      return undefined
-    case 'changed': return say(joined(`${entry.kind === 'breast' || entry.kind === 'bottle' || entry.kind === 'tube' ? 'Feed' : entry.kind === 'pump' ? 'Pumping' : entry.kind === 'diaper' ? 'Diaper entry' : title(entry, itemName)}${whom} changed`))
+      if (['heart', 'turn', 'pressed', 'child', 'note'].includes(entry.kind)) return undefined // They say whom it went to, or where it is.
+      if (entry.running) return say(joined(`${called}${whom} started`, now - entry.at > 240 ? clockTime(entry.at, local) : ''))
+      return say(joined(`${called}${whom}${saved}`, timed.includes(entry.kind) && entry.end !== undefined ? lasted() : amounts.includes(entry.kind) ? details(entry, now, local, unit) : '', entry.kind === 'first' ? '' : late))
+    case 'changed': return say(`${entry.kind === 'diaper' ? 'Diaper entry' : called}${whom} changed`)
     default: return undefined
   }
 }

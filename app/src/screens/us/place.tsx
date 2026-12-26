@@ -66,7 +66,7 @@ function Home() {
   return (
     <Sheet page title={us.title} kind="us">
       {others.value.length > 0 && <Them />}
-      <Card><Row name={letter.all} note={small} icon="letter" onClick={() => open('us/letters')} /></Card>
+      <Card><Row name={letter.all} note={small} onClick={() => open('us/letters')} /></Card>
       <Card>
         <Row name={pages.people} note={isIn.includes(' until ') ? isIn : few(inHere.value.map((one) => one.name))} onClick={() => open('settings/people')} />
         <Row name={pages.family} note={familySay(children.value, family.value.paused, now.value, local.value)} onClick={() => open('settings/family')} />

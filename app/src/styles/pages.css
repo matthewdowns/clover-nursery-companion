@@ -37,9 +37,7 @@
 /* Buttons: one filled, the others soft or only words */
 :is(.tabpage, .paged) .wide:not(.chief) { background: var(--soft-key); color: var(--soft-key-ink); }
 :is(.tabpage, .paged) :is(.wide.chief) { min-height: 60px; border-radius: 30px; font-weight: 700; }
-:is(.tabpage, .paged) .chips > :is(button, label) { background: var(--soft-tint); }
-:is(.tabpage, .paged) .chips > :is(button[aria-pressed=true], label:has(:checked)) { background: var(--chief); }
-:is(.tabpage, .paged) .field :is(input, textarea) { background: var(--paper); border-radius: 14px; }
+:is(.tabpage, .paged) .field :is(input, textarea) { background: var(--paper); }
 :is(.tabpage, .paged) .quiet { color: var(--link); }
 .unreviewed { padding: 10px 14px; border: 1.5px dashed color-mix(in srgb, var(--paper-soft) 60%, transparent); border-radius: 16px; font-size: calc(15 * var(--px)); line-height: calc(21 * var(--px)); }
 .unreviewed.small { padding: 0; border: 0; font-size: calc(14 * var(--px)); line-height: calc(19 * var(--px)); color: var(--sheet-soft); }
@@ -53,7 +51,6 @@
 .unfolds > .inside { padding: 4px 16px 16px; }
 .unfolds .inside > * + * { margin-top: 12px; }
 .unfolds .row > .icon { color: var(--link); }
-:is(.tabpage, .paged) .field label { padding-inline: 2px; color: var(--ink); }
 :is(.tabpage, .paged) .note { padding: 6px 2px 0; }
 @media (prefers-contrast: more), (forced-colors: active) { .card, .entries, :is(.tabpage, .paged) .rows, .entries button.stops, .tabpage .news, .does { border: 1px solid; } }
 

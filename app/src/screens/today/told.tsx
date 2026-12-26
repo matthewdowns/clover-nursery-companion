@@ -10,7 +10,7 @@ import { canChange, clover, entries, items, local, me, nameOf, now } from '../..
 import { Icon } from '../../ui/icons.tsx'
 import { open, place } from '../../ui/route.ts'
 import { together } from '../../words/children.ts'
-import { closeMessage, restore, savedSay, undo, undone, unsynced, type Message } from '../../words/log.ts'
+import { closeMessage, restore, notYet, savedSay, undo, undone, unsynced, type Message } from '../../words/log.ts'
 import { askedYou, asks, atTheDoor, sameQuestion, stillQuestion } from '../../words/slot.ts'
 import { when } from '../../words/time.ts'
 import { comingBack, notSaved, wrong, type Remedy, type Trouble } from '../../words/trouble.ts'
@@ -110,9 +110,9 @@ function messageOf(number: number, one: Receipt): Message | undefined {
   // Clover refused it, so nothing ended or changed. What stays below says that.
   if (words.is === 'notSaved' && !one.removed && ['woke', 'stopped', 'switched'].includes(one.did)) return undefined
   const said = savedSay({
-    did: one.did, entry, removed: one.removed, save: words.is, name: nameFor(entry), itemName: itemOf(entry), edited: !!one.steps?.length || (one.among?.length ?? 1) > 1,
+    did: one.did, entry, removed: one.removed, save: words.is, name: nameFor(entry), itemName: itemOf(entry), unit: items.value.find(({ id }) => entry.kind === 'custom' && id === entry.d.what)?.unit, edited: !!one.steps?.length || (one.among?.length ?? 1) > 1,
   }, since(one.made), local.value)
-  return said ?? { words: words.title, small: words.small.replaceAll(' · ', ', ') }
+  return said ?? { words: words.title, small: one.removed || entry.kind === 'pressed' || (one.among?.length ?? 1) > 1 ? words.small.replace(' · Saved', '').replaceAll(' · ', ', ') : notYet(words.is) }
 }
 
 // ---- What stays ----
@@ -255,6 +255,7 @@ function Fleeting({ what }: { what: Passes }) {
   // Once somebody else has changed it, taking it back is to delete it, and the button says so.
   const last = fixes.findLast(({ act }) => act === 'undo' || act === 'goOn')
   const anew = last?.act === 'goOn' && !canChange(entry!) // A helper can't change what a parent began.
+  const signs = entry?.kind === 'temperature' && !one!.removed && fixes.find(({ act }) => act === 'signs')
   const back = async () => {
     if (anew && !one!.removed) return fix('goOn', (what as Passes & { is: 'receipt' }).number)
     const [act, number] = [one!.removed ? 'putBack' as const : 'undo' as const, (what as Passes & { is: 'receipt' }).number]
@@ -269,9 +270,9 @@ function Fleeting({ what }: { what: Passes }) {
     }
   }
   return (
-    <div class="notice passes" data-passes ref={box}>
+    <div class={`notice passes ${signs ? 'many' : ''}`} data-passes ref={box}>
       <p>{message.words}{message.small && <small>{message.small}</small>}</p>
-      {entry?.kind === 'temperature' && !one!.removed && fixes.filter(({ act }) => act === 'signs').map(({ name }) => <button key="signs" onClick={() => open('signs')}>{name}</button>)}
+      {signs && <button onClick={() => open('signs')}>{signs.name}</button>}
       {one && (one.removed || last) && <button onClick={() => void back()}>{one.removed ? restore : last!.act === 'goOn' && !anew ? undo : last!.name}</button>}
     </div>
   )

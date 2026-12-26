@@ -15,7 +15,7 @@ import { amount } from '../words/entries.ts'
 import { contentsSay, form as words, lastStarted, saveSay, type Way } from '../words/log.ts'
 import { long } from '../words/time.ts'
 import { refused } from '../words/trouble.ts'
-import { mostIn } from './feed.tsx'
+import { mostIn, typedFrom } from './feed.tsx'
 import { logThis, refusal } from './today/acts.ts'
 
 type What = 'feed' | 'diaper' | 'sleep' | 'bath' | 'pump'
@@ -123,7 +123,7 @@ export function HowMuch({ entry, onChange }: { entry: Entry<'bottle' | 'tube'>; 
       name={words.amount} less={words.less(much(-1))} more={words.more(much(1))} least={ml === undefined || step(-1) >= ml} most={ml !== undefined && step(1) > most}
       onLess={() => onChange(step(-1))} onMore={() => onChange(step(1))}
     >
-      <button class="much" aria-haspopup="dialog" aria-label={words.type([is, inside].filter(Boolean).join(' '))} onClick={() => { typing = onChange; open('amount/new') }}><b aria-live="polite">{is}</b> {inside && <small>{inside}</small>}</button>
+      <button class="much" aria-haspopup="dialog" aria-label={words.type([is, inside].filter(Boolean).join(' '))} onClick={() => { typing = onChange; typedFrom(ml === undefined ? '' : is.split(' ')[0]!); open('amount/new') }}><b aria-live="polite">{is}</b> {inside && <small>{inside}</small>}</button>
     </Stepper>
   )
 }

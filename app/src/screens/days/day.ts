@@ -5,7 +5,7 @@ import { whose } from '../../children.ts'
 import { countFeeds, joined } from '../../day/log.ts'
 import { clover, entries, items, local, log, me, nameOf, night, now, off, people, said } from '../../state.ts'
 import { place } from '../../ui/route.ts'
-import { averageWords, briefly, byWhom, figure, lately, totals, type Figure, type Sums } from '../../words/days.ts'
+import { averageWords, briefly, figure, lately, totals, type Figure, type Sums } from '../../words/days.ts'
 import { lengthPieces } from '../../words/time.ts'
 import { countDays } from '../care/sums.ts'
 import { isSent } from '../today/row.tsx'
@@ -60,7 +60,7 @@ export const itemOf = (one: Entry) => (one.kind === 'custom' ? items.value.find(
 // Whoever gave a medicine, or logged anything else. What Clover doesn't have yet is from this phone.
 const whoDid = (one: Entry) => (one.kind === 'medicine' ? one.d.givenBy : undefined) ?? (one.rev ? one.by : me.value)
 export const whoIn = (one: Entry) => nameOf(whoDid(one))
-export const whoOf = (one: Entry) => (people.value.length > 1 ? byWhom(whoIn(one), whoDid(one) === me.value) : '')
+export const whoOf = (one: Entry) => (people.value.length > 1 ? whoIn(one) : '')
 // Whose it is besides whoever is in view
 export const bothOf = (one: Entry) => (childrenOf(one).length > 1 ? whose(one) : '')
 

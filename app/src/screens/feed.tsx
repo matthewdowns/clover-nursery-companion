@@ -15,6 +15,8 @@ import { setTyped } from './log.tsx'
 import { feed, setAmount } from './today/acts.ts'
 
 const ways = ['left', 'right', 'bottle', 'tube'] as const
+let typedBefore = ''
+export const typedFrom = (is: string) => { typedBefore = is } // What the form says so far
 export const mostIn = { oz: 12, ml: 360 } // One bottle. More than that is a point that was left out.
 
 export const FirstFeed = () => (
@@ -60,7 +62,7 @@ export function Amount({ id }: { id: string }) {
   const what = lower(kindWords(kind))
   const why = read && 'why' in read && read.why
   const wrong = over ? amountAsk.most[units.volume] : why === 'too big' ? amountAsk.tooHigh(what) : why === 'too fine' ? amountAsk.tooFine : ''
-  const is = entry?.kind === 'bottle' || entry?.kind === 'tube' ? amount(entry.d.ml, local.value).split(' ')[0] : ''
+  const is = entry?.kind === 'bottle' || entry?.kind === 'tube' ? amount(entry.d.ml, local.value).split(' ')[0] : forForm ? typedBefore : ''
   return (
     <Sheet
       title={entry ? forOne(amountAsk.fix(when(entry.at, now.value, local.value), what), whose(entry)) : amountAsk[kind](nameInView.value || child.value?.name, several.value)}

@@ -1,8 +1,7 @@
 /* What stands on the pages of a milestone, a photo and the notes */
-.gist { padding: 0 10px; }
+.gist { padding: 0 2px; }
 :is(.gist, .keepsake .spoken textarea) { font: var(--title); line-height: 1.06; letter-spacing: var(--title-space); text-wrap: balance; font-size: calc(29 * var(--px)); }
 .gist small { display: block; margin-top: 8px; font: 500 calc(16 * var(--px))/calc(21 * var(--px)) var(--font); letter-spacing: 0; color: var(--sheet-soft); }
-.sheet:is(.away, .keepsake) > header h2 { font: 600 calc(17 * var(--px))/calc(22 * var(--px)) var(--font); letter-spacing: -.2px; }
 .away .story { margin-top: 8px; }
 .story button { width: 100%; min-height: 52px; padding: 7px 10px; display: grid; grid-template-columns: calc(74 * var(--px)) 1fr; gap: 14px; align-items: baseline; text-align: left; }
 .story li + li { border-top: 1px solid color-mix(in srgb, var(--sheet-ink) 10%, transparent); }
@@ -17,23 +16,22 @@
 .sheet.keepsake .gist small { white-space: pre-line; }
 .keepsake .spoken small { display: block; margin-top: 8px; font-size: calc(16 * var(--px)); line-height: calc(21 * var(--px)); color: var(--sheet-soft); }
 .sheet.keepsake .photo { width: min(100%, var(--ratio) * (100dvh - var(--top) - 300px)); margin-inline: auto; border-radius: var(--corner); } /* All of it, with the words under it in view */
-.sheet.keepsake .chips { justify-content: flex-start; padding: 0 10px; }
-.dated { display: flex; flex-wrap: wrap; gap: 0 18px; padding: 0 10px; }
+.dated { display: flex; flex-wrap: wrap; gap: 0 18px; padding: 0 2px; }
 .sheet.keepsake .chips + .dated { margin-top: 12px; }
 .sheet.keepsake .spoken + .dated { margin-top: 4px; }
 .picker { position: relative; min-height: 44px; display: grid; align-items: center; cursor: pointer; font-size: calc(17 * var(--px)); line-height: calc(22 * var(--px)); }
 .picker input { position: absolute; inset: 0; width: 100%; opacity: 0; cursor: pointer; }
 .picker:focus-within { outline: 3px solid currentColor; outline-offset: 4px; border-radius: 6px; }
-.choose { position: relative; display: block; min-height: 58px; border-radius: var(--corner); background: var(--line); overflow: hidden; }
-.choose img { display: block; width: 100%; max-height: calc(100dvh - var(--top) - 300px); object-fit: contain; }
+.choose:not(.sheet) { position: relative; display: block; min-height: 58px; border-radius: var(--corner); background: var(--line); overflow: hidden; }
+label.choose img { display: block; width: 100%; max-height: calc(100dvh - var(--top) - 300px); object-fit: contain; }
 .sheet.keepsake:not(:has(> .foot)) .choose { background: var(--chief); color: var(--chief-ink); } /* It's what there is to do. */
 .choose > span:last-child { display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 58px; font-weight: 600; font-size: calc(17 * var(--px)); }
 .choose.has > span:last-child { position: absolute; z-index: 1; right: 10px; bottom: 10px; min-height: 48px; padding: 0 18px; border-radius: 24px; background: var(--sheet); color: var(--sheet-ink); }
-.tale { padding: 0 10px; font-size: calc(19 * var(--px)); line-height: calc(27 * var(--px)); white-space: pre-wrap; overflow-wrap: anywhere; text-wrap: pretty; }
+.tale { padding: 0 2px; font-size: calc(19 * var(--px)); line-height: calc(27 * var(--px)); white-space: pre-wrap; overflow-wrap: anywhere; text-wrap: pretty; }
 textarea.tale { min-height: 44px; }
 textarea.tale::placeholder { color: var(--sheet-soft); opacity: .9; }
 .ending, .ending div { display: flex; gap: 8px; align-items: center; }
-.ending { flex-wrap: wrap; padding: 0 0 0 10px; font-weight: 600; font-size: calc(17 * var(--px)); line-height: calc(22 * var(--px)); }
+.ending { flex-wrap: wrap; padding: 0 0 0 2px; font-weight: 600; font-size: calc(17 * var(--px)); line-height: calc(22 * var(--px)); }
 .ending div { animation: rest .4s !important; } /* The second of two quick taps on Keep it doesn't remove it. */
 .ending p { flex: 1; display: flex; align-items: center; gap: 10px; }
 .ending .blossom { flex: none; width: 34px; }
@@ -42,8 +40,8 @@ textarea.tale::placeholder { color: var(--sheet-soft); opacity: .9; }
 .ending button { min-height: 48px; padding: 0 min(20px, 4.4vw); border-radius: 24px; background: var(--line); font-weight: 600; font-size: calc(16 * var(--px)); }
 .handover section + section { padding-top: 26px; border-top: 1px solid color-mix(in srgb, var(--sheet-ink) 12%, transparent); }
 .handover section > * + * { margin-top: 14px; }
-.sheet.handover .aside { padding: 0 10px; text-align: left; }
-.unkept { margin: 0 0 12px; padding: 0 10px; font-weight: 600; font-size: calc(17 * var(--px)); line-height: calc(23 * var(--px)); }
+.sheet.handover .aside { padding: 0 2px; text-align: left; }
+.unkept { margin: 0 0 12px; padding: 0 2px; font-weight: 600; font-size: calc(17 * var(--px)); line-height: calc(23 * var(--px)); }
 .take { position: relative; display: grid; place-items: center; cursor: pointer; }
 :is(.choose, .take) input { position: absolute; opacity: 0; width: 1px; height: 1px; }
 /* A phone on its side shows the photo as large as it can, with the words next to it. */

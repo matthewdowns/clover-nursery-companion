@@ -44,7 +44,7 @@ export function NoteSheet() {
   return (
     <Sheet kind="logs" title={may.value ? say.title : note.add} foot={<Main lacks={!words.trim() && note.first} onClick={save}>{forOne(say.save, several.value ? nameChosen('note') : '')}</Main>}>
       <InView both />
-      <Field name={say.title} value={words} long first onSave={() => {}} onType={(is) => (started.value = { ...started.value, words: is })} />
+      <Field name={note.title} value={words} long first onSave={() => {}} onType={(is) => (started.value = { ...started.value, words: is })} />
       <Marks question={question} pinned={pinned} set={(mark, on) => (started.value = { ...started.value, [mark]: on })} />
       <p class="aside">{may.value ? note.toParents.seen(nameOf(me.value)) : note.seen((known.value ? others.value : []).flatMap(({ name }) => name || []), pinned)}</p>
     </Sheet>

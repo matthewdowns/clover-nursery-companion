@@ -1,15 +1,14 @@
 // The helper's page: what it says to someone who has never seen this app, and is alone with the baby for the first time
-import { fixedZone, type Card, type Child, type Entry, type Kind, type SaveState } from '../core/index.ts'
+import { fixedZone, type Card, type Child, type Entry } from '../core/index.ts'
 import { together } from './children.ts'
-import { inList } from './days.ts'
 import { more } from './more.ts'
-import { details, lower, title } from './entries.ts'
+import { details, title } from './entries.ts'
 import { age, ago, clockTime, correctedAge, fullDate, since, when, type Local } from './time.ts'
 
 export const helper = {
   title: 'Today', write: 'Write a note to the parents', call: 'Call', sleep: 'Sleep',
   dose: 'Add medicine', lastDose: 'Last', noDose: 'None logged in the last 24 hours', mayMiss: 'The Clover box is offline. Some entries may be missing.',
-  own: 'What you logged', rest: 'Show all entries', edit: 'Edit', lights: 'Lights',
+  own: 'What you logged', rest: 'Show all entries', lights: 'Lights',
   phone: 'This phone', phoneHas: 'Text size and night mode', text: 'Text size', usual: 'Same as phone', larger: 'Larger', largest: 'Largest',
   dark: 'Night mode', darkWhy: 'A black screen with dim text. It turns on by itself at night.',
 } as const
@@ -51,21 +50,6 @@ export function doesTo(name: string): [does: string, what: string] {
   const [does = '', ...what] = name.split(' ')
   return [does, what.join(' ').replace(/^./, (one) => one.toUpperCase())]
 }
-
-// ---- What they wrote down ----
-
-// "Asleep since 2:12 pm" while it lasts, "Slept 52 min" afterwards. For one of more than one child: "Lark: slept 52 min"
-const goingOn: Partial<Record<Kind, string>> = { sleep: 'Asleep', breast: 'Feeding', pump: 'Pumping' }
-const typed: readonly Kind[] = ['medicine', 'custom']
-export function inOwn(one: Entry, now: number, local: Local, item?: { name?: string; unit?: string }, whose = ''): [words: string, more: string] {
-  const [first, more] = one.running ? [`${goingOn[one.kind] ?? title(one, item?.name)} since ${clockTime(one.at, local)}`, ''] : inList(one, now, local, item)
-  const words = first || title(one)
-  const until = one.kind === 'sleep' && one.end && !more?.includes('until') ? `until ${clockTime(one.end, local)}` : ''
-  return [whose ? `${whose}: ${typed.includes(one.kind) ? words : lower(words)}` : words, [until, more].filter(Boolean).join(', ')]
-}
-
-// After an entry in the list of what they wrote down
-export const saveWords: Record<SaveState, string> = { saved: '', waiting: ', not synced', notSaved: ', not saved' }
 
 // ---- The end ----
 
