@@ -28,6 +28,6 @@
 .us .card p + p { margin-top: 4px; }
 .us .card .signed { margin-top: 20px; }
 .signed small { display: block; font-size: calc(14 * var(--px)); line-height: calc(19 * var(--px)); color: var(--paper-soft); }
-.begins { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+.begins { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
 .letter-words textarea { display: block; width: 100%; margin-top: 6px; min-height: calc(200 * var(--px)); resize: none; field-sizing: content; }
 .when-opens .dimmer { --lit: var(--chief); --knob: var(--chief); }
