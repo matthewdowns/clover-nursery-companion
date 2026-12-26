@@ -46,7 +46,6 @@ check('from the setup card to the first feed', async ({ board, phone }) => {
   await near.page.getByRole('button', { name: 'Join', exact: true }).click()
   await heading('Clover is connected')
   await near.page.locator('#code', { hasText: /\d{4} \d{4}/ }).waitFor()
-  await near.page.waitForTimeout(4000) // The sun rises first.
   await keep(near, 'wifi-4')
   const code = (await near.page.locator('#code').innerText()).replace(' ', '')
 

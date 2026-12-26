@@ -139,8 +139,9 @@ The v2 firmware is built with these, so the image that the install page carries 
 
 # Nunito and Instrument Serif
 
-The typefaces of the app and of the install page. Clover carries a smaller set of their characters, made by
-`app/src/styles/fonts/make.py`.
+Nunito is the typeface of the app, the setup page, the install page and the setup card. Clover carries a smaller set
+of its characters, made by `app/src/styles/fonts/make.py`. The labels in `docs/v2/images/stickers.svg` are drawn from
+Instrument Serif.
 
 Copyright 2014 The Nunito Project Authors (https://github.com/googlefonts/nunito)
 Copyright 2022 The Instrument Serif Project Authors (https://github.com/Instrument/instrument-serif)

@@ -4,7 +4,6 @@
 
 const $ = (id) => document.getElementById(id)
 const views = ['wait', 'hello', 'pick', 'type', 'joining', 'home', 'hold']
-let view = 'wait'
 let turn = 0 // Goes up with each view, so an old one's answers and timers are dropped
 let network = null // The chosen one: {ssid, bytes, open}, or null for one that isn't listed
 let link = ''
@@ -13,10 +12,13 @@ const unreachable = 'Can’t connect to Clover. Check that this phone is on Clov
 
 const sleep = (ms) => new Promise((done) => setTimeout(done, ms))
 
+function fill(place, parts) {
+  place.textContent = ''
+  place.append(...parts)
+}
+
 function show(next) {
   for (const id of views) $(id).hidden = id !== next
-  view = document.body.dataset.view = next
-  document.querySelector('meta[name=theme-color]').content = next === 'home' ? '#232c62' : '#0e1232' // The top of the sky
   ++turn
   scrollTo(0, 0)
   $(next).querySelector('h1').focus({ preventScroll: true })
@@ -73,7 +75,7 @@ const strength = (dbm) => (dbm >= -60 ? 'Strong' : dbm >= -75 ? 'Fair' : 'Weak')
 
 function list(networks) {
   const at = document.activeElement && document.activeElement.dataset.ssid
-  $('networks').replaceChildren(...networks.map((one) => {
+  fill($('networks'), networks.map((one) => {
     const button = document.createElement('button')
     const name = document.createElement('span')
     const about = document.createElement('small')
@@ -126,6 +128,7 @@ function choose(one, problem, keep) {
   $('type-title').textContent = one ? one.ssid : 'Other network'
   $('name-part').hidden = !!one
   $('password-part').hidden = !!one && !!one.open
+  $('fields').hidden = !!one && !!one.open && !problem
   $('join').textContent = problem ? 'Try again' : 'Join'
   $('problem').textContent = problem || ''
   if (!keep) {
@@ -221,7 +224,7 @@ async function home(joined) {
       link = code.link
       $('address').textContent = link.split('/#')[0]
       $('code').textContent = code.code.slice(0, 4) + ' ' + code.code.slice(4)
-      $('qr').replaceChildren(drawn(qr(link), 'QR code for ' + link.split('/#')[0]))
+      fill($('qr'), [drawn(qr(link), 'QR code for ' + link.split('/#')[0])])
       await sleep(code.left * 1000)
       if (mine !== turn) return
       tries = 0
@@ -383,7 +386,6 @@ function drawn(grid, words) {
   let d = ''
   grid.forEach((row, y) => row.forEach((on, x) => { if (on) d += `M${x + 4} ${y + 4}h1v1h-1z` }))
   path.setAttribute('d', d)
-  path.setAttribute('fill', '#11122f')
   svg.setAttribute('viewBox', `0 0 ${grid.length + 8} ${grid.length + 8}`)
   svg.setAttribute('role', 'img')
   svg.setAttribute('aria-label', words)

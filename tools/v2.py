@@ -68,6 +68,7 @@ TYPES = {".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=u
 TEXT = {".html", ".js", ".css", ".svg"}  # Windows may check these out with other line ends.
 DEVICE_EXAMPLE = CLOVER / "device.example.json"
 DEVICE_HEADER = Path("src") / "Device.h"  # Inside the sketch
+LETTERING = CLOVER / "app" / "src" / "styles" / "fonts" / "nunito.woff2"  # The card's
 CARD = CLOVER / "tools" / "card.html"  # The setup hotspot's card, with $names to fill in
 MAX_LEDS, MAX_PLATES = 14, 4  # maxLeds and maxPlates in src/lights/Pipeline.h
 MAX_CAP_MA = 150  # ceilingMilliamps there. The fuse holds 0.25 A in a cool room and less in a warm case.
@@ -365,7 +366,7 @@ def write_card(network):
     path.chmod(0o600)  # One from an older build may be open to others.
     card = string.Template(CARD.read_text(encoding="utf-8")).substitute(
         name=html.escape(name), password=html.escape(password), hostname=network["hostname"], address=HOTSPOT,
-        lettering=base64.b64encode((SETUP_PAGE / "setup-title.woff2").read_bytes()).decode(),
+        lettering=base64.b64encode(LETTERING.read_bytes()).decode(),
         join=qr.svg(join, "QR code to join Clover's Wi-Fi"),
         open=qr.svg(f"http://{HOTSPOT}/setup", "QR code to open Clover"))
     path.write_text(card, encoding="utf-8", newline="\n")

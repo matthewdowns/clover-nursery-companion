@@ -82,12 +82,12 @@ A phone that chose between three looks in an earlier version keeps its other cho
 
 ### Part A: Clover's hotspot
 
-This part belongs to the setup page, a separate small page with no storage or framework, because a phone shows it in its sign-in window. It shows hills just before sunrise: the sun shows between them while Clover joins, and rises once it's connected. It's built, in [firmware/setup-page](../../firmware/setup-page/): see [how it works](firmware.md#setup-hotspot). The build tool prints a card with two QR codes: *1. Join Clover's Wi-Fi* and *2. Open Clover*.
+This part belongs to the setup page, a separate small page with no storage or framework, because a phone shows it in its sign-in window. It looks like the pages of [part B](#part-b-on-the-home-network): white cards on cream with one filled button, and amber on black on a phone that's set to dark. A bar moves while Clover joins. It's built, in [firmware/setup-page](../../firmware/setup-page/): see [how it works](firmware.md#setup-hotspot). The build tool prints a card with two QR codes: *1. Join Clover's Wi-Fi* and *2. Open Clover*.
 
 1. Scan code 1. The page opens by itself: "Connect Clover to Wi-Fi". If it doesn't, the card gives `192.168.71.1`.
 2. Choose a network, strongest first, or "Other network".
 3. Type the password, visible by default. The phone's time and time zone go along with it.
-4. "Connecting…", then "Clover is connected" with the address, the IP address, a code and a QR code. "To use another phone, connect it to your home Wi-Fi, then scan this code."
+4. "Connecting…", then "Clover is connected". *On this phone* has the address and the code to enter there, with *Copy link with code*. *On another phone* has a QR code: "Connect it to your home Wi-Fi, then scan this code." The IP address stands below, in case the name doesn't open.
 
 When it fails, say which, and keep the chosen network:
 
