@@ -55,7 +55,7 @@
 .unfolds .row > .icon { color: var(--link); }
 :is(.tabpage, .paged) .field label { padding-inline: 2px; color: var(--ink); }
 :is(.tabpage, .paged) .note { padding: 6px 2px 0; }
-@media (prefers-contrast: more), (forced-colors: active) { .card, .entries, :is(.tabpage, .paged) .rows, .entries button.stops, .tabpage .news, .does, .round-add { border: 1px solid; } }
+@media (prefers-contrast: more), (forced-colors: active) { .card, .entries, :is(.tabpage, .paged) .rows, .entries button.stops, .tabpage .news, .does { border: 1px solid; } }
 
 /* A row's own button, and the one that ends a timer */
 .does { flex: 0 1 auto; max-width: 52%; min-height: 48px; padding: 6px 16px; border-radius: 18px; background: var(--soft-key); color: var(--soft-key-ink); font-weight: 700; font-size: calc(15 * var(--px)); line-height: calc(19 * var(--px)); text-wrap: balance; }

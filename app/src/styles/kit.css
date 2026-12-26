@@ -46,12 +46,6 @@ legend { padding: 0; }
 :is([data-time=evening], [data-time=night]) .field input[type=date] { color-scheme: dark; }
 [data-time=night] input::-webkit-calendar-picker-indicator { filter: brightness(.6) sepia(1) saturate(3); } /* Chrome draws it white. */
 
-.when .time { display: grid; justify-items: center; gap: 2px; }
-.when .typed { padding: 0; min-height: 0; }
-.sheet .when .aside { font-size: calc(15 * var(--px)); line-height: calc(20 * var(--px)); color: var(--sheet-soft); }
-.when .chips { justify-content: center; gap: 6px; margin-top: 14px; }
-.when .chips button { padding: 0 11.5px; }
-.when .digits-pad { margin-top: 10px; }
 .turns { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 6px; margin-top: 12px; font-weight: 600; font-size: calc(16 * var(--px)); line-height: calc(20 * var(--px)); }
 .turns span { min-width: min(calc(150 * var(--px)), 100% - 110px); max-width: calc(100% - 110px); text-align: center; text-wrap: balance; } /* Between its arrows */
 .turns button { min-width: 44px; min-height: 44px; display: grid; place-items: center; border-radius: 22px; background: var(--line); }

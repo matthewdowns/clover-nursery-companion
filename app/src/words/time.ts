@@ -20,11 +20,6 @@ export const inWords = (pieces: Piece[]) => pieces.map(({ n, unit }) => (unit ? 
 
 export const many = (n: number, one: string) => `${n} ${one}${n === 1 ? '' : 's'}`
 
-// The digits of a time that nobody has typed to its end are shown as they are. The first is an hour already, but "20" is on
-// its way to 2:05 where clocks go to 12, and says nothing yet.
-export const begun = (digits: string) => digits.length > 0 && digits.length < 3
-export const saysNothing = (digits: string, twelve: boolean) => twelve && digits.length === 2 && Number(digits) > 12
-
 export function clockPiece(utc: number, { zone, twelve }: Local): Piece {
   const { hour, minute } = civil(utc, zone)
   const minutes = String(minute).padStart(2, '0')
