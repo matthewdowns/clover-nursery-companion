@@ -2,9 +2,8 @@
 :root { --red: #f00; }
 @media (color-gamut: p3) { :root { --red: color(display-p3 1 0 0); } }
 [data-amber=red][data-time=night] {
-  --ink: var(--red); --soft: var(--red); --card: #230000; --card-ink: var(--red); --card-soft: var(--red); --disc: #e00000; --disc-ink: #140000; --side: #330000; --side-ink: var(--red);
-  --tile: #170000; --tile-ink: var(--red); --tile-soft: var(--red); --key: #270000;
+  --ink: var(--red); --soft: var(--red); --card-ink: var(--red); --card-soft: var(--red); --side: #330000; --side-ink: var(--red);
   --sheet: #0d0000; --sheet-ink: var(--red); --sheet-soft: var(--red); --line: #240000; --fed: var(--red); --slept: #850000; --changed: #b40000;
-  --receipt: #250000; --receipt-ink: var(--red); --receipt-soft: var(--red); --receipt-key: #390000; --chief: #e00000; --chief-ink: #140000;
+  --receipt: #250000; --receipt-ink: var(--red); --receipt-soft: var(--red); --chief: #e00000; --chief-ink: #140000;
 }
 [data-amber=red][data-time=night] .tabs [aria-current] { background: #270000; }

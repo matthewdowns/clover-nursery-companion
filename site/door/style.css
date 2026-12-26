@@ -3,6 +3,12 @@
 @import '../../app/src/styles/colours.css';
 @import '../../app/src/styles/red.css';
 
+/* What only this page has */
+:root { --card: #fdf9f2; --tile: rgb(255 247 239 / .36); --tile-ink: #3a2117; --key: rgb(255 250 245 / .55); }
+[data-time=evening] { --card: #63493f; --tile: rgb(255 226 206 / .09); --tile-ink: #fdeadd; --key: rgb(255 226 206 / .1); }
+[data-time=night] { --card: #2a170c; --tile: #1b0f08; --tile-ink: #f09a4e; --key: #2e190d; }
+[data-amber=red][data-time=night] { --card: #230000; --tile: #170000; --tile-ink: var(--red); --key: #270000; }
+
 html {
   --floor: linear-gradient(#dbd0cc, #d2c2ba 55%, #d7a38b); /* Until the wall is drawn */
   color-scheme: light dark;
