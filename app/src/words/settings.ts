@@ -83,7 +83,7 @@ export const nightWords: Record<Choices['night'], string> = { amber: 'Warm amber
 export const lookSay = ({ night }: Pick<Choices, 'night'>) => `Night\u00a0mode: ${lower(nightWords[night])}`
 
 export const colorNames: Record<FamilyColour, string> = { terracotta: 'Terracotta', rose: 'Rose', violet: 'Violet', blue: 'Blue', green: 'Green' }
-export const colorWhy = (night: Choices['night']) => `Changes the color of buttons, flowers and backgrounds on all phones, also helpers’. Night mode stays ${lower(nightWords[night])}.`
+export const colorWhy = (night: Choices['night']) => `Changes the color of buttons, flowers and backgrounds on all phones, including helpers’. Night mode stays ${lower(nightWords[night])}.`
 export const colorSay = (name: FamilyColour) => `Color changed to ${lower(colorNames[name])}`
 
 export const noneYet = 'None added'

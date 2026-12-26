@@ -49,7 +49,8 @@
 .settings .card:has(> .tones) { padding: 0; overflow: clip; }
 .tones .row { min-height: 72px; cursor: pointer; }
 .tones svg { flex: none; }
-.tones .icon { color: var(--link); }
+.tones .tick { display: grid; place-items: center; flex: none; width: 28px; height: 28px; margin-left: auto; border-radius: 50%; visibility: hidden; background: var(--chief); color: var(--chief-ink); }
+.tones :checked ~ .tick { visibility: visible; }
 .settings .undo { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; min-height: 44px; font-weight: 600; }
 
 /* Keys */

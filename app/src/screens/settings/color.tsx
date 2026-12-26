@@ -43,7 +43,7 @@ export function FamilyColor() {
               <input type="radio" name={name} value={one} checked={one === is} onChange={() => pick(one, is)} />
               <Swatch colour={one} />
               <span class="name">{colorNames[one]}</span>
-              {one === is && <Icon name="check" size={22} width={2.6} />}
+              <span class="tick"><Icon name="check" size={18} width={3} /></span>
             </label>
           ))}
         </fieldset>
