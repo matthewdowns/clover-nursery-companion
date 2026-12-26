@@ -639,7 +639,6 @@ describe('Settings', { concurrency: 4 }, () => {
     assert.equal(await sheet(page).getByRole('button', { name: /code$/ }).count(), 0)
     await go(page, 'join/helper')
     await sheet(page).getByRole('textbox').fill('Jo')
-    await says(page, 'Until then, access is for every day')
     await tap(page, 'Create code')
     await says(page, 'To see it again on this phone, open Jo under Settings, People and phones')
     const first = await code()

@@ -18,7 +18,7 @@ export const mayInWords = (may: readonly May[]) => words.listOfMay(offered().fil
 export const Ends = ({ name, length, isIn, onChange }: { name: string; length: Length | undefined; isIn?: boolean; onChange: (length: Length) => void }) => (
   <div class="lasts">
     <Choice title={isIn ? words.howLongNow(name) : words.howLong(name)} options={lengthNames.map((value) => ({ value, name: words.lengths[value](clockTime(endsAt('day')!, local.value)) }))} value={length} onChange={onChange} />
-    <p class="note">{words.everyDay(length !== 'open')}</p>
+    {length === 'open' && <p class="note">{words.noEnd}</p>}
   </div>
 )
 

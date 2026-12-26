@@ -68,8 +68,6 @@ export const note = computed((): Note | undefined => {
   if (!one) return undefined
   return { id: one.id, stays: stays(one), givesWay: givesWay(one), ...newsWords(one, { nameOf, me: me.value, itemOf, baby: nameInView.value || 'the baby', whose, ...(sameDay.value ? { both: sameDay.value } : {}), now: now.value, local: local.value, country: family.value.country }) }
 })
-// Something from somebody else waits in More. What has only been worked out from the log doesn't call anyone there.
-export const hasNews = computed(() => /^(turn|taken|heart|letter|written|phone)/.test(note.value?.id ?? ''))
 export function opened(one: Note) {
   if (one.id.startsWith('phone:')) know(access.value?.phones ?? [])
   else if (!one.stays) leave(one.id)
@@ -80,6 +78,11 @@ const older = ['first', 'letter', 'heart', 'turn', 'pressed', 'month', 'photo', 
 
 // A note has had its turn once somebody saw it in More. Until then only a dot says that there's one.
 export const seen = signal('')
+// Something from somebody else waits in More. What has only been worked out from the log doesn't call anyone there.
+export const hasNews = computed(() => {
+  const { id = '' } = note.value ?? {}
+  return /^(turn|taken|heart|letter|written|phone)/.test(id) && (id !== seen.value || id.startsWith('turn'))
+})
 
 // For a minute after a tap, what was just logged stands in its place.
 const covered = () => isNew.value && !!receipt.value

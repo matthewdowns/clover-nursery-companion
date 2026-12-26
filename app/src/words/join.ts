@@ -209,7 +209,7 @@ export const careNotes = 'Write care notes'
 export const careNotesWhy = 'Helpers see them on their phones'
 export const howLong = (name: string) => `${name ? `${name}’s access` : 'Access'} ends`
 export const howLongNow = (name: string) => `Change when ${name}’s access ends`
-export const everyDay = (ends: boolean) => (ends ? 'Until then, access is for every day' : 'Access stays until you change this or remove the phone')
+export const noEnd = 'Access stays until you change this or remove the phone'
 // `morning` is when the family's next day begins.
 export const lengths: Record<Length, (morning: string) => string> = { day: (morning) => `Tomorrow, ${morning}`, week: () => 'In 1 week', open: () => 'Never' }
 export const makeCode = 'Create code'

@@ -13,7 +13,7 @@ export type News = { id: string } & (
   | { is: 'away'; entries: Entry[]; from: number }
   | { is: 'out'; from: number } // Nobody logged a thing for some hours of the day.
   | { is: 'filling'; filled: number } // Once full, Clover saves nothing new.
-  | { is: 'written'; notes: Entry<'note'>[] } // Pinned a moment ago, or by the other parent since this phone was last open. Or from a helper
+  | { is: 'written'; notes: Entry<'note'>[] } // Pinned a moment ago, or by the other parent in the last two days. Or from a helper
   | { is: 'pinned'; notes: Entry<'note'>[] }
   | { is: 'letter'; letter: Entry<'letter'>; toYou: boolean }
   | { is: 'heart'; heart: Entry<'heart'> }
@@ -145,10 +145,10 @@ const out: Rule = ({ entries, visit, zone, quiet }) => {
 }
 
 export const nearly = 0.8
-// Said again with each twentieth, which takes a month or more
 // Until somebody opens it
 const newPhone: Rule = ({ newPhone: one }) => one && { is: 'newPhone', id: `phone:${one.phone}`, phone: one.phone, person: one.person ?? undefined }
 
+// Said again with each twentieth, which takes a month or more
 const filling: Rule = ({ filled }) => (filled >= nearly && filled < 1 ? { is: 'filling', id: `filled:${Math.floor(filled * 20)}`, filled } : undefined)
 
 // It's there whenever there's nothing else to say, until somebody unpins it.
@@ -159,14 +159,12 @@ const pinned: Rule = ({ entries }) => {
 }
 
 // What somebody just wrote for this parent comes before anything that Clover has to say. Whoever pinned it sees it there too.
-const written: Rule = ({ entries, me, visit, now }) => {
+// It doesn't matter when this phone was last open: a note may take hours to come from a phone that was out of the house.
+const written: Rule = ({ entries, me, now }) => {
   const [one] = pinnedIn(entries)
   const [at, by] = [one?.editedAt ?? one?.at ?? 0, one?.editedBy ?? one?.by]
-  return one && at > (by === me ? now - 600 : Math.max(visit.from, now - 2 * DAY)) ? { is: 'written', id: `written:${one.id}:${at}`, notes: [one] } : undefined
+  return one && at > (by === me ? now - 600 : now - 2 * DAY) ? { is: 'written', id: `written:${one.id}:${at}`, notes: [one] } : undefined
 }
-
-// Without a feed or a sleep there's nothing to see in it.
-
 
 // At night, only one that was to open at the night feed
 const letter: Rule = ({ entries, me, people, now, night, zone, quiet }) => {

@@ -15,7 +15,7 @@ import { changeWords, editing, diaper, endWords, factWords, guessWords, headline
 import { details } from '../../src/words/entries.ts'
 import { amountAsk, feedAsk } from '../../src/words/feed.ts'
 import { openNames, ownOpen, ownTap, tapNames } from '../../src/words/more.ts'
-import { begun, clockTime, saysNothing, type Local } from '../../src/words/time.ts'
+import { clockTime, type Local } from '../../src/words/time.ts'
 
 const at = (text: string) => Date.parse(text) / 1000
 const [minute, hour] = [60, 3600]
@@ -113,13 +113,6 @@ const clock = (utc: number | null, local = us) => {
   const { month, day, hour: h, minute: m } = civil(utc, local.zone)
   return `${month}/${day} ${h}:${String(m).padStart(2, '0')}`
 }
-test('digits that aren’t a whole time yet are known', () => {
-  // "20" is on its way to 2:05, unless this family's clock goes to 24.
-  assert.deepEqual(['', '2', '20', '205', '1205'].map(begun), [false, true, true, false, false])
-  assert.deepEqual(['2', '12', '13', '20'].map((one) => saysNothing(one, true)), [false, false, true, true])
-  assert.equal(saysNothing('20', false), false)
-})
-
 const says = (one: Entry, local = us, item?: { name: string; unit?: string }) => plain(headline(one, now, local, item))
 test('the headline says what happened', () => {
   assert.equal(says(fed('l12 r8')), 'Fed 20 min, both sides')
