@@ -206,7 +206,7 @@ Before anything is soldered, the XIAO gets Clover's program.
   4. Print the card for Clover's setup hotspot, `build/hotspot-card.html`. It has the password.
   5. Run `python3 tools/v2.py monitor` and type `status`. If it answers, the XIAO works.
 
-The settings fit the listed parts. To change one, copy `device.example.json` to `device.local.json`, edit that and upload again. `"plates": []` means no lights. (If you keep a separate family folder, use its `device.json`.)
+The settings fit the listed parts. To change one, copy `device.example.json` to `device.local.json`, edit that and upload again. `"plates": []` means no lights.
 
 ### 5 V and ground
 

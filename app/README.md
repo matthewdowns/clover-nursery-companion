@@ -40,12 +40,12 @@ For a real Clover, or another port: `npm run dev -- 8090 http://192.168.1.20`.
 | `src/state.ts` | What screens read: the time, the family, the day, night |
 | `src/screens` | A folder for each part of the app, with Today in the first file a phone loads. The others come in parts: `everyone.ts`, `rest.ts` for parents, `helper.ts`, and `seldom.ts` for what works only with Clover there and few open. A page that somebody may need away from home never goes in the last one |
 | `src/ui` | What every screen is made of: sheets, rows, switches, digits, icons, and where someone is (`route.ts`) |
-| `src/look` | The drawings, on a canvas |
+| `src/look` | The drawings, on a canvas, and the family's colors (`family.ts`) |
 | `src/day` | The day worked out: what's running, which side is next, when it's night |
 | `src/words` | Everything the app says |
 | `src/styles` | The colours by day, in the evening and at night, and a file for each part of the app. `style.css` has what Today needs, and `everyone.css`, `rest.css` and `helper.css` go with the parts |
 | `test/unit`, `test/sim` | The tests. `test/fake.ts` is the stand-in for Clover. |
-| `tools` | Build, compression, development server and size check |
+| `tools` | Build, compression, development server and size check. `colours.ts` writes `src/styles/family.css`: run `node tools/colours.ts` after changing a colour that follows the family's |
 
 In `src/core`: `store.ts` is what screens use. `sync.ts` talks to Clover through `api.ts` and `live.ts`. `keep.ts` and `db.ts` hold the phone's copy. `queue.ts` and `model.ts` work out what waits and how it looks meanwhile. `backup.ts` writes and reads backup files. `plan.ts` works out what a restore should send, `shelf.ts` holds that on the phone, and `restore.ts` sends it. `link.ts` takes the code out of a joining link. `time.ts`, `timers.ts` and `units.ts` do the sums.
 

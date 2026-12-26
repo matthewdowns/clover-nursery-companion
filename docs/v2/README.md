@@ -114,6 +114,23 @@ Each month has a page and a poster, drawn from your own days. Milestones, letter
 
 The case is smaller than a paperback: 96 × 152 × 19 mm. It hangs on two screws, and none show from the front. It prints without supports in about 13 hours, from 100 g of filament. Choose from six flowers, and put your baby's name on the planter.
 
+## Where do I set it?
+
+Everyone installs the same program. What's about your family is set in the app, on any parent's phone, and is on all phones at once. Only a board's parts are in a file.
+
+| | Where |
+| --- | --- |
+| **Names and birth dates** | The app asks at the start. Later: More, *Settings*, *Family*, then *Family details* or *People and phones* |
+| **The app's color:** terracotta, rose, violet, blue or green | More, *Settings*, *Family color* |
+| **The dedication of the baby book** | *Baby book*, *Cover*, *Words on the cover* |
+| **Time zone** | Nowhere: the first phone tells Clover |
+| **Which lights the board has** | `device.local.json`, or the install page |
+| **How bright they are, and quiet hours** | More, *Settings*, *Room and lights* |
+| **Name on your network,** if not `clover.local` | `device.local.json`: `hostname` |
+| **A name or your own drawing on the case** | [Printed with it](../../hardware/v2/README.md#make-it-yours): `--name` and `--art` |
+
+[`device.local.json`](firmware.md#this-boards-settings-file) is a copy of `device.example.json` that you change. Git ignores it. Most builds don't need one.
+
 ## Siri, stickers and smart home
 
 Say "Hey Siri, wet diaper". Tap a ten-cent sticker by the changing table. Or add Clover to [Home Assistant](home-assistant.md), and through it to Apple Home, Google Home and Alexa. Each one uses [a key](connect.md#a-key-for-each-thing) that can only do what you select. The app shows the steps for Siri and stickers.

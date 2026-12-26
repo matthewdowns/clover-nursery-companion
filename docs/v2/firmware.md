@@ -114,7 +114,7 @@ The reading is taken before the lights' fuse. If the fuse trips, the flowers go 
 
 ### Lights
 
-The family build sets the layout in `device.json`: plates, LEDs per plate, byte order (GRBW for SK6812 RGBW), mA per channel, the cap and the night limit. The default is two flowers, each a centre plate with one LED and a ring with six: `[1, 6, 1, 6]`. A board can be [told another](#one-image-for-every-clover) over USB, or that it has no lights.
+`device.local.json` sets the layout: plates, LEDs per plate, byte order (GRBW for SK6812 RGBW), mA per channel, the cap and the night limit. The default is two flowers, each a centre plate with one LED and a ring with six: `[1, 6, 1, 6]`. A board can be [told another](#one-image-for-every-clover) over USB, or that it has no lights.
 
 Each frame passes through these steps:
 
@@ -126,7 +126,7 @@ status when asked, cue, scene or feeding glow → each plate's target colour (RG
 - **Fade:** every change fades over 500 ms, and never less than 300 ms. A new target mid-fade starts from what the plate shows, so nothing jumps.
 - **Gamma:** each channel's level becomes a PWM duty with gamma 2.2. On an RGB strip, white is mixed from red, green and blue.
 - **Night limit:** while the light sensor says the room is dark, the whole frame is scaled down to draw no more than **7 % of the cap** (10 mA by default). Quiet hours apply it by the clock. The limit has to stay under 8 %, because light readings stop counting there. A higher limit would keep the flowers bright enough to hide the morning from the light sensor, so the generator refuses one. For the same reason, while the flowers are at 8 % or more, the room keeps its last dark or light decision.
-- **Current cap:** the firmware estimates the current as each channel's PWM steps × 18 mA at full ÷ 255, summed. The 18 mA figure gets measured on the bench and set in the family build. If the frame is over the cap in force, the whole frame is scaled down, so colours keep their hue, and rounded down, so rounding can't lift it back over. The cap in force is the family cap (150 mA by default) times the power module's share. This is the last step before the LEDs, and it has a ceiling of 150 mA in the code (`ceilingMilliamps`), which nothing a board is told can lift. Every channel of 14 LEDs at full would be about 1000 mA.
+- **Current cap:** the firmware estimates the current as each channel's PWM steps × 18 mA at full ÷ 255, summed. The 18 mA figure gets measured on the bench and set in `device.local.json`. If the frame is over the cap in force, the whole frame is scaled down, so colours keep their hue, and rounded down, so rounding can't lift it back over. The cap in force is the family cap (150 mA by default) times the power module's share. This is the last step before the LEDs, and it has a ceiling of 150 mA in the code (`ceilingMilliamps`), which nothing a board is told can lift. Every channel of 14 LEDs at full would be about 1000 mA.
 - **Budget changes:** a lower budget, from the room going dark or the supply sagging, applies at once. A higher one rises by the whole family cap over 2 s, so lifting the night limit or restoring the cap brightens the flowers smoothly, never in one frame.
 - **Output:** a frame is only sent when it changes, plus once a second, so a corrupted frame fixes itself. It's always as long as the longest strip's, and dark after the last LED. So LEDs that Clover was never told of stay dark, even after a restart that found them lit.
 - **RMT output:** 100 ns ticks. A 0 is 0.3 µs high and 0.9 µs low, and a 1 is 0.7 µs high and 0.6 µs low. That is inside the limits of both the SK6812 and the WS2812B, so either kind of strip works. The line idles low between frames.
@@ -177,7 +177,7 @@ A better source always replaces a worse one, and a worse one never replaces a be
 - **DS3231:** read at boot and every hour after, so a home without internet doesn't drift with the board's own crystal. After each internet sync, it's read again and compared. If it's more than 2 s off, or has lost its time, it's rewritten at the start of a second, and its oscillator-stop flag is cleared.
 - **Phone:** a phone's time is used only while nothing better is known. If the DS3231 has lost its time, the phone's time sets it, so a home without internet still keeps time through power cuts. On the console, `time set` stands in for the phone.
 - **Long uptimes:** the time is re-anchored to the board's millisecond counter every day, so its roll-over at 49.7 days changes nothing.
-- **Local time:** from a POSIX timezone string, set in `device.json` and changed from the app, read by the firmware's own parser so the board and the simulator agree on every platform. It handles daylight saving, including the southern hemisphere, half-hour offsets and `J`, day-number and `M` rules. Records use UTC.
+- **Local time:** from a POSIX timezone string, set by the first phone, with the build's as the default, read by the firmware's own parser so the board and the simulator agree on every platform. It handles daylight saving, including the southern hemisphere, half-hour offsets and `J`, day-number and `M` rules. Records use UTC.
 - **Quiet hours:** in local time, 19:00 to 07:00 by default. During them the flowers are held to the night limit, as in a dark room. While the time is unknown, quiet hours don't apply.
 
 ### Network
@@ -187,7 +187,7 @@ A better source always replaces a worse one, and a worse one never replaces a be
 - **Setup hotspot:** starts when no network is saved, or on a 10-second button hold, or from the console. It runs beside home Wi-Fi: see [Setup hotspot](#setup-hotspot).
 - **A new network** is tried before it's saved, so a wrong one never replaces one that works. Whatever goes wrong, a power cut included, the board goes back to the saved one. The name and password are saved in one write.
 - **How a try ends:** joined, wrong password, not found, no address from the router, refused, or not saved. It has 20 s. If the radio gives up sooner it gets a second go, since one lost packet can look like a wrong password.
-- **Local name:** an mDNS name from `device.json`, `clover.local` by default. It starts with the first join or the hotspot.
+- **Local name:** an mDNS name from `device.local.json`, `clover.local` by default. It starts with the first join or the hotspot.
 - **Being found:** with the name, Clover announces the mDNS service `_clover._tcp` on port 80, so that Home Assistant finds it. Its `id` is the radio's MAC address, which never changes and says nothing about the family. [`hello`](api.md#get-hello) has it too.
 - **Internet time:** SNTP starts at the first join.
 - **Never waiting:** the loop polls the link's state. Joining, scanning and the hotspot all run on the Wi-Fi task, and the loop only checks back. It does wait for the radio when the hotspot starts, up to a second, and when the band changes, about 100 ms.
@@ -270,7 +270,7 @@ POST /api/update   the raw image, with X-Update-Size, X-Update-SHA256 and X-Upda
 
 **Replies:** 200 when the image is in (the board saves its room history and restarts within a few seconds), 400 without the three headers, 403 for no key or a wrong proof, 409 during a trial or without a fresh nonce, 413 for a size that doesn't fit, 422 for an image that doesn't match its promise or isn't an app, and 500 if flash fails. Each reply says why in plain words. A sender without the key gets its reply at once and the connection closes, without the board reading its body, so nobody on the network can hold the server. A sender that goes quiet for three receive timeouts in a row (about 15 s) is given up on, and so is one that keeps sending but slower than about 8 KB a second overall.
 
-**The key:** v2 has its **own** update key, beside v1's in the per-user Clover folder, named `<family>.v2.update-key` (`clover.v2.update-key` outside a family repo). The tooling creates it on first use, readable only by you, and never overwrites it or touches v1's. `tools/v2.py upload` stores it on the board over USB with the console's `key set`, so the key is never inside an image sent over Wi-Fi. On the board it lives in its own NVS namespace. It is never printed.
+**The key:** v2 has its **own** update key, beside v1's in the per-user Clover folder, named `clover.v2.update-key`. The tooling creates it on first use, readable only by you, and never overwrites it or touches v1's. `tools/v2.py upload` stores it on the board over USB with the console's `key set`, so the key is never inside an image sent over Wi-Fi. On the board it lives in its own NVS namespace. It is never printed.
 
 ### Store
 
@@ -289,7 +289,7 @@ POST /api/update   the raw image, with X-Update-Size, X-Update-SHA256 and X-Upda
 
 **Settings:**
 - Twelve settings and the timezone, listed in the [API](api.md#settings), in the `settings` partition.
-- Every setting has a default from the family build. Only what a parent changed is stored, so a new default reaches everyone who never touched it.
+- Every setting has a default from the build. Only what a parent changed is stored, so a new default reaches everyone who never touched it.
 - The same partition holds the list of phones (only the SHA-256 of each token), the VOC state, the log's ID and last version number, whether removed text may still be on the chip, and the mark that a [reset](#reset) leaves.
 
 **Phones:**
@@ -399,7 +399,7 @@ Each answer is one line that starts with `{"api":`, with the route it was asked 
 | --- | --- |
 | `hello`, `wifi`, `wifi/networks`, `lights/cue`, `restart` | As over Wi-Fi: see [API](api.md). Ask `wifi` again to learn how a try went. |
 | `code` | The setup code for the first phone, and a link that has it: `{"code":"…","link":"http://clover.local/#join=…"}`. `409 joined` once a phone has. |
-| `device` | What this board goes by from its next start, in the form of [`device.json`](#family-build-inputs), the hotspot's password included. `lightsKnown` is false until somebody has said which lights it has, or that it has none. `restart` is true while something waits for a restart. |
+| `device` | What this board goes by from its next start, in the form of [`device.example.json`](#this-boards-settings-file), the hotspot's password included. `lightsKnown` is false until somebody has said which lights it has, or that it has none. `restart` is true while something waits for a restart. |
 | `device {…}` | Tells the board any part of that. All of what's sent is stored, or none of it. |
 | `keep {}` | Ends the [trial](#updates) of a new firmware. Until then, a restart brings back the one before. |
 
@@ -435,9 +435,9 @@ The web layer never touches hardware, and never calls a module that belongs to t
 | `CareLog`, `RoomHistory` | Records and history. The loop only reads their counters. |
 | `Updates` | The update route |
 
-## Family build inputs
+## This board's settings file
 
-A new optional file, `device.json`, joins the profile and theme in a family repo. It sets:
+`device.local.json` is optional, and only for the parts that a board has. Names, the color and everything else about the family are [set in the app](README.md#where-do-i-set-it), so all builds are the same program. The file sets:
 
 | Setting | Default | Limits |
 | --- | --- | --- |
@@ -456,23 +456,23 @@ A new optional file, `device.json`, joins the profile and theme in a family repo
 
 Anything left out takes the default from `device.example.json`.
 
-`tools/v2.py` checks every value and turns the file into `src/Device.h`. The committed `Device.h` comes from `device.example.json`, and `python3 tools/v2.py device` regenerates it; `test` fails if it's out of date. A family build uses `device.json` beside the `clover` submodule, or `--device` names another file. In a plain checkout, `device.local.json` does the same. Every build works on a copy of the sketch in `build/v2/`, with that device's header, so the checkout stays clean.
+`tools/v2.py` checks every value and turns the file into `src/Device.h`. The committed `Device.h` comes from `device.example.json`, and `python3 tools/v2.py device` regenerates it; `test` fails if it's out of date. A build uses `device.local.json` in this folder, which git ignores, or the file that `--device` names. Every build works on a copy of the sketch in `build/v2/`, with that device's header, so the checkout stays clean.
 
-**The hotspot's password and card:** without a password in `device.json`, the first build makes a random one and keeps it in `build/hotspot-password`, which git ignores. Later builds use it again. Each build also writes `build/hotspot-card.html`: a card to print with the hotspot's name and password, a QR code to join it and one to open the setup page. If you delete `build/`, the next build has a new password and a new card. The committed `Device.h` still has the public one, so build with `tools/v2.py`, not the Arduino IDE. Only your own user can open the password, the card and the folders that builds go in, `build/v2` and `build/v2-bench`, since each holds the password.
+**The hotspot's password and card:** without a password in `device.local.json`, the first build makes a random one and keeps it in `build/hotspot-password`, which git ignores. Later builds use it again. Each build also writes `build/hotspot-card.html`: a card to print with the hotspot's name and password, a QR code to join it and one to open the setup page. If you delete `build/`, the next build has a new password and a new card. The committed `Device.h` still has the public one, so build with `tools/v2.py`, not the Arduino IDE. Only your own user can open the password, the card and the folders that builds go in, `build/v2` and `build/v2-bench`, since each holds the password.
 
 ## One image for every Clover
 
-The [install page](../../site/install/) puts the same image on every board: `python3 tools/v2.py build --public`. It's built from the example, but it has no lights and no password for the hotspot. Each board is told its own over USB, and keeps them. So `device.json`'s values are defaults:
+The [install page](../../site/install/) puts the same image on every board: `python3 tools/v2.py build --public`. It's built from the example, but it has no lights and no password for the hotspot. Each board is told its own over USB, and keeps them. So the file's values are defaults:
 
 | Told over USB | Kept in | In force |
 | --- | --- | --- |
 | Plates, byte order, mA per channel, cap, local name, the hotspot's name and password | One value beside the saved network, so a power cut leaves the old ones or the new ones, never a mix | After a restart |
 | Time zone, quiet hours, dark and light, temperature offset, night limit | The settings a parent changes in the app | At once |
 
-- **Which counts:** what the board was told, then `device.json`, then the example. An update of either kind leaves it alone, and so does a reset. `api device {"lights":null}` forgets the lights it was told.
+- **Which counts:** what the board was told, then `device.local.json`, then the example. An update of either kind leaves it alone, and so does a reset. `api device {"lights":null}` forgets the lights it was told.
 - **Checks:** every value has to be within the limits above before it's stored, and again when it's read at the start. For one that isn't, the build's value is used, and the console says so. Over USB, `milliampsPerChannel` can't be under 10, because the cap is worked out from it. [The ceiling](#lights) always holds.
 - **Lights** start dark, and a Clover that was never told of any has none. The app then shows it as one built without. It can be told later.
-- **The hotspot's password:** a board whose image has none makes a random one at its first start and keeps it. The console shows it then, and `hotspot` shows it again. A password in `device.json` counts before it. `python3 tools/v2.py card --usb` asks the board and makes its card, and the install page prints the same.
+- **The hotspot's password:** a board whose image has none makes a random one at its first start and keeps it. The console shows it then, and `hotspot` shows it again. A password in `device.local.json` counts before it. `python3 tools/v2.py card --usb` asks the board and makes its card, and the install page prints the same.
 - **Who built it** isn't in it: `--public` leaves out the folders that asserts would name.
 
 ### The install page
@@ -494,7 +494,7 @@ The [install page](../../site/install/) puts the same image on every board: `pyt
 - **An update** never touches the records, the settings or the running version, and it starts [on trial](#updates), like one over Wi-Fi. If the cable comes out, the old version stays. The page ends the trial once the new one has read its records and answered. If it doesn't, the bootloader brings the old one back, and the page says so.
 - **Erase and reinstall** erases the records first, so none are left if the cable comes out halfway.
 - **Before and after:** each part of the image is checked against its SHA-256 before anything is written, and each piece in the flash against its MD5.
-- **What a family's own build had built in,** such as its lights, is told to the new version, which is the one for everyone.
+- **What a build with its own settings file had built in,** such as its lights, is told to the new version, which is the one for everyone.
 
 `site/build.ts` makes the folder from `build/v2-public`, and refuses an image that has lights or a password in it. The [Site workflow](../../.github/workflows/site.yml) builds it all. It starts by hand and publishes nothing. The tests drive the page in a browser, with [a stand-in for the board](../../site/test/desk.ts): the real esptool-js speaks to a pretend loader with real flash rules, and what it wrote starts the simulated Clover. The folder opens with [a front page](../../site/door/), where anyone can try the real app with sample data, and which links to this one.
 
@@ -529,7 +529,7 @@ site/test/              their tests, and the pretend board
 python3 tools/v2.py setup     # install the pinned ESP32 core (once)
 python3 tools/v2.py test      # host tests and simulator scenarios; no board needed
 python3 tools/v2.py sim       # run the firmware on this computer, with a simulated board
-python3 tools/v2.py build     # compile with the app in it, and check that it fits (--device for a device.json, --stub without the app)
+python3 tools/v2.py build     # compile with the app in it, and check that it fits (--device names a settings file, --stub without the app)
 python3 tools/v2.py build --public   # the one image for every Clover, in build/v2-public
 python3 tools/v2.py device    # regenerate src/Device.h from device.example.json
 python3 tools/v2.py bundle    # regenerate src/web/Bundle.cpp from firmware/app-stub and firmware/setup-page
@@ -679,7 +679,7 @@ The simulator compiles the **real** sketch and every module for the computer. On
   - *VEML7700 ID:* the high byte should be `0xC4` for address 0x10. The firmware only checks the low byte, `0x81`.
   - *Stuck SDA:* the simulator assumes Wire reports a timeout while SDA is held low. Check what the C5 core really returns, that `digitalRead` sees SDA correctly while Wire owns the pin (the core warns it may not), and that the recovery frees a part held mid-byte.
 - **Light details to check on the bench (milestone 3):**
-  - *LED current:* the real mA per channel for the chosen strip, from `lights test`'s full step and single channels. It goes into `device.json`.
+  - *LED current:* the real mA per channel for the chosen strip, from `lights test`'s full step and single channels. It goes into `device.local.json`.
   - *Timing:* the bit timings on a scope, and that the RMT refills its memory cleanly for up to 448 symbols (14 LEDs). It uses two of the C5's 48-word blocks, the most its transmit channels can share.
   - *Night light:* whether a low warm white (4 PWM steps on all 14 LEDs, about 4 mA) suits a sleeping room, whether its fade looks smooth over so few steps, and whether 7 % of the cap is the right night limit.
   - *Status colours:* that amber and purple look different from red and blue through the petals, at 10 mA in the dark.
@@ -688,7 +688,7 @@ The simulator compiles the **real** sketch and every module for the computer. On
   - *DS3231 write:* that writing the seconds register restarts the second, so a write at the start of a second keeps the DS3231 in step, and that writing 0 to the status register clears the oscillator-stop flag.
   - *Coin cell:* `time` after a power cut with the cell, and without it, which should show the time lost and the status purple.
   - *SNTP:* that the sync callback arrives once Wi-Fi is up (milestone 5), with the C library's own clock left unused.
-- **Hotspot password:** settled: each build has [its own](#family-build-inputs), and each board with the public image makes one.
+- **Hotspot password:** settled: each build has [its own](#this-boards-settings-file), and each board with the public image makes one.
 - **Network details to check on the bench (milestone 5):**
   - *Band:* that `setBandMode(WIFI_BAND_MODE_AUTO)` lets the C5 pick 5 GHz, and how the bundled antenna does on each band.
   - *Router restarts:* that the board rejoins without a reboot, and how long the core takes to report a lost link.

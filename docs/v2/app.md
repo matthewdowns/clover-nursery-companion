@@ -48,7 +48,7 @@ There are four places, one for each tab. Everything else opens over one of them:
 | **Family** | The child's name in Today, or More | Heart, handoff, letters, milestones, photos, a note, who has access, Helplines |
 | **Doctor visit** | More | [Questions, the results of a visit and a report](#doctor-visit) |
 | **Entry** | Any entry, anywhere | The form it was logged with, *Save changes*, its edit history, and *Delete* |
-| **Settings** | More | Family, people and phones, tracking, lights and quiet hours, room sensor, units, night colour and text size, Clover box, data |
+| **Settings** | More | Family, people and phones, tracking, lights and quiet hours, room sensor, units, the family's color, night colour and text size, Clover box, data |
 
 - There are four tabs, each with a name: Today, Journal, Baby book, More. The one that's open has a ground of its own. Only very large text shortens the third to "Book", which alone was read as reserving something. There's never a fifth tab or a number. More has a dot while [a note](#notes) from somebody else waits there. [A large screen](#large-screens) always shows Today, so it has no tab there.
 - Each place has one name, used everywhere.
@@ -548,7 +548,7 @@ There is no list of recommended visits, and never "overdue".
 
 ## The helper's page
 
-One page, with no tabs, in the order someone wonders who is alone with the baby and has never seen this app. It has the same parts as [Today](#today), so a parent can show how it works. It works from `now`, `doses`, `shift` and `live`: `shift` also tells this phone whose it is, the country and the quiet hours, because a helper can't read the settings. It never says when something is likely next: how long ago it was, large, answers that without a guess.
+One page, with no tabs, in the order someone wonders who is alone with the baby and has never seen this app. It has the same parts as [Today](#today), so a parent can show how it works. It works from `now`, `doses`, `shift` and `live`: `shift` also tells this phone whose it is, the country, the family's color and the quiet hours, because a helper can't read the settings. It never says when something is likely next: how long ago it was, large, answers that without a guess.
 
 1. **Who and until when:** the baby's name and age, the room, "You can use this app until 6:00 pm today", and with twins the switch between them.
 2. **The last feed,** in large text. After two hours, a feed that nobody stopped counts as one that was.
@@ -757,6 +757,7 @@ Plain rows on cards. The first page has a row for each thing and says what's cho
 | **This phone only** | *Appearance* | Text size, night mode color, time format, the hand you tap with |
 | **All phones** | *What to track* | How the baby is fed, the left and the right card on Today, a switch for each kind, and the family's own types, up to six: only the time, how long, or how many of something. What's off has no button and no totals, and keeps its entries |
 | | *Units* | Four choices of two |
+| | *Family color* | Terracotta, rose, violet, blue or green, each with a sample. A tap changes it on every phone, and *Undo* takes it back. See [Colour](#colour) |
 | | *Family* | Leads to the page [Family](#family), which has *People and phones*, *Family details*, *Phone numbers* and *Care notes* |
 | **Clover box** | *Status and restart* | "The Clover box is working", or the most important problem with what it means for the entries and what to do, such as "The Clover box has low power" and "Entries are still saved. Try another charger or cable." *Restart the box*, *Wi-Fi*, and *Technical details* with the drawing and the numbers, which are open when a part has stopped |
 | | *Room and lights* | Temperature limits, quiet hours, night light and its brightness, light during feeds, the temperature on another thermometer, height above sea level, and whether the app shows the lights |
@@ -823,7 +824,7 @@ Everything is in one rounded font: the time semibold, titles bold at 27 px.
 
 ### Colour
 
-**A colour stands for a kind of thing, never for a person:** fed is orange, asleep is blue, changed is green. A word, an icon or a shape always says the same.
+**A colour stands for a kind of thing, never for a person:** fed is orange, or [the family's color](#the-familys-color), asleep is blue, changed is green. A word, an icon or a shape always says the same.
 
 | | Day | Night |
 | --- | --- | --- |
@@ -837,7 +838,17 @@ Everything is in one rounded font: the time semibold, titles bold at 27 px.
 - **Night:** at most 6 % of the light a white page would give, averaged over the screen. Today is at 2 %.
 - There's no colour for a problem. Clover's own faults and entries not saved have a warning sign beside the words, never the baby, the room or a parent.
 - A deep red night uses `color(display-p3 1 0 0)`, with `#FF0000` as the fallback.
-- **The colours are set before the first paint,** so there's never a white flash.
+- **The colours are set before the first paint,** so there's never a white flash. The family's is the last one this phone knew, kept as `clover.color`.
+
+#### The family's color
+
+Everyone in a family sees the app in the same color. It's `colour` in the shared `family` settings: `terracotta`, `rose`, `violet`, `blue` or `green`. Without it, or with one that only a newer app knows, it's terracotta.
+
+- **What follows it:** buttons, links, what's chosen, the clay ground, the tabs, petals and their tints, and the drawings in the Journal and the Book, on paper too. In the evening the dark grounds do as well. Cream and white stay.
+- **What never does:** the part that says to call 911 (`--urgent`), errors, asleep and changed, poop colours, each parent's flower, and Clover's lights. Night stays amber or red, since other light would wake eyes that are used to the dark.
+- **How it's made:** `look/family.ts` has a hue and a strength for each. `tools/colours.ts` turns terracotta's colours to that hue and keeps each as light as it was by WCAG, so every contrast stays, and writes `styles/family.css`. Unit tests check all of them, by day and in the evening. For a new one: a line there, its name, and a look at every page.
+- **The Book's months** each turn a little from the family's color. From violet they go towards pink, because blue is sleep.
+- **A helper** can't read the family's settings, so Clover's `shift` tells the color.
 
 **Flower colours** (day / evening) are for each parent's own small flower and the real one on the wall. Two parents can't pick the same shape and colour. Each has an LED colour to match, still to be tuned by eye on the real flowers.
 
@@ -1024,14 +1035,14 @@ python3 tools/v2.py sim --web 8080 --lan    phones on your network too
 
 | | A parent's phone | A helper's phone |
 | --- | ---: | ---: |
-| First load: the page, `app.js` and `style.css` | 104 KB | 104 KB |
+| First load: the page, `app.js` and `style.css` | 105 KB | 105 KB |
 | `everyone`: the way in, and the sheets that a helper has too | 69 KB | 69 KB |
 | `rest`: everything else for a parent | 82 KB | |
 | `helper`: the helper's page | | 3 KB |
 | The font | 18 KB | 18 KB |
 | **First visit** | **273 KB** | **194 KB** |
 
-- `npm run size` prints each file and checks the sums. CI fails above 112 KB for the first load, 300 KB for a parent, 220 KB for a helper, or 375 KB for everything Clover keeps (now 317 KB).
+- `npm run size` prints each file and checks the sums. CI fails above 112 KB for the first load, 300 KB for a parent, 220 KB for a helper, or 375 KB for everything Clover keeps (now 320 KB).
 - Only the first load is waited for. The parts come once Today is on the screen: see `ui/rest.ts`. After that, everything a parent or helper may need away from home is on their phone.
 - `seldom` (9 KB) only comes when somebody opens one of its pages: approving a phone, keys for Siri and Home Assistant, and the printed book. If it can't come, the page says so and has *Try again*.
 - Phones keep each file until it changes. Its name ends in a hash of what's in it, and scripts name each other through a map in the page, so an update only sends the files that are different. An old page that asks for a file from before an update loads the page of now, and the sheet that was open opens again.
@@ -1048,7 +1059,7 @@ python3 tools/v2.py sim --web 8080 --lan    phones on your network too
 
 **Later:** translation, southern-hemisphere seasons, other apps' files, webhooks and MQTT. Siri, NFC stickers and Home Assistant need nothing from the app but [a key](connect.md#a-key-for-each-thing).
 
-**Left out on purpose:** AI, sleep prediction, community, articles, streaks, goals, badges with progress, leaderboards, percentiles of its own, vital signs, alarms, sounds, accounts, analytics, advertising, a choice of looks, a colour wheel, a widget board, a tally for each parent, and reminders (HTTP can't make them reliable).
+**Left out on purpose:** AI, sleep prediction, community, articles, streaks, goals, badges with progress, leaderboards, percentiles of its own, vital signs, alarms, sounds, accounts, analytics, advertising, a choice of looks, a colour wheel (there are [five colours](#the-familys-color)), a widget board, a tally for each parent, and reminders (HTTP can't make them reliable).
 
 ## Tests
 
