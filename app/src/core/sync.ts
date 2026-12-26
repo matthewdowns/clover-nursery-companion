@@ -504,8 +504,8 @@ export class Sync {
     }
     const now = this.state.now
     const others = [...(now?.running ?? []), ...Object.values(now?.last ?? {}).filter((one) => one !== null), ...(now?.also ?? [])] as Entry[]
-    const { country = null, quietStartMinute, quietEndMinute } = shift
-    const told = { country, quietStartMinute, quietEndMinute }
+    const { country = null, colour = null, quietStartMinute, quietEndMinute } = shift
+    const told = { country, colour, quietStartMinute, quietEndMinute }
     await this.#name()
     await db.run(true, async (tx) => {
       tx.setMeta('told', told)

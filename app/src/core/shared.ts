@@ -107,6 +107,11 @@ export function childOf(entry: Entry<'child'>): Child {
 export const waysToFeed = ['breast', 'bottle', 'both', 'tube', 'see'] as const
 export type WayToFeed = (typeof waysToFeed)[number]
 
+// The app's colour for the whole family. See look/family.ts
+export const familyColours = ['terracotta', 'rose', 'violet', 'blue', 'green'] as const
+export type FamilyColour = (typeof familyColours)[number]
+export const familyColourOf = (value: unknown): FamilyColour => oneOf(value, familyColours) ?? familyColours[0]
+
 export interface Family {
   feeds: WayToFeed // `see` until somebody says how
   country: string | null // Two letters, such as US
@@ -115,13 +120,14 @@ export interface Family {
   paused: boolean // "Pause Clover"
   flowers: boolean // False if Clover was built without its lights. It can't tell by itself.
   dedication: string
+  colour: FamilyColour // Terracotta until somebody chooses, and for one that only a newer app knows
 }
 
 // The NHS says 16 to 20 °C. For the US it's 68 to 72 °F, which is common advice. [REVIEW]
 export const usualRoom = (country: string | null): [number, number] => (country === 'GB' ? [16, 20] : country === 'US' ? [20, 22.2] : [18, 22])
 
 export function familyOf(entry: Entry | undefined): Family {
-  const { feeds, country, room, paused, flowers, dedication } = membersOf(entry)
+  const { feeds, country, room, paused, flowers, dedication, colour } = membersOf(entry)
   const [low, high] = Array.isArray(room) ? room : []
   const fits = typeof low === 'number' && typeof high === 'number' && low >= 5 && high <= 40 && low < high
   const at = typeof country === 'string' && /^[A-Z]{2}$/.test(country) ? country : null
@@ -133,6 +139,7 @@ export function familyOf(entry: Entry | undefined): Family {
     paused: paused === true,
     flowers: flowers !== false,
     dedication: textOf(dedication),
+    colour: familyColourOf(colour),
   }
 }
 

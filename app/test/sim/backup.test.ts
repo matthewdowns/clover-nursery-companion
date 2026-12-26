@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import { readBackup, type BackupFile } from '../../src/core/backup.ts'
 import { atFirst, type Ready, type Unready } from '../../src/core/restore.ts'
 import { singleIds } from '../../src/core/kinds.ts'
+import { familyOf } from '../../src/core/shared.ts'
 import type { Entry, NewEntry } from '../../src/core/types.ts'
 import { random, until, type PageOptions } from '../page.ts'
 import { Board, Phone } from './board.ts'
@@ -46,7 +47,7 @@ async function lived(page: Page, days = 20) {
   const now = page.now()
   await logged(page, { kind: 'child', d: { json: '{"name":"Robin"}' } })
   await saved(page)
-  await page.share('family', { dayStart: 300 })
+  await page.share('family', { dayStart: 300, colour: 'violet' })
   await page.share('units', { volume: 'oz' })
   await page.share('units', { weight: 'lb' })
   const ids: string[] = []
@@ -125,6 +126,7 @@ check('there and back: a new Clover has every version the old one had', async (h
     assert.ok(after.versions.every((one) => one.phone === 0 || one.kind === 'family'))
     await mine.sync.poke('changes')
     assert.deepEqual([mine.dayStart.value, mine.units.value.volume, mine.units.value.weight], [300, 'oz', 'lb'])
+    assert.equal(familyOf(mine.single('family')).colour, 'violet')
     assert.deepEqual(await mine.api.settings(), { ...first, ...night })
     // It stays the phone's own Clover: what's logged next is kept as usual.
     await logged(mine, diaper)

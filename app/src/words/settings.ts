@@ -1,5 +1,5 @@
 // What Settings says. Its first page answers before anyone asks, so most of it is what the family chose, in their own words.
-import type { Card, Child, Contacts, ErrorCode, Kind, PhoneInList } from '../core/index.ts'
+import type { Card, Child, Contacts, ErrorCode, FamilyColour, Kind, PhoneInList } from '../core/index.ts'
 import type { Choices } from '../ui/choices.ts'
 import { nameFor, of } from './children.ts'
 import { ago, fullDate, hourSay, monthAndDay, when, type Local } from './time.ts'
@@ -7,7 +7,7 @@ import { ago, fullDate, hourSay, monthAndDay, when, type Local } from './time.ts
 export const title = 'Settings'
 export const pages = {
   family: 'Family details', people: 'People and phones', track: 'What to track', units: 'Units', room: 'Settings for room and lights',
-  key: 'Siri, stickers, smart home', look: 'Appearance', clover: 'Clover box', data: 'Your data', contacts: 'Phone numbers', how: 'Care notes',
+  color: 'Family color', key: 'Siri, stickers, smart home', look: 'Appearance', clover: 'Clover box', data: 'Your data', contacts: 'Phone numbers', how: 'Care notes',
 } as const
 export const allPhones = 'All phones'
 export const onlyHere = 'This phone only'
@@ -81,6 +81,10 @@ export const quietSay = (from: number, to: number, local: Pick<Local, 'twelve'>)
 
 export const nightWords: Record<Choices['night'], string> = { amber: 'Warm amber', red: 'Deep red' }
 export const lookSay = ({ night }: Pick<Choices, 'night'>) => `Night\u00a0mode: ${lower(nightWords[night])}`
+
+export const colorNames: Record<FamilyColour, string> = { terracotta: 'Terracotta', rose: 'Rose', violet: 'Violet', blue: 'Blue', green: 'Green' }
+export const colorWhy = (night: Choices['night']) => `Changes the color of buttons, flowers and backgrounds on all phones, also helpers’. Night mode stays ${lower(nightWords[night])}.`
+export const colorSay = (name: FamilyColour) => `Color changed to ${lower(colorNames[name])}`
 
 export const noneYet = 'None added'
 

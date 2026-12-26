@@ -313,7 +313,7 @@ test('paper by country', () => {
 })
 
 test('a picture says how to read it', () => {
-  assert.equal(reads(1), 'Petals are feeds, and blue is sleep.')
-  assert.equal(reads(18), 'Each flower is a day. Petals are feeds, and blue is sleep.')
-  assert.equal(reads(79, true), 'Each flower is a day with feeds or sleep. Petals are feeds, and blue is sleep.', 'and who counts them knows why there are fewer')
+  assert.equal(reads(1), 'Petals are feeds, and the ring is sleep.')
+  assert.equal(reads(18), 'Each flower is a day. Petals are feeds, and the ring is sleep.')
+  assert.equal(reads(79, true), 'Each flower is a day with feeds or sleep. Petals are feeds, and the ring is sleep.', 'and who counts them knows why there are fewer')
 })

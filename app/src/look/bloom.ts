@@ -2,6 +2,8 @@
 // The petals' shapes say who fed: round for one parent, pointed for the other. In setup, its petals are the answers.
 import { ease, grain, layer, type Ctx } from './canvas.ts'
 import { clamp, lerp, smooth, type Span } from './day.ts'
+import type { FamilyColour } from '../core/index.ts'
+import { toned } from './family.ts'
 import { byHour, fade, mix, redden } from './ink.ts'
 
 export type Shape = 'round' | 'pointed'
@@ -268,10 +270,10 @@ export function drawBloom(ctx: Ctx, s: BloomScene) {
 }
 
 // How light the room is
-export interface Lamp { dusk: number; night: number; red: boolean }
+export interface Lamp { dusk: number; night: number; red: boolean; colour: FamilyColour }
 
 // The arch's paper on its own, over the whole picture
-export function drawPaper(ctx: Ctx, w: number, h: number, at: number, { dusk, night, red }: Lamp) {
+export function drawPaper(ctx: Ctx, w: number, h: number, at: number, { dusk, night, red }: Omit<Lamp, 'colour'>) {
   const { paper } = roomAt({ at, dusk })
   const lit = ctx.createRadialGradient(w * 0.32, 30, 0, w * 0.32, 30, Math.max(w, h) * 1.02)
   ;[0, 0.46, 1].forEach((stop, i) => lit.addColorStop(stop, mix(paper[i]!, ['#120b06', '#080503', '#000000'][i]!, night)))
@@ -288,7 +290,11 @@ const byRed = {
 }
 
 // The colours for a picture that doesn't fade from one light to another
-export const inkOf = ({ dusk, night, red }: Lamp) => (night > 0.5 ? red ? byRed : byNight : dusk > 0.5 ? byDusk : byDay)
+const inFamily = <T extends typeof byDay | typeof byDusk>(c: T, colour: FamilyColour) => {
+  const all = ([near, far]: readonly [string, string]) => [toned(near, colour), toned(far, colour)] as const
+  return { ...c, petal: all(c.petal), last: all(c.last), vein: toned(c.vein, colour), ...(c === byDusk && { track: toned(c.track, colour), face: all(c.face) }) }
+}
+export const inkOf = ({ dusk, night, red, colour }: Lamp) => (night > 0.5 ? red ? byRed : byNight : inFamily(dusk > 0.5 ? byDusk : byDay, colour))
 
 // A whole day as one small flower, drawn as the large one is. It goes around once, with noon at the top.
 export interface SmallFlower {
@@ -301,11 +307,11 @@ export interface SmallFlower {
   strong: number // 0 to 1, for the one that's picked
 }
 
-export function drawFlower(ctx: Ctx, f: SmallFlower, { dusk, night, red }: Lamp) {
+export function drawFlower(ctx: Ctx, f: SmallFlower, { dusk, night, red, colour }: Lamp) {
   const px = ctx.getTransform().a
   const around = (t: number) => ((t - 12) / 12) * Math.PI
   const bare = !f.petals.length && !f.sleeps.length
-  for (const [c, there, ink] of [[byDay, (1 - night) * (1 - dusk), '#2d2520'], [byDusk, (1 - night) * dusk, '#fbeadd'], [red ? byRed : byNight, night, red ? '#ff0000' : '#f09a4e']] as const) {
+  for (const [c, there, ink] of [[inFamily(byDay, colour), (1 - night) * (1 - dusk), '#2d2520'], [inFamily(byDusk, colour), (1 - night) * dusk, '#fbeadd'], [red ? byRed : byNight, night, red ? '#ff0000' : '#f09a4e']] as const) {
     if (there <= 0) continue
     ctx.save()
     ctx.translate(f.x, f.y)

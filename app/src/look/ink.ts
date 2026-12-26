@@ -1,10 +1,10 @@
 // Colours that change with the hour. They're mixed in OKLab, so dusk doesn't turn grey on its way to night.
-type Lab = readonly [number, number, number]
+export type Lab = readonly [number, number, number]
 
-const straight = (c: number) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4)
+export const straight = (c: number) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4)
 const curved = (c: number) => (c <= 0.0031308 ? c * 12.92 : 1.055 * c ** (1 / 2.4) - 0.055)
 
-function labOf(hex: string): Lab {
+export function labOf(hex: string): Lab {
   const n = parseInt(hex.slice(1), 16)
   const r = straight((n >> 16) / 255)
   const g = straight(((n >> 8) & 255) / 255)
@@ -19,7 +19,7 @@ function labOf(hex: string): Lab {
   ]
 }
 
-function hexOf([L, a, b]: Lab): string {
+export function hexOf([L, a, b]: Lab): string {
   const l = (L + 0.3963377774 * a + 0.2158037573 * b) ** 3
   const m = (L - 0.1055613458 * a - 0.0638541728 * b) ** 3
   const s = (L - 0.0894841775 * a - 1.291485548 * b) ** 3

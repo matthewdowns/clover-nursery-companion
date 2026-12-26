@@ -1,8 +1,10 @@
 // Bloom: many days as one bouquet, like a plate in a book about plants. The first day is in the middle. Each feed is a
 // petal at its hour, once around for a day with noon on top, and sleep is the band around the heart.
+import type { FamilyColour } from '../core/index.ts'
 import { inkOf, type Lamp } from './bloom.ts'
 import { ease, type Ctx } from './canvas.ts'
 import { clamp, lerp } from './day.ts'
+import { tones } from './family.ts'
 import { mix, turned } from './ink.ts'
 import { fedOn, inside, type Come, type Drawing, type PlateDay } from './plate.ts'
 
@@ -23,9 +25,10 @@ const leaves = {
 }
 const veins = 'M0-50V-138M-3-56C-12-84-15-108-12-134M3-56C12-84 15-108 12-134M-5-60C-20-84-27-104-25-124M5-60C20-84 27-104 25-124'
 // The flowers of each month have a colour of their own, by degrees from the coral that Today has: rose, then pink, and
-// back over apricot to marigold. A year of them blooms in rings.
+// back over apricot to marigold. A year of them blooms in rings. In a family's colour they stay nearer to it, clear of the blue of sleep.
 const turns = [0, -24, -46, -62, -36, -14, 6, 16, 26, 33, 23, 11]
-export const turnOf = (month: number) => `${month ? turns[(month - 1) % 12] : 0}deg` // The same for a petal beside it
+const byMonth = (colour: FamilyColour) => (colour === 'terracotta' ? turns : turns.map((by) => by * tones[colour].months))
+export const turnOf = (month: number, colour: FamilyColour) => `${month ? byMonth(colour)[(month - 1) % 12] : 0}deg` // The same for a petal beside it
 const around = (t: number) => ((t - 12) / 12) * Math.PI
 
 // Seeds in a sunflower: each a golden angle further on, so they never line up. The whole of it is moved to the middle.
@@ -55,7 +58,7 @@ export function* drawBouquet(ctx: Ctx, s: BouquetScene): Drawing {
   const blush = (colour: string) => (s.light.night ? mix(colour, c.petal[0], 0.3) : mix(colour, '#d8486a', 0.2))
   const fine = size * px > 90 ? new Path2D(veins) : undefined
   const petal = [fine && c.blend === 'multiply' ? mix(c.petal[0], '#fff6ef', 0.4) : c.petal[0], mix(c.petal[1], c.last[1], fine ? 0.3 : 0.7)] as const
-  const inks = turns.map((by) => {
+  const inks = byMonth(s.light.colour).map((by) => {
     const [near, far, vein] = [...petal, c.vein].map((one) => (s.light.night ? one : turned(one, by))) as [string, string, string]
     return { round: shade([near, far]), pointed: shade([near, blush(far)]), vein }
   })

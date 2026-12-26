@@ -1,7 +1,8 @@
-// A poster: a picture with its words on a sheet of paper, 390 units wide. It always has the colours of the day.
+// A poster: a picture with its words on a sheet of paper, 390 units wide. It always has the colours of the day, and the family's.
 import { drawPaper } from '../../look/bloom.ts'
 import type { Ctx } from '../../look/canvas.ts'
 import { allHere, type Drawing } from '../../look/plate.ts'
+import { family } from '../../state.ts'
 import { reads } from '../../words/book.ts'
 import { drawPlate, fontsReady, type Air, type Plated } from './plate.tsx'
 
@@ -14,7 +15,7 @@ export interface Poster extends Plated {
 
 const round = 'Nunito, sans-serif'
 const title = (size: number) => `700 ${size}px ${round}`
-const byDay: Air = { dusk: 0, night: 0, red: false, label: `600 12px ${round}`, words: '#6e6258' }
+const byDay = (): Air => ({ dusk: 0, night: 0, red: false, colour: family.value.colour, label: `600 12px ${round}`, words: '#6e6258' })
 
 const howTo = (s: Poster) => reads(s.span, s.days.length < s.span)
 const whose = (s: Poster) => [s.name, s.dates].filter(Boolean).join(', ')
@@ -42,10 +43,11 @@ export const posterFonts = (s: Poster) => fontsReady(s.title + whose(s) + howTo(
 export function* typeset(ctx: Ctx, s: Poster, width: number, ratio: number): Drawing {
   ctx.scale(width / 390, width / 390)
   const high = 390 * ratio
-  drawPaper(ctx, 390, high, 10, byDay)
+  const light = byDay()
+  drawPaper(ctx, 390, high, 10, light)
   const { lines, size } = setTitle(ctx, s.title, 25, 320)
   const top = high - 82 - (lines.length - 1) * size * 1.2
-  yield* drawPlate(ctx, s, { x: 16, y: 20, w: 358, h: top - 20 - 34 }, byDay, allHere)
+  yield* drawPlate(ctx, s, { x: 16, y: 20, w: 358, h: top - 20 - 34 }, light, allHere)
   ctx.fillStyle = '#2d2520'
   ctx.textAlign = 'center'
   ctx.font = title(size)

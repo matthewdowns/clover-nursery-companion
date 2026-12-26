@@ -6,7 +6,7 @@ import type { Lamp } from '../../look/bloom.ts'
 import { ease, still, type Ctx } from '../../look/canvas.ts'
 import { clamp } from '../../look/day.ts'
 import { allHere, wholly, type Come, type Drawing, type PlateDay } from '../../look/plate.ts'
-import { local, night, time, untouched } from '../../state.ts'
+import { family, local, night, time, untouched } from '../../state.ts'
 import { choices } from '../../ui/choices.ts'
 import { Means } from '../../ui/means.tsx'
 import { goBeyond, open } from '../../ui/route.ts'
@@ -75,7 +75,7 @@ export function useNear<E extends Element>(): [RefObject<E | null>, boolean] {
 function airNow(canvas: Element): Air {
   const style = getComputedStyle(canvas)
   return {
-    dusk: time.value === 'evening' ? 1 : 0, night: night.value ? 1 : 0, red: night.value && choices.value.night === 'red',
+    dusk: time.value === 'evening' ? 1 : 0, night: night.value ? 1 : 0, red: night.value && choices.value.night === 'red', colour: family.value.colour,
     label: `600 ${Math.max(13, parseFloat(style.fontSize) * 0.85)}px ${style.fontFamily}`, words: style.color,
   }
 }
@@ -125,13 +125,13 @@ export function Plate({ of, near = true, comes = false }: PlateProps) {
     const sized = new ResizeObserver(() => void paint())
     sized.observe(el)
     return () => { run = -1; sized.disconnect() }
-  }, [of, near, time.value, choices.value.night])
+  }, [of, near, time.value, choices.value.night, family.value.colour])
   return <canvas ref={canvas} width={0} height={0} aria-hidden="true" />
 }
 
 // A picture on a sheet, with how to read it. A tap makes a poster of it.
 export const Proof = ({ of, what, each }: { of: Plated | undefined; what: string; each?: string }) => (
-  <button class="proof" style={{ '--turn': turnOf(of?.month ?? 0) }} onClick={() => open(`poster/${what}`)}>
+  <button class="proof" style={{ '--turn': turnOf(of?.month ?? 0, family.value.colour) }} onClick={() => open(`poster/${what}`)}>
     <Plate of={of} />
     <Means {...each && { each }} />
     <span>{book.takeOut}</span>

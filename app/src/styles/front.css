@@ -3,7 +3,7 @@
   --plaster: #dbd0cc; --plaster-low: #d2c2ba; --dome: #fff8f0; --dome-mid: #f9ede2; --dome-low: #efdfd1; --clay: #d7a38b; --clay-top: #e0b39d; --on-clay: #3a1b0e; --rim: #fff; --rim-low: #b87c62; --hub: #fffefb; --hub-low: #f5ede2; --petal-in: #ffe3d1; --petal-out: #f4a988; --fresh-in: #ffcfae; --fresh-out: #ec7f4e; --soft-key: #f6d8c5; --soft-key-ink: #4a2413; --paper: #fffdf9; --paper-soft: #6e6258; --link: #9c4020; --pad-fed: #f7e6d9; --pad-changed: #e8eee0; --pad-slept: #e8e9f5; --cream: #f8f0e6; --free: #ecd9cb; --under-face: 0 5px 18px #8a5a3c42; --under-slip: 0 3px 12px #6b35201c; --under-main: 0 4px 14px #6b352040; --under-arch: 0 -4px 26px #2a201838; --meets: multiply;
 }
 [data-time=evening] {
-  --plaster: #4d403e; --plaster-low: #40322d; --dome: #66503f; --dome-mid: #534035; --dome-low: #44342c; --clay: #5a392c; --clay-top: #654235; --on-clay: #fdeadd; --rim: #8a6b5a; --rim-low: #3a271f; --hub: #4c3a32; --hub-low: #3f2f28; --petal-in: #8a5038; --petal-out: #c9764f; --fresh-in: #d9814f; --fresh-out: #ff9f70; --soft-key: #6a4a3c; --soft-key-ink: #ffe6d6; --paper: #3a2c27; --paper-soft: #d3bbac; --link: #ffb48e; --pad-fed: #5a3d31; --pad-changed: #454b39; --pad-slept: #454560; --cream: #2a201d; --free: #634a3d; --under-face: 0 5px 18px #1a0e0880; --under-slip: 0 3px 12px #1a0e0838; --under-main: 0 4px 14px #1a0e0850; --under-arch: 0 -4px 26px #1a0e0860; --meets: lighten;
+  --plaster: #4d403e; --plaster-low: #40322d; --dome: #66503f; --dome-mid: #534035; --dome-low: #44342c; --clay: #5a392c; --clay-top: #654235; --on-clay: #fdeadd; --rim: #8a6b5a; --rim-low: #3a271f; --hub: #4c3a32; --hub-low: #3f2f28; --petal-in: #8a5038; --petal-out: #c9764f; --fresh-in: #d9814f; --fresh-out: #ff9f70; --soft-key: #6a4a3c; --soft-key-ink: #ffe6d6; --paper: #3a2c27; --paper-soft: #d3bbac; --link: #ffb48e; --pad-fed: #5a3d31; --pad-changed: #454b39; --pad-slept: #454560; --cream: #2a201d; --free: #634a3d; --notice-link: #ffd6bd; --under-face: 0 5px 18px #1a0e0880; --under-slip: 0 3px 12px #1a0e0838; --under-main: 0 4px 14px #1a0e0850; --under-arch: 0 -4px 26px #1a0e0860; --meets: lighten;
 }
 [data-time=night] {
   --plaster: #000; --plaster-low: #000; --dome: #1a1009; --dome-mid: #0b0705; --dome-low: #050302; --clay: #000; --clay-top: #000; --on-clay: #c67d42; --rim: #1c110a; --rim-low: #21130b; --hub: #0e0704; --hub-low: #080403; --petal-in: #3a1d0a; --petal-out: #8a4517; --fresh-in: #b05c1f; --fresh-out: #d9803a; --soft-key: #351d0f; --soft-key-ink: #ec9a52; --paper: #170c06; --paper-soft: #b8723c; --link: #e08d47; --pad-fed: #2c190d; --pad-changed: #2c190d; --pad-slept: #2c190d; --cream: #000; --free: #1a0e07; --under-face: 0 0 22px #000c; --under-slip: none; --under-main: none; --under-arch: none; --meets: lighten;
@@ -121,7 +121,7 @@
 .notice small { display: block; font-weight: 500; font-size: calc(14 * var(--px)); line-height: calc(19 * var(--px)); color: var(--receipt-soft); }
 .notice .icon { flex: none; }
 .notice > .icon { margin-left: -4px; }
-.notice button { flex: none; min-width: 60px; min-height: 44px; padding: 4px 10px; border-radius: 12px; font-weight: 700; color: var(--link); text-decoration: underline 1.5px; text-underline-offset: 3px; }
+.notice button { flex: none; min-width: 60px; min-height: 44px; padding: 4px 10px; border-radius: 12px; font-weight: 700; color: var(--notice-link, var(--link)); text-decoration: underline 1.5px; text-underline-offset: 3px; }
 .notice .close { min-width: 44px; padding: 0; display: grid; place-items: center; }
 .notice > div { flex: none; display: flex; flex-wrap: wrap; gap: 0 6px; }
 .notice.many { flex-wrap: wrap; padding-block: 8px 4px; }
@@ -148,7 +148,6 @@
 @media (max-height: 740px) { .front .messages { position: static; } .front .notice.passes { inset: var(--top) 0 auto; } }
 [data-size=large] .front .messages { position: static; }
 [data-size=large] .front .notice.passes { inset: var(--top) 0 auto; }
-[data-time=evening] .notice button { color: #ffd6bd; }
 .messages.over-page { position: absolute; z-index: 3; inset: auto 0 calc(var(--tabs) + var(--bottom)); }
 .sheet > .messages.over-page { bottom: var(--bottom); }
 .foot > .messages.over-page { bottom: 100%; }

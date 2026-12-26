@@ -8,7 +8,7 @@ import { chances, idFrom } from '../../demo/chance.ts'
 import { states } from '../../demo/family.ts'
 import type { Demo } from '../../demo/open.ts'
 import { canRun, isSingle, kinds } from '../../src/core/kinds.ts'
-import { flowerColours, flowerShapes, waysToFeed } from '../../src/core/shared.ts'
+import { flowerColours, flowerShapes, familyColours, waysToFeed } from '../../src/core/shared.ts'
 import type { Kind } from '../../src/core/types.ts'
 import { demo, visit } from './demo.ts'
 import { patience } from './phone.ts'
@@ -21,7 +21,7 @@ const texts = [
 ]
 const pages = [
   '', 'more', 'feed', 'settings', 'settings/family', 'settings/contacts', 'settings/how', 'settings/people', 'settings/person/1', 'settings/person/2', 'settings/person/9', 'settings/track', 'settings/own',
-  'settings/look', 'settings/lights', 'settings/sensor', 'settings/key', 'settings/key/siri', 'past', 'note', 'solids', 'catchup', 'catchup/2026-12-19', 'removed', 'room', 'lights', 'air', 'medicine', 'temperature', 'growth', 'growth/new',
+  'settings/look', 'settings/lights', 'settings/sensor', 'settings/color', 'settings/key', 'settings/key/siri', 'past', 'note', 'solids', 'catchup', 'catchup/2026-12-19', 'removed', 'room', 'lights', 'air', 'medicine', 'temperature', 'growth', 'growth/new',
   'doctor', 'doctor/after', 'hard', 'expect/3', 'days', 'days/2026-12-19', 'days/2026-02-30', 'search', 'join', 'clover', 'clover/update', 'wifi', 'wifi/networks', 'data', 'restore', 'us', 'us/letters',
   'us/helplines', 'turn', 'away/1797904800', 'heart', 'letter', 'first', 'photo', 'book', 'cover', 'month/3', 'month/0', 'month/99', 'month/2/line', 'poster/2', 'poster/year', 'keep/2026-12-18', 'printed',
   'born', 'marks', 'sibling', 'entry/0000000000000000', 'when//at', 'nothing/here',
@@ -38,7 +38,7 @@ function entryFor(any: () => number, now: number) {
     person: () => ({ name: pick(texts), colour: pick(flowerColours), shape: pick(flowerShapes) }),
     child: () => ({ name: pick(texts), born: pick([date(), null]), bornAt: pick([0, 615, 1439, undefined]), due: pick([date(), null]), mark: pick(['', ...texts]) }),
     family: () => ({
-      feeds: pick(waysToFeed), country: pick(['US', 'GB', 'DE', null]), room: pick([[16, 20], [18, 22.5], undefined]), paused: any() < 0.2, flowers: any() < 0.8, dedication: pick(texts), dayStart: pick([0, 420, 1380]),
+      feeds: pick(waysToFeed), country: pick(['US', 'GB', 'DE', null]), room: pick([[16, 20], [18, 22.5], undefined]), paused: any() < 0.2, flowers: any() < 0.8, colour: pick([...familyColours, 'teal', 7]), dedication: pick(texts), dayStart: pick([0, 420, 1380]),
     }),
     units: () => ({ volume: pick(['ml', 'oz']), temperature: pick(['C', 'F']), weight: pick(['kg', 'lb']), length: pick(['cm', 'in']) }),
     howTo: () => ({ cards: texts.slice(0, Math.floor(any() * 6)).map((text) => ({ title: pick(texts), text })) }),

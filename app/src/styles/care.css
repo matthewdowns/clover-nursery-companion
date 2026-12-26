@@ -311,13 +311,16 @@
 .sheet:is(.hard, .helplines) .calls .call { justify-content: flex-start; padding-left: 24px; gap: 14px; text-align: left; }
 .care.hard .danger { padding: 0 2px; font-weight: 600; font-size: calc(17 * var(--px)); line-height: calc(24 * var(--px)); text-wrap: pretty; }
 .care.hard .calm, .care.hard > .body > .from { padding: 0 2px; }
-/* When to call: the signs that can't wait come first, and stand out the most. */
+/* When to call: the signs that can't wait come first, and stand out the most. Their colour is the same in every family's. */
+.care.urgent { --urgent: #bb4c27; --urgent-ink: #fff; }
+[data-time=evening] .care.urgent { --urgent: #f0986c; --urgent-ink: #2c140b; }
+[data-time=night] .care.urgent { --urgent: var(--chief); --urgent-ink: var(--chief-ink); }
 .care.urgent .body > * + .health, .care.urgent .body > .calls { margin-top: 12px; }
-.care.urgent .health:first-of-type { background: var(--chief); color: var(--chief-ink); }
-.care.urgent .health:first-of-type .calls > * { background: var(--chief-ink); color: var(--chief); }
+.care.urgent .health:first-of-type { background: var(--urgent); color: var(--urgent-ink); }
+.care.urgent .health:first-of-type .calls > * { background: var(--urgent-ink); color: var(--urgent); }
 /* At night the button alone is bright. */
-[data-time=night] .care.urgent .health:first-of-type { background: color-mix(in srgb, var(--chief) 24%, var(--sheet)); color: var(--sheet-ink); }
-[data-time=night] .care.urgent .health:first-of-type .calls > * { background: var(--chief); color: var(--chief-ink); }
+[data-time=night] .care.urgent .health:first-of-type { background: color-mix(in srgb, var(--urgent) 24%, var(--sheet)); color: var(--sheet-ink); }
+[data-time=night] .care.urgent .health:first-of-type .calls > * { background: var(--urgent); color: var(--urgent-ink); }
 .care.urgent .body > .calls { display: flex; flex-wrap: wrap; gap: 8px; }
 .care.urgent .body > .calls > * { flex: 1 1 auto; width: auto; }
 .care.urgent .body > .from { margin-top: 6px; padding: 0 2px; }

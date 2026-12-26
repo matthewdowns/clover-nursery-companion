@@ -238,7 +238,7 @@ export interface Doses {
   doses: Entry<'medicine'>[]
 }
 // All that a helper's phone learns of what the parents set
-export interface Told { country: string | null; quietStartMinute: number; quietEndMinute: number }
+export interface Told { country: string | null; colour?: string | null; quietStartMinute: number; quietEndMinute: number }
 export interface Shift extends Told {
   seq: number
   shared: Entry[]

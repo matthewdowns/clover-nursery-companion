@@ -5,6 +5,7 @@ import { may, me } from '../../state.ts'
 import { shut, swap } from '../../ui/route.ts'
 import type { Sheets } from '../everyone.ts'
 import { seldom } from '../later.tsx'
+import { FamilyColor } from './color.tsx'
 import { Contacts } from './contacts.tsx'
 import { Family } from './family.tsx'
 import { First, Units } from './first.tsx'
@@ -17,7 +18,7 @@ import { RoomSettings } from './room.tsx'
 import { Track } from './track.tsx'
 
 const pages: Record<string, ComponentType<{ of: string; open?: string | undefined }>> = {
-  '': First, family: Family, contacts: Contacts, how: How, people: People, person: PersonPage, track: Track, units: Units, own: Own, look: Look,
+  '': First, family: Family, contacts: Contacts, how: How, people: People, person: PersonPage, track: Track, units: Units, own: Own, look: Look, color: FamilyColor,
   room: RoomSettings, lights: RoomSettings, sensor: RoomSettings, // They were two pages once.
   key: seldom('Key'),
 }

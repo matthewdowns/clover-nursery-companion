@@ -1,6 +1,6 @@
 // What the screens draw from. All of it follows from the one Clover this phone talks to, and from the time.
 import { batch, computed, effect, signal, untracked, type ReadonlySignal } from '@preact/signals'
-import { addressOf, childOf, familyOf, kinds, membersOf, offOf, personOf, type Clover, type Entry, type FlowerName, type Kind, type Person, type WayToFeed } from './core/index.ts'
+import { addressOf, childOf, familyColourOf, familyOf, kinds, membersOf, offOf, personOf, type Clover, type Entry, type FlowerName, type Kind, type Person, type WayToFeed } from './core/index.ts'
 import { firstInView } from './day/children.ts'
 import { daysBetween, lineAt } from './day/line.ts'
 import { during, logOf, nothing } from './day/log.ts'
@@ -72,7 +72,7 @@ export const may = computed(() => (ticked.value ? new Set(ticked.value) : undefi
 // Clover doesn't tell a helper how the family feeds, or what it leaves out. What they may log says as much as they need.
 const fedBy = (can: ReadonlySet<string>): WayToFeed =>
   can.has('breast') ? (can.has('bottle') ? 'both' : 'breast') : can.has('tube') ? 'tube' : can.has('bottle') ? 'bottle' : 'see'
-export const family = said(() => ({ ...familyOf(clover.single('family')), ...(may.value ? { feeds: fedBy(may.value), country: clover.state.value.told?.country ?? null } : {}) }))
+export const family = said(() => ({ ...familyOf(clover.single('family')), ...(may.value ? { feeds: fedBy(may.value), country: clover.state.value.told?.country ?? null, colour: familyColourOf(clover.state.value.told?.colour) } : {}) }))
 export const off = computed((): ReadonlySet<Kind> => {
   const can = may.value
   return can ? new Set((Object.keys(kinds) as Kind[]).filter((one) => !can.has(one))) : offOf(clover.single('display'))
@@ -288,6 +288,15 @@ export function begin(one: Clover) {
   })
   effect(() => {
     page.dataset.time = time.value
+  })
+  // Until this phone knows the family's colour again, the page has the last one it knew, from `first.ts`.
+  effect(() => {
+    const { told, caughtUp } = clover.state.value
+    if (!(may.value ? told : clover.single('family')) && !caughtUp) return
+    const { colour } = family.value
+    if (page.dataset.color === colour) return
+    page.dataset.color = colour
+    keep('clover.color', { is: colour })
   })
   effect(() => keep('clover.quiet', { from: quiet.value.quietStartMinute, to: quiet.value.quietEndMinute }))
 }

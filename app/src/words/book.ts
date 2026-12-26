@@ -114,4 +114,4 @@ export const book = {
 // How to read the pictures, for whoever wasn't there. On paper they always have the colors of the day.
 export const each = 'Each flower is a day'
 // `some`: other days aren't there, because nothing was logged.
-export const reads = (days: number, some = false) => `${days > 1 ? `${each}${some ? ' with feeds or sleep' : ''}. ` : ''}Petals are feeds, and blue is sleep.`
+export const reads = (days: number, some = false) => `${days > 1 ? `${each}${some ? ' with feeds or sleep' : ''}. ` : ''}Petals are feeds, and the ring is sleep.`

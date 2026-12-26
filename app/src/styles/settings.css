@@ -45,6 +45,13 @@
 .settings .bed [aria-checked=true] .flower { color: var(--sheet); }
 .settings .bed [disabled] { opacity: .3; }
 
+/* The family's color */
+.settings .card:has(> .tones) { padding: 0; overflow: clip; }
+.tones .row { min-height: 72px; cursor: pointer; }
+.tones svg { flex: none; }
+.tones .icon { color: var(--link); }
+.settings .undo { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; min-height: 44px; font-weight: 600; }
+
 /* Keys */
 .settings .way { counter-reset: way; }
 .settings .way li { position: relative; padding-left: 40px; font-size: calc(17 * var(--px)); line-height: calc(24 * var(--px)); text-wrap: pretty; }

@@ -308,7 +308,7 @@ test("a helper's phone may do what a parent ticked", async (t) => {
   assert.deepEqual(shared.map((one) => one.kind).sort(), ['child', 'contacts', 'howTo', 'person', 'units'])
   // Its own name, the country for the numbers to call, and the quiet hours. The family's other words stay with the parents.
   assert.equal(personOf(shared.find((one) => one.kind === 'person') as Entry<'person'>).name, 'Jo')
-  assert.deepEqual(its(demo).told, { country: 'US', quietStartMinute: 1320, quietEndMinute: 390 })
+  assert.deepEqual(its(demo).told, { country: 'US', colour: 'terracotta', quietStartMinute: 1320, quietEndMinute: 390 })
   assert.ok(entries.length > 2 && entries.every((one) => one.by === 3))
   assert.ok(its(demo).now!.last!.feed && !('by' in its(demo).now!.last!.feed!))
   const save = async (change: object) => (await clover.api.save([change as never])).results[0]!

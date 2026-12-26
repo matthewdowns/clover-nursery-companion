@@ -2,7 +2,7 @@
 import { ease, Moves } from '../../look/canvas.ts'
 import { clamp, type Span } from '../../look/day.ts'
 import { drawFlower, type SmallFlower } from '../../look/bloom.ts'
-import { local, night, shapeOf, time as light } from '../../state.ts'
+import { family, local, night, shapeOf, time as light } from '../../state.ts'
 import { choices } from '../../ui/choices.ts'
 import { usePicture, type Paint } from '../../ui/picture.ts'
 import { gardenName, weekdayLetters } from '../../words/days.ts'
@@ -13,7 +13,7 @@ import { DayButton, page, Pages, resting } from './pages.tsx'
 
 const isDay = (n: number, page: number) => n >= first.value && n <= today.value && isOn(n, page)
 const lightNow = (moves: Moves, time: number) => ({
-  dusk: moves.follow('dusk', light.value === 'day' ? 0 : 1, time, 900), night: moves.follow('night', night.value ? 1 : 0, time, 900), red: choices.value.night === 'red',
+  dusk: moves.follow('dusk', light.value === 'day' ? 0 : 1, time, 900), night: moves.follow('night', night.value ? 1 : 0, time, 900), red: choices.value.night === 'red', colour: family.value.colour,
 })
 
 // By the clock on the wall, so that noon is always at the top

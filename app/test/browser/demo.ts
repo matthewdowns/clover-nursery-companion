@@ -37,7 +37,7 @@ const kinds = ['breast', 'bottle', 'pump', 'diaper', 'sleep', 'medicine', 'tempe
 export const screens: Partial<Record<State, string[]>> = {
   usual: [
     '', 'more', 'feed', 'log/feed', 'log/feed > Bottle', 'log/feed > Bottle > Add details', 'log/feed > Breast > Log past feed > Other time', 'log/feed > Breast > Log past feed > Add details', 'log/diaper', 'log/diaper > Dirty > Add details', 'log/sleep', 'log/sleep > Log past sleep > Add details', 'log/bath',
-    'settings', ...['family', 'contacts', 'how', 'people', 'person/1', 'person/3', 'track', 'own', 'own/{item}', 'look', 'look/flower', 'units', 'room', 'lights', 'sensor', 'key'].map((page) => `settings/${page}`),
+    'settings', ...['family', 'contacts', 'how', 'people', 'person/1', 'person/3', 'track', 'own', 'own/{item}', 'look', 'look/flower', 'color', 'units', 'room', 'lights', 'sensor', 'key'].map((page) => `settings/${page}`),
     ...kinds.map((kind) => `entry/{${kind}}`), 'entry/{breast} > Add details', 'entry/{diaper} > Dirty > Add details', 'when/{breast}/at', 'pump/{pump}/left',
     'past', 'past/2026-12-19', 'timers', 'pumping', 'log/pump', 'note', 'custom/{item}', 'solids', 'catchup', 'catchup/2026-12-19', 'removed',
     'room', 'lights', 'air', 'air/graph', 'medicine', 'medicine/new', 'medicine/new > Other medicine > Add details', 'medicine/{medicine}', 'temperature', 'temperature/{temperature}', 'growth', 'growth > Show graph', 'growth/new', 'growth/new > Add details', 'doctor', 'doctor/report', 'doctor > Add question', 'doctor/after', 'doctor/after > Add details', 'hard', 'signs', 'expect/3',

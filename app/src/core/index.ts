@@ -53,8 +53,8 @@ export { photoName, photoSize, takenAt, type NewPhoto, type Photo, type PhotoBox
 export type { Choices, Match, Plan, Summary } from './plan.ts'
 export type { Ready, Restorer, Restoring, Unready } from './restore.ts'
 export {
-  childOf, contactsOf, familyOf, flowerColours, flowerShapes, howToOf, longestMark, membersOf, offOf, personOf, usualRoom, waysToFeed,
-  type Card, type Child, type Contact, type Contacts, type Family, type FlowerColour, type FlowerShape, type Members,
+  childOf, contactsOf, familyColourOf, familyColours, familyOf, flowerColours, flowerShapes, howToOf, longestMark, membersOf, offOf, personOf, usualRoom, waysToFeed,
+  type Card, type Child, type Contact, type Contacts, type Family, type FamilyColour, type FlowerColour, type FlowerShape, type Members,
   type Person, type WayToFeed,
 } from './shared.ts'
 export type { End, Pausing, Row } from './shelf.ts'

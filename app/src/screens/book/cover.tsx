@@ -14,7 +14,7 @@ import type { Numbered } from './stretch.ts'
 
 interface Cloth { spine: number; w: number; top: number; h: number; foil: string; cloth: string } // The room between the name and the date
 export const stamp = (ctx: Ctx, day: PlateDay, { spine, w, top, h, foil, cloth }: Cloth) =>
-  wholly(drawBouquet(ctx, { x: (w + spine) / 2, y: top + h / 2, wide: Math.min(w - spine - 40, h - 20), light: { dusk: 0, night: 0, red: false }, month: 1, days: [day], come: allHere, foil: [foil, cloth] }))
+  wholly(drawBouquet(ctx, { x: (w + spine) / 2, y: top + h / 2, wide: Math.min(w - spine - 40, h - 20), light: { dusk: 0, night: 0, red: false, colour: 'terracotta' }, month: 1, days: [day], come: allHere, foil: [foil, cloth] }))
 
 // The first day that was logged from morning to morning. It's in the oldest month, unless Clover came later.
 export function useFirstDay(): Numbered | undefined {

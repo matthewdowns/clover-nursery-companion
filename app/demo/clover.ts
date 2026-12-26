@@ -332,7 +332,7 @@ export class DemoClover extends FakeClover {
     const all = this.all().filter((one) => !one.removed)
     return {
       seq: this.versions.length,
-      country: familyOf(all.find((one) => one.kind === 'family')).country,
+      country: familyOf(all.find((one) => one.kind === 'family')).country, colour: familyOf(all.find((one) => one.kind === 'family')).colour,
       quietStartMinute: this.settings.quietStartMinute, quietEndMinute: this.settings.quietEndMinute,
       shared: all.filter((one) => shared.includes(one.kind) || (one.kind === 'person' && one.d.number === who.person)).map(forCare),
       entries: all.filter((one) => this.#isOwn(one, who)).sort(newestFirst).slice(0, 200),
