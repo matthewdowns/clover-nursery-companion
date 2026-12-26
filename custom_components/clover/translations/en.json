@@ -3,7 +3,7 @@
     "step": {
       "user": {
         "title": "Connect Clover",
-        "description": "In the Clover app, open Settings, People and phones, Connect other apps and devices, Home Assistant. Create a key there, then enter it here.",
+        "description": "In the Clover app, open Settings, then “Siri, stickers, smart home”, then “Smart home: Home Assistant”. Create a key there, then enter it here.",
         "data": {
           "host": "Address",
           "api_key": "Key"
@@ -15,7 +15,7 @@
       },
       "key": {
         "title": "Connect Clover",
-        "description": "Clover was found at {host}. In the Clover app, open Settings, People and phones, Connect other apps and devices, Home Assistant. Create a key there, then enter it here.",
+        "description": "Clover was found at {host}. In the Clover app, open Settings, then “Siri, stickers, smart home”, then “Smart home: Home Assistant”. Create a key there, then enter it here.",
         "data": {
           "api_key": "Key"
         },
@@ -25,7 +25,7 @@
       },
       "reauth_confirm": {
         "title": "Enter a new key",
-        "description": "The key no longer works. It was revoked, or Clover was reset. In the Clover app, open Settings, People and phones, Connect other apps and devices, Home Assistant. Create a key there, then enter it here.",
+        "description": "The key no longer works. It was revoked, or Clover was reset. In the Clover app, open Settings, then “Siri, stickers, smart home”, then “Smart home: Home Assistant”. Create a key there, then enter it here.",
         "data": {
           "api_key": "Key"
         },
@@ -148,7 +148,7 @@
       "message": "Not saved. Clover's storage is full."
     },
     "not_ticked": {
-      "message": "This key can't log entries of this type. Change this in Clover, under People and phones."
+      "message": "This key can't log entries of this type. Change this in Clover, under Settings, “Siri, stickers, smart home”."
     },
     "out_of_reach": {
       "message": "Can't connect to Clover. Try again."

@@ -98,8 +98,8 @@ int erasing(JsonOut& out) { return apiError(out, 503, "erasing", "Clover is bein
 
 int notSaved(JsonOut& out) { return apiError(out, 507, "not_saved", "Not saved. Try again."); }
 
-constexpr const char* unknownKey = "This key isn't valid. Create a new one in Clover, under People and phones.";
-constexpr const char* nothingToLog = "This key can't log entries. Change this in Clover, under People and phones.";
+constexpr const char* unknownKey = "This key isn't valid. Create a new one in Clover, under Settings, 'Siri, stickers, smart home'.";
+constexpr const char* nothingToLog = "This key can't log entries. Change this in Clover, under Settings, 'Siri, stickers, smart home'.";
 
 constexpr const char* byHold = "Hold Clover's button for 10 seconds, until both flowers turn blue. Then try again.";
 

@@ -429,22 +429,22 @@ void rightTests() {
   Nursery clover;
   const uint32_t before = clover.care.entries();
   const Who room = {Role::Key, 0, 8, mayRoom}, care = {Role::Key, 0, 9, mayCare}, stranger = {}, one = {Role::Key, 0, 10, 1u << 9};
-  is(clover.tap("wet", one), "403 This key can't log diapers. Change this in Clover, under People and phones.");
-  is(clover.tap("bottle", one), "403 This key can't log bottles. Change this in Clover, under People and phones.");
-  is(clover.tap("left", one), "403 This key can't log breastfeeds. Change this in Clover, under People and phones.");
-  is(clover.tap("feed", one), "403 This key can't log breastfeeds. Change this in Clover, under People and phones.");
-  is(clover.tap("stop", one), "403 This key can't log feeds. Change this in Clover, under People and phones.");
+  is(clover.tap("wet", one), "403 This key can't log diapers. Change this in Clover, under Settings, 'Siri, stickers, smart home'.");
+  is(clover.tap("bottle", one), "403 This key can't log bottles. Change this in Clover, under Settings, 'Siri, stickers, smart home'.");
+  is(clover.tap("left", one), "403 This key can't log breastfeeds. Change this in Clover, under Settings, 'Siri, stickers, smart home'.");
+  is(clover.tap("feed", one), "403 This key can't log breastfeeds. Change this in Clover, under Settings, 'Siri, stickers, smart home'.");
+  is(clover.tap("stop", one), "403 This key can't log feeds. Change this in Clover, under Settings, 'Siri, stickers, smart home'.");
   for (const char* what : {"asleep", "awake", "sleep"}) {
-    is(clover.tap(what, one), "403 This key can't log sleep. Change this in Clover, under People and phones.");
+    is(clover.tap(what, one), "403 This key can't log sleep. Change this in Clover, under Settings, 'Siri, stickers, smart home'.");
   }
-  is(clover.tap("pump", one), "403 This key can't log pumping. Change this in Clover, under People and phones.");
-  is(clover.tap("bath", one), "403 This key can't log baths. Change this in Clover, under People and phones.");
-  is(clover.tap("tummy", one), "403 This key can't log tummy time. Change this in Clover, under People and phones.");
-  is(clover.tap("note", one, ",\"text\":\"hello\""), "403 This key can't log notes. Change this in Clover, under People and phones.");
+  is(clover.tap("pump", one), "403 This key can't log pumping. Change this in Clover, under Settings, 'Siri, stickers, smart home'.");
+  is(clover.tap("bath", one), "403 This key can't log baths. Change this in Clover, under Settings, 'Siri, stickers, smart home'.");
+  is(clover.tap("tummy", one), "403 This key can't log tummy time. Change this in Clover, under Settings, 'Siri, stickers, smart home'.");
+  is(clover.tap("note", one, ",\"text\":\"hello\""), "403 This key can't log notes. Change this in Clover, under Settings, 'Siri, stickers, smart home'.");
   const Who helper = {Role::Helper, 2, 11, maskOf(kinds::kindNote)};
   is(clover.tap("wet", helper), "403 This phone can't log diapers. Change this in Clover, under People and phones.");
   for (const Who& who : {room, care}) {
-    is(clover.tap("wet", who), "403 This key can't log entries. Change this in Clover, under People and phones.");
+    is(clover.tap("wet", who), "403 This key can't log entries. Change this in Clover, under Settings, 'Siri, stickers, smart home'.");
   }
   is(clover.tap("wet", stranger), "401 The key is missing. Add a header named Authorization with your key.");
   is(clover.ask("feed", stranger), "401 The key is missing. Add a header named Authorization with your key.");
@@ -453,7 +453,7 @@ void rightTests() {
   // Someone else's bottle feed is running, and this key may only end what it may begin.
   clover.put(130 * 60, R"("kind":"bottle","running":true)");
   const Who breastOnly = {Role::Key, 0, 12, maskOf(kinds::kindBreast)};
-  is(clover.tap("stop", breastOnly), "403 This key can't log bottles. Change this in Clover, under People and phones.");
+  is(clover.tap("stop", breastOnly), "403 This key can't log bottles. Change this in Clover, under Settings, 'Siri, stickers, smart home'.");
   is(clover.tap("left", breastOnly), "409 Last feed has no end time. Add the end time in Clover, then try again.");
   is(clover.tap("stop", sticker), "Feed ended, 2:10 pm.");
   is(clover.tap("stop", sticker), "Already saved. Feed ended, 2:10 pm.");
@@ -466,9 +466,9 @@ void rightTests() {
   is(clover.tap("stop"), "No feed is running.");
 
   for (const char* about : {"feed", "diaper", "sleep", "medicine", "day"}) {
-    is(clover.ask(about, room), "403 This key has no access to care. Turn on Care in Clover, under People and phones.");
+    is(clover.ask(about, room), "403 This key has no access to care. Turn on Care in Clover, under Settings, 'Siri, stickers, smart home'.");
   }
-  is(clover.ask("room", care), "403 This key has no access to the room. Turn on Room in Clover, under People and phones.");
+  is(clover.ask("room", care), "403 This key has no access to the room. Turn on Room in Clover, under Settings, 'Siri, stickers, smart home'.");
   assert(clover.get("say?about=room", jo) == 200 && clover.get("say?about=feed", jo) == 200);  // Every helper sees both.
 }
 

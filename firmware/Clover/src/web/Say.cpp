@@ -416,8 +416,10 @@ int Api::Talk::read() {
 int Api::Talk::may(uint32_t wanted, const char* what) {
   if (who.uses(wanted)) return 200;
   is.what = what;
-  tell(who.role == Role::Key ? "This key" : "This phone");
-  return tell(" can't log {what}. Change this in Clover, under People and phones.", 403);
+  const bool key = who.role == Role::Key;
+  tell(key ? "This key" : "This phone");
+  tell(" can't log {what}. Change this in Clover, under ");
+  return tell(key ? "Settings, 'Siri, stickers, smart home'." : "People and phones.", 403);
 }
 
 // A new entry, open for its own fields
@@ -780,7 +782,7 @@ int Api::Talk::say() {
     return tell(".", 400);
   }
   if (about == AboutRoom) return room();
-  if (!who.sees(mayCare)) return tell("This key has no access to care. Turn on Care in Clover, under People and phones.", 403);
+  if (!who.sees(mayCare)) return tell("This key has no access to care. Turn on Care in Clover, under Settings, 'Siri, stickers, smart home'.", 403);
   if (!utc) return tell(noTimeSay, 409);
   if (*wanted || !several) {
     if (!pick(wanted)) return stranger(wanted);
@@ -967,7 +969,7 @@ void Api::Talk::aboutDay(bool brief) {
 }
 
 int Api::Talk::room() {
-  if (!who.sees(mayRoom)) return tell("This key has no access to the room. Turn on Room in Clover, under People and phones.", 403);
+  if (!who.sees(mayRoom)) return tell("This key has no access to the room. Turn on Room in Clover, under Settings, 'Siri, stickers, smart home'.", 403);
   const Readings now = api.state_.snapshot();
   const Reading& warmth = now.temperature;
   const bool missing = warmth.quality == Quality::Missing;

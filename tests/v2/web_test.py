@@ -495,8 +495,8 @@ def speaks(clover, token):
     assert clover.ask("GET", "/api/v2/now", parent)[2]["entries"] == before + 1
     assert re.fullmatch(r"Last diaper \d\d?:\d\d [ap]m, wet, just now\.", said(200, "GET", ask + "diaper", key))
     assert said(403, "POST", log, key, {"what": "left"}) == \
-        "This key can't log breastfeeds. Change this in Clover, under People and phones."
-    assert "People and phones" in said(403, "GET", ask + "room", key)
+        "This key can't log breastfeeds. Change this in Clover, under Settings, 'Siri, stickers, smart home'."
+    assert "Siri, stickers, smart home" in said(403, "GET", ask + "room", key)
     assert said(400, "POST", log, key, {}).startswith("Choose what to log: wet, dirty, both")
     assert said(400, "GET", log, key) == "The address is correct. Change the method to POST."
     # curl and other small tools send JSON without calling it that. A form isn't JSON, and the answer says what to choose.
@@ -513,7 +513,7 @@ def speaks(clover, token):
 
     assert clover.ask("POST", "/api/v2/access/remove", parent, {"phone": made["phone"]})[0] == 200
     for reply in (said(401, "POST", log, key, {"what": "wet"}), said(401, "GET", ask + "feed", key)):
-        assert reply == "This key isn't valid. Create a new one in Clover, under People and phones."
+        assert reply == "This key isn't valid. Create a new one in Clover, under Settings, 'Siri, stickers, smart home'."
     assert clover.ask("GET", "/api/v2/now", parent)[2]["entries"] == before + 2
 
 
