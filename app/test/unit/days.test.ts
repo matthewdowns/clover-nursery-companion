@@ -9,7 +9,7 @@ import { clockHour, dateOf, daysIn, firstOf, hoursOn, monthOf, numberOf } from '
 import { marked, matches, textsOf, wordsIn } from '../../src/screens/days/find.ts'
 import { milkOf, nursedOf, sleepOf, usualGap } from '../../src/screens/days/sums.ts'
 import {
-  averageWords, briefly, byWhom, dateName, dayLabel, dayLine, dayName, gardenName, inList, lately, monthName, monthTitle,
+  averageWords, briefly, dateName, dayLabel, dayLine, dayName, gardenName, inList, lately, monthName, monthTitle,
   roomRanges, sentWords, tied, totals, wasOld, weekStart,
 } from '../../src/words/days.ts'
 import { clockTime, type Local } from '../../src/words/time.ts'
@@ -151,8 +151,7 @@ test('a breastfeed says that it is one', () => {
   assert.equal(nursed(['right'], { running: true }), 'Breastfeeding, 20 min so far, right side')
 })
 
-test('who it was, and what the parents sent each other', () => {
-  assert.deepEqual([byWhom('Ash', false), byWhom('Robin', true), byWhom('', false)], ['by Ash', 'by you', ''])
+test('what the parents sent each other', () => {
   const [heart, turn] = [entry('heart', now) as Entry<'heart'>, (d: Details['turn'] = {}) => entry('turn', now, d) as Entry<'turn'>]
   assert.deepEqual([sentWords(heart, '', 'Ash', us), sentWords(heart, 'Ash', 'Ash', us)], [['Heart to Ash', ''], ['Heart from Ash', '']])
   assert.deepEqual([sentWords(turn(), '', 'Ash', us), sentWords(turn({ takenAt: now }), 'Ash', 'Ash', us)], [['You asked Ash to take over', 'no answer yet'], ['Handoff from Ash', 'accepted at 3:00 pm']])

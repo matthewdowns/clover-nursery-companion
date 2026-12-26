@@ -174,7 +174,7 @@ describe('what was just logged', { concurrency: 6 }, () => {
       const last = [...clover.entries.value.values()].map((one) => one.entry).filter((one) => one.kind === 'bottle').sort((a, b) => b.at - a.at)[0]!
       return clover.edit(last.id, () => ({ child: [1, 2], d: { ml: 89 } }))
     })
-    await page.locator('.own .row').first().getByText(/^Wren and Lark: 3 oz/).waitFor()
+    await page.locator('.own').getByRole('button', { name: /^Bottle, 3 oz.*Wren and Lark/ }).first().waitFor()
     assert.deepEqual((await has(page)).sort(), ['bottle 89'])
   }))
 

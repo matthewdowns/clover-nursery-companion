@@ -6,7 +6,7 @@ import { posixZone } from '../../src/core/time.ts'
 import type { Details, Entry, Kind } from '../../src/core/types.ts'
 import { american, metric } from '../../src/core/units.ts'
 import { over } from '../../src/words/join.ts'
-import { about, callWords, cardsFor, doesTo, doseWords, helper, inOwn, notesFrom, openUntil, saveWords, tellsSleep } from '../../src/words/helper.ts'
+import { about, callWords, cardsFor, doesTo, doseWords, helper, notesFrom, openUntil, tellsSleep } from '../../src/words/helper.ts'
 import type { Local } from '../../src/words/time.ts'
 
 const at = (text: string) => Date.parse(text) / 1000
@@ -28,15 +28,6 @@ test('the note about sleep comes first, and without one the page has its own', (
   for (const title of ['Sleeping', 'Bedtime', 'Going to bed', 'How they fall asleep']) assert.ok(tellsSleep([bottles, { title, text: '' }]), title)
   for (const title of ['Nappies', 'Bedding', 'Snaps and buttons']) assert.ok(!tellsSleep([{ title, text: '' }]), title)
   assert.deepEqual([notesFrom(['Robin', 'Ash']), notesFrom([])], ['Notes from Robin and Ash', 'Care notes'])
-})
-
-test('what they logged says whose it is first, and since when it goes on', () => {
-  const said = (one: Entry, whose = '', item?: { name: string }) => inOwn(one, now, us, item, whose).filter(Boolean).join(', ')
-  assert.equal(said(entry('sleep', now - 48 * minute, {}, { running: true })), 'Asleep since 2:12 pm')
-  assert.equal(said(entry('diaper', now, { what: 'both', size: 'large', colour: 'yellow' }), 'Lark'), 'Lark: wet and dirty diaper, a lot, yellow')
-  assert.equal(said(entry('tummy', now - hour, {}, { end: now - 50 * minute })), 'Tummy time, 10 min')
-  assert.equal(said(entry('custom', now, { what: 'x' }, { running: true }), 'Wren', { name: 'Walk' }), 'Wren: Walk since 3:00 pm')
-  assert.equal(said(entry('note', now, {}, { note: 'Wren feels hot' })), 'Note')
 })
 
 test('who the baby is, in one sentence for a doctor', () => {
@@ -76,5 +67,5 @@ test('what a tap does stands at the end of its row', () => {
 })
 
 test('nothing on the page is loud', () => {
-  for (const words of [...Object.values(helper), ...Object.values(saveWords), callWords('Robin')]) fine(words)
+  for (const words of [...Object.values(helper), callWords('Robin')]) fine(words)
 })

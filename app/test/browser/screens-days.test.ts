@@ -201,7 +201,7 @@ describe('Days and Family', { concurrency: 4 }, () => {
     await tap(page, 'Add to the baby book')
     await page.waitForTimeout(400)
     await page.locator('.passes').getByText(/^Added to the baby book/).waitFor()
-    await page.locator('.passes').getByText(/^Drawing of December \d+, Saved$/).waitFor()
+    await page.locator('.passes').getByText(/^Drawing of December \d+$/).waitFor()
     assert.equal((await kept(page, 'pressed'))!.d.text, 'Snow')
     await go(page, 'book')
     await page.waitForTimeout(600)
