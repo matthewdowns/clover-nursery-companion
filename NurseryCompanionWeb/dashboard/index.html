@@ -852,7 +852,7 @@ darkPreference.addEventListener('change', () => applyAppearance(document.documen
         <div class="timer-actions"><button id="feed-timer-toggle" class="pill" type="button">Start timer</button><button id="feed-timer-discard" class="text-button" type="button" hidden>Discard timer</button></div>
       </div>
       <div id="bottle-line" hidden aria-hidden="true"><div id="milk-level"></div></div>
-      <label id="quantity-field" hidden><span id="quantity-label">Amount (fl oz)</span><input id="entry-quantity" type="number" inputmode="decimal" min="0.1" step="0.1" max="99.9"></label>
+      <label id="quantity-field" hidden><span id="quantity-label">Amount (mL)</span><input id="entry-quantity" type="number" inputmode="decimal" min="0.1" step="any" max="999"></label>
       <div id="fullness-field" hidden><label for="entry-fullness">Amount (optional)</label><select id="entry-fullness"><option value="0">Choose if known</option><option value="1">Light</option><option value="2">Medium</option><option value="3">Heavy</option></select></div>
       <details id="stool-details" hidden>
         <summary>Poo details (optional)</summary>
@@ -1235,7 +1235,7 @@ const storyLines = {
 const storyGroups = {feed:['nursing','milk','formula'], diaper:['wet','dirty','both']};
 /* STORIES_JS */
 const storySamples = {
-  feed:[{subtype:1, quantity:12}, {subtype:2, quantity:25}, {subtype:3, quantity:30}],
+  feed:[{subtype:1, quantity:12}, {subtype:2, quantity:10600}, {subtype:3, quantity:10900}],
   diaper:[{subtype:1, fullness:1}, {subtype:2, fullness:2}, {subtype:3, fullness:3}],
   first:[{author:1, text:'You smiled at me halfway through our song.'},
     {author:2, text:'You wrapped your fingers around my thumb and held on.'}]
@@ -1262,7 +1262,7 @@ function storyCopy(kind, entry, previewIndex) {
   } else if (group === 'nursing') {
     value = quantity ? quantity + (quantity === 1 ? ' minute' : ' minutes') : 'A little time';
   } else {
-    value = quantity ? roomNumber.format(quantity / 10) + ' fl oz' : 'A bottle';
+    value = quantity ? bottleLabel(quantity) : 'A bottle';
   }
   return [title, line.replace('#', value)];
 }
@@ -1319,7 +1319,7 @@ function reveal(kind, entry, previewIndex) {
   if (preview) details.push('Nothing saved');
   else if (first) details.push(memoryDate.format(new Date(entry.epoch * 1000)));
   else details.unshift(dateFormat.format(new Date(entry.epoch * 1000)));
-  const record = details.join(' · ').replace(/ (fl oz|min)$/, (_, unit) => ' ' + unit.replace(' ', ' '));
+  const record = details.join(' · ').replace(/ (mL|min)$/, (_, unit) => ' ' + unit.replace(' ', ' '));
   story.toggleAttribute('data-bottle',kind==='feed' && Number(entry.subtype)>=2);
   showStory(kind, label, title, sentiment, record);
   if (!preview) {
@@ -1396,11 +1396,16 @@ function celebrateCare(kind, caption) {
   celebrationTimer = setTimeout(closeCelebration, kind === 'first' ? 3650 : 2850);
 }
 
+// A bottle's quantity is 10000 plus tenths of a milliliter. Up to 999 it is tenths of a US fluid ounce,
+// as earlier versions saved it, and shown in milliliters.
+const bottleMl = quantity => Math.round(quantity > 10000 ? quantity - 10000 : quantity * 29.5735) / 10;
+const bottleLabel = quantity => `${roomNumber.format(bottleMl(quantity))} mL`;
+const quantityText = (subtype, quantity) => quantity ? String(subtype === 1 ? quantity : bottleMl(quantity)) : '';
 const sideLabels = ['', 'Left side', 'Right side', 'Both sides'];
 function eventDetails(kind, subtype, amount, side = 0) {
   const type = (kind === 'feed' ? feedTypes : diaperTypes)[subtype];
   const quantity = kind === 'diaper' ? fullnessLabels[amount] : amount &&
-    (subtype === 1 ? `${amount} min` : `${roomNumber.format(amount / 10)} fl oz`);
+    (subtype === 1 ? `${amount} min` : bottleLabel(amount));
   return [type, kind === 'feed' && subtype === 1 && sideLabels[side], quantity].filter(Boolean);
 }
 
@@ -2411,10 +2416,10 @@ function updateEntryFields() {
   timerPanel.hidden = !timerAvailable;
   entryQuantity.disabled = quantityField.hidden || Boolean(timerAvailable && feedTimer && !feedTimer.stoppedAt);
   entryQuantity.min = nursing ? '1' : '0.1';
-  entryQuantity.max = nursing ? '1440' : '99.9';
-  entryQuantity.step = nursing ? '1' : '0.1';
+  entryQuantity.max = nursing ? '1440' : '999';
+  entryQuantity.step = nursing ? '1' : 'any';
   entryQuantity.inputMode = nursing ? 'numeric' : 'decimal';
-  setText(quantityLabel, nursing ? 'Duration (minutes, optional)' : 'Amount (fl oz, optional)');
+  setText(quantityLabel, nursing ? 'Duration (minutes, optional)' : 'Amount (mL, optional)');
   renderTimer();
   fillBottle();
 }
@@ -2728,7 +2733,8 @@ function parsePendingTransfer(data) {
       epoch:integer(source.epoch, 1704067200, 4102444799),
       requestId:integer(source.requestId, 1, 4294967295),
       subtype,
-      quantity:integer(source.quantity ?? 0, 0, event === 'feed' ? (subtype === 1 ? 1440 : 999) : 0),
+      quantity:event === 'feed' && subtype !== 1 && source.quantity > 999 ? integer(source.quantity, 10001, 19990) :
+        integer(source.quantity ?? 0, 0, event === 'feed' ? (subtype === 1 ? 1440 : 999) : 0),
       fullness:integer(source.fullness ?? 0, 0, event === 'diaper' ? 3 : 0),
       side:integer(source.side ?? 0, 0, event === 'feed' && subtype === 1 ? 3 : 0),
       notes:source.notes,
@@ -2813,8 +2819,7 @@ function applyPendingCare({key, payload}) {
   draft.caregiver = Number(payload.caregiver) || 0;
   const subtype = Number(payload.subtype);
   entryTime.value = localInput(new Date(payload.epoch * 1000));
-  const quantity = Number(payload.quantity);
-  entryQuantity.value = quantity ? String(subtype === 1 ? quantity : quantity / 10) : '';
+  entryQuantity.value = quantityText(subtype, Number(payload.quantity));
   entryFullness.value = String(payload.fullness);
   setSide(Number(payload.side) || 0);
   stoolColorInput.value = String(payload.stoolColor);
@@ -2953,7 +2958,8 @@ function openEntry(event, button, record, {another = false, selectedPending, jou
     const [, epoch,, subtype, quantity, fullness, notes, stoolColor, stoolTexture, seediness] = record;
     entryTime.value = localInput(new Date(epoch * 1000));
     draft.originalTime = entryTime.value;
-    entryQuantity.value = quantity ? String(subtype === 1 ? quantity : quantity / 10) : '';
+    entryQuantity.value = quantityText(subtype, quantity);
+    draft.originalQuantity = entryQuantity.value;
     entryFullness.value = String(fullness);
     stoolColorInput.value = String(stoolColor || 0);
     stoolTextureInput.value = String(stoolTexture || 0);
@@ -2982,7 +2988,7 @@ repeatBottle.addEventListener('click', () => {
   entryKind.querySelector(`input[value="${type}"]`).checked = true;
   clearTimerFields();
   updateEntryFields();
-  entryQuantity.value = amount > 0 && amount <= 999 ? String(amount / 10) : '';
+  entryQuantity.value = quantityText(type, amount);
   fillBottle();
 });
 
@@ -3266,7 +3272,11 @@ entryForm.addEventListener('submit', async submitEvent => {
     (journalDay ? journalTime : entryTime).focus();
     return;
   }
-  const quantity = entryQuantity.disabled ? 0 : Math.round(Number(entryQuantity.value) * (subtype === 1 ? 1 : 10));
+  // An amount left as it was keeps its saved value, also one from when bottles were in ounces.
+  const sameQuantity = record && (record[3] === 1) === (subtype === 1) && entryQuantity.value === draft.originalQuantity;
+  const amount = Number(entryQuantity.value);
+  const quantity = entryQuantity.disabled ? 0 : sameQuantity ? record[4] :
+    subtype === 1 ? Math.round(amount) : amount ? 10000 + Math.round(amount * 10) : 0;
   const payload = draft.retry || {epoch:Math.floor(selected / 1000), requestId, subtype, quantity,
     fullness:event === 'diaper' ? entryFullness.value : '0', side:String(event === 'feed' && subtype === 1 ? selectedSide() : 0),
     notes:entryNotes.value.trim(),

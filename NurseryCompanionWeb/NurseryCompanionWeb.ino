@@ -416,7 +416,7 @@ void sendStatus(uint32_t savedId = 0) {
         static_cast<unsigned>(entry.caregiver));
   }
   strcpy(recent + length, "]");
-  char response[900], lightData[96], timerData[70];
+  char response[912], lightData[96], timerData[70];
   lightingState(lightData,sizeof(lightData));
   sharedTimerFields(timerData, sizeof(timerData));
   const auto& bottle = timeline.latestBottle();
@@ -1629,7 +1629,7 @@ void recordEvent(EventKind kind) {
       stoolColor > stoolColorLimit || caregiver > caregiverLimit ||
       stoolTexture > stoolTextureLimit || seediness > seedinessLimit ||
       subtype > 3 || fullness > 3 || side > 3 || (side && (kind != EventKind::Feed || subtype != 1)) ||
-      (kind == EventKind::Feed && (fullness || quantity > (subtype == 1 ? 1440u : 999u) || (quantity && !subtype))) ||
+      (kind == EventKind::Feed && (fullness || (subtype == 1 ? quantity > 1440 : !validBottle(quantity)) || (quantity && !subtype))) ||
       (kind == EventKind::Diaper && quantity) || notes.length() > noteLimit ||
       strlen(notes.c_str()) != notes.length()) {
     server.send(400, F("text/plain"), F("Check the details and keep notes within 160 bytes."));

@@ -142,7 +142,7 @@ async function personal(browser, rows, base) {
     await page.locator('#feed-meta').getByText(/Mom$/).waitFor();
     assert.match(await page.locator('#diaper-meta').textContent(), /· Dad$/);
     assert.deepEqual(await page.locator('#recent-care-list .event-line').allTextContents(),
-      ['Bottled breast milk · 3.5 fl oz · Mom','Wet (pee) · Medium · Dad','Wet and dirty · Heavy']);
+      ['Bottled breast milk · 103.5 mL · Mom','Wet (pee) · Medium · Dad','Wet and dirty · Heavy']);
     await page.locator('[data-view=journal]').tap();
     await page.locator('#timeline [data-id="68"] .event-line').getByText('Wet (pee) · Medium · Dad').waitFor();
 
@@ -210,7 +210,7 @@ async function personal(browser, rows, base) {
         results.push(suggestedSide());
       }
       return [...results, eventDetails('feed', 1, 14, 3).join(' · '), eventDetails('feed', 2, 30, 1).join(' · ')];
-    }), [1, 0, 0, 'Breastfeeding · Both sides · 14 min', 'Bottled breast milk · 3 fl oz']);
+    }), [1, 0, 0, 'Breastfeeding · Both sides · 14 min', 'Bottled breast milk · 88.7 mL']);
     await page.locator('#profile-open').tap();
     await picker.waitFor();
     await picker.getByRole('button',{name:'Dad'}).tap();

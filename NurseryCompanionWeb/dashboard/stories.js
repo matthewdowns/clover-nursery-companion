@@ -32,7 +32,7 @@ const extraLines = {
     'There’s a lot of work behind the little marks on this bottle.',
     'The bottle fits in one hand. The love behind it would fill the room.',
     'Breast milk for the smallest member of the family.',
-    'Milk by the ounce, affection by the armful.',
+    'Milk by the bottle, affection by the armful.',
     'Clover’s café has one customer and a very devoted staff.',
     'Another milk flower opens in [[child]]’s garden.',
     'From the time spent making milk to the arms holding the bottle.',

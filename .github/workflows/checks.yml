@@ -48,7 +48,7 @@ jobs:
         run: |
           npm install --no-save --package-lock=false playwright
           npx playwright install --with-deps chromium
-          for test in journal firsts garden stories lights caregiver keepsakes; do
+          for test in journal firsts garden stories lights caregiver keepsakes bottles; do
             node "tests/$test.cjs"
           done
 

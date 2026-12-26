@@ -350,7 +350,16 @@ void recovery() {
 
 }  // namespace
 
+// Old bottles are in tenths of an ounce, new ones in tenths of a milliliter.
+void bottleAmounts() {
+  assert(validBottle(0) && validBottle(999) && validBottle(10001) && validBottle(19990));
+  assert(!validBottle(1000) && !validBottle(10000) && !validBottle(19991));
+  assert(bottleTenthsOfMl(0) == 0 && bottleTenthsOfMl(35) == 1035 && bottleTenthsOfMl(999) == 29544);
+  assert(bottleTenthsOfMl(10001) == 1 && bottleTenthsOfMl(10625) == 625 && bottleTenthsOfMl(19990) == 9990);
+}
+
 int main() {
+  bottleAmounts();
   basics();
   nursingSide();
   segmentsAndRollover();

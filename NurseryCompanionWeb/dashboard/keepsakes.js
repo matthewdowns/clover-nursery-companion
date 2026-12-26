@@ -344,7 +344,7 @@ function renderChapterButton(now) {
 // Compact care rows are [epoch, kind, subtype, amount, who], at most 32 days per request.
 async function careSummary(start, end) {
   const rows = await request(`/api/today?start=${start.getTime()/1000}&end=${end.getTime()/1000}`, undefined, 15000);
-  const summary = {feeds:0, changes:0, by:[0,0,0], nights:0, minutes:0, ounces:0, busiest:['',0]};
+  const summary = {feeds:0, changes:0, by:[0,0,0], nights:0, minutes:0, milliliters:0, busiest:['',0]};
   const days = new Map();
   for (const [epoch,kind,subtype,amount,who] of rows) {
     const date = new Date(epoch*1000);
@@ -352,7 +352,7 @@ async function careSummary(start, end) {
       summary.feeds++;
       if (date.getHours()<5) summary.nights++;
       if (subtype===1) summary.minutes += amount;
-      else summary.ounces += amount/10;
+      else summary.milliliters += bottleMl(amount);
     } else summary.changes++;
     summary.by[who] = (summary.by[who] || 0)+1;
     const key = localDay(date), count = (days.get(key) || 0)+1;
@@ -371,7 +371,7 @@ function chapterWords(summary, firsts, weight) {
   if (summary.by[1] && summary.by[2]) lines.push(`${familyNames[1]} logged ${summary.by[1]} and ${familyNames[2]} logged ${summary.by[2]}.`);
   if (summary.nights) lines.push(`${plural(summary.nights,'feed')} between midnight and five.`);
   if (summary.minutes>=60) lines.push(`${roomNumber.format(summary.minutes/60)} hours of nursing.`);
-  if (summary.ounces) lines.push(`${roomNumber.format(summary.ounces)} fl oz from bottles.`);
+  if (summary.milliliters) lines.push(`${roomNumber.format(summary.milliliters)} mL from bottles.`);
   if (summary.busiest[1]>1) lines.push(`The busiest day was ${shortDate.format(new Date(summary.busiest[0]+'T12:00:00'))}, with ${summary.busiest[1]} entries.`);
   if (firsts) lines.push(plural(firsts,'new First')+' in the book.');
   if (weight) lines.push('Latest weight: '+weightLabel(weight)+'.');

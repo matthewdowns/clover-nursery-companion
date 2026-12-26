@@ -42,7 +42,7 @@ Send `POST /api/feed` or `POST /api/diaper` with the client header and form enco
 | `generation` | The value of `dataGeneration` when the event was queued |
 | `requestId` | Numeric retry identifier |
 | `subtype` for feeds | 1 breastfeeding, 2 bottled breast milk, 3 formula |
-| `quantity` | Whole minutes for nursing or tenths of a US fluid ounce for bottles. A 2.5 oz bottle uses `25`. |
+| `quantity` | Whole minutes for nursing. For bottles, 10000 plus tenths of a milliliter, up to 999 mL: a 62.5 mL bottle uses `10625`. Values from 1 to 999 are tenths of a US fluid ounce, as earlier versions saved them. The dashboard and CSV show those in milliliters. |
 | `subtype` for diapers | 1 wet, 2 dirty, 3 both |
 | `fullness` for diapers | 1 light, 2 medium, 3 heavy |
 | `side` for breastfeeding | 1 left, 2 right, 3 both. Optional. |

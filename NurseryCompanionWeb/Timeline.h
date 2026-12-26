@@ -19,6 +19,18 @@ constexpr uint8_t caregiverLimit = 2;
 enum class EventKind : uint8_t { Feed, Diaper };
 enum class SaveResult { Saved, AlreadySaved, Conflict, Missing, Failed };
 
+// A bottle's quantity is bottleMlBase plus tenths of a milliliter. Up to bottleOunceLimit it is tenths of a
+// US fluid ounce, as earlier versions saved it. Those entries stay as they are.
+constexpr uint16_t bottleOunceLimit = 999, bottleMlBase = 10000, bottleMlLimit = bottleMlBase + 9990;
+
+inline bool validBottle(uint32_t quantity) {
+  return quantity <= bottleOunceLimit || (quantity > bottleMlBase && quantity <= bottleMlLimit);
+}
+
+inline unsigned bottleTenthsOfMl(uint16_t quantity) {
+  return quantity > bottleMlBase ? quantity - bottleMlBase : (quantity * 295735UL + 5000) / 10000;
+}
+
 // A care entry as stored. Its note, if any, is in the segment's notes file.
 struct CareRecord {
   uint32_t epoch;
@@ -27,7 +39,7 @@ struct CareRecord {
   uint32_t createRequestId;
   uint32_t createEpoch;
   uint32_t noteAt;  // Offset in the segment's notes file. Backups store 0.
-  uint16_t quantity;
+  uint16_t quantity;  // Whole minutes at the breast. For a bottle, see bottleTenthsOfMl.
   EventKind kind;
   uint8_t subtype;
   // A diaper's fullness, or the side of a breastfeed: 1 left, 2 right, 3 both. Zero is not recorded.

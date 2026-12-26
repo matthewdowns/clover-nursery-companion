@@ -42,6 +42,7 @@ node tests/garden.cjs
 node tests/stories.cjs
 node tests/lights.cjs
 node tests/caregiver.cjs
+node tests/bottles.cjs
 node tests/keepsakes.cjs
 python tests/profile.py
 python tests/theme.py

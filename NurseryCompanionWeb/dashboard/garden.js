@@ -580,7 +580,7 @@ function drawMedals() {
 function fillBottle() {
   const line=gardenEl('bottle-line');
   line.hidden=quantityField.hidden || selectedSubtype()<2;
-  gardenEl('milk-level').style.width=Math.min(100,Math.max(0,Number(entryQuantity.value)*12.5))+'%';
+  gardenEl('milk-level').style.width=Math.min(100,Math.max(0,Number(entryQuantity.value)/2.4))+'%';
 }
 entryQuantity.addEventListener('input',fillBottle);
 const sounds=gardenEl('sounds');

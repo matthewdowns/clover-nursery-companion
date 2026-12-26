@@ -40,8 +40,9 @@ class CareCsv {
         snprintf(amount, sizeof(amount), "%u", static_cast<unsigned>(event.quantity));
         unit = "minutes";
       } else {
-        snprintf(amount, sizeof(amount), "%u.%u", event.quantity / 10u, event.quantity % 10u);
-        unit = "US fl oz";
+        const unsigned tenths = bottleTenthsOfMl(event.quantity);
+        snprintf(amount, sizeof(amount), "%u.%u", tenths / 10, tenths % 10);
+        unit = "mL";
       }
     }
     char fields[130];

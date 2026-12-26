@@ -856,7 +856,7 @@ darkPreference.addEventListener('change', () => applyAppearance(document.documen
         <div class="timer-actions"><button id="feed-timer-toggle" class="pill" type="button">Start timer</button><button id="feed-timer-discard" class="text-button" type="button" hidden>Discard timer</button></div>
       </div>
       <div id="bottle-line" hidden aria-hidden="true"><div id="milk-level"></div></div>
-      <label id="quantity-field" hidden><span id="quantity-label">Amount (fl oz)</span><input id="entry-quantity" type="number" inputmode="decimal" min="0.1" step="0.1" max="99.9"></label>
+      <label id="quantity-field" hidden><span id="quantity-label">Amount (mL)</span><input id="entry-quantity" type="number" inputmode="decimal" min="0.1" step="any" max="999"></label>
       <div id="fullness-field" hidden><label for="entry-fullness">Amount (optional)</label><select id="entry-fullness"><option value="0">Choose if known</option><option value="1">Light</option><option value="2">Medium</option><option value="3">Heavy</option></select></div>
       <details id="stool-details" hidden>
         <summary>Poo details (optional)</summary>
@@ -1271,7 +1271,7 @@ const extraLines = {
     'There’s a lot of work behind the little marks on this bottle.',
     'The bottle fits in one hand. The love behind it would fill the room.',
     'Breast milk for the smallest member of the family.',
-    'Milk by the ounce, affection by the armful.',
+    'Milk by the bottle, affection by the armful.',
     'Clover’s café has one customer and a very devoted staff.',
     'Another milk flower opens in Baby’s garden.',
     'From the time spent making milk to the arms holding the bottle.',
@@ -1479,7 +1479,7 @@ function gardenCopy({feeds,diapers,memories}) {
 }
 
 const storySamples = {
-  feed:[{subtype:1, quantity:12}, {subtype:2, quantity:25}, {subtype:3, quantity:30}],
+  feed:[{subtype:1, quantity:12}, {subtype:2, quantity:10600}, {subtype:3, quantity:10900}],
   diaper:[{subtype:1, fullness:1}, {subtype:2, fullness:2}, {subtype:3, fullness:3}],
   first:[{author:1, text:'You smiled at me halfway through our song.'},
     {author:2, text:'You wrapped your fingers around my thumb and held on.'}]
@@ -1506,7 +1506,7 @@ function storyCopy(kind, entry, previewIndex) {
   } else if (group === 'nursing') {
     value = quantity ? quantity + (quantity === 1 ? ' minute' : ' minutes') : 'A little time';
   } else {
-    value = quantity ? roomNumber.format(quantity / 10) + ' fl oz' : 'A bottle';
+    value = quantity ? bottleLabel(quantity) : 'A bottle';
   }
   return [title, line.replace('#', value)];
 }
@@ -1563,7 +1563,7 @@ function reveal(kind, entry, previewIndex) {
   if (preview) details.push('Nothing saved');
   else if (first) details.push(memoryDate.format(new Date(entry.epoch * 1000)));
   else details.unshift(dateFormat.format(new Date(entry.epoch * 1000)));
-  const record = details.join(' · ').replace(/ (fl oz|min)$/, (_, unit) => ' ' + unit.replace(' ', ' '));
+  const record = details.join(' · ').replace(/ (mL|min)$/, (_, unit) => ' ' + unit.replace(' ', ' '));
   story.toggleAttribute('data-bottle',kind==='feed' && Number(entry.subtype)>=2);
   showStory(kind, label, title, sentiment, record);
   if (!preview) {
@@ -1640,11 +1640,16 @@ function celebrateCare(kind, caption) {
   celebrationTimer = setTimeout(closeCelebration, kind === 'first' ? 3650 : 2850);
 }
 
+// A bottle's quantity is 10000 plus tenths of a milliliter. Up to 999 it is tenths of a US fluid ounce,
+// as earlier versions saved it, and shown in milliliters.
+const bottleMl = quantity => Math.round(quantity > 10000 ? quantity - 10000 : quantity * 29.5735) / 10;
+const bottleLabel = quantity => `${roomNumber.format(bottleMl(quantity))} mL`;
+const quantityText = (subtype, quantity) => quantity ? String(subtype === 1 ? quantity : bottleMl(quantity)) : '';
 const sideLabels = ['', 'Left side', 'Right side', 'Both sides'];
 function eventDetails(kind, subtype, amount, side = 0) {
   const type = (kind === 'feed' ? feedTypes : diaperTypes)[subtype];
   const quantity = kind === 'diaper' ? fullnessLabels[amount] : amount &&
-    (subtype === 1 ? `${amount} min` : `${roomNumber.format(amount / 10)} fl oz`);
+    (subtype === 1 ? `${amount} min` : bottleLabel(amount));
   return [type, kind === 'feed' && subtype === 1 && sideLabels[side], quantity].filter(Boolean);
 }
 
@@ -2655,10 +2660,10 @@ function updateEntryFields() {
   timerPanel.hidden = !timerAvailable;
   entryQuantity.disabled = quantityField.hidden || Boolean(timerAvailable && feedTimer && !feedTimer.stoppedAt);
   entryQuantity.min = nursing ? '1' : '0.1';
-  entryQuantity.max = nursing ? '1440' : '99.9';
-  entryQuantity.step = nursing ? '1' : '0.1';
+  entryQuantity.max = nursing ? '1440' : '999';
+  entryQuantity.step = nursing ? '1' : 'any';
   entryQuantity.inputMode = nursing ? 'numeric' : 'decimal';
-  setText(quantityLabel, nursing ? 'Duration (minutes, optional)' : 'Amount (fl oz, optional)');
+  setText(quantityLabel, nursing ? 'Duration (minutes, optional)' : 'Amount (mL, optional)');
   renderTimer();
   fillBottle();
 }
@@ -2972,7 +2977,8 @@ function parsePendingTransfer(data) {
       epoch:integer(source.epoch, 1704067200, 4102444799),
       requestId:integer(source.requestId, 1, 4294967295),
       subtype,
-      quantity:integer(source.quantity ?? 0, 0, event === 'feed' ? (subtype === 1 ? 1440 : 999) : 0),
+      quantity:event === 'feed' && subtype !== 1 && source.quantity > 999 ? integer(source.quantity, 10001, 19990) :
+        integer(source.quantity ?? 0, 0, event === 'feed' ? (subtype === 1 ? 1440 : 999) : 0),
       fullness:integer(source.fullness ?? 0, 0, event === 'diaper' ? 3 : 0),
       side:integer(source.side ?? 0, 0, event === 'feed' && subtype === 1 ? 3 : 0),
       notes:source.notes,
@@ -3057,8 +3063,7 @@ function applyPendingCare({key, payload}) {
   draft.caregiver = Number(payload.caregiver) || 0;
   const subtype = Number(payload.subtype);
   entryTime.value = localInput(new Date(payload.epoch * 1000));
-  const quantity = Number(payload.quantity);
-  entryQuantity.value = quantity ? String(subtype === 1 ? quantity : quantity / 10) : '';
+  entryQuantity.value = quantityText(subtype, Number(payload.quantity));
   entryFullness.value = String(payload.fullness);
   setSide(Number(payload.side) || 0);
   stoolColorInput.value = String(payload.stoolColor);
@@ -3197,7 +3202,8 @@ function openEntry(event, button, record, {another = false, selectedPending, jou
     const [, epoch,, subtype, quantity, fullness, notes, stoolColor, stoolTexture, seediness] = record;
     entryTime.value = localInput(new Date(epoch * 1000));
     draft.originalTime = entryTime.value;
-    entryQuantity.value = quantity ? String(subtype === 1 ? quantity : quantity / 10) : '';
+    entryQuantity.value = quantityText(subtype, quantity);
+    draft.originalQuantity = entryQuantity.value;
     entryFullness.value = String(fullness);
     stoolColorInput.value = String(stoolColor || 0);
     stoolTextureInput.value = String(stoolTexture || 0);
@@ -3226,7 +3232,7 @@ repeatBottle.addEventListener('click', () => {
   entryKind.querySelector(`input[value="${type}"]`).checked = true;
   clearTimerFields();
   updateEntryFields();
-  entryQuantity.value = amount > 0 && amount <= 999 ? String(amount / 10) : '';
+  entryQuantity.value = quantityText(type, amount);
   fillBottle();
 });
 
@@ -3510,7 +3516,11 @@ entryForm.addEventListener('submit', async submitEvent => {
     (journalDay ? journalTime : entryTime).focus();
     return;
   }
-  const quantity = entryQuantity.disabled ? 0 : Math.round(Number(entryQuantity.value) * (subtype === 1 ? 1 : 10));
+  // An amount left as it was keeps its saved value, also one from when bottles were in ounces.
+  const sameQuantity = record && (record[3] === 1) === (subtype === 1) && entryQuantity.value === draft.originalQuantity;
+  const amount = Number(entryQuantity.value);
+  const quantity = entryQuantity.disabled ? 0 : sameQuantity ? record[4] :
+    subtype === 1 ? Math.round(amount) : amount ? 10000 + Math.round(amount * 10) : 0;
   const payload = draft.retry || {epoch:Math.floor(selected / 1000), requestId, subtype, quantity,
     fullness:event === 'diaper' ? entryFullness.value : '0', side:String(event === 'feed' && subtype === 1 ? selectedSide() : 0),
     notes:entryNotes.value.trim(),
@@ -5085,7 +5095,7 @@ function drawMedals() {
 function fillBottle() {
   const line=gardenEl('bottle-line');
   line.hidden=quantityField.hidden || selectedSubtype()<2;
-  gardenEl('milk-level').style.width=Math.min(100,Math.max(0,Number(entryQuantity.value)*12.5))+'%';
+  gardenEl('milk-level').style.width=Math.min(100,Math.max(0,Number(entryQuantity.value)/2.4))+'%';
 }
 entryQuantity.addEventListener('input',fillBottle);
 const sounds=gardenEl('sounds');
@@ -5647,7 +5657,7 @@ function renderChapterButton(now) {
 // Compact care rows are [epoch, kind, subtype, amount, who], at most 32 days per request.
 async function careSummary(start, end) {
   const rows = await request(`/api/today?start=${start.getTime()/1000}&end=${end.getTime()/1000}`, undefined, 15000);
-  const summary = {feeds:0, changes:0, by:[0,0,0], nights:0, minutes:0, ounces:0, busiest:['',0]};
+  const summary = {feeds:0, changes:0, by:[0,0,0], nights:0, minutes:0, milliliters:0, busiest:['',0]};
   const days = new Map();
   for (const [epoch,kind,subtype,amount,who] of rows) {
     const date = new Date(epoch*1000);
@@ -5655,7 +5665,7 @@ async function careSummary(start, end) {
       summary.feeds++;
       if (date.getHours()<5) summary.nights++;
       if (subtype===1) summary.minutes += amount;
-      else summary.ounces += amount/10;
+      else summary.milliliters += bottleMl(amount);
     } else summary.changes++;
     summary.by[who] = (summary.by[who] || 0)+1;
     const key = localDay(date), count = (days.get(key) || 0)+1;
@@ -5674,7 +5684,7 @@ function chapterWords(summary, firsts, weight) {
   if (summary.by[1] && summary.by[2]) lines.push(`${familyNames[1]} logged ${summary.by[1]} and ${familyNames[2]} logged ${summary.by[2]}.`);
   if (summary.nights) lines.push(`${plural(summary.nights,'feed')} between midnight and five.`);
   if (summary.minutes>=60) lines.push(`${roomNumber.format(summary.minutes/60)} hours of nursing.`);
-  if (summary.ounces) lines.push(`${roomNumber.format(summary.ounces)} fl oz from bottles.`);
+  if (summary.milliliters) lines.push(`${roomNumber.format(summary.milliliters)} mL from bottles.`);
   if (summary.busiest[1]>1) lines.push(`The busiest day was ${shortDate.format(new Date(summary.busiest[0]+'T12:00:00'))}, with ${summary.busiest[1]} entries.`);
   if (firsts) lines.push(plural(firsts,'new First')+' in the book.');
   if (weight) lines.push('Latest weight: '+weightLabel(weight)+'.');
