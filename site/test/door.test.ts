@@ -96,7 +96,7 @@ describe('the front page', { concurrency: patience > 1 ? 1 : 4 }, () => {
   check('when night is turned on in the phone, one circle grows over it and the page', { viewport: { width: 1440, height: 920 } }, async (page) => {
     await wears(page, 'day')
     await app(page).getByRole('navigation').getByRole('button', { name: /^More/ }).click()
-    const night = app(page).getByRole('button', { name: /^Turn on night\smode/ })
+    const night = app(page).getByRole('switch', { name: /^Night mode/ })
     const circles = page.evaluate(async () => {
       const phone = document.querySelector('iframe')!
       const grown = async (one: Document) => {
@@ -128,7 +128,7 @@ describe('the front page', { concurrency: patience > 1 ? 1 : 4 }, () => {
     await phone.getByRole('button', { name: /^Appearance/ }).click()
     const ink = () => page.evaluate(() => getComputedStyle(document.querySelector('h1')!).color)
     const amber = await ink()
-    await phone.getByText('Deep red').click()
+    await phone.getByRole('combobox', { name: 'Night mode color' }).selectOption({ label: 'Deep red' })
     await page.waitForFunction(() => document.documentElement.dataset.amber === 'red')
     assert.notEqual(await ink(), amber)
   }, both)

@@ -9,8 +9,9 @@ import { demo, visit } from './demo.ts'
 const papers: { state: State; format: string }[] = [{ state: 'usual', format: 'Letter' }, { state: 'metric', format: 'A4' }]
 
 describe('on paper', { concurrency: 2 }, () => {
+  const skip = (process.env.ENGINE || 'chromium') !== 'chromium' && 'Only Chromium can print to a file'
   for (const { state, format } of papers) {
-    test(format, { timeout: 120_000 }, () => visit({ width: 390, height: 844 }, async (page) => {
+    test(format, { timeout: 120_000, skip }, () => visit({ width: 390, height: 844 }, async (page) => {
       const shown = () => page.evaluate(() => [...document.body.children].filter((one) => one.checkVisibility()).map((one) => one.className))
       const print = async (address: string) => {
         await page.goto('about:blank') // So that nothing is left of the sheet before it
