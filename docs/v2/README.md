@@ -56,7 +56,7 @@ With a charger and shipping it comes to [about $122](wiring.md#parts), or $97 if
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="images/days-night.webp">
-  <img src="images/days-day.webp" width="100%" alt="The Journal's calendar with a small flower for each day, one day with its entries, and a drawing of a day for the baby book.">
+  <img src="images/days-day.webp" width="100%" alt="The Journal with today's totals and entries, an earlier day, and a drawing of a day for the baby book.">
 </picture>
 
 The app draws each day from its feeds, sleep and diapers, as a flower. In the *Journal*, you can open any day or search for an entry.
@@ -87,11 +87,11 @@ Each baby has their own buttons, so you don't have to switch between them. If yo
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="images/doctor-night.webp">
-  <img src="images/doctor-day.webp" width="100%" alt="Medicine with the last dose and who to call, growth as the baby's own curve, and the page for a doctor's visit.">
+  <img src="images/doctor-day.webp" width="100%" alt="Medicine with the last dose and who to call, the baby's weight and length measurements, and the page for a doctor's visit.">
 </picture>
 
 - **Medicine** shows what was given and when, and who to call if it was too much.
-- **Growth** shows your baby's own curve. There are no percentiles and no comparisons.
+- **Growth** lists your baby's weight, length and head size, and draws them as a graph. Clover works out no percentiles and makes no comparisons.
 - **For the doctor** puts your questions and the last days on one page that you can print.
 
 The advice in the app comes from public sources such as the American Academy of Pediatrics and the NHS, and each card names its source. **No pediatrician has read it yet.** That has to happen before v2 ships.

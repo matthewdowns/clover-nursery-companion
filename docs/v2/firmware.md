@@ -447,7 +447,7 @@ A new optional file, `device.json`, joins the profile and theme in a family repo
 | `lights.capMilliamps` | 150 | 20–150: the fuse holds 0.25 A in a cool room and less in a warm case |
 | `lights.nightLimitPercent` | 7 | 1–7 % of the cap |
 | `room.darkLux` / `room.lightLux` | 5 / 15 | Above 0, up to 1000. Dark must be below light. |
-| `room.temperatureOffsetC` | 0 | −10 to 10 °C, added to what the sensor reads, and at once to the last reading. The humidity goes along. In the app it's under *Room sensor*. |
+| `room.temperatureOffsetC` | 0 | −10 to 10 °C, added to what the sensor reads, and at once to the last reading. The humidity goes along. In the app it's in *Settings for room and lights*. |
 | `time.timezone` | `"UTC0"` | A POSIX timezone of up to 60 characters, such as `"CST6CDT,M3.2.0,M11.1.0"` |
 | `time.quietHours` | `"19:00-07:00"` | Local `HH:MM-HH:MM`; the same start and end means none |
 | `network.hostname` | `"clover"` | The local name, as `clover.local`: 1–31 lowercase letters, digits and inner hyphens |

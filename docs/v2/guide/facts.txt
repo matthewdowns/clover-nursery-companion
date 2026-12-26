@@ -1,6 +1,6 @@
 # Made by docs/v2/guide/guide.py. What the building guide was made from.
-pdf 0351da65d6eeb3c95b88c621ac64d21cbe85b8c066268589bdb58c30e254470c
-words d8e2aa4bbc9c22b6507d9a74764eb6d58361681e1236a98b1afc1eb2a2b903bd
+pdf b6e5f327b9693a1f3e2324767847ca8a1483f367095ad40e9ef7ef4ff8a4f671
+words 1141c11ceea54e8a588d9c8074ae5e3d0e5ca8eec829285f87155c0bc7de613a
 Parts
 21 | XIAO ESP32-C5 | 1 | 12.99 | https://www.amazon.com/dp/B0GWQ8K461, https://www.seeedstudio.com/Seeed-Studio-XIAO-ESP32C5-p-6609.html
 22 | Perfboard | 1 | 2.50 | https://www.adafruit.com/product/4785
@@ -201,7 +201,7 @@ Supply at full load | Bench test on the wall charger: supply, then yes. If the r
 One hour at the cap | Bench test, in the finished housing, with the arch and the planter on: cap, then yes. Tape the probe where the outside feels warmest. | 45 °C or less after an hour, and no longer rising
 Dark start | Normal firmware. Plug in 20 times, five seconds apart. | No flash, not even a short one
 Wi-Fi | Normal firmware: wifi, where Clover will hang, before and after it goes in the housing | About as strong as the bare board
-Temperature | Normal firmware, next to a good thermometer, after an hour | A steady difference of 1.5 °C or less. If it's off, the app corrects it: Settings, *Room sensor*, *Temperature on another thermometer*.
+Temperature | Normal firmware, next to a good thermometer, after an hour | A steady difference of 1.5 °C or less. If it's off, the app corrects it: *More*, *Settings*, *Room and lights*, *Temperature on another thermometer*.
 CO₂ | Normal firmware. After settling for 12 hours, next to an open window. | Believable for outdoor air, about 430 ppm
 Light sensor | Normal firmware: sensors, in a dark and a lit room, with the flowers on and off | It can tell them apart, with the flowers on too
 Housing

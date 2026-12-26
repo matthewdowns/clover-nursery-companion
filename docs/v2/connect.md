@@ -17,8 +17,8 @@ Clover connects to all of them on your home network, without a cloud or an accou
 
 **First, create a key** in the Clover app, on the iPhone that will use it:
 
-1. Open **Settings**, then **People and phones**, then **Connect other apps and devices**.
-2. Tap **Siri**. What it needs is selected already.
+1. Open **More**, then **Settings**, then **Siri, stickers, smart home**.
+2. Tap **Log by voice: Siri**. What it needs is selected already.
 3. Tap **Set up Siri**. The next page has the steps below, with a button to copy each text you paste. You can go to the other app and come back. The key in these steps is shown until you close Clover on this phone. After that, **Setup instructions** on the same page can create a new one.
 
 **Then create the shortcut** in the **Shortcuts** app, which comes with the iPhone:
@@ -103,7 +103,7 @@ An NFC sticker is a thin chip that a phone can read. Hold your phone to a sticke
 - **Label them.** [This sheet](images/stickers.svg) has labels for these, for Feed left, Feed right, End feed, Asleep and Awake, and blank ones to write on. On a computer, download it, open it in a browser, and print it at 100 % on sticker paper, US Letter or A4. Cut along the stitches, and put each label on top of its sticker.
 - **Hold the phone to it** with the screen on: an iPhone's top edge, or the back of an Android phone, near the middle or the camera.
 
-[<img src="images/stickers.svg" width="560" alt="A sheet of round labels, each with hills under its own sky: Feed, Sleep, Bottle, Wet, Dirty, Feed left, Feed right, End feed, Asleep, Awake, and blank ones">](images/stickers.svg)
+[<img src="images/stickers.svg" width="560" alt="A sheet of round labels, each with a sign in its own color: Feed, Sleep, Bottle, Wet, Dirty, Feed left, Feed right, End feed, Asleep, Awake, and blank ones">](images/stickers.svg)
 
 ### On an iPhone
 
@@ -127,7 +127,7 @@ The iPhone recognizes a sticker by its number, so you don't have to write anythi
 
 One shortcut in the free, open-source app [HTTP Shortcuts](https://http-shortcuts.rmy.ch) works for all the stickers. It's on F-Droid and on Google Play.
 
-1. In the Clover app, create a key as [for Siri](#hey-siri-wet-diaper), but tap **NFC stickers**. On the next page, tap **Android phone** and copy the first command. It's this one, with your key in place of `YOUR KEY`:
+1. In the Clover app, create a key as [for Siri](#hey-siri-wet-diaper), but tap **Log by touching a sticker: NFC stickers** and **Set up NFC stickers**. On the next page, tap **Android phone** and copy the first command. It's this one, with your key in place of `YOUR KEY`:
 
    ```sh
    curl http://clover.local/api/v2/log -H "Authorization: YOUR KEY" -d '{"what": "{{what}}", "source": "nfc"}'
@@ -209,7 +209,7 @@ Phones join Clover. Everything else uses a key, which can only do what you selec
 
 - **It can** log the types you select, and end one that's running. **Latest entries** includes the last feed, diaper and sleep, the medicine of the last 24 hours and the totals for today. **Room data** includes the air and the light, and **Lights** the flowers.
 - **It can't** read the rest of the log, change entries from others, add phones, change settings, or update or reset Clover.
-- **To end its access,** open it under **Connect other apps and devices** and tap **Remove access**. It stops working at once, and its entries are kept. Create a separate key for each thing, so that you can remove one without the others.
+- **To end its access,** open it under **Siri, stickers, smart home** in Settings and tap **Remove access**. It stops working at once, and its entries are kept. Create a separate key for each thing, so that you can remove one without the others.
 - **Use Clover only at home.** It uses plain HTTP, without encryption. Someone on your Wi-Fi could read the traffic, including keys, or pretend to be Clover. Use a home network you trust, give visitors the guest Wi-Fi, and don't let your router open Clover to the internet.
 - **If `clover.local` can't be found,** use Clover's IP address, such as `192.168.1.40`. Your router shows it in its list of devices, and can keep it from changing.
 

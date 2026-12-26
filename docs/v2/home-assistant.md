@@ -46,7 +46,7 @@ You need Home Assistant 2026.10 or later, and Clover v2 on the same home network
 
 ## Connect
 
-1. In the Clover app, open **Settings**, then **People and phones**, then **Connect other apps and devices**. Tap **Home Assistant**. This selects what most families use, and you can change it. Tap **Create key**, then **Copy key**.
+1. In the Clover app, open **More**, then **Settings**, then **Siri, stickers, smart home**. Tap **Smart home: Home Assistant**. This selects what most families use, and you can change it. Tap **Create key**, then **Copy key**.
 2. In Home Assistant, open **Settings**, then **Devices & services**. **Clover** is under **Discovered**. Choose **Add** and paste the key. With Home Assistant's phone app, you can do both steps on one phone.
 
 If Clover isn't listed, choose **Add integration**, search for Clover, and enter both:
@@ -54,7 +54,7 @@ If Clover isn't listed, choose **Add integration**, search for Clover, and enter
 - **Address:** `clover.local`, or its IP address
 - **Key:** 32 letters and numbers. Spaces are ignored.
 
-To change later what Home Assistant can do, open its key under **Connect other apps and devices** in the app and change the selection. Home Assistant updates within 30 seconds.
+To change later what Home Assistant can do, open its key in the app, under **Siri, stickers, smart home** in Settings, and change the selection. Home Assistant updates within 30 seconds.
 
 ## Ask Assist
 
@@ -254,7 +254,7 @@ If you ask for help, add the file from **Download diagnostics**, in the menu wit
 ## Remove it
 
 1. In Home Assistant, open **Settings**, then **Devices & services**, then **Clover**. In the menu with the three dots, choose **Delete**.
-2. In the Clover app, open **Connect other apps and devices** again, tap the key and tap **Remove access**.
+2. In the Clover app, open **Siri, stickers, smart home** in Settings again, tap the key and tap **Remove access**.
 3. In the Marketplace or in HACS, open Clover and uninstall it.
 
 The entries that Home Assistant logged stay in Clover.

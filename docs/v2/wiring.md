@@ -449,7 +449,7 @@ Three of them use a separate program, the **bench test**. It can force the light
 | **One hour at the cap** | Bench test, in the finished housing, with the arch and the planter on: `cap`, then `yes`. Tape the probe where the outside feels warmest. | **45 °C or less** after an hour, and no longer rising |
 | **Dark start** | Normal firmware. Plug in 20 times, five seconds apart. | No flash, not even a short one |
 | **Wi-Fi** | Normal firmware: `wifi`, where Clover will hang, before and after it goes in the housing | About as strong as the bare board |
-| **Temperature** | Normal firmware, next to a good thermometer, after an hour | A steady difference of 1.5 °C or less. If it's off, the app corrects it: Settings, *Room sensor*, *Temperature on another thermometer*. |
+| **Temperature** | Normal firmware, next to a good thermometer, after an hour | A steady difference of 1.5 °C or less. If it's off, the app corrects it: *More*, *Settings*, *Room and lights*, *Temperature on another thermometer*. |
 | **CO₂** | Normal firmware. After settling for 12 hours, next to an open window. | Believable for outdoor air, about 430 ppm |
 | **Light sensor** | Normal firmware: `sensors`, in a dark and a lit room, with the flowers on and off | It can tell them apart, with the flowers on too |
 
@@ -459,7 +459,7 @@ Three of them use a separate program, the **bench test**. It can force the light
 
 **To light the flowers with the normal firmware,** type `lights colour 255 255 255 255` from a computer, or use [`POST lights`](api.md#lights) on the wall charger. Do it in a lit room, outside quiet hours, or the night limit holds them down.
 
-**If the supply falls below 4.75 V,** try a better charger or a shorter cable. Then use 2.4 GHz only (in the app: Settings, *Clover box*, *Wi-Fi*), or lower `capMilliamps`, build and flash the bench test again, and repeat the check. (`band 2.4` tests 2.4 GHz.) The XIAO's power chip may disconnect the 5 V at up to about 4.7 V, and Clover would restart.
+**If the supply falls below 4.75 V,** try a better charger or a shorter cable. Then use 2.4 GHz only (in the app: *More*, *Settings*, *Status and restart*, *Wi-Fi*), or lower `capMilliamps`, build and flash the bench test again, and repeat the check. (`band 2.4` tests 2.4 GHz.) The XIAO's power chip may disconnect the 5 V at up to about 4.7 V, and Clover would restart.
 
 **What the fuse can't catch.** If a fault leaves only one colour fully on, that takes about 0.25 A, and the fuse may never trip. That is about 1.2 W, shared between the flowers. `red`, `green`, `blue` and `white` in the bench test show how warm that gets.
 
