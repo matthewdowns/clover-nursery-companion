@@ -124,7 +124,7 @@ describe('An evening with two phones', { concurrency: true }, () => {
       await (i % 2 ? logBottle(robin) : logDiaper(robin, 'Dirty'))
       if (pause) await robin.page.waitForTimeout(pause)
       await robin.page.goto('about:blank')
-      await robin.page.goto(home)
+      await robin.page.goto(home, { waitUntil: 'commit' }) // It may load itself again, if a file was lost on the way.
       await sees(robin, /Last feed (Just now|\d)/)
       await until(async () => (await kept(api, 'diaper', 'bottle')).length === i + 2, `after a pause of ${pause} ms, it's on Clover`, 15_000)
       await robin.page.waitForTimeout(same) // A second tap within that time would be the same one.
@@ -135,7 +135,7 @@ describe('An evening with two phones', { concurrency: true }, () => {
     const { robin, api } = await family(kit)
     const again = async () => {
       await robin.page.goto('about:blank')
-      await robin.page.goto(home)
+      await robin.page.goto(home, { waitUntil: 'commit' })
     }
     for (const [i, pause] of [0, 0, 5].entries()) {
       const [bottle] = await kept(api, 'bottle')
