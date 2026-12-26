@@ -2,7 +2,7 @@
 // whatever the Wi-Fi, the plug and the parents do.
 import assert from 'node:assert/strict'
 import { describe } from 'node:test'
-import { family, holds, home, kept, logBottle, logDiaper, minute, sees, settled, startFeed, tap, tellTime, words } from './family.ts'
+import { family, holds, home, kept, log, logBottle, logDiaper, minute, sees, settled, startFeed, tap, tellTime, words } from './family.ts'
 import type { Entry } from '../../src/core/types.ts'
 import { until } from '../page.ts'
 import { check, patience } from './phone.ts'
@@ -128,6 +128,29 @@ describe('An evening with two phones', { concurrency: true }, () => {
       await sees(robin, /Last feed (Just now|\d)/)
       await until(async () => (await kept(api, 'diaper', 'bottle')).length === i + 2, `after a pause of ${pause} ms, it's on Clover`, 15_000)
       await robin.page.waitForTimeout(same) // A second tap within that time would be the same one.
+    }
+  })
+
+  check('closed right after "Save changes" or "End sleep", it’s changed all the same', async (kit) => {
+    const { robin, api } = await family(kit)
+    const again = async () => {
+      await robin.page.goto('about:blank')
+      await robin.page.goto(home)
+    }
+    for (const [i, pause] of [0, 0, 5].entries()) {
+      const [bottle] = await kept(api, 'bottle')
+      await robin.page.goto(`${home}#/entry/${bottle!.id}`)
+      for (const name of [i % 2 ? / less$/ : / more$/, 'Save changes']) await robin.page.getByRole('dialog').getByRole('button', { name, exact: true }).tap()
+      if (pause) await robin.page.waitForTimeout(pause)
+      await again()
+      await until(async () => (await kept(api, 'bottle'))[0]!.rev > bottle!.rev, `an edit, closed after ${pause} ms, is on Clover`, 15_000)
+
+      await log(api, { kind: 'sleep', running: true })
+      const [sleep] = await kept(api, 'sleep')
+      await robin.page.getByRole('button', { name: /^End sleep/ }).first().tap()
+      if (pause) await robin.page.waitForTimeout(pause)
+      await again()
+      await until(async () => !(await kept(api, 'sleep')).find(({ id }) => id === sleep!.id)!.running, `an end, closed after ${pause} ms, is on Clover`, 15_000)
     }
   })
 

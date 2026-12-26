@@ -13,7 +13,7 @@ import {
   byEntry, changed, creation, edited, makeCreated, noLater, onlyNew, partsBetween, partsOf, partValue, seen, setBack, sidesOf, type Seen, type Waiting,
 } from './model.ts'
 import { addChange, based, keepMine, letGo, reopened, stopOther, takeEntry, tryAgain, type Wish } from './queue.ts'
-import { Jotter, type Words } from './jotter.ts'
+import { isDone, Jotter, type Done, type Words } from './jotter.ts'
 import { PhotoBox } from './photos.ts'
 import { movedChange } from './plan.ts'
 import { Restorer, type Unready } from './restore.ts'
@@ -238,9 +238,9 @@ export class Clover {
     this.#opened.value = true
     await this.sync.start()
     if (this.state.value.access === 'joined') {
-      for (const entry of this.#jotter.all()) {
-        await this.#act(entry.id, (now) => (now ? null : { op: 'create', entry }))
-        this.#jotter.drop(entry.id)
+      for (const one of this.#jotter.all()) {
+        await this.#keepDoing(isDone(one) ? one.done.id : one.id, isDone(one) ? (now) => stillToDo(now, one) : (now) => (now ? null : { op: 'create', entry: one }))
+        this.#jotter.drop(one.id)
       }
     }
     void this.#dropText().then(() => this.restorer.look())
@@ -433,7 +433,7 @@ export class Clover {
     made.d = rounded(made.kind, made.d) as never
     const entry = creation(made)
     if (!isSingle(wish.kind) && this.state.value.access === 'joined') this.#jotter.add(entry)
-    return this.#act(id, () => ({ op: 'create', entry: creation(noLater(made, tapped, this.now())) })).finally(() => this.#jotter.drop(id))
+    return this.#keepDoing(id, () => ({ op: 'create', entry: creation(noLater(made, tapped, this.now())) })).finally(() => this.#jotter.drop(id))
   }
 
   // A step up or down is worked out from the entry as it is by then, so two quick taps are two steps.
@@ -448,8 +448,10 @@ export class Clover {
 
   remove = (id: string): Promise<Outcome> => this.#act(id, (now) => (now ? { op: 'remove', id } : null))
   // One that Clover never took is only in `entry` once it's removed.
-  putBack = (id: string, entry?: Entry): Promise<Outcome> =>
-    this.#act(id, (now) => (now?.removed ? { op: 'putBack', id } : !now && entry?.rev === 0 ? { op: 'create', entry: creation(entry) } : null))
+  putBack = (id: string, entry?: Entry): Promise<Outcome> => {
+    const make = (now: Entry | null): Wish | null => (now?.removed ? { op: 'putBack', id } : !now && entry?.rev === 0 ? { op: 'create', entry: creation(entry) } : null)
+    return this.state.value.access === 'joined' ? this.#jotted({ id: newId(), done: { op: 'putBack', id } }, make) : this.#keepDoing(id, make)
+  }
 
   stop = (id: string, at?: number): Promise<Outcome> =>
     this.#act(id, (now) => {
@@ -517,8 +519,21 @@ export class Clover {
       )
   }
 
+  // Before anything that takes a moment, it's written down as it looks from here.
+  #act(id: string, make: (now: Entry | null) => Wish | Refusal | null): Promise<Outcome> {
+    const to = this.entries.value.get(id)?.entry
+    const done = to && !isSingle(to.kind) && this.state.value.access === 'joined' ? make(to) : null
+    if (!to || !done || 'ok' in done || done.op === 'create') return this.#keepDoing(id, make)
+    return this.#jotted({ id: newId(), done, to }, make)
+  }
+
+  #jotted(one: Done, make: (now: Entry | null) => Wish | Refusal | null): Promise<Outcome> {
+    this.#jotter.add(one)
+    return this.#keepDoing(one.done.id, make).finally(() => this.#jotter.drop(one.id))
+  }
+
   // Works out a change from what's on the phone at this moment, not from what a screen last drew.
-  async #act(id: string, make: (now: Entry | null) => Wish | Refusal | null): Promise<Outcome> {
+  async #keepDoing(id: string, make: (now: Entry | null) => Wish | Refusal | null): Promise<Outcome> {
     const { access, records } = this.state.value
     if (records === 'other') return { ok: false, why: 'otherClover' }
     if (records === 'erasing') return { ok: false, why: 'erasing' }
@@ -790,6 +805,18 @@ export class Clover {
       await this.#rest(timeTaken)
       return this.api.invite(wish)
     }
+  }
+}
+
+// What a page that was closed hadn't kept yet, if it hadn't
+function stillToDo(now: Entry | null, { done, to }: Done): Wish | null {
+  if (!now) return null
+  switch (done.op) {
+    case 'edit': return to && !now.removed && partsBetween(now, edited(now, onlyNew(to, done.set))).length ? { ...done, set: onlyNew(to, done.set), was: done.was ?? to } : null
+    case 'stop': return now.running ? done : null
+    case 'switch': return now.running && !sidesOf(now).some((one) => one.side === done.side && one.at === done.at) ? done : null
+    case 'remove': return now.removed ? null : done
+    case 'putBack': return now.removed ? done : null
   }
 }
 

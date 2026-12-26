@@ -97,6 +97,49 @@ check('a page that was closed right after a tap loses nothing', async ({ clover,
   assert.equal(clover.versions.length, 2)
 })
 
+check('what was changed right before a page was closed is changed on the next one, once', async ({ clover, phone, open }) => {
+  let text: string | null = null
+  const words = { read: () => text, write: (next: string | null) => void (text = next) }
+  const [browser, who] = [new Browser(), phone(1)]
+  const disk = await openDb(browser.factory!)
+  let stuck = false
+  const db: Db = { lasting: true, close: () => disk.close(), run: (write, work) => (stuck && write ? new Promise(() => {}) : disk.run(write, work)) }
+  const page = await open(who, { browser, words, db })
+  const ids: string[] = []
+  for (const wish of [{ kind: 'bottle', d: { ml: 90 } }, { kind: 'sleep', running: true }, { ...diaper, note: 'mine' }, { ...diaper, note: 'back' }, { kind: 'breast', running: true, d: { sides: [{ side: 'left', at: page.now() }] } }] as const) {
+    ids.push((await logged(page, wish as never)).id)
+    if (wish.kind === 'sleep') await page.stop(ids[1]!) // Only one thing runs at a time.
+  }
+  const [bottle, sleep, gone, back, feed] = ids as [string, string, string, string, string]
+  await page.keepGoing(sleep)
+  await page.remove(back)
+  await page.sync.poke()
+  assert.equal(text, null)
+  const before = clover.versions.length
+
+  stuck = true
+  void page.edit(bottle, { d: { ml: 60 }, note: 'Slowly' })
+  void page.stop(sleep)
+  void page.remove(gone)
+  void page.putBack(back)
+  void page.switchSide(feed, 'right')
+  const jotted = text
+  page.kill()
+
+  const again = await open(who, { browser, words })
+  await again.sync.poke()
+  const is = (id: string) => clover.latest(id)!
+  assert.deepEqual([(is(bottle) as Entry<'bottle'>).d.ml, is(bottle).note, is(sleep).running ?? false, is(gone).removed, is(back).removed ?? false], [60, 'Slowly', false, true, false])
+  assert.deepEqual((is(feed) as Entry<'breast'>).d.sides?.map(({ side }) => side), ['left', 'right'])
+  assert.deepEqual([text, clover.versions.length], [null, before + 5])
+
+  // One that was kept just before the page closed is still in the notes, and isn't done again.
+  text = jotted
+  again.kill()
+  await (await open(who, { browser, words })).sync.poke()
+  assert.deepEqual([text, clover.versions.length], [null, before + 5])
+})
+
 check('three tabs send each change once and show the same', async ({ clover, phone, open }) => {
   const browser = new Browser()
   const who = phone(1)

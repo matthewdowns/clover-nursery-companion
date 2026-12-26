@@ -164,7 +164,7 @@ class Handset {
     this.page = await this.#context.newPage()
     this.#watch(this.page)
     await page.close()
-    await this.page.goto(address)
+    await this.page.goto(address, { waitUntil: 'domcontentloaded' }) // Its later parts may be held on the way.
   }
 
   // Its own clock says what Clover's does, as it nearly always does at home.
