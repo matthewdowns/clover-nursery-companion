@@ -857,16 +857,17 @@ int Api::shift(const ApiRequest& request, JsonOut& out) {
   const size_t from = out.size();
   out.open('{');
   out.key("seq").number(log_.seq());
-  char country[3] = "";
+  char country[3] = "", colour[16] = "";
   out.key("shared").open('[');
   log_.all([&](uint32_t, const Record& record) {
     if (record.removed()) return;
     switch (record.kind()) {
       case kinds::kindFamily:
-        // Which numbers to call depends on the country. The rest is between the parents.
+        // Which numbers to call depends on the country, and the app has the family's colour. The rest is between the parents.
         if (Field json; record.find(kinds::fieldJson, json)) {
           const Json family = Json::parse(reinterpret_cast<const char*>(json.data), json.value);
           if (!family["country"].text(country, sizeof country)) country[0] = 0;
+          if (!family["colour"].text(colour, sizeof colour)) colour[0] = 0;
         }
         return;
       case kinds::kindPerson:
@@ -886,6 +887,9 @@ int Api::shift(const ApiRequest& request, JsonOut& out) {
   out.close(']');
   out.key("country");
   if (country[0]) out.text(country);
+  else out.null();
+  out.key("colour");
+  if (colour[0]) out.text(colour);
   else out.null();
   const Settings::Values values = settings_.values();
   out.key("quietStartMinute").number(values[Setting::QuietStartMinute]);
@@ -1984,7 +1988,7 @@ int Api::keep(JsonOut& out) {
   return 200;
 }
 
-// What this board goes by from its next start, in the form of device.json. It has the hotspot's password, so
+// What this board goes by from its next start, in the form of device.example.json. It has the hotspot's password, so
 // it's only ever for the cable.
 int Api::device(JsonOut& out) const {
   const Fittings::Values& told = fittings_.next();
@@ -2020,7 +2024,7 @@ int Api::device(JsonOut& out) const {
 
 namespace {
 
-// Those of device.json's values that a parent can change in the app too
+// Those of device.example.json's values that a parent can change in the app too
 bool takeSetting(const char* section, const char* name, const Json& value, Settings::Values& values) {
   auto is = [&](const char* in, const char* what) { return strcmp(section, in) == 0 && strcmp(name, what) == 0; };
   if (is("lights", "nightLimitPercent")) return value.number(values[Setting::NightLimitPercent]);
@@ -2044,7 +2048,7 @@ bool takeSetting(const char* section, const char* name, const Json& value, Setti
 
 }  // namespace
 
-// Any part of device.json. All of what was sent is stored, or none of it. `"lights": null` forgets what this
+// Any part of device.example.json. All of what was sent is stored, or none of it. `"lights": null` forgets what this
 // board was told of its lights, so it has the build's again.
 int Api::tell(const ApiRequest& request, JsonOut& out) {
   Fittings::Values told = fittings_.next();

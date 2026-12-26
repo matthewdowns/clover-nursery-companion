@@ -16,7 +16,7 @@ Without `--stub` it has the app too, which takes Node 24. Then open `http://loca
 
 ## Rules for every request
 
-- **Name:** the `Host` must be Clover's own: `clover.local`, `clover`, or its address. `clover-2.local` and the like work too, since mDNS adds a number when the name is taken. A board with another [`network.hostname`](firmware.md#family-build-inputs) has that in place of `clover`. Anything else gets 421. This stops a web page from reaching Clover through a name of its own. On the [setup hotspot](#over-the-setup-hotspot), the hotspot's own address, usually 192.168.71.1, works too, and a GET for any other name is sent to the setup page.
+- **Name:** the `Host` must be Clover's own: `clover.local`, `clover`, or its address. `clover-2.local` and the like work too, since mDNS adds a number when the name is taken. A board with another [`network.hostname`](firmware.md#this-boards-settings-file) has that in place of `clover`. Anything else gets 421. This stops a web page from reaching Clover through a name of its own. On the [setup hotspot](#over-the-setup-hotspot), the hotspot's own address, usually 192.168.71.1, works too, and a GET for any other name is sent to the setup page.
 - **Token:** every route except `hello`, `join` and a few [over the setup hotspot](#over-the-setup-hotspot) needs a phone's token, as the `clover` cookie or as `Authorization: Bearer <token>`. Clover stores only the token's SHA-256. People type a key into that header by hand, so capitals and spaces don't matter there, and the word `Bearer` may be missing. A request with that header is about that key alone: a cookie beside it doesn't count, and a wrong key gets 401.
 - **Every POST** sends JSON. With a key in its header, that's all. Without one, it also needs `Content-Type: application/json`, `X-Clover: 1` and an `Origin` that matches the `Host`, so another site's page can't use the cookie. Clover refuses every cross-origin request, and lets no other site load its files or its answers.
 - **Size:** up to 64 KB for `changes` and `restore`, with at most 50 changes or versions, and 4 KB for everything else.
@@ -163,7 +163,7 @@ A code or a key is shown only this once. The other routes answer as `GET access`
 | --- | --- |
 | `GET now` | The time and `zone`, the room, and `running`, `last` and `also` without who logged them, notes or other free text, and `night`. No pump, `entries` or `storage`. |
 | `GET doses` | Medicine in the last 24 hours, without notes: `{utc, doses}` |
-| `GET shift` | `{seq, country, quietStartMinute, quietEndMinute, shared, entries}`. `country` is the family's, or null: the app shows the numbers to call there. `shared` has the `child`, `units`, `howTo` and `contacts` entries, its own `person`, and each `item` if it may log `custom`. `entries` has what this phone logged in the last 24 hours, up to 200, with long texts cut (`short`) in a very long reply. |
+| `GET shift` | `{seq, country, colour, quietStartMinute, quietEndMinute, shared, entries}`. `country` is the family's, or null: the app shows the numbers to call there. `colour` is the family's color for the app, such as `violet`, or null. `shared` has the `child`, `units`, `howTo` and `contacts` entries, its own `person`, and each `item` if it may log `custom`. `entries` has what this phone logged in the last 24 hours, up to 200, with long texts cut (`short`) in a very long reply. |
 | `GET live` | Only `change`, `room` and `store` |
 | `GET say` | Every question |
 | `lights`, `lights/cue` | All of it with `lights`. Then `now` and `live` have them too. |

@@ -1,6 +1,6 @@
 // What this board was told over USB about itself: its lights, its name and its setup hotspot. One image
 // serves every Clover, so each board keeps its own, beside its Wi-Fi. What it was never told is the
-// build's, from device.json.
+// build's, from device.example.json.
 //
 // Read once, at the start, and in force until the next one. Only the main loop writes. Other tasks may
 // read values(), which don't change once the loop runs.
@@ -26,7 +26,7 @@ class Fittings {
   };
 
   static Values defaults();
-  // Takes one value by its place in device.json, such as "network" and "hostname". False, with `values` as it
+  // Takes one value by its place in device.example.json, such as "network" and "hostname". False, with `values` as it
   // was, if there's no such value or it can't be this one.
   static bool take(const char* section, const char* name, const Json& value, Values& values);
   // The members of "lights", for flash and for whoever asks

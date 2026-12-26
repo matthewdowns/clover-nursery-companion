@@ -8,7 +8,7 @@ namespace clover {
 
 void TimeService::begin(Print& log) {
   log_ = &log;
-  if (!setZone(device::posixTimezone)) log.println("The timezone in device.json isn't a POSIX timezone. Using UTC.");
+  if (!setZone(device::posixTimezone)) log.println("The timezone in the device settings isn't a POSIX timezone. Using UTC.");
   quiet_ = {device::quietStartMinute, device::quietEndMinute};
   ntp_.begin();
 }

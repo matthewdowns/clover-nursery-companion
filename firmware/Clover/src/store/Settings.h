@@ -1,5 +1,5 @@
 // This board's own settings, in the `settings` partition, one key for each. The defaults come from
-// device.json and live in code: only what a parent changed is stored, so a new default reaches
+// device.example.json and live in code: only what a parent changed is stored, so a new default reaches
 // everyone who never touched it.
 //
 // Any task may take a copy. The main loop applies new values when version() moves.
