@@ -553,9 +553,9 @@ export function whatToExpect(country: Country, day: number, { name, feeds, early
     ? listed(told('If you’re worried or not sure, call your midwife or 111.', [uk.newborn, uk.urgent, uk.crying], [], [nhs111, emergencyUk]), [
       `${its}’s temperature is 38 °C or higher, or under 36 °C`, breath, skin, cry, asleep, limp,
     ], 'Call 999 or go to A&E for any of these:')
-    : listed(told(`If ${baby} starts to look or act in a way that isn’t normal, call the doctor right away, day or night.`, [us.newborn, us.firstWeek, us.conditions, us.milkQuestions], [
+    : listed(told(`If ${baby} starts to look or act in a way that isn’t normal, call the doctor right away, day or night.`, [us.newborn, us.firstWeek, us.conditions, us.milkQuestions, us.emergencies], [
       `${upper(emergencyRoom(country))} if ${baby} is hard to wake up.`,
-      `${upper(emergency(country))} if ${baby} can’t be woken up, isn’t moving or is very weak, makes a new noise with each breath, like moaning or grunting, or has blue or gray lips, tongue or face.`,
+      `${upper(emergency(country))} if ${baby} can’t be woken up, isn’t moving or is very weak, has a seizure, makes a new noise with each breath, like moaning or grunting, or has blue or gray lips, tongue or face.`,
     ], country === 'US' ? [emergencyUs] : []), [`${its}’s temperature is 100.4 °F (38 °C) or higher`, ...(feeds === 'tube' ? [] : [wakes, eats]), fast], 'Also call right away for any of these:')
   return {
     ...(early ? { early: `This page is for babies born on time. ${its} was born early, so follow your care team’s advice.` } : {}),

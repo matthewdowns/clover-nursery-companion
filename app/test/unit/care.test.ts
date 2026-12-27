@@ -91,6 +91,7 @@ const advice = (one: health.Told) => [one.lead, ...(one.signs ?? []).map((sign) 
 const sameEverywhere: Record<string, [sign: RegExp, todo: RegExp][]> = {
   US: [
     [/can’t be woken up/, /^Call 911 /],
+    [/has a seizure/, /^Call 911 /],
     [/hard to wake up/, /go to the emergency room/i],
     [/used to wake up to eat|doesn’t want to eat|unusually fast|turn yellow|bleeds more than/, /call the doctor right away|^Also call right away/i],
     [/yellow.* doesn’t finish feeds/, /go to the emergency room/i],

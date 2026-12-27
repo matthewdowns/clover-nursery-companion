@@ -395,7 +395,7 @@ The family's own scale comes first. The UK card is written separately, with its 
 
 All health texts sit in one file, `src/words/health.ts`, with their source, country, link and the date they were checked, and a tap on "Source: NHS" shows the pages. Each was compared with its page on December 24, 2026, and what no source says was left out. Where two pages differ, the more careful one counts. That isn't an approval: no pediatrician has read them yet, so each one keeps its `[REVIEW]`. A card older than 12 months shows "Checked on" and its date.
 
-The list for 911 on *When to call the doctor* has a seizure too, at every age, as the AAP's page on emergencies does `[REVIEW]`.
+A seizure means 911 on *When to call the doctor*, at every age, and on *What to expect*, as on the AAP's page on emergencies `[REVIEW]`.
 
 A sign has the same words and the same thing to do on *When to call the doctor* and *What to expect*. Waking is the one that's easy to mix up `[REVIEW]`:
 
