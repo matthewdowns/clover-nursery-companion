@@ -77,6 +77,8 @@ test('when to call goes by what there is to do: an ambulance first, and the sign
   const leads = (country: string | null, months: number) => [...health.emergencySigns(country), ...health.newbornSigns(country, months)].map((one) => plain(one.lead))
   assert.deepEqual(leads('US', 2), ['Call 911 for any of these:', 'Go to the emergency room for any of these:', 'Call the doctor right away for any of these:'])
   assert.deepEqual(leads('US', 3), ['Call 911 for any of these:'])
+  // At every age, and in every country
+  for (const country of countries) assert.ok(health.emergencySigns(country, 'Wren')[0]!.lines.some((sign) => /^Wren (has|is having) a seizure/.test(sign)), `${country}`)
   const uk = ['Call 999 or go to A&E for any of these:', 'Call 111 if you’re worried about any symptom, or don’t know what to do.']
   assert.deepEqual(leads('GB', 0), [...uk, 'Ask for an urgent GP or midwife appointment, or call 111, for any of these:'])
   assert.deepEqual(leads('GB', 1), uk)

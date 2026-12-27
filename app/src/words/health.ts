@@ -57,6 +57,7 @@ const us = {
   poopBlood: checker('Stools - Blood In', 'Stools+-+Blood+In', '2026-12-24'),
   dehydration: aap('Signs of Dehydration in Infants & Children', 'health-issues/injuries-emergencies/Pages/dehydration.aspx', '2026-12-24'),
   allergy: aap('Anaphylaxis in Infants & Children', 'health-issues/injuries-emergencies/Pages/Anaphylaxis.aspx', '2026-12-24'),
+  emergencies: aap('When Your Child Needs Emergency Medical Services', 'health-issues/injuries-emergencies/Pages/When-Your-Child-Needs-Emergency-Medical-Services.aspx', '2026-12-27'),
   safeSleep: aap('How to Keep Your Sleeping Baby Safe', 'ages-stages/baby/sleep/Pages/a-parents-guide-to-safe-sleep.aspx', '2026-12-24'),
   calming: aap('How to Calm a Fussy Baby', 'ages-stages/baby/crying-colic/Pages/Calming-A-Fussy-Baby.aspx', '2026-12-24'),
   mood: aap('Depression During & After Pregnancy', 'ages-stages/prenatal/delivery-beyond/Pages/understanding-motherhood-and-mood-baby-blues-and-beyond.aspx', '2026-12-24'),
@@ -266,8 +267,9 @@ export const emergencySigns = (country: Country, name = ''): readonly Told[] => 
   }
   const { asleep, grunts, blue } = signsUs(name)
   return [
-    told(`${upper(emergency(country))} for any of these:`, [us.newborn, us.fever], [
+    told(`${upper(emergency(country))} for any of these:`, [us.newborn, us.fever, us.emergencies], [
       asleep,
+      `${its} has a seizure`,
       `${its} struggles for each breath, or can hardly cry`,
       grunts, blue,
       `${its} has purple or blood-colored spots or dots on the skin`,
