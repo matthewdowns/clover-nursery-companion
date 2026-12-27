@@ -2,7 +2,7 @@
 // whatever the Wi-Fi, the plug and the parents do.
 import assert from 'node:assert/strict'
 import { describe } from 'node:test'
-import { family, holds, home, kept, log, logBottle, logDiaper, minute, sees, settled, startFeed, tap, tellTime, words } from './family.ts'
+import { closedAndOpened, family, holds, home, kept, log, logBottle, logDiaper, minute, sees, settled, startFeed, tap, tellTime, words } from './family.ts'
 import type { Entry } from '../../src/core/types.ts'
 import { until } from '../page.ts'
 import { check, patience } from './phone.ts'
@@ -123,8 +123,7 @@ describe('An evening with two phones', { concurrency: true }, () => {
     for (const [i, pause] of [0, 5, 20, 80].entries()) {
       await (i % 2 ? logBottle(robin) : logDiaper(robin, 'Dirty'))
       if (pause) await robin.page.waitForTimeout(pause)
-      await robin.page.goto('about:blank')
-      await robin.page.goto(home, { waitUntil: 'commit' }) // It may load itself again, if a file was lost on the way.
+      await closedAndOpened(robin)
       await sees(robin, /Last feed (Just now|\d)/)
       await until(async () => (await kept(api, 'diaper', 'bottle')).length === i + 2, `after a pause of ${pause} ms, it's on Clover`, 15_000)
       await robin.page.waitForTimeout(same) // A second tap within that time would be the same one.
@@ -133,10 +132,7 @@ describe('An evening with two phones', { concurrency: true }, () => {
 
   check('closed right after "Save changes" or "End sleep", it’s changed all the same', async (kit) => {
     const { robin, api } = await family(kit)
-    const again = async () => {
-      await robin.page.goto('about:blank')
-      await robin.page.goto(home, { waitUntil: 'commit' })
-    }
+    const again = () => closedAndOpened(robin)
     for (const [i, pause] of [0, 0, 5].entries()) {
       const [bottle] = await kept(api, 'bottle')
       await robin.page.goto(`${home}#/entry/${bottle!.id}`)

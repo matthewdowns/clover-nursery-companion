@@ -85,6 +85,13 @@ export async function family({ board, phone }: Kit, shape?: Parameters<Kit['phon
 
 export const words = ({ page }: Handset) => page.evaluate(() => (document.querySelector('.app') as HTMLElement | null)?.innerText.replace(/\u2060/g, '').replace(/\s+/g, ' ') ?? '') // "Wi-Fi" is held together by something nobody sees.
 
+// Closed, and opened again. The page loads itself once more if a file was lost on the way, and that may come while the browser
+// is still on its way here. Whoever calls this looks at what's on the page next.
+export async function closedAndOpened({ page }: Handset) {
+  await page.goto('about:blank')
+  await page.goto(home, { waitUntil: 'commit' }).catch((error: Error) => { if (!error.message.includes(`interrupted by another navigation to "${home}`)) throw error })
+}
+
 // Waits until Today reads like this, and says how long that took.
 export async function sees(one: Handset, what: RegExp, within = 15_000) {
   const began = Date.now()
