@@ -40,11 +40,10 @@ describe('every screen', { concurrency: 6 }, () => {
           await page.waitForFunction(() => document.querySelector('.app')?.firstElementChild)
           await page.waitForTimeout(100 * patience) // On a busy machine the first picture takes a moment.
           for (const address of addresses) {
-            if (!await opened(page, address)) {
+            if (!await opened(page, address, 230)) {
               wrong.push(`${address} (${state}): the demo has none`)
               continue
             }
-            await page.waitForTimeout(200)
             for (const one of [...await misfits(page), ...await faint(page), ...await unfair(page), ...await silent(page)]) {
               wrong.push(`${address || 'today'} (${state}) at ${phone.width} by ${phone.height}, text ${phone.text}: ${one}`)
             }
@@ -56,23 +55,27 @@ describe('every screen', { concurrency: 6 }, () => {
   }
 })
 
-test('a main button that can’t act yet says why, also while the Clover box is offline', { timeout: 120_000 * patience }, () => visit({ width: 390, height: 844 }, async (page) => {
+test('a main button that can’t act yet says why, also while the Clover box is offline', { timeout: 120_000 * patience }, async () => {
   const wrong: string[] = []
   const seen = new Set<string>()
-  for (const [state, addresses] of Object.entries(screens)) {
-    await page.goto(`${demo}?state=${state}&at=${times.day}`)
-    await page.waitForFunction(() => document.querySelector('.app')?.firstElementChild)
-    for (const offline of [false, true]) {
-      if (offline && state !== 'usual') continue
+  const more = ['settings/key/siri', 'settings/key/other', 'first', 'visit', 'doctor/after', 'join/helper', 'startover', 'settings/own']
+  const parts = Object.entries(screens).flatMap(([state, some]) => (state === 'usual' ? [false, true] : [false]).flatMap((offline) => {
+    const all = state === 'usual' ? [...some, ...more] : some
+    return Array.from({ length: Math.ceil(all.length / 12) }, (_, i) => ({ state, offline, some: all.slice(i * 12, i * 12 + 12) }))
+  }))
+  await Promise.all(Array.from({ length: 4 }, () => visit({ width: 390, height: 844 }, async (page) => {
+    for (let part = parts.shift(); part; part = parts.shift()) {
+      const { state, offline, some } = part
+      await page.goto(`${demo}?state=${state}&at=${times.day}`)
+      await page.waitForFunction(() => document.querySelector('.app')?.firstElementChild)
       await page.evaluate(async (on) => { const demo = window.demo as Demo; await demo.ready; if (on) await demo.away(true) }, offline)
-      for (const address of [...addresses, ...(state === 'usual' ? ['settings/key/siri', 'settings/key/other', 'first', 'visit', 'doctor/after', 'join/helper', 'startover', 'settings/own'] : [])]) {
-        await opened(page, address)
-        await page.waitForTimeout(150)
+      for (const address of some) {
+        await opened(page, address, 180)
         for (const one of await silent(page)) wrong.push(`${address} (${state}${offline ? ', offline' : ''}): ${one}`)
         for (const one of await page.locator('.lacks').allTextContents()) seen.add(one)
       }
     }
-  }
+  })))
   assert.ok(!wrong.length, [...new Set(wrong)].join('\n'))
   for (const why of ['Write something first', 'Write the letter first', 'Type an amount first', 'Type a number first', 'Add a food first', 'Type the temperature first', 'The Clover box is offline', 'Type a name first', 'Choose the birth date first', 'Type the helper’s name first']) assert.ok(seen.has(why), `${why}: ${[...seen].join(', ')}`)
-}))
+})

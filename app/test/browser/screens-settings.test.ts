@@ -744,8 +744,11 @@ describe('Settings', { concurrency: 4 }, () => {
 
   // docs/v2/connect.md counts on these.
   test('what Siri needs is ticked, and what stickers need', () => visit(phone, async (page) => {
-    const ticked = () => sheet(page).getByRole('checkbox').evaluateAll((all) =>
-      (all as HTMLInputElement[]).filter((one) => one.checked).map((one) => one.closest('label')!.innerText.trim()))
+    const ticked = async () => {
+      await sheet(page).getByRole('checkbox').first().waitFor() // The page of keys is loaded once it's asked for.
+      return sheet(page).getByRole('checkbox').evaluateAll((all) =>
+        (all as HTMLInputElement[]).filter((one) => one.checked).map((one) => one.closest('label')!.innerText.trim()))
+    }
     await open(page, 'settings/key/siri')
     assert.deepEqual(await ticked(), ['Breastfeed', 'Bottle', 'Diaper', 'Sleep', 'Note', 'Latest entries'])
     await go(page, 'settings/key/stickers')

@@ -4,6 +4,7 @@ import { describe, test } from 'node:test'
 import type { Page } from 'playwright-core'
 import type { Demo } from '../../demo/open.ts'
 import { demo, visit } from './demo.ts'
+import { patience } from './phone.ts'
 
 const phone = { width: 390, height: 844 } as const
 
@@ -124,10 +125,15 @@ describe('Room', { concurrency: 4 }, () => {
     const sheet = page.locator('dialog[open]').last()
     const says = (words: string | RegExp) => sheet.locator('.lamps .toggle').filter({ hasText: words }).waitFor()
     // `unseen` is one that's too weak to be seen.
-    const are = (what: 'on' | 'unseen' | 'off') => page.waitForFunction(async (what) => {
+    const now = () => page.evaluate(async () => {
       const { left, right } = (await (window.demo as Demo).clover.api.lights()).flowers
-      return [left, right!].every(({ scene, showing }) => (showing ? 'on' : scene === 'off' ? 'off' : 'unseen') === what)
-    }, what)
+      return [left, right!].map(({ scene, showing }) => (showing ? 'on' : scene === 'off' ? 'off' : 'unseen'))
+    })
+    const are = async (what: 'on' | 'unseen' | 'off') => {
+      let both = await now()
+      for (const end = Date.now() + 10_000 * patience; both.some((one) => one !== what) && Date.now() < end; both = await now()) await page.waitForTimeout(100)
+      assert.deepEqual(both, [what, what])
+    }
     await says('The left light is on for this feed. It turns on by itself during feeds.')
     // Also the switch turns it off, and it doesn't come back as the light for the feed.
     for (const off of [() => sheet.getByRole('button', { name: 'Turn off for this feed' }).tap(), () => sheet.getByRole('switch').tap()]) {

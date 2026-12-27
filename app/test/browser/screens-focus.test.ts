@@ -21,8 +21,7 @@ const everywhere = async (phone: Parameters<typeof visit>[0], time: keyof typeof
     for (let part = parts.shift(); part; part = parts.shift()) {
       await start(page, part.state, times[time])
       for (const address of part.some) {
-        await opened(page, address)
-        await page.waitForTimeout(300)
+        await opened(page, address, 330)
         for (const one of await look(page, known)) wrong.add(`${address || 'today'} (${part.state}): ${one}`)
       }
     }

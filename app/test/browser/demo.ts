@@ -95,13 +95,16 @@ export async function open(wanted: string) {
 }
 
 // Goes there, and waits until it's open: on a slow machine the first sheet of a page takes most of a second to come. What was open
-// before has gone by then. False as above.
-export async function opened(page: Page, address: string) {
+// before has gone by then. At least `calm` milliseconds pass, for what still moves or loads. False as above.
+export async function opened(page: Page, address: string, calm = 0) {
   const there = await page.evaluate(open, address)
-  if (there) await page.waitForFunction(async () => {
-    for (let i = 0; i < 2; i++) await new Promise((then) => requestAnimationFrame(then))
+  if (!there) return there
+  const passed = page.waitForTimeout(calm)
+  await page.evaluate(async () => { for (let i = 0; i < 2; i++) await new Promise((then) => requestAnimationFrame(then)) })
+  await page.waitForFunction(() => { // Never async: Playwright takes the promise itself for a yes.
     const isSheet = !['', 'today', 'days', 'book', 'more'].includes(location.hash.replace(/^#?\/?/, '').split('/')[0]!)
     return !!document.querySelector('dialog[open]') === isSheet && !document.querySelector('dialog.leaving')
   }, undefined, { timeout: 10_000 * patience })
+  await passed
   return there
 }
