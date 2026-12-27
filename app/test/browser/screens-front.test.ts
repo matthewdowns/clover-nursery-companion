@@ -233,7 +233,8 @@ describe('the message about what was saved', { concurrency: 5 }, () => {
     assert.equal((await newest(page)).kind, 'diaper')
   })
   check('and the question about one that both parents logged stays until it’s answered', async (page) => {
-    await page.evaluate(() => (window.demo as Demo).ash.log({ kind: 'diaper', d: { what: 'dirty' } }))
+    // A minute before: only the phone with the later of the two asks, and in the same second that can be Ash's.
+    await page.evaluate(() => { const { ash, clover } = window.demo as Demo; return ash.log({ kind: 'diaper', at: clover.now() - 60, d: { what: 'dirty' } }) })
     await wet(page)
     await stays(page).getByText(/Ash also logged/).waitFor()
     await message(page).waitFor({ state: 'detached', timeout: 9000 * patience })
